@@ -16,6 +16,7 @@ import { createInterviewHandlers } from "./ipc/handlers/interview.handlers";
 import { localeHandlers } from "./ipc/handlers/locale.handlers";
 import { createProfileHandlers } from "./ipc/handlers/profile.handlers";
 import { createRecordingHandlers } from "./ipc/handlers/recording.handlers";
+import { createUpdateHandlers } from "./ipc/handlers/update.handlers";
 import { createSetupHandlers } from "./ipc/handlers/setup.handlers";
 import { registerIpcRouter } from "./ipc/ipc-router";
 import { flushJournal, openJournal, record } from "./journal/event-journal";
@@ -24,13 +25,14 @@ import { logger, setLogDirectory } from "./platform/logger";
 import { GUARDED_STEPS, startGuard, stopGuard } from "./guard/flow-guard";
 import { createInterviewFlow } from "./interview/interview-flow";
 import { createScreenRecorder } from "./recording/screen-recorder";
+import { startAppUpdater } from "./update/app-updater";
 import { registerAppScheme, serveApp } from "./security/app-protocol";
 import { startSentinel, stopSentinel } from "./sentinel/sentinel-client";
 import { restrictPermissions } from "./security/permissions";
 import { onSessionChange } from "./session/session-store";
 import { resetEvidence } from "./setup/setup-evidence";
 import { createSetupWindow } from "./windows/setup-window";
-import { registerWindow } from "./windows/window-registry";
+import { broadcast, registerWindow } from "./windows/window-registry";
 
 const usesDevServer = !app.isPackaged && Boolean(process.env["ELECTRON_RENDERER_URL"]);
 
@@ -55,6 +57,7 @@ const start = async (): Promise<void> => {
     });
     const profile = createProfileApi(backend, fetch, !app.isPackaged);
     const recorder = createScreenRecorder(createRecordingApi(backend));
+    const updater = startAppUpdater((state) => broadcast("update.changed", state));
     const interview = createInterviewFlow({
       api: createInterviewApi(backend),
       vision: createVisionApi(createHttp(config.aiDetectionUrl, fetch)),
@@ -70,6 +73,7 @@ const start = async (): Promise<void> => {
       ...createSetupHandlers(createIdentityApi(backend), createRoleApi(backend)),
       ...createInterviewHandlers(interview),
       ...createRecordingHandlers(recorder),
+      ...createUpdateHandlers(updater),
     });
     restrictPermissions();
     onSessionChange(({ step }) => {
@@ -92,6 +96,10 @@ const start = async (): Promise<void> => {
     app.exit(1);
   }
 };
+
+// A packaged build never runs with a debugger attached to its pages.
+const DEBUG_SWITCHES = ["remote-debugging-port", "remote-debugging-pipe", "inspect", "inspect-brk"];
+if (app.isPackaged && DEBUG_SWITCHES.some((name) => app.commandLine.hasSwitch(name))) app.exit(1);
 
 registerAppScheme();
 

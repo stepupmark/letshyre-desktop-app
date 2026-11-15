@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { logoutMutation } from "@/features/auth";
 import { useSessionStore } from "@/features/session";
+import { UpdateBanner } from "@/features/update";
 import { Button } from "@/components/ui/button";
 import { profileQuery } from "../queries/profile.queries";
 import { ProfileCard } from "./ProfileCard";
@@ -33,6 +34,7 @@ export function DashboardScreen() {
         </Button>
       </header>
       <main className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
+        <UpdateBanner />
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold">
             {t("dashboard.welcomeName", { name: user.name.split(/\s+/)[0] ?? user.name })}

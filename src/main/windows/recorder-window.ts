@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { BrowserWindow } from "electron";
+import { app, BrowserWindow } from "electron";
 import { rendererOrigin } from "@main/security/trusted-origin";
 
 // Never shown. Its own renderer process with throttling off, so compositing and encoding
@@ -15,6 +15,7 @@ export const createRecorderWindow = (): BrowserWindow => {
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
+      devTools: !app.isPackaged,
       backgroundThrottling: false,
     },
   });

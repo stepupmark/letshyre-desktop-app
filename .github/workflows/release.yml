@@ -1,0 +1,49 @@
+name: Release
+
+# Builds, signs and publishes a draft release to the feed 1.4.x updates from. A person
+# reviews the draft and publishes it; staged rollout is set on the published latest*.yml.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm lint && pnpm test
+      - run: pnpm build
+        env:
+          MAIN_VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+          MAIN_VITE_AI_DETECTION_URL: ${{ vars.AI_DETECTION_URL }}
+
+      # The API key file for notarization exists only for this job.
+      - name: Write the App Store Connect key
+        if: runner.os == 'macOS'
+        run: echo "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/apple-api-key.p8"
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+
+      - name: Package, sign and publish a draft
+        run: pnpm exec electron-builder --publish always
+        env:
+          # Fine-grained token with contents:write on the feed repository, which is not this one.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          CSC_LINK: ${{ runner.os == 'macOS' && secrets.MAC_CSC_LINK || secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.MAC_CSC_KEY_PASSWORD || secrets.WIN_CSC_KEY_PASSWORD }}
+          APPLE_API_KEY: ${{ runner.temp }}/apple-api-key.p8
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}

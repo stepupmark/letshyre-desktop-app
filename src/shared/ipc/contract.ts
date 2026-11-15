@@ -26,6 +26,7 @@ import {
   type SessionStep,
 } from "@shared/session/session-machine";
 import { CAMERA_HINTS } from "@shared/vision/camera-incidents";
+import { updateStateSchema } from "@shared/update/update.schema";
 import { tierSettingsSchema } from "@shared/vision/device-tier";
 import type { IpcChannel, IpcEvent } from "./channels";
 
@@ -211,6 +212,13 @@ export const contract = {
     roles: INTERVIEW,
     states: ["interviewing"],
   },
+  "update.get": { input: z.void(), output: updateStateSchema, roles: SETUP, states: SESSION_STEPS },
+  "update.install": {
+    input: z.void(),
+    output: z.void(),
+    roles: SETUP,
+    states: ["idle", "authenticated"],
+  },
   "recording.config": {
     input: z.void(),
     output: z.strictObject({ bitsPerSecond: z.number() }),
@@ -241,6 +249,7 @@ export const events = {
   "interview.exitRequested": z.strictObject({}),
   "vision.frameRequested": z.strictObject({ delayMs: z.number().int().min(0).max(10_000) }),
   "interview.hint": z.strictObject({ hint: z.enum(CAMERA_HINTS) }),
+  "update.changed": updateStateSchema,
   "recording.setBitrate": z.strictObject({ bitsPerSecond: z.number().int().positive() }),
   "recording.stop": z.strictObject({}),
 } as const satisfies Record<IpcEvent, z.ZodType>;

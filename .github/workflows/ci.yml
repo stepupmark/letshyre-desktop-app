@@ -32,3 +32,24 @@ jobs:
         env:
           MAIN_VITE_API_BASE_URL: https://api.example.com
           MAIN_VITE_AI_DETECTION_URL: https://ai.example.com
+
+  # The full candidate path in the built app against the mock backend. Windows only: the
+  # macOS lockdown needs permissions a CI runner cannot grant.
+  e2e:
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec react-router build
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-results
+          path: test-results

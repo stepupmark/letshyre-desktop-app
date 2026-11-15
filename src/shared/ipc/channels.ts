@@ -31,6 +31,8 @@ export const IPC_CHANNELS = [
   "vision.frame",
   "vision.config",
   "vision.degrade",
+  "update.get",
+  "update.install",
   "recording.config",
   "recording.chunk",
   "recording.failed",
@@ -46,6 +48,7 @@ export const IPC_EVENTS = [
   "interview.exitRequested",
   "vision.frameRequested",
   "interview.hint",
+  "update.changed",
   "recording.setBitrate",
   "recording.stop",
 ] as const;

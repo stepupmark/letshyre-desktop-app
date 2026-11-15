@@ -585,6 +585,10 @@ activity detection is in
 vision worker and device tiers are in
 [decisions/0010-phase-5-vision-worker.md](decisions/0010-phase-5-vision-worker.md).
 
+Phase 6 has everything but the credentials; see
+[decisions/0012-phase-6-release.md](decisions/0012-phase-6-release.md). Its done-when, an
+update in place from 1.4.6 on both platforms, needs signed builds and a clean test machine.
+
 ## 11. Risks and open items
 
 - **macOS cannot be built or tested from this Windows machine.** The Rust addon's macOS half, kiosk behaviour, content protection on macOS 15+, and notarization need a macOS CI runner and a real Mac. v1's docs say the same about its macOS process killer.

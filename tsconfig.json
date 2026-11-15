@@ -8,5 +8,13 @@
       "@main/*": ["./src/main/*"]
     }
   },
-  "include": ["src/main", "src/preload", "src/utility", "src/shared", "*.config.ts", "scripts"]
+  "include": [
+    "src/main",
+    "src/preload",
+    "src/utility",
+    "src/shared",
+    "*.config.ts",
+    "scripts",
+    "tests"
+  ]
 }

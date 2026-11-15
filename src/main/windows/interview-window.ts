@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { BrowserWindow } from "electron";
+import { app, BrowserWindow } from "electron";
 import { logger } from "@main/platform/logger";
 import { isTrustedUrl, rendererOrigin } from "@main/security/trusted-origin";
 
@@ -25,6 +25,7 @@ export const createInterviewWindow = (): BrowserWindow => {
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
+      devTools: !app.isPackaged,
       backgroundThrottling: false,
     },
   });

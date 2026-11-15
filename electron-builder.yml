@@ -1,5 +1,9 @@
 appId: com.letshyre.secure
 productName: LetsHyre Secure Interview
+# 1.4.x installs and update caches are keyed on v1's package name; keeping it lets 1.4.6
+# update in place.
+extraMetadata:
+  name: letshyre-secure-interview
 directories:
   output: dist
   buildResources: resources
@@ -13,16 +17,47 @@ asar: true
 asarUnpack:
   - "**/node_modules/koffi/**"
   - "**/node_modules/@koromix/koffi-*/**"
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  loadBrowserProcessSpecificV8Snapshot: false
+  grantFileProtocolExtraPrivileges: false
+# Links from the website still open the app, as they did in 1.4.x.
+protocols:
+  - name: LetsHyre Protocol
+    schemes: [letshyre]
+# The same feed 1.4.x checks, so existing installs find 2.0. Drafts are published by hand.
+publish:
+  - provider: github
+    owner: ShivajiVS
+    repo: letshre-electron-app
+    releaseType: draft
 win:
   target:
     - target: nsis
       arch: [x64]
+  # Signed when CSC_LINK and CSC_KEY_PASSWORD (or a cloud signing service) are set in CI.
 nsis:
   oneClick: true
   perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: LetsHyre Secure Interview
+  include: resources/installer.nsh
 mac:
   category: public.app-category.education
   hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: resources/entitlements.mac.plist
+  entitlementsInherit: resources/entitlements.mac.plist
+  # Notarized when APPLE_API_KEY, APPLE_API_KEY_ID and APPLE_API_ISSUER are set in CI.
+  extendInfo:
+    NSCameraUsageDescription: The interview records your camera to verify your identity.
+    NSMicrophoneUsageDescription: The interview records your microphone for voice answers.
   target:
     # electron-updater on macOS updates from the zip, not the dmg.
     - target: dmg
