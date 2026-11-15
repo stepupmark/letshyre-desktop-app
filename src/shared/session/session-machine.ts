@@ -45,6 +45,7 @@ export type SessionEvent =
   | { type: "loggedIn"; user: AuthUser }
   | { type: "loggedOut" }
   | { type: "advanced"; to: SessionStep }
+  | { type: "setupLeft" }
   | { type: "restarted" };
 
 export const initialSession: SessionSnapshot = { step: "idle", user: null };
@@ -66,6 +67,8 @@ export const reduceSession = (state: SessionSnapshot, event: SessionEvent): Sess
       return state.step !== "idle" && event.to === nextStep(state.step)
         ? { ...state, step: event.to }
         : state;
+    case "setupLeft":
+      return isSetupStep(state.step) ? { ...state, step: "authenticated" } : state;
     case "restarted":
       return state.step === "done" ? { ...state, step: "authenticated" } : state;
     default:

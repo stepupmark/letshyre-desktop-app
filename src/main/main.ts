@@ -2,19 +2,26 @@ import { join } from "node:path";
 import { app, BrowserWindow, net } from "electron";
 import { createAuthApi } from "./api/auth.api";
 import { createBackendClient, createHttp, type FetchFn } from "./api/backend-client";
+import { createIdentityApi } from "./api/identity.api";
 import { createProfileApi } from "./api/profile.api";
+import { createRoleApi } from "./api/role.api";
 import { createAuthManager } from "./auth/auth-manager";
 import { loadConfig } from "./config/app-config";
 import { appHandlers } from "./ipc/handlers/app.handlers";
 import { createAuthHandlers } from "./ipc/handlers/auth.handlers";
 import { localeHandlers } from "./ipc/handlers/locale.handlers";
 import { createProfileHandlers } from "./ipc/handlers/profile.handlers";
+import { createSetupHandlers } from "./ipc/handlers/setup.handlers";
 import { registerIpcRouter } from "./ipc/ipc-router";
 import { flushJournal, openJournal, record } from "./journal/event-journal";
 import { getLanguage, loadLanguage } from "./platform/locale";
 import { logger, setLogDirectory } from "./platform/logger";
 import { startUtility } from "./platform/utility-host";
+import { GUARDED_STEPS, startGuard, stopGuard } from "./guard/flow-guard";
 import { registerAppScheme, serveApp } from "./security/app-protocol";
+import { restrictPermissions } from "./security/permissions";
+import { onSessionChange } from "./session/session-store";
+import { resetEvidence } from "./setup/setup-evidence";
 import { createSetupWindow } from "./windows/setup-window";
 import { registerWindow } from "./windows/window-registry";
 
@@ -46,6 +53,13 @@ const start = async (): Promise<void> => {
       ...createAuthHandlers(auth),
       ...createProfileHandlers(profile, auth),
       ...localeHandlers,
+      ...createSetupHandlers(createIdentityApi(backend), createRoleApi(backend)),
+    });
+    restrictPermissions();
+    onSessionChange(({ step }) => {
+      if (GUARDED_STEPS.includes(step)) startGuard();
+      else stopGuard();
+      if (step === "idle" || step === "authenticated") resetEvidence(step === "authenticated");
     });
     await auth.restore();
 

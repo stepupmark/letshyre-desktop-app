@@ -1,15 +1,20 @@
-import { useMutation } from "@tanstack/react-query";
-import { LogOut } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { LogOut, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { logoutMutation } from "@/features/auth";
 import { useSessionStore } from "@/features/session";
 import { Button } from "@/components/ui/button";
+import { profileQuery } from "../queries/profile.queries";
 import { ProfileCard } from "./ProfileCard";
 
 export function DashboardScreen() {
   const { t } = useTranslation();
   const user = useSessionStore((state) => state.snapshot.user);
   const logout = useMutation(logoutMutation());
+  const navigate = useNavigate();
+  const profile = useQuery(profileQuery());
+  const isExhausted = (profile.data?.attempts?.remaining ?? 1) <= 0;
 
   if (!user) return null;
 
@@ -35,6 +40,15 @@ export function DashboardScreen() {
           <p className="text-muted-foreground">{t("dashboard.cardText")}</p>
         </div>
         <ProfileCard user={user} />
+        <div className="flex flex-col items-end gap-2">
+          <Button size="lg" disabled={isExhausted} onClick={() => void navigate("/setup/language")}>
+            {t("dashboard.takeInterview")}
+          </Button>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <ShieldCheck aria-hidden className="size-4 text-primary" />
+            {t("dashboard.securityNote")}
+          </p>
+        </div>
       </main>
     </div>
   );

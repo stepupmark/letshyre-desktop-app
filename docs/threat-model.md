@@ -39,6 +39,13 @@ The renderer cannot log out once the interview is locked, by construction.
 sees display fields. Logs are scrubbed of bearer tokens. Login errors return fixed codes, never
 the server's text.
 
+**Setup steps (built; deep checks in Phase 3).** Main moves the session only on evidence it
+collected itself: a fresh passing security check, OS camera and microphone access, a matched
+face, a submitted voice sample, a recorded role. Between the security check and the interview a
+guard re-scans every two seconds and blocks the page when something reappears; a scan that
+cannot answer blocks too. The scanners are a process list and a display count until the
+sentinel arrives.
+
 **Configuration (built).** The API address is compiled in. A packaged build refuses plain `http`.
 
 **Evidence (journal built; server decisions planned, needs backend work).** The journal is

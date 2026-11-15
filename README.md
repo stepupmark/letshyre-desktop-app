@@ -6,6 +6,7 @@ Desktop interview and proctoring app. Electron 45, React 19, React Router 8, Typ
 pnpm install
 pnpm mock:backend  # local API stand-in, test accounts in scripts/mock-backend.ts
 pnpm dev           # Vite dev server + Electron with reload
+                   # PROCTOR_FAKE_SCAN=clean skips the process scan (dev only)
 pnpm build         # renderer, main, preload into out/
 pnpm package:dir   # unpacked app in dist/
 pnpm typecheck

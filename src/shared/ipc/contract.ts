@@ -1,7 +1,21 @@
 import { z } from "zod";
 import { loginInputSchema, loginResultSchema } from "@shared/auth/auth.schema";
 import { LANGUAGE_CODES } from "@shared/i18n/languages";
+import { guardStateSchema } from "@shared/policy/guard-machine";
+import { preflightResultSchema } from "@shared/policy/scan.schema";
 import { candidateProfileSchema } from "@shared/profile/profile.schema";
+import {
+  advanceInputSchema,
+  advanceResultSchema,
+  interviewRulesSchema,
+  mediaAccessSchema,
+  photoInputSchema,
+  photoResultSchema,
+  roleChoiceSchema,
+  roleLookupResultSchema,
+  ROLE_MAX_LENGTH,
+  voiceInputSchema,
+} from "@shared/setup/setup.schema";
 import {
   SESSION_STEPS,
   SETUP_STEPS,
@@ -37,6 +51,7 @@ type ContractEntry = {
 };
 
 const BEFORE_LOCK = ["idle", ...SETUP_STEPS] as const;
+const SETUP: readonly WindowRole[] = ["setup"];
 
 export const contract = {
   "app.info": {
@@ -82,10 +97,52 @@ export const contract = {
     states: SESSION_STEPS,
   },
   "locale.set": { input: languageSchema, output: z.void(), roles: ["setup"], states: BEFORE_LOCK },
+  "session.advance": {
+    input: advanceInputSchema,
+    output: advanceResultSchema,
+    roles: SETUP,
+    states: SETUP_STEPS,
+  },
+  "session.leave": { input: z.void(), output: z.void(), roles: SETUP, states: SETUP_STEPS },
+  "preflight.run": {
+    input: z.void(),
+    output: preflightResultSchema,
+    roles: SETUP,
+    states: ["security"],
+  },
+  "guard.get": { input: z.void(), output: guardStateSchema, roles: SETUP, states: SETUP_STEPS },
+  "guard.check": { input: z.void(), output: guardStateSchema, roles: SETUP, states: SETUP_STEPS },
+  "permissions.request": {
+    input: z.void(),
+    output: mediaAccessSchema,
+    roles: SETUP,
+    states: ["permissions"],
+  },
+  "identity.submitVoice": {
+    input: voiceInputSchema,
+    output: z.void(),
+    roles: SETUP,
+    states: ["identity"],
+  },
+  "identity.submitPhoto": {
+    input: photoInputSchema,
+    output: photoResultSchema,
+    roles: SETUP,
+    states: ["identity"],
+  },
+  "role.lookup": {
+    input: z.string().trim().min(1).max(ROLE_MAX_LENGTH),
+    output: roleLookupResultSchema,
+    roles: SETUP,
+    states: ["role"],
+  },
+  "role.choose": { input: roleChoiceSchema, output: z.void(), roles: SETUP, states: ["role"] },
+  "rules.get": { input: z.void(), output: interviewRulesSchema, roles: SETUP, states: ["rules"] },
 } as const satisfies Record<IpcChannel, ContractEntry>;
 
 export const events = {
   "session.changed": sessionSnapshotSchema,
+  "guard.changed": guardStateSchema,
 } as const satisfies Record<IpcEvent, z.ZodType>;
 
 export type IpcInput<C extends IpcChannel> = z.input<(typeof contract)[C]["input"]>;

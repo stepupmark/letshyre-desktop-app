@@ -4,6 +4,7 @@ import type { ProfileApi } from "@main/api/profile.api";
 import type { AuthManager } from "@main/auth/auth-manager";
 import type { IpcHandlers } from "@main/ipc/ipc-router";
 import { logger } from "@main/platform/logger";
+import { updateEvidence } from "@main/setup/setup-evidence";
 
 export const createProfileHandlers = (
   api: ProfileApi,
@@ -19,6 +20,7 @@ export const createProfileHandlers = (
       try {
         const profile = await api.get(user.name);
         photoUrl = profile.photoUrl;
+        updateEvidence({ attemptsRemaining: profile.attempts?.remaining ?? null });
         return profile;
       } catch (error) {
         throw toIpcError(error);

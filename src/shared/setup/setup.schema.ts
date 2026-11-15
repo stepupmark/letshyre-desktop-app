@@ -1,0 +1,74 @@
+import { z } from "zod";
+import { DOOR_REFUSALS } from "./door-check";
+import { SESSION_STEPS } from "@shared/session/session-machine";
+
+export const advanceInputSchema = z.strictObject({ to: z.enum(SESSION_STEPS) });
+
+export const MEDIA_ACCESS = [
+  "granted",
+  "denied",
+  "restricted",
+  "not-determined",
+  "unknown",
+] as const;
+
+export const mediaAccessSchema = z.strictObject({
+  camera: z.enum(MEDIA_ACCESS),
+  microphone: z.enum(MEDIA_ACCESS),
+});
+
+export type MediaAccess = z.infer<typeof mediaAccessSchema>;
+
+export const VOICE_MAX_BYTES = 5 * 1024 * 1024;
+export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
+export const STATEMENT_MAX_LENGTH = 500;
+
+const bytes = (max: number) =>
+  z.instanceof(Uint8Array).refine((value) => value.byteLength > 0 && value.byteLength <= max);
+
+export const voiceInputSchema = z.strictObject({
+  audio: bytes(VOICE_MAX_BYTES),
+  mimeType: z.string().regex(/^audio\/(webm|ogg|mp4|wav)(;.*)?$/),
+  statement: z.string().max(STATEMENT_MAX_LENGTH),
+});
+
+export const photoInputSchema = z.strictObject({ jpeg: bytes(PHOTO_MAX_BYTES) });
+
+export const photoResultSchema = z.strictObject({ match: z.boolean() });
+
+export const ROLE_MAX_LENGTH = 120;
+
+export const roleLookupResultSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("clarify"), suggestions: z.array(z.string()) }),
+  z.strictObject({ kind: z.literal("skills"), role: z.string(), skills: z.array(z.string()) }),
+]);
+
+export type RoleLookupResult = z.infer<typeof roleLookupResultSchema>;
+
+export const roleChoiceSchema = z.discriminatedUnion("custom", [
+  z.strictObject({ custom: z.literal(false) }),
+  z.strictObject({
+    custom: z.literal(true),
+    role: z.string().trim().min(1).max(ROLE_MAX_LENGTH),
+    skills: z.array(z.string().max(ROLE_MAX_LENGTH)).max(50),
+  }),
+]);
+
+export type RoleChoice = z.infer<typeof roleChoiceSchema>;
+
+export const interviewRulesSchema = z.strictObject({
+  strikes: z.number(),
+  faceInARow: z.number(),
+  faceTotal: z.number(),
+  disconnects: z.number(),
+  heldSeconds: z.number(),
+});
+
+export type InterviewRules = z.infer<typeof interviewRulesSchema>;
+
+export const advanceResultSchema = z.discriminatedUnion("ok", [
+  z.strictObject({ ok: z.literal(true) }),
+  z.strictObject({ ok: z.literal(false), refusal: z.enum([...DOOR_REFUSALS, "outOfOrder"]) }),
+]);
+
+export type AdvanceResult = z.infer<typeof advanceResultSchema>;

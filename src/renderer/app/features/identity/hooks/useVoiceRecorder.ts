@@ -1,0 +1,107 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export const MIN_RECORDING_MS = 3000;
+export const MAX_RECORDING_MS = 30_000;
+
+const PREFERRED_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+const TICK_MS = 250;
+
+export type Recording = { blob: Blob; url: string };
+
+type RecorderState = "idle" | "recording" | "recorded";
+type RecorderError = "identity.micAccessDenied" | "identity.noAudioCaptured";
+
+export function useVoiceRecorder(microphoneId: string | null) {
+  const [state, setState] = useState<RecorderState>("idle");
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [recording, setRecording] = useState<Recording | null>(null);
+  const [error, setError] = useState<RecorderError | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  const stopTimer = useCallback(() => {
+    if (timerRef.current !== null) window.clearInterval(timerRef.current);
+    timerRef.current = null;
+  }, []);
+
+  const stop = useCallback(() => {
+    stopTimer();
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+  }, [stopTimer]);
+
+  const release = useCallback(() => {
+    stop();
+    recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
+  }, [stop]);
+
+  useEffect(() => release, [release]);
+
+  useEffect(
+    () => () => {
+      if (recording) URL.revokeObjectURL(recording.url);
+    },
+    [recording],
+  );
+
+  const start = useCallback(async () => {
+    setError(null);
+    setRecording(null);
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: microphoneId ? { deviceId: { exact: microphoneId } } : true,
+      });
+    } catch {
+      setError("identity.micAccessDenied");
+      return;
+    }
+
+    const mimeType = PREFERRED_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) chunks.push(event.data);
+    };
+    recorder.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      // The recorder's real type, so the blob describes its own bytes.
+      const blob = new Blob(chunks, { type: recorder.mimeType });
+      if (blob.size === 0) {
+        setError("identity.noAudioCaptured");
+        setState("idle");
+        return;
+      }
+      setRecording({ blob, url: URL.createObjectURL(blob) });
+      setState("recorded");
+    };
+
+    recorderRef.current = recorder;
+    recorder.start();
+    setState("recording");
+    setElapsedMs(0);
+    let elapsed = 0;
+    timerRef.current = window.setInterval(() => {
+      elapsed += TICK_MS;
+      setElapsedMs(Math.min(elapsed, MAX_RECORDING_MS));
+      if (elapsed >= MAX_RECORDING_MS) stop();
+    }, TICK_MS);
+  }, [microphoneId, stop]);
+
+  const reset = useCallback(() => {
+    release();
+    setRecording(null);
+    setElapsedMs(0);
+    setState("idle");
+  }, [release]);
+
+  return {
+    state,
+    elapsedMs,
+    recording,
+    error,
+    start,
+    stop,
+    reset,
+    canStop: elapsedMs >= MIN_RECORDING_MS,
+  };
+}

@@ -9,8 +9,9 @@ export const createHttp = (baseURL: string, fetch: FetchFn): AxiosInstance =>
     baseURL,
     adapter: "fetch",
     env: { fetch },
+    // No default Content-Type: axios sets JSON for objects, and a fixed JSON header would
+    // make it serialise FormData uploads as JSON instead of multipart.
     timeout: REQUEST_TIMEOUT_MS,
-    headers: { "Content-Type": "application/json" },
   });
 
 type BackendClientOptions = {

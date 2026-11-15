@@ -9,14 +9,18 @@ const PHOTO_TIMEOUT_MS = 15_000;
 
 const optionalText = z
   .unknown()
+  .optional()
   .transform((value) => (typeof value === "string" && value.trim() !== "" ? value.trim() : null));
 
 // Number("") is 0 and Number(undefined) is NaN, so missing counts must be explicit.
-const optionalCount = z.unknown().transform((value) => {
-  if (value === null || value === undefined || value === "") return null;
-  const count = Number(value);
-  return Number.isFinite(count) ? count : null;
-});
+const optionalCount = z
+  .unknown()
+  .optional()
+  .transform((value) => {
+    if (value === null || value === undefined || value === "") return null;
+    const count = Number(value);
+    return Number.isFinite(count) ? count : null;
+  });
 
 const profileBodySchema = z.looseObject({
   data: z
@@ -42,7 +46,7 @@ const profileBodySchema = z.looseObject({
     }),
 });
 
-const toProfile = (body: unknown, fallbackName: string): CandidateProfile => {
+export const toProfile = (body: unknown, fallbackName: string): CandidateProfile => {
   const data = profileBodySchema.parse(body).data;
   const used = data.interview_attempts_used ?? 0;
   const max = data.max_interviews_allowed ?? 0;

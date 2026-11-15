@@ -2,17 +2,28 @@
 export const IPC_CHANNELS = [
   "app.info",
   "session.get",
+  "session.advance",
+  "session.leave",
   "auth.login",
   "auth.logout",
   "profile.get",
   "profile.photo",
   "locale.get",
   "locale.set",
+  "preflight.run",
+  "guard.get",
+  "guard.check",
+  "permissions.request",
+  "identity.submitVoice",
+  "identity.submitPhoto",
+  "role.lookup",
+  "role.choose",
+  "rules.get",
 ] as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[number];
 
-export const IPC_EVENTS = ["session.changed"] as const;
+export const IPC_EVENTS = ["session.changed", "guard.changed"] as const;
 
 export type IpcEvent = (typeof IPC_EVENTS)[number];
 

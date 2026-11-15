@@ -28,3 +28,9 @@ test("logout is refused once the interview is locked", () => {
     expect(reduceSession(state, { type: "loggedOut" })).toBe(state);
   }
 });
+
+test("leaving setup returns to the dashboard, but not once locked", () => {
+  expect(reduceSession(at("identity"), { type: "setupLeft" })).toEqual(at("authenticated"));
+  const locked = at("locked");
+  expect(reduceSession(locked, { type: "setupLeft" })).toBe(locked);
+});

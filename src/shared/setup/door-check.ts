@@ -1,0 +1,64 @@
+import type { GuardState } from "@shared/policy/guard-machine";
+import type { SessionStep } from "@shared/session/session-machine";
+import type { MediaAccess, RoleChoice } from "./setup.schema";
+
+export const PREFLIGHT_MAX_AGE_MS = 60_000;
+
+export const DOOR_REFUSALS = [
+  "noAttempts",
+  "preflightStale",
+  "mediaDenied",
+  "identityIncomplete",
+  "roleMissing",
+  "guardBlocked",
+  "notAvailable",
+] as const;
+
+export type DoorRefusal = (typeof DOOR_REFUSALS)[number];
+
+export type SetupEvidence = {
+  attemptsRemaining: number | null;
+  preflightPassedAt: number | null;
+  media: MediaAccess | null;
+  voiceSubmitted: boolean;
+  faceMatched: boolean;
+  roleChoice: RoleChoice | null;
+  guard: GuardState["status"];
+};
+
+export const emptyEvidence: SetupEvidence = {
+  attemptsRemaining: null,
+  preflightPassedAt: null,
+  media: null,
+  voiceSubmitted: false,
+  faceMatched: false,
+  roleChoice: null,
+  guard: "clear",
+};
+
+// What must already be true, in main's own records, before the session moves to `to`.
+export const checkDoor = (to: SessionStep, e: SetupEvidence, now: number): DoorRefusal | null => {
+  switch (to) {
+    case "security":
+      return e.attemptsRemaining !== null && e.attemptsRemaining <= 0 ? "noAttempts" : null;
+    case "permissions":
+      return e.preflightPassedAt !== null && now - e.preflightPassedAt <= PREFLIGHT_MAX_AGE_MS
+        ? null
+        : "preflightStale";
+    case "identity":
+      if (e.guard !== "clear") return "guardBlocked";
+      return e.media?.camera === "granted" && e.media.microphone === "granted"
+        ? null
+        : "mediaDenied";
+    case "role":
+      if (e.guard !== "clear") return "guardBlocked";
+      return e.voiceSubmitted && e.faceMatched ? null : "identityIncomplete";
+    case "rules":
+      if (e.guard !== "clear") return "guardBlocked";
+      return e.roleChoice ? null : "roleMissing";
+    case "locked":
+      return "notAvailable";
+    default:
+      return null;
+  }
+};

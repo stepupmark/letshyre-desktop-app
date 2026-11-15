@@ -563,6 +563,9 @@ Phase 1 is done against a local mock of the API; see
 [decisions/0002-phase-1-platform-core.md](decisions/0002-phase-1-platform-core.md) and
 [threat-model.md](threat-model.md).
 
+Phase 2 is done with the Node-only scanners; see
+[decisions/0003-phase-2-setup-flow.md](decisions/0003-phase-2-setup-flow.md).
+
 ## 11. Risks and open items
 
 - **macOS cannot be built or tested from this Windows machine.** The Rust addon's macOS half, kiosk behaviour, content protection on macOS 15+, and notarization need a macOS CI runner and a real Mac. v1's docs say the same about its macOS process killer.

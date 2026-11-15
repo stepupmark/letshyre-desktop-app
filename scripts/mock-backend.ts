@@ -66,6 +66,14 @@ const readJson = async (request: IncomingMessage): Promise<Record<string, unknow
   }
 };
 
+const bodySize = async (request: IncomingMessage): Promise<number> => {
+  let size = 0;
+  for await (const chunk of request) {
+    if (Buffer.isBuffer(chunk)) size += chunk.length;
+  }
+  return size;
+};
+
 const accountFor = (request: IncomingMessage) => {
   const token = request.headers.authorization?.replace(/^Bearer /, "") ?? "";
   const entry = access.get(token);
@@ -127,6 +135,44 @@ const server = createServer((request, response) => {
           max_interviews_allowed: 3,
           interview_attempts_remaining: 2,
         },
+      });
+    }
+
+    if (request.method === "POST" && path === "/user/v1/candidate/interview/voice_sample/") {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const size = await bodySize(request);
+      const isMultipart = request.headers["content-type"]?.startsWith("multipart/form-data");
+      console.log(`  voice sample: ${size} bytes, multipart=${String(isMultipart)}`);
+      return send(response, isMultipart && size > 0 ? 200 : 400, { success: isMultipart });
+    }
+
+    if (request.method === "POST" && path === "/user/v1/candidate/interview/face_verification/") {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const size = await bodySize(request);
+      console.log(`  live photo: ${size} bytes`);
+      return send(response, 200, {
+        success: true,
+        data: { match: process.env["MOCK_FACE_MATCH"] !== "false" },
+      });
+    }
+
+    if (request.method === "POST" && path === "/user/v1/candidate_resume_ai/skills_for_role/") {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const raw = (await readJson(request))["role"];
+      const role = typeof raw === "string" ? raw : "";
+      // A broad title asks the candidate to narrow it down, as the real service does.
+      if (/^(engineer|developer)$/i.test(role.trim())) {
+        return send(response, 200, {
+          success: true,
+          data: {
+            needs_clarification: true,
+            suggestions: ["Frontend Developer", "Backend Developer"],
+          },
+        });
+      }
+      return send(response, 200, {
+        success: true,
+        data: { needs_clarification: false, skills: ["React", "TypeScript", "Accessibility"] },
       });
     }
 
