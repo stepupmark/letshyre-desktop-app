@@ -573,7 +573,9 @@ Phase 4 is done on Windows: the interview runs in main behind a locked window, w
 keyboard hook, taskbar and dead man's switch in the sentinel; see
 [decisions/0005-phase-4-interview.md](decisions/0005-phase-4-interview.md).
 
-Phase 5 is in progress. Its first slice, face verification during the interview, is in
+Phase 5 is done on Windows; the soak on this PC is in
+[decisions/0011-phase-5-soak.md](decisions/0011-phase-5-soak.md), and the 4 GB laptop run is
+still owed. Its first slice, face verification during the interview, is in
 [decisions/0006-phase-5-face-verification.md](decisions/0006-phase-5-face-verification.md). The second,
 camera checks for an empty seat, other people and phones, is in
 [decisions/0007-phase-5-camera-checks.md](decisions/0007-phase-5-camera-checks.md). Screen

@@ -10,5 +10,8 @@ export const DEFAULT_INTERVIEW_RULES: InterviewRules = {
   heldSeconds: 30,
 };
 
-// The site's default interview length (VITE_AI_INTERVIEW_DURATION_MINUTES).
-export const INTERVIEW_DURATION_MS = 15 * 60_000;
+// The site's default interview length (VITE_AI_INTERVIEW_DURATION_MINUTES). Unpackaged
+// builds may stretch it for soak runs.
+const soakMinutes = Number(process.env["PROCTOR_INTERVIEW_MINUTES"]);
+export const interviewDurationMs = (isPackaged: boolean): number =>
+  !isPackaged && soakMinutes > 0 ? soakMinutes * 60_000 : 15 * 60_000;

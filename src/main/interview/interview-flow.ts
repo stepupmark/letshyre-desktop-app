@@ -1,8 +1,8 @@
-import type { BrowserWindow } from "electron";
+import { app, type BrowserWindow } from "electron";
 import type { InterviewApi } from "@main/api/interview.api";
 import type { VisionApi } from "@main/api/vision.api";
 import type { ScreenRecorder } from "@main/recording/screen-recorder";
-import { DEFAULT_INTERVIEW_RULES, INTERVIEW_DURATION_MS } from "@main/config/interview-rules";
+import { DEFAULT_INTERVIEW_RULES, interviewDurationMs } from "@main/config/interview-rules";
 import { record } from "@main/journal/event-journal";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
 import { setLockdown } from "@main/sentinel/sentinel-client";
@@ -58,7 +58,7 @@ export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: 
         strikes: DEFAULT_INTERVIEW_RULES.strikes,
         disconnects: DEFAULT_INTERVIEW_RULES.disconnects,
       },
-      durationMs: INTERVIEW_DURATION_MS,
+      durationMs: interviewDurationMs(app.isPackaged),
       getRoleChoice: () => getEvidence().roleChoice,
       onChange: (view) => broadcast("interview.changed", view),
       onLiveChange: (live) => {
