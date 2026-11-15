@@ -19,6 +19,7 @@ type FaceMonitorOptions = {
   reference: Uint8Array | null;
   limits: FaceLimits;
   onMismatchLimit: () => void;
+  onCounted: (count: number, of: number) => void;
   requestFrame: (delayMs: number) => void;
 };
 
@@ -66,6 +67,7 @@ export const createFaceMonitor = (options: FaceMonitorOptions) => {
           record({ type: "face.verdict", verdict: verdict.kind, action: result.action });
         }
         if (result.action === "recheck") options.requestFrame(RECHECK_MS);
+        if (result.action === "counted") options.onCounted(run.total, options.limits.total);
         if (result.action === "terminate") options.onMismatchLimit();
       } finally {
         inFlight = false;

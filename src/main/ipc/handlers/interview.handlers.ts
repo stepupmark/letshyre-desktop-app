@@ -53,7 +53,7 @@ export const createInterviewHandlers = (
     },
 
     "vision.frame": async ({ jpeg }) => {
-      void flow.faces()?.frame(jpeg);
+      flow.frame(jpeg);
     },
 
     "interview.finish": async () => {

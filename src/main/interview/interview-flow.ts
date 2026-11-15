@@ -9,9 +9,12 @@ import { getReferencePhoto } from "@main/setup/reference-photo";
 import { getEvidence } from "@main/setup/setup-evidence";
 import { createInterviewWindow } from "@main/windows/interview-window";
 import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window-registry";
+import { createCameraMonitor, type CameraMonitor } from "./camera-monitor";
 import { startDetection } from "./detection-engine";
 import { createFaceMonitor, type FaceMonitor } from "./face-monitor";
 import { createInterviewController, type InterviewController } from "./interview-controller";
+
+const requestFrame = (delayMs: number) => broadcast("vision.frameRequested", { delayMs });
 
 type FlowOptions = { api: InterviewApi; vision: VisionApi; openSetupWindow: () => void };
 
@@ -23,6 +26,7 @@ export const createInterviewFlow = ({ api, vision, openSetupWindow }: FlowOption
   let stopGuard: (() => void) | null = null;
   let stopDetection: (() => void) | null = null;
   let faces: FaceMonitor | null = null;
+  let camera: CameraMonitor | null = null;
 
   // The OS-level lockdown ends with the interview; the window stays locked until the
   // candidate leaves the score page.
@@ -31,6 +35,8 @@ export const createInterviewFlow = ({ api, vision, openSetupWindow }: FlowOption
     stopDetection = null;
     faces?.stop();
     faces = null;
+    camera?.stop();
+    camera = null;
     void setLockdown(false);
   };
 
@@ -51,6 +57,12 @@ export const createInterviewFlow = ({ api, vision, openSetupWindow }: FlowOption
           return;
         }
         stopDetection ??= startDetection((found) => current.report(found.code, found.apps));
+        camera ??= createCameraMonitor({
+          api: vision,
+          heldMs: DEFAULT_INTERVIEW_RULES.heldSeconds * 1000,
+          report: current.report,
+          requestFrame,
+        });
         const sessionId = current.sessionId();
         if (sessionId) {
           faces ??= createFaceMonitor({
@@ -62,7 +74,8 @@ export const createInterviewFlow = ({ api, vision, openSetupWindow }: FlowOption
               total: DEFAULT_INTERVIEW_RULES.faceTotal,
             },
             onMismatchLimit: () => current.endFor("face_mismatch"),
-            requestFrame: (delayMs) => broadcast("vision.frameRequested", { delayMs }),
+            onCounted: current.flagIdentity,
+            requestFrame,
           });
         }
       },
@@ -96,7 +109,13 @@ export const createInterviewFlow = ({ api, vision, openSetupWindow }: FlowOption
     record({ type: "lockdown.off" });
   };
 
-  return { enter, leave, controller: () => controller, faces: () => faces };
+  // Every camera frame goes to both checks.
+  const frame = (jpeg: Uint8Array) => {
+    void faces?.frame(jpeg);
+    void camera?.frame(jpeg);
+  };
+
+  return { enter, leave, frame, controller: () => controller };
 };
 
 export type InterviewFlow = ReturnType<typeof createInterviewFlow>;

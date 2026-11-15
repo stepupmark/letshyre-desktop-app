@@ -29,9 +29,7 @@ makes the mock stop matching.
 
 - Frames go over IPC from the page. The plan's vision worker with `ImageBitmap` transfer,
   device tiers and on-device face and phone watches come next.
-- No-face, several faces and phones (`/api/v1/detect`, held incidents, the site's strike
-  policy) are logged by the service but not yet acted on.
-- A counted mismatch is not shown to the candidate yet (the site's "identity check X of Y").
+- No-face, several faces and phones, and the "identity check X of Y" notice: done in 0007.
 - Recording with compositing, the uploader utility, and voice activity detection.
 
 ## Verified here

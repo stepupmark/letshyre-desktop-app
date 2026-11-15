@@ -1,6 +1,6 @@
 // How a desktop violation counts during the interview. Ported from v1's sendViolation and
 // the site's electronViolations: high severity ends the interview, medium warns once then
-// ends it, and window or display problems are strikes on the normal limit.
+// ends it, and window, display and camera problems are strikes on the normal limit.
 export const VIOLATION_CODES = [
   "blocked_app",
   "ai_tool",
@@ -19,6 +19,10 @@ export const VIOLATION_CODES = [
   "window_minimize",
   "close_attempt",
   "fullscreen_exit",
+  "no_face",
+  "multiple_faces",
+  "phone",
+  "device",
 ] as const;
 
 export type ViolationCode = (typeof VIOLATION_CODES)[number];

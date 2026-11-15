@@ -79,7 +79,7 @@ function Body() {
           initialDraft={view.draft}
         />
       )}
-      {view.warning && <ViolationWarning warning={view.warning} maxStrikes={view.maxStrikes} />}
+      {view.warning && <ViolationWarning warning={view.warning} />}
     </div>
   );
 }

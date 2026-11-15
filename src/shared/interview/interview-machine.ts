@@ -28,7 +28,10 @@ export type StartFailure = (typeof START_FAILURES)[number];
 
 export type InterviewLimits = { strikes: number; disconnects: number };
 
-export type Warning = { code: ViolationCode; strike: number; apps: string[] };
+// A strike, or a counted identity mismatch, which ends the interview on its own limit.
+export type Warning =
+  | { kind: "strike"; code: ViolationCode; count: number; of: number; apps: string[] }
+  | { kind: "identity"; count: number; of: number };
 
 export type InterviewState = {
   phase: InterviewPhase;
@@ -58,6 +61,7 @@ export type InterviewEvent =
       scorecard: Scorecard | null;
     }
   | { type: "strike"; code: ViolationCode; apps: string[] }
+  | { type: "identityFlagged"; count: number; of: number }
   | { type: "warningDismissed" }
   | { type: "terminate"; reason: TerminationReason }
   | { type: "disconnected" }
@@ -133,10 +137,21 @@ export const reduceInterview = (
       const warned = {
         ...state,
         strikes,
-        warning: { code: event.code, strike: strikes, apps: event.apps },
+        warning: {
+          kind: "strike" as const,
+          code: event.code,
+          count: strikes,
+          of: limits.strikes,
+          apps: event.apps,
+        },
       };
       return strikes >= limits.strikes ? autoSubmit(warned, "violation_limit") : warned;
     }
+    // A strike notice outranks it.
+    case "identityFlagged":
+      return isLive(state.phase) && state.warning?.kind !== "strike"
+        ? { ...state, warning: { kind: "identity", count: event.count, of: event.of } }
+        : state;
     case "warningDismissed":
       return state.warning ? { ...state, warning: null } : state;
     case "terminate":
@@ -184,7 +199,16 @@ export const interviewViewSchema = z.strictObject({
   disconnects: z.number(),
   maxDisconnects: z.number(),
   warning: z
-    .strictObject({ code: z.enum(VIOLATION_CODES), strike: z.number(), apps: z.array(z.string()) })
+    .discriminatedUnion("kind", [
+      z.strictObject({
+        kind: z.literal("strike"),
+        code: z.enum(VIOLATION_CODES),
+        count: z.number(),
+        of: z.number(),
+        apps: z.array(z.string()),
+      }),
+      z.strictObject({ kind: z.literal("identity"), count: z.number(), of: z.number() }),
+    ])
     .nullable(),
   reason: z.enum(TERMINATION_REASONS).nullable(),
   endReason: z.enum(END_REASONS).nullable(),

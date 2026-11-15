@@ -33,10 +33,31 @@ export const VIOLATION_COPY = {
     title: "violations.fullscreenExit.title",
     description: "violations.fullscreenExit.description",
   },
+  no_face: { title: "violations.noFace.title", description: "violations.noFace.description" },
+  multiple_faces: {
+    title: "violations.multipleFaces.title",
+    description: "violations.multipleFaces.description",
+  },
+  phone: { title: "violations.cellPhone.title", description: "violations.cellPhone.description" },
+  device: {
+    title: "violations.prohibitedObject.title",
+    description: "violations.prohibitedObject.description",
+  },
 } as const satisfies Record<ViolationCode, ViolationCopy>;
 
 const termination = <K extends string>(key: K) =>
   ({ title: `termination.${key}.title`, description: `termination.${key}.description` }) as const;
+
+export const IDENTITY_COPY = {
+  title: "violations.faceMismatch.title",
+  description: "violations.faceMismatch.description",
+} as const;
+
+// Detector labels to the words the candidate reads.
+export const OBJECT_NAMES = {
+  "cell phone": "violations.objects.cellPhone",
+  laptop: "violations.objects.laptop",
+} as const;
 
 export const TERMINATION_COPY = {
   violation_limit: termination("violationLimit"),

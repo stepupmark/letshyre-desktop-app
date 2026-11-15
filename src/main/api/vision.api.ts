@@ -1,9 +1,11 @@
 import type { AxiosInstance } from "axios";
+import { readDetection, type DetectFinding } from "@shared/vision/detect-rules";
 import { classifyVerification, type FaceVerdict } from "@shared/vision/face-policy";
 
 const BASE = "/continuous-verify/verification";
 // A hung check would hold up the ones behind it; the next one is due in seconds anyway.
 const VERIFY_TIMEOUT_MS = 5000;
+const DETECT_TIMEOUT_MS = 4000;
 
 const jpegForm = (sessionId: string, jpeg: Uint8Array): FormData => {
   const form = new FormData();
@@ -28,6 +30,20 @@ export const createVisionApi = (http: AxiosInstance) => ({
       return classifyVerification(response.data);
     } catch (error) {
       return { kind: "unavailable", reason: error instanceof Error ? error.message : "failed" };
+    }
+  },
+
+  // Null when the detector could not answer.
+  detect: async (jpeg: Uint8Array): Promise<DetectFinding[] | null> => {
+    try {
+      const response = await http.post<unknown>(
+        "/api/v1/detect",
+        { frame: Buffer.from(jpeg).toString("base64") },
+        { timeout: DETECT_TIMEOUT_MS },
+      );
+      return readDetection(response.data);
+    } catch {
+      return null;
     }
   },
 });

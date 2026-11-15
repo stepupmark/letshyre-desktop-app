@@ -98,6 +98,30 @@ const scorecard = (interview: Interview) => ({
 let facesMatch = process.env["MOCK_FACE_MATCH"] !== "false";
 const registeredFaces = new Set<string>();
 
+// What the detector sees, switched with GET /mock/detect/<scene>.
+const SCENES = {
+  clean: { face_detected: true, face_count: 1, objects_detected: [] },
+  "no-face": { face_detected: false, face_count: 0, objects_detected: [] },
+  "two-people": {
+    face_detected: true,
+    face_count: 2,
+    faces: [{ area_ratio: 0.12 }, { area_ratio: 0.08 }],
+    objects_detected: [],
+  },
+  phone: {
+    face_detected: true,
+    face_count: 1,
+    objects_detected: [{ label: "cell phone", class_id: 67, confidence: 0.82, area_ratio: 0.03 }],
+  },
+  laptop: {
+    face_detected: true,
+    face_count: 1,
+    objects_detected: [{ label: "laptop", class_id: 63, confidence: 0.5, area_ratio: 0.08 }],
+  },
+};
+let scene: keyof typeof SCENES = "clean";
+const isScene = (name: string): name is keyof typeof SCENES => name in SCENES;
+
 const sessionIdOf = (body: Buffer): string =>
   /name="session_id"\r\n\r\n([^\r]+)/.exec(body.toString("latin1"))?.[1] ?? "";
 
@@ -311,6 +335,18 @@ const server = createServer((request, response) => {
     if (request.method === "GET" && path.startsWith("/mock/face-match/")) {
       facesMatch = path.endsWith("/true");
       return send(response, 200, { facesMatch });
+    }
+
+    if (request.method === "GET" && path.startsWith("/mock/detect/")) {
+      const name = path.slice("/mock/detect/".length);
+      if (isScene(name)) scene = name;
+      return send(response, isScene(name) ? 200 : 404, { scene });
+    }
+
+    if (request.method === "POST" && path === "/ai/api/v1/detect") {
+      const frame = (await readJson(request))["frame"];
+      console.log(`  detect: ${typeof frame === "string" ? frame.length : 0} chars, ${scene}`);
+      return send(response, 200, { success: true, frame_quality: "good", ...SCENES[scene] });
     }
 
     if (request.method === "POST" && path === "/ai/continuous-verify/verification/register-face") {

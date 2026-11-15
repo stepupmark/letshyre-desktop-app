@@ -16,6 +16,7 @@ import {
   admitViolation,
   emptyLedger,
   type ViolationCode,
+  type ViolationDecision,
   type ViolationLedger,
 } from "@shared/interview/violation-policy";
 import type { TerminationReason } from "@shared/interview/termination";
@@ -226,15 +227,19 @@ export const createInterviewController = (options: ControllerOptions) => {
       if (isLive(state.phase)) draft = text;
     },
 
-    report: (code: ViolationCode, apps: string[]): void => {
-      if (!isLive(state.phase)) return;
+    report: (code: ViolationCode, apps: string[]): ViolationDecision | null => {
+      if (!isLive(state.phase)) return null;
       const admitted = admitViolation(ledger, code, Date.now());
       ledger = admitted.ledger;
       record({ type: "interview.violation", code, decision: admitted.decision, apps });
       if (admitted.decision === "terminate")
         dispatch({ type: "terminate", reason: "electron_security" });
       if (admitted.decision === "strike") dispatch({ type: "strike", code, apps });
+      return admitted.decision;
     },
+
+    flagIdentity: (count: number, of: number): void =>
+      dispatch({ type: "identityFlagged", count, of }),
 
     dismissWarning: (): void => dispatch({ type: "warningDismissed" }),
 
