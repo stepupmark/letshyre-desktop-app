@@ -57,7 +57,8 @@ export const checkDoor = (to: SessionStep, e: SetupEvidence, now: number): DoorR
       if (e.guard !== "clear") return "guardBlocked";
       return e.roleChoice ? null : "roleMissing";
     case "locked":
-      return "notAvailable";
+      if (e.guard !== "clear") return "guardBlocked";
+      return e.roleChoice ? null : "roleMissing";
     default:
       return null;
   }

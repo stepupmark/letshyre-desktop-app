@@ -4,8 +4,8 @@ import { logger } from "./logger";
 
 export type UtilityName = "sentinel" | "uploader";
 
-export const startUtility = (name: UtilityName): UtilityProcess => {
-  const child = utilityProcess.fork(join(__dirname, `${name}.cjs`), [], {
+export const startUtility = (name: UtilityName, args: string[] = []): UtilityProcess => {
+  const child = utilityProcess.fork(join(__dirname, `${name}.cjs`), args, {
     serviceName: `proctor-${name}`,
   });
   child.once("spawn", () => logger.info(`${name} started (pid ${child.pid})`));

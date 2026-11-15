@@ -3,12 +3,14 @@ import { app, BrowserWindow, net } from "electron";
 import { createAuthApi } from "./api/auth.api";
 import { createBackendClient, createHttp, type FetchFn } from "./api/backend-client";
 import { createIdentityApi } from "./api/identity.api";
+import { createInterviewApi } from "./api/interview.api";
 import { createProfileApi } from "./api/profile.api";
 import { createRoleApi } from "./api/role.api";
 import { createAuthManager } from "./auth/auth-manager";
 import { loadConfig } from "./config/app-config";
 import { appHandlers } from "./ipc/handlers/app.handlers";
 import { createAuthHandlers } from "./ipc/handlers/auth.handlers";
+import { createInterviewHandlers } from "./ipc/handlers/interview.handlers";
 import { localeHandlers } from "./ipc/handlers/locale.handlers";
 import { createProfileHandlers } from "./ipc/handlers/profile.handlers";
 import { createSetupHandlers } from "./ipc/handlers/setup.handlers";
@@ -18,6 +20,7 @@ import { getLanguage, loadLanguage } from "./platform/locale";
 import { logger, setLogDirectory } from "./platform/logger";
 import { startUtility } from "./platform/utility-host";
 import { GUARDED_STEPS, startGuard, stopGuard } from "./guard/flow-guard";
+import { createInterviewFlow } from "./interview/interview-flow";
 import { registerAppScheme, serveApp } from "./security/app-protocol";
 import { startSentinel, stopSentinel } from "./sentinel/sentinel-client";
 import { restrictPermissions } from "./security/permissions";
@@ -48,6 +51,10 @@ const start = async (): Promise<void> => {
       refreshTokens: auth.refresh,
     });
     const profile = createProfileApi(backend, fetch, !app.isPackaged);
+    const interview = createInterviewFlow({
+      api: createInterviewApi(backend),
+      openSetupWindow: () => registerWindow(createSetupWindow(), "setup"),
+    });
 
     registerIpcRouter({
       ...appHandlers,
@@ -55,12 +62,17 @@ const start = async (): Promise<void> => {
       ...createProfileHandlers(profile, auth),
       ...localeHandlers,
       ...createSetupHandlers(createIdentityApi(backend), createRoleApi(backend)),
+      ...createInterviewHandlers(interview),
     });
     restrictPermissions();
     onSessionChange(({ step }) => {
       if (GUARDED_STEPS.includes(step)) startGuard();
       else stopGuard();
-      if (step === "idle" || step === "authenticated") resetEvidence(step === "authenticated");
+      if (step === "locked") interview.enter();
+      if (step === "idle" || step === "authenticated") {
+        interview.leave();
+        resetEvidence(step === "authenticated");
+      }
     });
     await auth.restore();
 

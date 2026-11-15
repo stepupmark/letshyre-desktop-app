@@ -1,0 +1,48 @@
+import type { TerminationReason } from "@shared/interview/termination";
+import type { ViolationCode } from "@shared/interview/violation-policy";
+
+type ViolationCopy = { title: string; description: string };
+
+const electron = <K extends string>(key: K) =>
+  ({
+    title: `violations.electron.${key}.title`,
+    description: `violations.electron.${key}.description`,
+  }) as const;
+
+export const VIOLATION_COPY = {
+  blocked_app: electron("blockedApp"),
+  ai_tool: electron("aiTool"),
+  renamed_app: electron("renamedApp"),
+  automation: electron("generic"),
+  remote_session: electron("remoteSession"),
+  virtual_machine: electron("virtualMachine"),
+  check_unverified: electron("securityMonitor"),
+  overlay: electron("overlay"),
+  hidden_window: electron("overlay"),
+  suspicious_window: electron("generic"),
+  virtual_camera: electron("virtualCamera"),
+  virtual_audio: electron("generic"),
+  external_display: electron("externalDisplay"),
+  window_minimize: electron("windowAction"),
+  close_attempt: electron("windowAction"),
+  focus_lost: {
+    title: "violations.windowFocus.title",
+    description: "violations.windowFocus.description",
+  },
+  fullscreen_exit: {
+    title: "violations.fullscreenExit.title",
+    description: "violations.fullscreenExit.description",
+  },
+} as const satisfies Record<ViolationCode, ViolationCopy>;
+
+const termination = <K extends string>(key: K) =>
+  ({ title: `termination.${key}.title`, description: `termination.${key}.description` }) as const;
+
+export const TERMINATION_COPY = {
+  violation_limit: termination("violationLimit"),
+  face_mismatch: termination("faceMismatch"),
+  network_disconnects: termination("networkDisconnects"),
+  time_expired: termination("timeExpired"),
+  electron_security: termination("electronSecurity"),
+  candidate_exit: termination("generic"),
+} as const satisfies Record<TerminationReason, ViolationCopy>;

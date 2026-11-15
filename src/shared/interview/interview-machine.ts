@@ -1,0 +1,196 @@
+import { z } from "zod";
+import { questionSchema, scorecardSchema, type Question, type Scorecard } from "./interview.schema";
+import {
+  END_REASONS,
+  TERMINATION_REASONS,
+  toEndReason,
+  type EndReason,
+  type TerminationReason,
+} from "./termination";
+import { VIOLATION_CODES, type ViolationCode } from "./violation-policy";
+
+export const INTERVIEW_PHASES = [
+  "ready",
+  "starting",
+  "startFailed",
+  "active",
+  "answering",
+  "autoSubmitting",
+  "autoSubmitFailed",
+  "ended",
+] as const;
+
+export type InterviewPhase = (typeof INTERVIEW_PHASES)[number];
+
+export const START_FAILURES = ["network", "server", "unavailable"] as const;
+
+export type StartFailure = (typeof START_FAILURES)[number];
+
+export type InterviewLimits = { strikes: number; disconnects: number };
+
+export type Warning = { code: ViolationCode; strike: number; apps: string[] };
+
+export type InterviewState = {
+  phase: InterviewPhase;
+  question: Question | null;
+  questionNumber: number;
+  totalQuestions: number | null;
+  strikes: number;
+  disconnects: number;
+  warning: Warning | null;
+  reason: TerminationReason | null;
+  endReason: EndReason | null;
+  scorecard: Scorecard | null;
+  startFailure: StartFailure | null;
+};
+
+export type InterviewEvent =
+  | { type: "startRequested" }
+  | { type: "started"; question: Question | null; questionNumber: number; total: number | null }
+  | { type: "startFailed"; failure: StartFailure }
+  | { type: "answerSent" }
+  | { type: "answerRejected" }
+  | {
+      type: "answerAccepted";
+      next: Question | null;
+      questionNumber: number;
+      completed: boolean;
+      scorecard: Scorecard | null;
+    }
+  | { type: "strike"; code: ViolationCode; apps: string[] }
+  | { type: "warningDismissed" }
+  | { type: "terminate"; reason: TerminationReason }
+  | { type: "disconnected" }
+  | { type: "timeUp" }
+  | { type: "autoSubmitted"; scorecard: Scorecard | null; serverTerminated: boolean }
+  | { type: "autoSubmitFailed" }
+  | { type: "autoSubmitRetried" };
+
+export const initialInterview: InterviewState = {
+  phase: "ready",
+  question: null,
+  questionNumber: 0,
+  totalQuestions: null,
+  strikes: 0,
+  disconnects: 0,
+  warning: null,
+  reason: null,
+  endReason: null,
+  scorecard: null,
+  startFailure: null,
+};
+
+// Phases in which the clock runs and violations count.
+export const isLive = (phase: InterviewPhase): boolean =>
+  phase === "active" || phase === "answering";
+
+const autoSubmit = (state: InterviewState, reason: TerminationReason): InterviewState =>
+  isLive(state.phase) ? { ...state, phase: "autoSubmitting", reason } : state;
+
+// Returns the same object when an event does not apply, so callers can tell.
+export const reduceInterview = (
+  state: InterviewState,
+  event: InterviewEvent,
+  limits: InterviewLimits,
+): InterviewState => {
+  switch (event.type) {
+    case "startRequested":
+      return state.phase === "ready" || state.phase === "startFailed"
+        ? { ...state, phase: "starting", startFailure: null }
+        : state;
+    case "started":
+      return state.phase === "starting"
+        ? {
+            ...state,
+            phase: "active",
+            question: event.question,
+            questionNumber: event.questionNumber,
+            totalQuestions: event.total,
+          }
+        : state;
+    case "startFailed":
+      return state.phase === "starting"
+        ? { ...state, phase: "startFailed", startFailure: event.failure }
+        : state;
+    case "answerSent":
+      return state.phase === "active" ? { ...state, phase: "answering" } : state;
+    case "answerRejected":
+      return state.phase === "answering" ? { ...state, phase: "active" } : state;
+    case "answerAccepted":
+      if (state.phase !== "answering") return state;
+      return event.completed
+        ? {
+            ...state,
+            phase: "ended",
+            question: null,
+            endReason: "completed",
+            scorecard: event.scorecard,
+          }
+        : { ...state, phase: "active", question: event.next, questionNumber: event.questionNumber };
+    case "strike": {
+      if (!isLive(state.phase)) return state;
+      const strikes = state.strikes + 1;
+      const warned = {
+        ...state,
+        strikes,
+        warning: { code: event.code, strike: strikes, apps: event.apps },
+      };
+      return strikes >= limits.strikes ? autoSubmit(warned, "violation_limit") : warned;
+    }
+    case "warningDismissed":
+      return state.warning ? { ...state, warning: null } : state;
+    case "terminate":
+      return autoSubmit(state, event.reason);
+    case "disconnected": {
+      if (!isLive(state.phase)) return state;
+      const disconnects = state.disconnects + 1;
+      const counted = { ...state, disconnects };
+      return disconnects >= limits.disconnects
+        ? autoSubmit(counted, "network_disconnects")
+        : counted;
+    }
+    case "timeUp":
+      return autoSubmit(state, "time_expired");
+    case "autoSubmitted":
+      return state.phase === "autoSubmitting" && state.reason
+        ? {
+            ...state,
+            phase: "ended",
+            question: null,
+            warning: null,
+            scorecard: event.scorecard,
+            endReason: toEndReason(state.reason, event.serverTerminated),
+          }
+        : state;
+    case "autoSubmitFailed":
+      return state.phase === "autoSubmitting" ? { ...state, phase: "autoSubmitFailed" } : state;
+    case "autoSubmitRetried":
+      return state.phase === "autoSubmitFailed" ? { ...state, phase: "autoSubmitting" } : state;
+    default:
+      return state;
+  }
+};
+
+// What the interview window is shown. The clock is sent as time left, since only main's
+// monotonic clock decides when time is up.
+export const interviewViewSchema = z.strictObject({
+  phase: z.enum(INTERVIEW_PHASES),
+  question: questionSchema.nullable(),
+  questionNumber: z.number(),
+  totalQuestions: z.number().nullable(),
+  remainingMs: z.number(),
+  strikes: z.number(),
+  maxStrikes: z.number(),
+  disconnects: z.number(),
+  maxDisconnects: z.number(),
+  warning: z
+    .strictObject({ code: z.enum(VIOLATION_CODES), strike: z.number(), apps: z.array(z.string()) })
+    .nullable(),
+  reason: z.enum(TERMINATION_REASONS).nullable(),
+  endReason: z.enum(END_REASONS).nullable(),
+  scorecard: scorecardSchema.nullable(),
+  startFailure: z.enum(START_FAILURES).nullable(),
+  draft: z.string(),
+});
+
+export type InterviewView = z.infer<typeof interviewViewSchema>;

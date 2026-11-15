@@ -1,19 +1,41 @@
-import type { MainMessage, SentinelMessage } from "@shared/sentinel/sentinel-protocol";
+import type {
+  MainMessage,
+  SentinelCommand,
+  SentinelMessage,
+} from "@shared/sentinel/sentinel-protocol";
 import { createCloseApp } from "./close-app";
 import { createMachineScan } from "./machine-scan";
 import { createDarwinPlatform } from "./platform/darwin";
+import { createWin32Lockdown, type Lockdown } from "./platform/lockdown-win32";
 import type { Platform } from "./platform/platform";
 import { createWin32Platform } from "./platform/win32";
 
 const WATCH_INTERVAL_MS = 500;
 const MAX_STARTS_PER_POLL = 50;
+// Main pings every 2 s. A main process that hangs never closes our port, so after this much
+// silence the sentinel gives the candidate their machine back on its own.
+const DEAD_MAN_MS = 10_000;
 
 const send = (message: SentinelMessage): void => process.parentPort.postMessage(message);
 
 const ownPaths = new Set([process.execPath.toLowerCase()]);
 
+const restoreFile = process.argv
+  .find((arg) => arg.startsWith("--restore-file="))
+  ?.slice("--restore-file=".length);
+
+// macOS is locked by the window's kiosk presentation; there is nothing to change here.
+const noLockdown: Lockdown = {
+  start: async () => false,
+  stop: () => undefined,
+  isActive: () => false,
+};
+
 const createPlatform = (): Platform =>
   process.platform === "win32" ? createWin32Platform() : createDarwinPlatform();
+
+const createLockdown = (): Lockdown =>
+  process.platform === "win32" && restoreFile ? createWin32Lockdown(restoreFile) : noLockdown;
 
 // Pushes newly started processes so main can check at once instead of on its next tick.
 const watchStarts = (platform: Platform): void => {
@@ -32,42 +54,68 @@ const watchStarts = (platform: Platform): void => {
   }, WATCH_INTERVAL_MS);
 };
 
+const reply = (id: number, work: () => Promise<unknown>): void => {
+  work().then(
+    (result) => send({ type: "result", id, data: result }),
+    (error: unknown) =>
+      send({ type: "failed", id, message: error instanceof Error ? error.message : String(error) }),
+  );
+};
+
 const start = (): void => {
-  let platform: Platform;
+  let lastPing = Date.now();
+  let lockdown = noLockdown;
+  try {
+    lockdown = createLockdown();
+  } catch {
+    lockdown = noLockdown;
+  }
+
+  // Set when silence released the lockdown, so it comes back once main answers again.
+  let releasedBySilence = false;
+  setInterval(() => {
+    if (lockdown.isActive() && Date.now() - lastPing > DEAD_MAN_MS) {
+      lockdown.stop();
+      releasedBySilence = true;
+    }
+  }, 1000);
+
+  let platform: Platform | null = null;
+  let failure = "";
   try {
     platform = createPlatform();
   } catch (error) {
-    // Without the native layer every request fails, which main treats as unverified.
-    const reason = error instanceof Error ? error.message : String(error);
-    process.parentPort.on("message", ({ data }: { data: MainMessage }) => {
-      if (data.op === "ping") send({ type: "pong" });
-      else send({ type: "failed", id: data.id, message: `native layer unavailable: ${reason}` });
-    });
-    send({ type: "ready" });
-    return;
+    failure = error instanceof Error ? error.message : String(error);
   }
+  const scan = platform && createMachineScan(platform, ownPaths);
+  const closeApp = platform && createCloseApp(platform, ownPaths);
 
-  const scan = createMachineScan(platform, ownPaths);
-  const closeApp = createCloseApp(platform, ownPaths);
+  const run = (command: SentinelCommand): Promise<unknown> => {
+    if (command.op === "lockdown") {
+      if (!command.input.on) {
+        releasedBySilence = false;
+        lockdown.stop();
+        return Promise.resolve({ keysBlocked: false });
+      }
+      return lockdown.start().then((keysBlocked) => ({ keysBlocked }));
+    }
+    // Without the native layer every check fails, which main treats as unverified.
+    if (!scan || !closeApp)
+      return Promise.reject(new Error(`native layer unavailable: ${failure}`));
+    return command.op === "close" ? closeApp(command.input) : Promise.resolve(scan());
+  };
 
   process.parentPort.on("message", ({ data }: { data: MainMessage }) => {
-    if (data.op === "ping") {
-      send({ type: "pong" });
-      return;
+    lastPing = Date.now();
+    if (releasedBySilence) {
+      releasedBySilence = false;
+      void lockdown.start();
     }
-    const run = async () => (data.op === "close" ? closeApp(data.input) : scan());
-    run().then(
-      (result) => send({ type: "result", id: data.id, data: result }),
-      (error: unknown) =>
-        send({
-          type: "failed",
-          id: data.id,
-          message: error instanceof Error ? error.message : String(error),
-        }),
-    );
+    if (data.op === "ping") send({ type: "pong" });
+    else reply(data.id, () => run(data));
   });
 
-  watchStarts(platform);
+  if (platform) watchStarts(platform);
   send({ type: "ready" });
 };
 

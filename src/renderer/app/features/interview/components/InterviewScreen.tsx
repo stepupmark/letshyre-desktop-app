@@ -1,0 +1,85 @@
+import { ShieldCheck, ShieldAlert } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useInterviewView } from "../hooks/useInterviewView";
+import { Countdown } from "./Countdown";
+import { ExitDialog } from "./ExitDialog";
+import { PreStartScreen } from "./PreStartScreen";
+import { QuestionPanel } from "./QuestionPanel";
+import { ScoreScreen } from "./ScoreScreen";
+import { SubmittingScreen } from "./SubmittingScreen";
+import { ViolationWarning } from "./ViolationWarning";
+
+function Body() {
+  const { t } = useTranslation("interview");
+  const { t: tDesktop } = useTranslation();
+  const { view, receivedAt } = useInterviewView();
+  if (!view) return null;
+
+  switch (view.phase) {
+    case "ready":
+    case "starting":
+    case "startFailed":
+      return <PreStartScreen view={view} />;
+    case "autoSubmitting":
+    case "autoSubmitFailed":
+      return <SubmittingScreen view={view} />;
+    case "ended":
+      return <ScoreScreen scorecard={view.scorecard} endReason={view.endReason} />;
+    default:
+      break;
+  }
+
+  const isLast = view.totalQuestions !== null && view.questionNumber >= view.totalQuestions;
+  const Shield = view.strikes > 0 ? ShieldAlert : ShieldCheck;
+
+  return (
+    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <img src="/logo.png" alt="LetsHyre" className="h-7" />
+          <span className="text-sm font-medium text-muted-foreground">
+            {view.totalQuestions === null
+              ? tDesktop("interviewWindow.question", { number: view.questionNumber })
+              : tDesktop("interviewWindow.questionOf", {
+                  number: view.questionNumber,
+                  total: view.totalQuestions,
+                })}
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-1.5 text-sm">
+            <Shield
+              aria-hidden
+              className={view.strikes > 0 ? "size-4 text-destructive" : "size-4 text-primary"}
+            />
+            {view.strikes > 0
+              ? t("header.complianceFlags", { violations: view.strikes, max: view.maxStrikes })
+              : t("header.complianceSecure")}
+          </span>
+          <Countdown remainingMs={view.remainingMs} receivedAt={receivedAt} running />
+        </div>
+      </header>
+
+      {view.question && (
+        <QuestionPanel
+          key={view.questionNumber}
+          question={view.question}
+          questionNumber={view.questionNumber}
+          isLast={isLast}
+          isSending={view.phase === "answering"}
+          initialDraft={view.draft}
+        />
+      )}
+      {view.warning && <ViolationWarning warning={view.warning} maxStrikes={view.maxStrikes} />}
+    </div>
+  );
+}
+
+export function InterviewScreen() {
+  return (
+    <main className="min-h-screen bg-background">
+      <Body />
+      <ExitDialog />
+    </main>
+  );
+}

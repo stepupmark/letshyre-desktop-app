@@ -20,11 +20,24 @@ export const IPC_CHANNELS = [
   "role.lookup",
   "role.choose",
   "rules.get",
+  "interview.get",
+  "interview.begin",
+  "interview.answer",
+  "interview.saveDraft",
+  "interview.dismissWarning",
+  "interview.retrySubmit",
+  "interview.exit",
+  "interview.finish",
 ] as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[number];
 
-export const IPC_EVENTS = ["session.changed", "guard.changed"] as const;
+export const IPC_EVENTS = [
+  "session.changed",
+  "guard.changed",
+  "interview.changed",
+  "interview.exitRequested",
+] as const;
 
 export type IpcEvent = (typeof IPC_EVENTS)[number];
 

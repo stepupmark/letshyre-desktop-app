@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useAdvance } from "@/features/setup";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { rulesQuery } from "../api/rules.api";
@@ -13,6 +15,7 @@ export function RulesScreen() {
   const agreeId = useId();
   const rules = useQuery(rulesQuery());
   const [hasAgreed, setHasAgreed] = useState(false);
+  const { advance, refusalKey, isPending } = useAdvance("locked");
 
   return (
     <div className="flex flex-col gap-6">
@@ -72,9 +75,11 @@ export function RulesScreen() {
       </div>
       <p className="text-sm text-muted-foreground">{t("rules.timerNote")}</p>
 
-      {/* Locking the session and opening the interview window arrive in Phase 4. */}
+      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
       <div className="flex justify-end">
-        <Button disabled>{t("rules.start")}</Button>
+        <Button disabled={!hasAgreed || isPending} onClick={() => advance()}>
+          {t("rules.start")}
+        </Button>
       </div>
     </div>
   );

@@ -56,8 +56,9 @@ blocklisted names or PIDs from the latest scan, and never touches this app's own
 append-only, encrypted per line and authenticated, with the key in the OS keystore. The server,
 not the client, is to have the final word on strikes and termination (plan section 12, item 9).
 
-**The machine (planned, Phase 4).** The sentinel releases every OS-level change if main stops answering for
-10 seconds, and on any crash. An emergency key chord always opens the exit dialog.
+**The machine (built on Windows).** The sentinel releases every OS-level change if main stops
+answering for 10 seconds; after a crash the next launch restores them from a restore file. An
+emergency key chord always opens the exit dialog.
 
 ## Known gaps
 

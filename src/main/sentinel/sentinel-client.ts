@@ -1,4 +1,5 @@
-import type { UtilityProcess } from "electron";
+import { join } from "node:path";
+import { app, type UtilityProcess } from "electron";
 import type { z } from "zod";
 import {
   closeOutcomeSchema,
@@ -6,6 +7,7 @@ import {
   type CloseTarget,
 } from "@shared/sentinel/close-plan";
 import {
+  lockdownResultSchema,
   machineScanSchema,
   sentinelMessageSchema,
   type MachineScan,
@@ -17,7 +19,7 @@ import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { startUtility } from "@main/platform/utility-host";
 
-const TIMEOUT_MS: Record<SentinelOp, number> = { scan: 4000, close: 8000 };
+const TIMEOUT_MS: Record<SentinelOp, number> = { scan: 4000, close: 8000, lockdown: 5000 };
 const PING_INTERVAL_MS = 2000;
 // Silence this long means the sentinel is hung; it is killed and restarted.
 const SILENCE_LIMIT_MS = 10_000;
@@ -35,6 +37,8 @@ let startedAt = 0;
 let lastHeard = 0;
 let nextId = 1;
 let heartbeat: NodeJS.Timeout | null = null;
+// Whether the machine should be locked; re-applied when a restarted sentinel says ready.
+let lockdownWanted = false;
 const pending = new Map<number, Pending>();
 const startListeners = new Set<(name: string, pid: number) => void>();
 
@@ -57,6 +61,7 @@ const onMessage = (raw: unknown): void => {
   switch (message.type) {
     case "ready":
       ready = true;
+      if (lockdownWanted) void ask({ op: "lockdown", input: { on: true } });
       return;
     case "pong":
       return;
@@ -79,7 +84,9 @@ const spawn = (): void => {
   ready = false;
   startedAt = Date.now();
   lastHeard = startedAt;
-  const current = startUtility("sentinel");
+  const current = startUtility("sentinel", [
+    `--restore-file=${join(app.getPath("userData"), "lockdown-restore.json")}`,
+  ]);
   child = current;
   current.on("message", onMessage);
   current.once("exit", (code) => {
@@ -145,6 +152,12 @@ export const scanWithSentinel = async (): Promise<MachineScan | null> =>
 
 export const closeWithSentinel = async (target: CloseTarget): Promise<CloseOutcome | null> =>
   validated(closeOutcomeSchema, await ask({ op: "close", input: target }));
+
+export const setLockdown = async (on: boolean): Promise<boolean> => {
+  lockdownWanted = on;
+  const result = validated(lockdownResultSchema, await ask({ op: "lockdown", input: { on } }));
+  return result?.keysBlocked ?? false;
+};
 
 export const onProcessStarted = (listener: (name: string, pid: number) => void): (() => void) => {
   startListeners.add(listener);

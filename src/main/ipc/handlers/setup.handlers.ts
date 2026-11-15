@@ -31,7 +31,7 @@ type SetupChannel =
   | "role.choose"
   | "rules.get";
 
-const GUARDED_DOORS: readonly SessionStep[] = ["identity", "role", "rules"];
+const GUARDED_DOORS: readonly SessionStep[] = ["identity", "role", "rules", "locked"];
 
 const orIpcError = async <T>(work: Promise<T>): Promise<T> => {
   try {

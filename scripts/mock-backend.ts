@@ -39,6 +39,61 @@ const PHOTO = Buffer.from(
   "base64",
 );
 
+const QUESTIONS = [
+  {
+    type: "MCQ",
+    text: "Which hook runs a side effect after React renders?",
+    options: ["A. useMemo", "B. useEffect", "C. useRef", "D. useId"],
+    correct: "B. useEffect",
+  },
+  { type: "TYPING", text: "Explain the difference between `let` and `const` in JavaScript." },
+  {
+    type: "CODING",
+    text: "## Reverse a string\n\nWrite a function `reverse(text)` that returns the text reversed.",
+  },
+  { type: "AUDIO", text: "Tell us about a project you are proud of." },
+];
+
+type Interview = { answers: { answer: string; audio: boolean }[] };
+const interviews = new Map<string, Interview>();
+
+// The correct answer stays on the server.
+const question = (index: number) => {
+  const found = QUESTIONS[index];
+  if (!found) return null;
+  return {
+    type: found.type,
+    text: found.text,
+    ...("options" in found ? { options: found.options } : {}),
+  };
+};
+
+const scorecard = (interview: Interview) => ({
+  overall_score: 62.5,
+  comm_metrics: {
+    clarity: 70,
+    confidence: 55,
+    relevance: 80,
+    depth_of_thought: 50,
+    key_concept_coverage: 60,
+  },
+  strengths: ["Clear explanations"],
+  areas_for_improvement: ["Edge cases in code"],
+  recommendations: ["Practise timed coding questions"],
+  question_breakdown: QUESTIONS.map((q, index) => {
+    const answer = interview.answers[index];
+    return {
+      question_number: index + 1,
+      type: q.type,
+      question_text: q.text,
+      answer_provided: answer?.audio ? "" : (answer?.answer ?? ""),
+      audio_file_provided: answer?.audio ?? false,
+      ...(q.correct ? { correct_answer: q.correct } : {}),
+      is_correct: q.correct ? answer?.answer === q.correct : Boolean(answer),
+    };
+  }),
+});
+
 const access = new Map<string, { accountId: number; expiresAt: number }>();
 const refresh = new Map<string, number>();
 
@@ -173,6 +228,70 @@ const server = createServer((request, response) => {
       return send(response, 200, {
         success: true,
         data: { needs_clarification: false, skills: ["React", "TypeScript", "Accessibility"] },
+      });
+    }
+
+    if (request.method === "POST" && path === "/user/v1/candidate/interview/ai/start/") {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const body = await readJson(request);
+      console.log(`  start: ${JSON.stringify(body)}`);
+      const sessionId = randomUUID();
+      interviews.set(sessionId, { answers: [] });
+      return send(response, 200, {
+        success: true,
+        data: {
+          interview_id: 501,
+          session_id: sessionId,
+          proctoring_token: randomUUID(),
+          ai: { question: question(0), current_index: 1, total_questions: QUESTIONS.length },
+        },
+      });
+    }
+
+    if (request.method === "POST" && path === "/user/v1/candidate/interview/ai/answer/") {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const body = await readJson(request);
+      const interview = interviews.get(String(body["session_id"]));
+      if (!interview) return send(response, 404, { success: false, message: "Unknown session" });
+      const audio = typeof body["audio_file"] === "string";
+      console.log(
+        `  answer ${interview.answers.length + 1}: ${audio ? `audio ${String(body["audio_file"]).length} chars` : JSON.stringify(body["answer"])}`,
+      );
+      const answer = body["answer"];
+      interview.answers.push({ answer: typeof answer === "string" ? answer : "", audio });
+      const next = interview.answers.length;
+      if (next >= QUESTIONS.length) {
+        return send(response, 200, {
+          success: true,
+          data: { ai: { completed: true, scorecard: scorecard(interview) } },
+        });
+      }
+      return send(response, 200, {
+        success: true,
+        data: {
+          ai: {
+            next_question: question(next),
+            current_index: next + 1,
+            total_questions: QUESTIONS.length,
+          },
+        },
+      });
+    }
+
+    if (
+      request.method === "POST" &&
+      path === "/user/v1/candidate/interview/ai/auto_submit/force/"
+    ) {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const body = await readJson(request);
+      const interview = interviews.get(String(body["session_id"]));
+      console.log(
+        `  auto-submit: reason=${String(body["reason"])} draft=${JSON.stringify(body["answer"] ?? null)}`,
+      );
+      if (!interview) return send(response, 404, { success: false });
+      return send(response, 200, {
+        success: true,
+        data: { ai: { terminated: false, scorecard: scorecard(interview) } },
       });
     }
 

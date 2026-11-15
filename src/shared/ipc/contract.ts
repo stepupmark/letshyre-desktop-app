@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { loginInputSchema, loginResultSchema } from "@shared/auth/auth.schema";
 import { LANGUAGE_CODES } from "@shared/i18n/languages";
+import { answerInputSchema, draftInputSchema } from "@shared/interview/interview.schema";
+import { interviewViewSchema } from "@shared/interview/interview-machine";
 import { guardStateSchema } from "@shared/policy/guard-machine";
 import { preflightResultSchema } from "@shared/policy/scan.schema";
 import { candidateProfileSchema } from "@shared/profile/profile.schema";
@@ -53,6 +55,8 @@ type ContractEntry = {
 
 const BEFORE_LOCK = ["idle", ...SETUP_STEPS] as const;
 const SETUP: readonly WindowRole[] = ["setup"];
+const INTERVIEW: readonly WindowRole[] = ["interview"];
+const LOCKED = ["locked", "interviewing", "submitting", "done"] as const;
 
 export const contract = {
   "app.info": {
@@ -146,11 +150,51 @@ export const contract = {
   },
   "role.choose": { input: roleChoiceSchema, output: z.void(), roles: SETUP, states: ["role"] },
   "rules.get": { input: z.void(), output: interviewRulesSchema, roles: SETUP, states: ["rules"] },
+  "interview.get": {
+    input: z.void(),
+    output: interviewViewSchema,
+    roles: INTERVIEW,
+    states: LOCKED,
+  },
+  "interview.begin": { input: z.void(), output: z.void(), roles: INTERVIEW, states: ["locked"] },
+  "interview.answer": {
+    input: answerInputSchema,
+    output: z.void(),
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
+  "interview.saveDraft": {
+    input: draftInputSchema,
+    output: z.void(),
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
+  "interview.dismissWarning": {
+    input: z.void(),
+    output: z.void(),
+    roles: INTERVIEW,
+    states: ["interviewing", "submitting"],
+  },
+  "interview.retrySubmit": {
+    input: z.void(),
+    output: z.void(),
+    roles: INTERVIEW,
+    states: ["submitting"],
+  },
+  "interview.exit": {
+    input: z.void(),
+    output: z.void(),
+    roles: INTERVIEW,
+    states: ["locked", "interviewing"],
+  },
+  "interview.finish": { input: z.void(), output: z.void(), roles: INTERVIEW, states: ["done"] },
 } as const satisfies Record<IpcChannel, ContractEntry>;
 
 export const events = {
   "session.changed": sessionSnapshotSchema,
   "guard.changed": guardStateSchema,
+  "interview.changed": interviewViewSchema,
+  "interview.exitRequested": z.strictObject({}),
 } as const satisfies Record<IpcEvent, z.ZodType>;
 
 export type IpcInput<C extends IpcChannel> = z.input<(typeof contract)[C]["input"]>;

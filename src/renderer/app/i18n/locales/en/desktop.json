@@ -465,5 +465,17 @@
     "incompleteTitle": "Some checks couldn't finish",
     "incompleteBody": "Check again in a moment. If it keeps happening, contact support.",
     "backToDashboard": "Back to dashboard"
+  },
+  "interviewWindow": {
+    "begin": "Start interview",
+    "beginNote": "The timer starts when your first question appears.",
+    "leave": "Back to dashboard",
+    "questionOf": "Question {number} of {total}",
+    "question": "Question {number}",
+    "timeLeft": "Time left",
+    "exitTitle": "Leave the interview?",
+    "exitBody": "Your interview will be submitted now with the answers you have given. This is recorded, and you cannot come back to it.",
+    "exitConfirm": "Submit and leave",
+    "exitCancel": "Stay"
   }
 }

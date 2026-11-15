@@ -1,0 +1,89 @@
+import { screen } from "electron";
+import { ALL_BLOCKED, displayName } from "@shared/blocklist/blocklist";
+import type { ViolationCode } from "@shared/interview/violation-policy";
+import type { MachineCheck } from "@shared/policy/scan.schema";
+import { findAiTools } from "@shared/sentinel/deep-rules";
+import type { ThreatType } from "@shared/sentinel/threat.schema";
+import { scanMachine } from "@main/scanners/scanners";
+import { onProcessStarted } from "@main/sentinel/sentinel-client";
+
+const TICK_MS = 5000;
+// Checks in a row that could not answer before that itself is a violation.
+const UNVERIFIED_LIMIT = 3;
+
+const THREAT_CODES: Record<ThreatType, ViolationCode> = {
+  aiTool: "ai_tool",
+  automation: "automation",
+  windowTitle: "suspicious_window",
+  windowClass: "suspicious_window",
+  overlay: "overlay",
+  hiddenWindow: "hidden_window",
+  renamedApp: "renamed_app",
+  remoteSession: "remote_session",
+  virtualMachine: "virtual_machine",
+  virtualCamera: "virtual_camera",
+  virtualAudio: "virtual_audio",
+};
+
+export type Finding = { code: ViolationCode; apps: string[] };
+
+// Everything one check found, grouped by code with the apps behind it.
+export const findingsOf = ({ display, processes, deep }: MachineCheck): Finding[] => {
+  const byCode = new Map<ViolationCode, Set<string>>();
+  const add = (code: ViolationCode, app?: string) => {
+    const apps = byCode.get(code) ?? new Set<string>();
+    if (app) apps.add(app);
+    byCode.set(code, apps);
+  };
+  if (display.status === "violation") add("external_display");
+  if (processes.status === "clear")
+    for (const image of processes.found) add("blocked_app", displayName(image));
+  if (deep.status === "done")
+    for (const threat of deep.result.threats) add(THREAT_CODES[threat.type], threat.name);
+  return [...byCode].map(([code, apps]) => ({ code, apps: [...apps] }));
+};
+
+const isUnverified = ({ display, processes, deep }: MachineCheck): boolean =>
+  display.status === "indeterminate" ||
+  processes.status === "indeterminate" ||
+  deep.status === "indeterminate" ||
+  (deep.result.failed.length > 0 && deep.result.threats.length === 0);
+
+const BLOCKED = new Set(ALL_BLOCKED);
+
+// One tick at the start, then every five seconds, plus one straight away when a blocked
+// app starts or a display is plugged in.
+export const startDetection = (report: (finding: Finding) => void): (() => void) => {
+  let stopped = false;
+  let running = false;
+  let unanswered = 0;
+
+  const tick = async () => {
+    if (stopped || running) return;
+    running = true;
+    try {
+      const check = await scanMachine();
+      if (stopped) return;
+      unanswered = isUnverified(check) ? unanswered + 1 : 0;
+      if (unanswered >= UNVERIFIED_LIMIT) report({ code: "check_unverified", apps: [] });
+      for (const finding of findingsOf(check)) report(finding);
+    } finally {
+      running = false;
+    }
+  };
+
+  void tick();
+  const timer = setInterval(() => void tick(), TICK_MS);
+  const nudge = () => void tick();
+  const offStarts = onProcessStarted((name, pid) => {
+    if (BLOCKED.has(name) || findAiTools([{ pid, ppid: 0, name, path: null }]).length > 0) nudge();
+  });
+  screen.on("display-added", nudge);
+
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+    offStarts();
+    screen.off("display-added", nudge);
+  };
+};

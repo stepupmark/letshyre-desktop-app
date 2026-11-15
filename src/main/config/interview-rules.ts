@@ -9,3 +9,6 @@ export const DEFAULT_INTERVIEW_RULES: InterviewRules = {
   disconnects: 3,
   heldSeconds: 30,
 };
+
+// The site's default interview length (VITE_AI_INTERVIEW_DURATION_MINUTES).
+export const INTERVIEW_DURATION_MS = 15 * 60_000;

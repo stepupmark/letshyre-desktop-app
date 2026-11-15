@@ -15,6 +15,11 @@ export const registerWindow = (window: BrowserWindow, role: WindowRole): void =>
   });
 };
 
+export const windowsWithRole = (role: WindowRole): BrowserWindow[] =>
+  [...windows].filter(
+    (window) => !window.isDestroyed() && roles.get(window.webContents.id) === role,
+  );
+
 export const roleOf = (contents: WebContents): WindowRole | undefined => roles.get(contents.id);
 
 export const broadcast = <E extends IpcEvent>(event: E, payload: IpcEventPayload<E>): void => {

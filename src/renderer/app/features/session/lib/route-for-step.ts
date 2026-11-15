@@ -1,6 +1,6 @@
 import type { SessionStep } from "@shared/session/session-machine";
 
-// Steps past rules belong to the interview window, which arrives in Phase 4.
+// Steps past rules belong to the interview window.
 const ROUTES: Record<SessionStep, string> = {
   idle: "/login",
   authenticated: "/dashboard",
@@ -9,10 +9,10 @@ const ROUTES: Record<SessionStep, string> = {
   identity: "/setup/identity",
   role: "/setup/role",
   rules: "/setup/rules",
-  locked: "/setup/rules",
-  interviewing: "/setup/rules",
-  submitting: "/setup/rules",
-  done: "/dashboard",
+  locked: "/interview",
+  interviewing: "/interview",
+  submitting: "/interview",
+  done: "/interview",
 };
 
 export const routeForStep = (step: SessionStep): string => ROUTES[step];

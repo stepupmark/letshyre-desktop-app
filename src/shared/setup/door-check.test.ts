@@ -33,7 +33,7 @@ test("missing or stale evidence keeps the door shut", () => {
 
 test("an unclear guard blocks every door after the security check", () => {
   for (const guard of ["blocked", "unverified"] as const) {
-    for (const to of ["identity", "role", "rules"] as const) {
+    for (const to of ["identity", "role", "rules", "locked"] as const) {
       expect(checkDoor(to, { ...ready, guard }, now)).toBe("guardBlocked");
     }
   }

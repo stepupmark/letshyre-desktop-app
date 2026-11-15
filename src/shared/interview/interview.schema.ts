@@ -1,0 +1,125 @@
+import { z } from "zod";
+
+export const QUESTION_KINDS = ["mcq", "typing", "code", "voice"] as const;
+
+export type QuestionKind = (typeof QUESTION_KINDS)[number];
+
+const kindOf = (type: string): QuestionKind => {
+  switch (type.toUpperCase()) {
+    case "MCQ":
+      return "mcq";
+    case "VOICE":
+    case "AUDIO":
+      return "voice";
+    case "CODE":
+    case "CODING":
+    case "PSEUDO_CODE":
+    case "PSEUDOCODE_MCQ":
+    case "SUDO_CODE":
+      return "code";
+    default:
+      return "typing";
+  }
+};
+
+const text = z
+  .unknown()
+  .optional()
+  .transform((value) => (typeof value === "string" ? value : ""));
+
+const strings = z
+  .unknown()
+  .optional()
+  .transform((value) =>
+    Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [],
+  );
+
+// What the API sends, tolerant of missing fields, normalised for the screens.
+export const apiQuestionSchema = z
+  .looseObject({
+    type: text,
+    text,
+    question: text,
+    options: strings,
+    code_snippet: text,
+  })
+  .transform((raw) => ({
+    kind: kindOf(raw.type),
+    type: raw.type,
+    text: raw.text || raw.question,
+    options: raw.options,
+    codeSnippet: raw.code_snippet || null,
+  }));
+
+export const questionSchema = z.strictObject({
+  kind: z.enum(QUESTION_KINDS),
+  type: z.string(),
+  text: z.string(),
+  options: z.array(z.string()),
+  codeSnippet: z.string().nullable(),
+});
+
+export type Question = z.infer<typeof questionSchema>;
+
+const score = z
+  .unknown()
+  .optional()
+  .transform((value) => (typeof value === "number" && Number.isFinite(value) ? value : null));
+
+export const scorecardSchema = z.looseObject({
+  overall_score: score,
+  comm_metrics: z
+    .looseObject({
+      clarity: score,
+      confidence: score,
+      relevance: score,
+      depth_of_thought: score,
+      key_concept_coverage: score,
+    })
+    .catch({
+      clarity: null,
+      confidence: null,
+      relevance: null,
+      depth_of_thought: null,
+      key_concept_coverage: null,
+    }),
+  strengths: strings,
+  areas_for_improvement: strings,
+  recommendations: strings,
+  question_breakdown: z
+    .array(
+      z.looseObject({
+        question_number: score,
+        type: text,
+        question_text: text,
+        answer_provided: text,
+        correct_answer: text,
+        code_snippet: text,
+        is_correct: z
+          .unknown()
+          .optional()
+          .transform((value) => value === true),
+        audio_file_provided: z
+          .unknown()
+          .optional()
+          .transform((value) => value === true),
+      }),
+    )
+    .catch([]),
+});
+
+export type Scorecard = z.infer<typeof scorecardSchema>;
+
+// Answers as the renderer sends them. Voice answers carry the recording itself.
+export const answerInputSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("text"), answer: z.string().trim().min(1).max(20_000) }),
+  z.strictObject({
+    kind: z.literal("audio"),
+    audio: z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= 25 * 1024 * 1024),
+    mimeType: z.string().regex(/^audio\/[\w.+-]+(;\s*codecs=[\w.,-]+)?$/),
+  }),
+]);
+
+export type AnswerInput = z.infer<typeof answerInputSchema>;
+
+export const draftInputSchema = z.string().max(20_000);

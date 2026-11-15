@@ -46,6 +46,7 @@ export type SessionEvent =
   | { type: "loggedOut" }
   | { type: "advanced"; to: SessionStep }
   | { type: "setupLeft" }
+  | { type: "lockReleased" }
   | { type: "restarted" };
 
 export const initialSession: SessionSnapshot = { step: "idle", user: null };
@@ -69,6 +70,9 @@ export const reduceSession = (state: SessionSnapshot, event: SessionEvent): Sess
         : state;
     case "setupLeft":
       return isSetupStep(state.step) ? { ...state, step: "authenticated" } : state;
+    // Leaving the interview window before the interview started uses no attempt.
+    case "lockReleased":
+      return state.step === "locked" ? { ...state, step: "authenticated" } : state;
     case "restarted":
       return state.step === "done" ? { ...state, step: "authenticated" } : state;
     default:
