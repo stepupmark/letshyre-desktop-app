@@ -5,4 +5,6 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [tailwindcss(), reactRouter()],
   resolve: { tsconfigPaths: true },
+  // The voice model's worker imports ONNX Runtime, which splits into chunks.
+  worker: { format: "es" },
 });

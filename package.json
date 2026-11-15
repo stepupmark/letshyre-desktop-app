@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@react-router/dev": "8.5.1",
+    "@ricky0123/vad-web": "0.0.31",
     "@react-router/fs-routes": "8.5.1",
     "@react-router/node": "8.5.1",
     "@tailwindcss/vite": "4.3.5",
@@ -36,6 +37,7 @@
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
     "oxlint": "1.90.0",
+    "onnxruntime-web": "1.31.1",
     "oxlint-tsgolint": "7.0.2007",
     "prettier": "3.10.1",
     "prettier-plugin-tailwindcss": "0.8.1",

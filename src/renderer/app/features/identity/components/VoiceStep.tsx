@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { LoaderCircle, Mic, Square } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useDevicesStore } from "@/features/permissions";
+import { LevelMeter } from "@/features/voice";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { submitVoice } from "../api/identity.api";
@@ -59,6 +60,7 @@ export function VoiceStep({ onSubmitted }: VoiceStepProps) {
             {clock(recorder.elapsedMs)} / {clock(MAX_RECORDING_MS)}
           </span>
         )}
+        {recorder.state === "recording" && <LevelMeter level={recorder.level} />}
         {recorder.recording && (
           <audio
             controls

@@ -4,4 +4,6 @@ onlyBuiltDependencies:
 # koffi loads its prebuilt binary from its platform package; its build script is not needed.
 ignoredBuiltDependencies:
   - koffi
+  # Only prints a notice; onnxruntime-web pulls it in.
+  - protobufjs
 minimumReleaseAge: 1440

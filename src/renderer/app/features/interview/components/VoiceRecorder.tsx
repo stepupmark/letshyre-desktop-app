@@ -1,8 +1,10 @@
 import { Mic, RotateCcw, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { hasSpeech } from "@shared/voice/speech";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { LevelMeter, listenForSpeech } from "@/features/voice";
 
 export type Recording = { audio: Uint8Array<ArrayBuffer>; mimeType: string; url: string };
 
@@ -14,10 +16,12 @@ type VoiceRecorderProps = {
 const MIME_TYPE = "audio/webm;codecs=opus";
 
 // Records one answer at a time. The stream is opened per recording and always closed again.
+// A take with no speech in it is refused here, before it costs an upload.
 export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
   const { t } = useTranslation("questions");
   const recorderRef = useRef<MediaRecorder | null>(null);
   const [isRecording, setIsRecording] = useState(false);
+  const [level, setLevel] = useState(0);
   const [error, setError] = useState<"voice.errors.micUnavailable" | "voice.errors.noSound" | null>(
     null,
   );
@@ -47,24 +51,25 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
       setError("voice.errors.micUnavailable");
       return;
     }
+    const listener = await listenForSpeech(stream, setLevel).catch(() => null);
     const chunks: Blob[] = [];
     const recorder = new MediaRecorder(stream, { mimeType: MIME_TYPE });
     recorder.ondataavailable = (event) => chunks.push(event.data);
-    recorder.onstop = () => {
+    recorder.onstop = async () => {
       stream.getTracks().forEach((track) => track.stop());
       setIsRecording(false);
+      setLevel(0);
+      const speech = (await listener?.finish()) ?? null;
       const blob = new Blob(chunks, { type: MIME_TYPE });
-      if (blob.size === 0) {
+      if (blob.size === 0 || (speech && !hasSpeech(speech))) {
         setError("voice.errors.noSound");
         return;
       }
-      void blob.arrayBuffer().then((buffer) =>
-        onRecorded({
-          audio: new Uint8Array(buffer),
-          mimeType: MIME_TYPE,
-          url: URL.createObjectURL(blob),
-        }),
-      );
+      onRecorded({
+        audio: new Uint8Array(await blob.arrayBuffer()),
+        mimeType: MIME_TYPE,
+        url: URL.createObjectURL(blob),
+      });
     };
     recorderRef.current = recorder;
     recorder.start();
@@ -90,6 +95,7 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
             {t("voice.startRecording")}
           </Button>
         )}
+        {isRecording && <LevelMeter level={level} />}
         <p className="text-sm text-muted-foreground" role="status">
           {isRecording
             ? t("voice.recordingStatus")

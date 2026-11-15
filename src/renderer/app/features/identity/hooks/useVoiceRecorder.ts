@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { hasSpeech } from "@shared/voice/speech";
+import { listenForSpeech } from "@/features/voice";
 
 export const MIN_RECORDING_MS = 3000;
 export const MAX_RECORDING_MS = 30_000;
@@ -16,6 +18,7 @@ export function useVoiceRecorder(microphoneId: string | null) {
   const [elapsedMs, setElapsedMs] = useState(0);
   const [recording, setRecording] = useState<Recording | null>(null);
   const [error, setError] = useState<RecorderError | null>(null);
+  const [level, setLevel] = useState(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const timerRef = useRef<number | null>(null);
 
@@ -56,17 +59,21 @@ export function useVoiceRecorder(microphoneId: string | null) {
       return;
     }
 
+    const listener = await listenForSpeech(stream, setLevel).catch(() => null);
     const mimeType = PREFERRED_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
     const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
     const chunks: Blob[] = [];
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) chunks.push(event.data);
     };
-    recorder.onstop = () => {
+    recorder.onstop = async () => {
       stream.getTracks().forEach((track) => track.stop());
+      setLevel(0);
+      const speech = (await listener?.finish()) ?? null;
       // The recorder's real type, so the blob describes its own bytes.
       const blob = new Blob(chunks, { type: recorder.mimeType });
-      if (blob.size === 0) {
+      // A silent sample would only fail enrolment on the server.
+      if (blob.size === 0 || (speech && !hasSpeech(speech))) {
         setError("identity.noAudioCaptured");
         setState("idle");
         return;
@@ -97,6 +104,7 @@ export function useVoiceRecorder(microphoneId: string | null) {
   return {
     state,
     elapsedMs,
+    level,
     recording,
     error,
     start,

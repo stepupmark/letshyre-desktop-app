@@ -577,7 +577,9 @@ Phase 5 is in progress. Its first slice, face verification during the interview,
 [decisions/0006-phase-5-face-verification.md](decisions/0006-phase-5-face-verification.md). The second,
 camera checks for an empty seat, other people and phones, is in
 [decisions/0007-phase-5-camera-checks.md](decisions/0007-phase-5-camera-checks.md). Screen
-recording and upload are in [decisions/0008-phase-5-recording.md](decisions/0008-phase-5-recording.md).
+recording and upload are in [decisions/0008-phase-5-recording.md](decisions/0008-phase-5-recording.md). Voice
+activity detection is in
+[decisions/0009-phase-5-voice-activity.md](decisions/0009-phase-5-voice-activity.md).
 
 ## 11. Risks and open items
 
