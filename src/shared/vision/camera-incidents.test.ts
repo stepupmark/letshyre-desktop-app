@@ -42,7 +42,7 @@ test("no face hides objects, faint boxes are dropped, and a failed check says no
 
 test("one frame is not evidence, except a clear phone", () => {
   const incidents = createCameraIncidents({ heldMs: HELD_MS });
-  expect(incidents.observe([laptop], 0)).toEqual({ due: [], pending: true });
+  expect(incidents.observe([laptop], 0)).toEqual({ due: [], pending: true, hints: [] });
   expect(codes(incidents.observe([], 5000))).toEqual([]);
 
   const fresh = createCameraIncidents({ heldMs: HELD_MS });
@@ -52,10 +52,11 @@ test("one frame is not evidence, except a clear phone", () => {
   ).toEqual([]);
 });
 
-test("an empty seat strikes only after seven seconds", () => {
+test("an empty seat is hinted at after three seconds and strikes only after seven", () => {
   const incidents = createCameraIncidents({ heldMs: HELD_MS });
-  for (const at of [0, 1000, 2000, 6000])
-    expect(codes(incidents.observe([noFace], at))).toEqual([]);
+  const seen = [0, 1000, 3000, 6000].map((at) => incidents.observe([noFace], at));
+  expect(seen.map(codes).flat()).toEqual([]);
+  expect(seen.map((frame) => frame.hints)).toEqual([[], [], ["noFace"], ["noFace"]]);
   expect(codes(incidents.observe([noFace], 7000))).toEqual(["no_face"]);
 });
 

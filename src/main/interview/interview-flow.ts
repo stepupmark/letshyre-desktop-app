@@ -69,6 +69,7 @@ export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: 
           heldMs: DEFAULT_INTERVIEW_RULES.heldSeconds * 1000,
           report: current.report,
           requestFrame,
+          hint: (hint) => broadcast("interview.hint", { hint }),
         });
         const interviewId = current.interviewId();
         if (interviewId) void recorder.start(interviewId);

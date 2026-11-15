@@ -8,12 +8,22 @@ import type { DetectFinding, ObjectLabel } from "./detect-rules";
 
 export type IncidentKey = "noFace" | "multipleFaces" | "object";
 
+// Shown to the candidate, never counted: the site's soft warnings.
+export const CAMERA_HINTS = ["noFace", "notLooking", "eyesClosed"] as const;
+
+export type CameraHint = (typeof CAMERA_HINTS)[number];
+
 export type CameraStrike = { key: IncidentKey; code: ViolationCode; labels: ObjectLabel[] };
 
 const WINDOW = 3;
 const NEEDED = 2;
-// Looking down at notes is not leaving; an empty seat strikes only after this long.
+// Looking down at notes is not leaving; an empty seat strikes only after this long, with a
+// hint to come back into frame from NO_FACE_HINT_AFTER_MS.
 export const NO_FACE_STRIKE_AFTER_MS = 7000;
+export const NO_FACE_HINT_AFTER_MS = 3000;
+// Gaze is noisier than presence, so it needs three of the last five frames.
+const GAZE_WINDOW = 5;
+const GAZE_NEEDED = 3;
 
 // How long a finding has to be gone before it coming back is a new incident.
 const RETURN_RULES: Record<IncidentKey, { gapMs: number; misses: number }> = {
@@ -44,7 +54,8 @@ const group = (findings: DetectFinding[]): Seen[] => {
   const seen: Seen[] = [];
   const objects = findings.filter((finding) => finding.kind === "object");
   for (const finding of findings) {
-    if (finding.kind !== "object") seen.push({ key: finding.kind, instant: false, labels: [] });
+    if (finding.kind === "noFace" || finding.kind === "multipleFaces")
+      seen.push({ key: finding.kind, instant: false, labels: [] });
   }
   if (objects.length > 0) {
     seen.push({
@@ -64,6 +75,7 @@ const codeOf = ({ key, labels }: Seen): ViolationCode => {
 
 export const createCameraIncidents = ({ heldMs }: { heldMs: number }) => {
   const incidents = new Map<IncidentKey, Incident>();
+  const gaze = new Map<"notLooking" | "eyesClosed", boolean[]>();
 
   const isDue = (key: IncidentKey, incident: Incident, instant: boolean, now: number) => {
     const confirmed = instant || incident.hits.filter(Boolean).length >= NEEDED;
@@ -77,6 +89,14 @@ export const createCameraIncidents = ({ heldMs }: { heldMs: number }) => {
     // Takes one frame's findings. `due` are the strikes to report; `pending` means a
     // finding is building up and a quicker frame would settle it.
     observe: (findings: DetectFinding[], now: number) => {
+      const hints: CameraHint[] = [];
+      for (const kind of ["notLooking", "eyesClosed"] as const) {
+        const hits = [...(gaze.get(kind) ?? []), findings.some((each) => each.kind === kind)];
+        gaze.set(kind, hits.slice(-GAZE_WINDOW));
+        if (hits.slice(-GAZE_WINDOW).filter(Boolean).length >= GAZE_NEEDED && hits.at(-1))
+          hints.push(kind);
+      }
+
       const seen = group(findings);
       const present = new Set(seen.map((each) => each.key));
       for (const [key, incident] of incidents) {
@@ -104,9 +124,11 @@ export const createCameraIncidents = ({ heldMs }: { heldMs: number }) => {
           due.push({ key: each.key, code: codeOf(each), labels: each.labels });
         } else if (incident.struckAt === null) {
           pending = true;
+          if (each.key === "noFace" && now - incident.startedAt >= NO_FACE_HINT_AFTER_MS)
+            hints.push("noFace");
         }
       }
-      return { due, pending };
+      return { due, pending, hints };
     },
 
     // Only a strike that actually landed ends the wait; one held back by the reaction

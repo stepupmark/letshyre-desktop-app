@@ -9,7 +9,9 @@ export type ObjectLabel = (typeof OBJECT_LABELS)[number];
 export type DetectFinding =
   | { kind: "noFace" }
   | { kind: "multipleFaces" }
-  | { kind: "object"; label: ObjectLabel; instant: boolean };
+  | { kind: "object"; label: ObjectLabel; instant: boolean }
+  | { kind: "notLooking" }
+  | { kind: "eyesClosed" };
 
 // Below this the detector's box is logged by the service and dropped here.
 export const OBJECT_CONFIDENCE_FLOOR = 0.35;
@@ -104,5 +106,12 @@ export const readDetection = (body: unknown): DetectFinding[] | null => {
   if (result["success"] !== true) return null;
   if (hasSecondPerson(result)) return [{ kind: "multipleFaces" }];
   if (result["face_detected"] !== true || result["face_count"] === 0) return [{ kind: "noFace" }];
-  return objectFindings(result);
+  // Gaze and closed eyes are only ever hints, and only for a candidate seen alone.
+  const gaze: DetectFinding[] =
+    result["looking_at_camera"] === false
+      ? [{ kind: "notLooking" }]
+      : result["eyes_open"] === false
+        ? [{ kind: "eyesClosed" }]
+        : [];
+  return [...objectFindings(result), ...gaze];
 };

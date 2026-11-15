@@ -1,5 +1,5 @@
 import type { ViolationCode, ViolationDecision } from "@shared/interview/violation-policy";
-import { createCameraIncidents } from "@shared/vision/camera-incidents";
+import { createCameraIncidents, type CameraHint } from "@shared/vision/camera-incidents";
 import type { VisionApi } from "@main/api/vision.api";
 import { record } from "@main/journal/event-journal";
 
@@ -7,12 +7,15 @@ import { record } from "@main/journal/event-journal";
 const BURST_MS = 1000;
 // Enough quick frames to carry an empty seat past its grace period.
 const MAX_BURSTS = 9;
+// The same hint is not repeated sooner than this.
+const HINT_GAP_MS = 5000;
 
 type CameraMonitorOptions = {
   api: VisionApi;
   heldMs: number;
   report: (code: ViolationCode, apps: string[]) => ViolationDecision | null;
   requestFrame: (delayMs: number) => void;
+  hint: (hint: CameraHint) => void;
 };
 
 // Sends camera frames to the detector and turns what it sees into strikes. A detector
@@ -22,6 +25,7 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
   let inFlight = false;
   let stopped = false;
   let bursts = 0;
+  const hinted = new Map<CameraHint, number>();
 
   return {
     frame: async (jpeg: Uint8Array): Promise<void> => {
@@ -35,7 +39,12 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
           return;
         }
         const now = performance.now();
-        const { due, pending } = incidents.observe(findings, now);
+        const { due, pending, hints } = incidents.observe(findings, now);
+        for (const hint of hints) {
+          if (now - (hinted.get(hint) ?? -Infinity) < HINT_GAP_MS) continue;
+          hinted.set(hint, now);
+          options.hint(hint);
+        }
         for (const strike of due) {
           const decision = options.report(strike.code, strike.labels);
           if (decision === "strike" || decision === "terminate") incidents.landed(strike.key, now);

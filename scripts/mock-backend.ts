@@ -113,6 +113,13 @@ const SCENES = {
     face_count: 1,
     objects_detected: [{ label: "cell phone", class_id: 67, confidence: 0.82, area_ratio: 0.03 }],
   },
+  "looking-away": {
+    face_detected: true,
+    face_count: 1,
+    looking_at_camera: false,
+    objects_detected: [],
+  },
+  "eyes-closed": { face_detected: true, face_count: 1, eyes_open: false, objects_detected: [] },
   laptop: {
     face_detected: true,
     face_count: 1,

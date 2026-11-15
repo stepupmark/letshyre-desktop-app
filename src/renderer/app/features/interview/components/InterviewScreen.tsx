@@ -2,6 +2,7 @@ import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCameraSampler } from "../hooks/useCameraSampler";
 import { useInterviewView } from "../hooks/useInterviewView";
+import { CameraHint } from "./CameraHint";
 import { Countdown } from "./Countdown";
 import { ExitDialog } from "./ExitDialog";
 import { PreStartScreen } from "./PreStartScreen";
@@ -69,6 +70,7 @@ function Body() {
         </div>
       </header>
 
+      <CameraHint suppressed={view.warning !== null} />
       {view.question && (
         <QuestionPanel
           key={view.questionNumber}

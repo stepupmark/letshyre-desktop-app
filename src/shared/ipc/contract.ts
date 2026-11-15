@@ -25,6 +25,7 @@ import {
   sessionSnapshotSchema,
   type SessionStep,
 } from "@shared/session/session-machine";
+import { CAMERA_HINTS } from "@shared/vision/camera-incidents";
 import type { IpcChannel, IpcEvent } from "./channels";
 
 export const WINDOW_ROLES = ["setup", "interview", "recorder"] as const;
@@ -226,6 +227,7 @@ export const events = {
   "interview.changed": interviewViewSchema,
   "interview.exitRequested": z.strictObject({}),
   "vision.frameRequested": z.strictObject({ delayMs: z.number().int().min(0).max(10_000) }),
+  "interview.hint": z.strictObject({ hint: z.enum(CAMERA_HINTS) }),
   "recording.setBitrate": z.strictObject({ bitsPerSecond: z.number().int().positive() }),
   "recording.stop": z.strictObject({}),
 } as const satisfies Record<IpcEvent, z.ZodType>;

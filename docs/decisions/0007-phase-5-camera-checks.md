@@ -22,9 +22,18 @@ backend and Chromium's fake camera; not against the real detector.
 - The strikes (`no_face`, `multiple_faces`, `phone`, `device`) count on the normal limit.
 - A counted identity mismatch now shows "Identity check X of Y". It is not a strike.
 
+## Hints (added after the first commit)
+
+The site's soft warnings, never counted: "Keep face in frame" from 3 seconds into an empty
+seat, and "Look at the camera" or "Eyes closed" when three of the last five frames say so.
+Main repeats a hint at most every 5 seconds; the interview window shows it for 4 seconds as a
+banner, not while a strike notice is open, and not the gaze one within 3 seconds of a key
+press. Verified with the mock's `looking-away` and `no-face` scenes.
+
 ## Not yet (rest of Phase 5)
 
-- Baselines for furniture-like objects (TV, book) and the soft gaze and eyes-closed hints.
+- Baselines for furniture-like objects (TV, book); the long look-away strike, which the site
+  ships shadowed.
 - The vision worker with device tiers and on-device watches; frames still go over IPC.
 - Recording (done in 0008) and voice activity detection.
 

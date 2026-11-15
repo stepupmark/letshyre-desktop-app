@@ -43,6 +43,7 @@ export const IPC_EVENTS = [
   "interview.changed",
   "interview.exitRequested",
   "vision.frameRequested",
+  "interview.hint",
   "recording.setBitrate",
   "recording.stop",
 ] as const;
