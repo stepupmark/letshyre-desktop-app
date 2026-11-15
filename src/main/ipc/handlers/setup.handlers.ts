@@ -15,6 +15,7 @@ import { closeWithSentinel } from "@main/sentinel/sentinel-client";
 import { dispatchSession, getSession } from "@main/session/session-store";
 import { readMediaAccess, requestMediaAccess } from "@main/setup/media-access";
 import { runPreflight } from "@main/setup/preflight";
+import { setReferencePhoto } from "@main/setup/reference-photo";
 import { getEvidence, updateEvidence } from "@main/setup/setup-evidence";
 
 type SetupChannel =
@@ -106,6 +107,7 @@ export const createSetupHandlers = (
   "identity.submitPhoto": async ({ jpeg }) => {
     const match = await orIpcError(identity.submitPhoto(jpeg));
     updateEvidence({ faceMatched: match });
+    setReferencePhoto(match ? jpeg : null);
     record({ type: "identity.photoChecked", match });
     return { match };
   },

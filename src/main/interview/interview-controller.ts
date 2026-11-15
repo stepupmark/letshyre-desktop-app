@@ -18,6 +18,7 @@ import {
   type ViolationCode,
   type ViolationLedger,
 } from "@shared/interview/violation-policy";
+import type { TerminationReason } from "@shared/interview/termination";
 import type { RoleChoice } from "@shared/setup/setup.schema";
 import type { InterviewApi, InterviewIds } from "@main/api/interview.api";
 import { record } from "@main/journal/event-journal";
@@ -240,6 +241,10 @@ export const createInterviewController = (options: ControllerOptions) => {
     retrySubmit: (): void => dispatch({ type: "autoSubmitRetried" }),
 
     exit: (): void => dispatch({ type: "terminate", reason: "candidate_exit" }),
+
+    sessionId: (): string | null => ids?.sessionId ?? null,
+
+    endFor: (reason: TerminationReason): void => dispatch({ type: "terminate", reason }),
 
     isStarted: (): boolean => state.phase !== "ready" && state.phase !== "startFailed",
 

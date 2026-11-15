@@ -4,6 +4,7 @@ import { createAuthApi } from "./api/auth.api";
 import { createBackendClient, createHttp, type FetchFn } from "./api/backend-client";
 import { createIdentityApi } from "./api/identity.api";
 import { createInterviewApi } from "./api/interview.api";
+import { createVisionApi } from "./api/vision.api";
 import { createProfileApi } from "./api/profile.api";
 import { createRoleApi } from "./api/role.api";
 import { createAuthManager } from "./auth/auth-manager";
@@ -53,6 +54,7 @@ const start = async (): Promise<void> => {
     const profile = createProfileApi(backend, fetch, !app.isPackaged);
     const interview = createInterviewFlow({
       api: createInterviewApi(backend),
+      vision: createVisionApi(createHttp(config.aiDetectionUrl, fetch)),
       openSetupWindow: () => registerWindow(createSetupWindow(), "setup"),
     });
 

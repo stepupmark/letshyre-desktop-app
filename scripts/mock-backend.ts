@@ -94,6 +94,19 @@ const scorecard = (interview: Interview) => ({
   }),
 });
 
+// Flipped with GET /mock/face-match/false to test the mismatch limit mid-interview.
+let facesMatch = process.env["MOCK_FACE_MATCH"] !== "false";
+const registeredFaces = new Set<string>();
+
+const sessionIdOf = (body: Buffer): string =>
+  /name="session_id"\r\n\r\n([^\r]+)/.exec(body.toString("latin1"))?.[1] ?? "";
+
+const readBody = async (request: IncomingMessage): Promise<Buffer> => {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) if (Buffer.isBuffer(chunk)) chunks.push(chunk);
+  return Buffer.concat(chunks);
+};
+
 const access = new Map<string, { accountId: number; expiresAt: number }>();
 const refresh = new Map<string, number>();
 
@@ -207,7 +220,7 @@ const server = createServer((request, response) => {
       console.log(`  live photo: ${size} bytes`);
       return send(response, 200, {
         success: true,
-        data: { match: process.env["MOCK_FACE_MATCH"] !== "false" },
+        data: { match: facesMatch },
       });
     }
 
@@ -293,6 +306,35 @@ const server = createServer((request, response) => {
         success: true,
         data: { ai: { terminated: false, scorecard: scorecard(interview) } },
       });
+    }
+
+    if (request.method === "GET" && path.startsWith("/mock/face-match/")) {
+      facesMatch = path.endsWith("/true");
+      return send(response, 200, { facesMatch });
+    }
+
+    if (request.method === "POST" && path === "/ai/continuous-verify/verification/register-face") {
+      const sessionId = sessionIdOf(await readBody(request));
+      registeredFaces.add(sessionId);
+      console.log(`  face registered for ${sessionId}`);
+      return send(response, 200, { success: true });
+    }
+
+    if (
+      request.method === "POST" &&
+      path === "/ai/continuous-verify/verification/continuous-verify"
+    ) {
+      const sessionId = sessionIdOf(await readBody(request));
+      if (!registeredFaces.has(sessionId))
+        return send(response, 200, { error: "SESSION_NOT_FOUND" });
+      console.log(`  face check: ${facesMatch ? "match" : "mismatch"}`);
+      return send(
+        response,
+        200,
+        facesMatch
+          ? { success: true, same_person: true, confidence: 0.92 }
+          : { success: false, violation: "FACE_MISMATCH", confidence: 0.08 },
+      );
     }
 
     if (request.method === "GET" && path === "/media/photo.png") {

@@ -1,4 +1,5 @@
 import { emptyEvidence, type SetupEvidence } from "@shared/setup/door-check";
+import { setReferencePhoto } from "./reference-photo";
 
 let evidence: SetupEvidence = { ...emptyEvidence };
 
@@ -11,6 +12,7 @@ export const updateEvidence = (patch: Partial<SetupEvidence>): void => {
 
 // Leaving setup keeps the attempt count from the profile; logging out forgets everything.
 export const resetEvidence = (keepAttempts: boolean): void => {
+  setReferencePhoto(null);
   evidence = {
     ...emptyEvidence,
     attemptsRemaining: keepAttempts ? evidence.attemptsRemaining : null,

@@ -40,10 +40,12 @@ const config = {
 };
 
 export default defineConfig(({ command, mode }) => {
-  if (command === "build" && mode === "production" && !loadEnv(mode).MAIN_VITE_API_BASE_URL) {
-    throw new Error(
-      "MAIN_VITE_API_BASE_URL is required for a production build (see .env.example).",
-    );
+  const env = loadEnv(mode);
+  const missing = ["MAIN_VITE_API_BASE_URL", "MAIN_VITE_AI_DETECTION_URL"].filter(
+    (key) => !env[key],
+  );
+  if (command === "build" && mode === "production" && missing.length > 0) {
+    throw new Error(`${missing.join(" and ")} required for a production build (see .env.example).`);
   }
   return config;
 });

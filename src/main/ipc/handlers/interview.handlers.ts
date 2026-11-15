@@ -12,7 +12,8 @@ type InterviewChannel =
   | "interview.dismissWarning"
   | "interview.retrySubmit"
   | "interview.exit"
-  | "interview.finish";
+  | "interview.finish"
+  | "vision.frame";
 
 export const createInterviewHandlers = (
   flow: InterviewFlow,
@@ -49,6 +50,10 @@ export const createInterviewHandlers = (
         return;
       }
       controller().exit();
+    },
+
+    "vision.frame": async ({ jpeg }) => {
+      void flow.faces()?.frame(jpeg);
     },
 
     "interview.finish": async () => {

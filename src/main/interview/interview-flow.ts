@@ -1,30 +1,36 @@
 import type { BrowserWindow } from "electron";
 import type { InterviewApi } from "@main/api/interview.api";
+import type { VisionApi } from "@main/api/vision.api";
 import { DEFAULT_INTERVIEW_RULES, INTERVIEW_DURATION_MS } from "@main/config/interview-rules";
 import { record } from "@main/journal/event-journal";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
 import { setLockdown } from "@main/sentinel/sentinel-client";
+import { getReferencePhoto } from "@main/setup/reference-photo";
 import { getEvidence } from "@main/setup/setup-evidence";
 import { createInterviewWindow } from "@main/windows/interview-window";
 import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window-registry";
 import { startDetection } from "./detection-engine";
+import { createFaceMonitor, type FaceMonitor } from "./face-monitor";
 import { createInterviewController, type InterviewController } from "./interview-controller";
 
-type FlowOptions = { api: InterviewApi; openSetupWindow: () => void };
+type FlowOptions = { api: InterviewApi; vision: VisionApi; openSetupWindow: () => void };
 
 // Swaps the setup window for the locked interview window and back, and owns everything
 // that lives only while the machine is locked.
-export const createInterviewFlow = ({ api, openSetupWindow }: FlowOptions) => {
+export const createInterviewFlow = ({ api, vision, openSetupWindow }: FlowOptions) => {
   let controller: InterviewController | null = null;
   let window: BrowserWindow | null = null;
   let stopGuard: (() => void) | null = null;
   let stopDetection: (() => void) | null = null;
+  let faces: FaceMonitor | null = null;
 
   // The OS-level lockdown ends with the interview; the window stays locked until the
   // candidate leaves the score page.
   const release = () => {
     stopDetection?.();
     stopDetection = null;
+    faces?.stop();
+    faces = null;
     void setLockdown(false);
   };
 
@@ -40,9 +46,25 @@ export const createInterviewFlow = ({ api, openSetupWindow }: FlowOptions) => {
       getRoleChoice: () => getEvidence().roleChoice,
       onChange: (view) => broadcast("interview.changed", view),
       onLiveChange: (live) => {
-        if (live)
-          stopDetection ??= startDetection((found) => current.report(found.code, found.apps));
-        else release();
+        if (!live) {
+          release();
+          return;
+        }
+        stopDetection ??= startDetection((found) => current.report(found.code, found.apps));
+        const sessionId = current.sessionId();
+        if (sessionId) {
+          faces ??= createFaceMonitor({
+            api: vision,
+            sessionId,
+            reference: getReferencePhoto(),
+            limits: {
+              inARow: DEFAULT_INTERVIEW_RULES.faceInARow,
+              total: DEFAULT_INTERVIEW_RULES.faceTotal,
+            },
+            onMismatchLimit: () => current.endFor("face_mismatch"),
+            requestFrame: (delayMs) => broadcast("vision.frameRequested", { delayMs }),
+          });
+        }
       },
     });
     controller = current;
@@ -74,7 +96,7 @@ export const createInterviewFlow = ({ api, openSetupWindow }: FlowOptions) => {
     record({ type: "lockdown.off" });
   };
 
-  return { enter, leave, controller: () => controller };
+  return { enter, leave, controller: () => controller, faces: () => faces };
 };
 
 export type InterviewFlow = ReturnType<typeof createInterviewFlow>;

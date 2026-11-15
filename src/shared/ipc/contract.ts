@@ -188,6 +188,14 @@ export const contract = {
     states: ["locked", "interviewing"],
   },
   "interview.finish": { input: z.void(), output: z.void(), roles: INTERVIEW, states: ["done"] },
+  "vision.frame": {
+    input: z.strictObject({
+      jpeg: z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= 2 * 1024 * 1024),
+    }),
+    output: z.void(),
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
 } as const satisfies Record<IpcChannel, ContractEntry>;
 
 export const events = {
@@ -195,6 +203,7 @@ export const events = {
   "guard.changed": guardStateSchema,
   "interview.changed": interviewViewSchema,
   "interview.exitRequested": z.strictObject({}),
+  "vision.frameRequested": z.strictObject({ delayMs: z.number().int().min(0).max(10_000) }),
 } as const satisfies Record<IpcEvent, z.ZodType>;
 
 export type IpcInput<C extends IpcChannel> = z.input<(typeof contract)[C]["input"]>;

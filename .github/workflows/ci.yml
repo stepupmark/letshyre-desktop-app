@@ -31,3 +31,4 @@ jobs:
       - run: pnpm build
         env:
           MAIN_VITE_API_BASE_URL: https://api.example.com
+          MAIN_VITE_AI_DETECTION_URL: https://ai.example.com

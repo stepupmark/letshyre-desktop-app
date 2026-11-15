@@ -28,6 +28,7 @@ export const IPC_CHANNELS = [
   "interview.retrySubmit",
   "interview.exit",
   "interview.finish",
+  "vision.frame",
 ] as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[number];
@@ -37,6 +38,7 @@ export const IPC_EVENTS = [
   "guard.changed",
   "interview.changed",
   "interview.exitRequested",
+  "vision.frameRequested",
 ] as const;
 
 export type IpcEvent = (typeof IPC_EVENTS)[number];

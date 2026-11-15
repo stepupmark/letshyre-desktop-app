@@ -573,6 +573,9 @@ Phase 4 is done on Windows: the interview runs in main behind a locked window, w
 keyboard hook, taskbar and dead man's switch in the sentinel; see
 [decisions/0005-phase-4-interview.md](decisions/0005-phase-4-interview.md).
 
+Phase 5 is in progress. Its first slice, face verification during the interview, is in
+[decisions/0006-phase-5-face-verification.md](decisions/0006-phase-5-face-verification.md).
+
 ## 11. Risks and open items
 
 - **macOS cannot be built or tested from this Windows machine.** The Rust addon's macOS half, kiosk behaviour, content protection on macOS 15+, and notarization need a macOS CI runner and a real Mac. v1's docs say the same about its macOS process killer.

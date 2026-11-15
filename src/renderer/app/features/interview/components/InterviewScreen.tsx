@@ -1,5 +1,6 @@
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useCameraSampler } from "../hooks/useCameraSampler";
 import { useInterviewView } from "../hooks/useInterviewView";
 import { Countdown } from "./Countdown";
 import { ExitDialog } from "./ExitDialog";
@@ -13,6 +14,7 @@ function Body() {
   const { t } = useTranslation("interview");
   const { t: tDesktop } = useTranslation();
   const { view, receivedAt } = useInterviewView();
+  const cameraRef = useCameraSampler(view?.phase === "active" || view?.phase === "answering");
   if (!view) return null;
 
   switch (view.phase) {
@@ -47,6 +49,13 @@ function Body() {
           </span>
         </div>
         <div className="flex items-center gap-3">
+          <video
+            ref={cameraRef}
+            muted
+            playsInline
+            aria-hidden
+            className="h-12 w-16 -scale-x-100 rounded-md bg-black object-cover"
+          />
           <span className="flex items-center gap-1.5 text-sm">
             <Shield
               aria-hidden
