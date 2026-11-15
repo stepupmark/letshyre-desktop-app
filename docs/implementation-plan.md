@@ -579,7 +579,9 @@ camera checks for an empty seat, other people and phones, is in
 [decisions/0007-phase-5-camera-checks.md](decisions/0007-phase-5-camera-checks.md). Screen
 recording and upload are in [decisions/0008-phase-5-recording.md](decisions/0008-phase-5-recording.md). Voice
 activity detection is in
-[decisions/0009-phase-5-voice-activity.md](decisions/0009-phase-5-voice-activity.md).
+[decisions/0009-phase-5-voice-activity.md](decisions/0009-phase-5-voice-activity.md). The
+vision worker and device tiers are in
+[decisions/0010-phase-5-vision-worker.md](decisions/0010-phase-5-vision-worker.md).
 
 ## 11. Risks and open items
 

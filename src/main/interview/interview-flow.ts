@@ -10,6 +10,7 @@ import { getReferencePhoto } from "@main/setup/reference-photo";
 import { getEvidence } from "@main/setup/setup-evidence";
 import { createInterviewWindow } from "@main/windows/interview-window";
 import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window-registry";
+import { createDeviceGovernor } from "@main/vision/device-governor";
 import { createCameraMonitor, type CameraMonitor } from "./camera-monitor";
 import { startDetection } from "./detection-engine";
 import { createFaceMonitor, type FaceMonitor } from "./face-monitor";
@@ -33,6 +34,7 @@ export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: 
   let stopDetection: (() => void) | null = null;
   let faces: FaceMonitor | null = null;
   let camera: CameraMonitor | null = null;
+  const governor = createDeviceGovernor();
 
   // The OS-level lockdown ends with the interview; the window stays locked until the
   // candidate leaves the score page.
@@ -49,6 +51,7 @@ export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: 
 
   const enter = () => {
     if (window) return;
+    governor.reset();
     const current = createInterviewController({
       api,
       limits: {
@@ -125,7 +128,7 @@ export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: 
     void camera?.frame(jpeg);
   };
 
-  return { enter, leave, frame, controller: () => controller };
+  return { enter, leave, frame, governor, controller: () => controller };
 };
 
 export type InterviewFlow = ReturnType<typeof createInterviewFlow>;

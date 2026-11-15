@@ -11,8 +11,6 @@ import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window
 import { createSpillStore, type SpillStore } from "./spill-store";
 import { createUploadQueue, type UploadQueue } from "./upload-queue";
 
-// Frames per second drawn into the recording until device tiers set it.
-const DEFAULT_FPS = 5;
 // The page gets this long to flush its last chunk before the window goes.
 const STOP_GRACE_MS = 10_000;
 
@@ -109,7 +107,7 @@ export const createScreenRecorder = (api: RecordingApi) => {
       record({ type: "recording.started" });
     },
 
-    config: () => ({ fps: DEFAULT_FPS, bitsPerSecond: bitrate.current() }),
+    config: () => ({ bitsPerSecond: bitrate.current() }),
 
     chunk: async (bytes: Uint8Array): Promise<void> => {
       await queue?.add(bytes);

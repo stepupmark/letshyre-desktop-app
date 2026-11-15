@@ -28,7 +28,10 @@ export function useRecorder() {
     );
 
     const begin = async () => {
-      const { fps, bitsPerSecond } = await invoke("recording.config");
+      const [{ bitsPerSecond }, { recordingFps: fps }] = await Promise.all([
+        invoke("recording.config"),
+        invoke("vision.config"),
+      ]);
       compositor = await startCompositor({
         fps,
         bitsPerSecond,

@@ -1,6 +1,6 @@
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useCameraSampler } from "../hooks/useCameraSampler";
+import { useCameraVision } from "@/features/vision";
 import { useInterviewView } from "../hooks/useInterviewView";
 import { CameraHint } from "./CameraHint";
 import { Countdown } from "./Countdown";
@@ -15,7 +15,7 @@ function Body() {
   const { t } = useTranslation("interview");
   const { t: tDesktop } = useTranslation();
   const { view, receivedAt } = useInterviewView();
-  const cameraRef = useCameraSampler(view?.phase === "active" || view?.phase === "answering");
+  const cameraRef = useCameraVision(view?.phase === "active" || view?.phase === "answering");
   if (!view) return null;
 
   switch (view.phase) {

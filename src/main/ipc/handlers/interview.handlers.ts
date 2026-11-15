@@ -13,7 +13,9 @@ type InterviewChannel =
   | "interview.retrySubmit"
   | "interview.exit"
   | "interview.finish"
-  | "vision.frame";
+  | "vision.frame"
+  | "vision.config"
+  | "vision.degrade";
 
 export const createInterviewHandlers = (
   flow: InterviewFlow,
@@ -55,6 +57,10 @@ export const createInterviewHandlers = (
     "vision.frame": async ({ jpeg }) => {
       flow.frame(jpeg);
     },
+
+    "vision.config": async () => flow.governor.settings(),
+
+    "vision.degrade": async ({ reason }) => flow.governor.degrade(reason),
 
     "interview.finish": async () => {
       dispatchSession({ type: "restarted" });

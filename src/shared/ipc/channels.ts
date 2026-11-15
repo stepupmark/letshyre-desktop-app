@@ -29,6 +29,8 @@ export const IPC_CHANNELS = [
   "interview.exit",
   "interview.finish",
   "vision.frame",
+  "vision.config",
+  "vision.degrade",
   "recording.config",
   "recording.chunk",
   "recording.failed",

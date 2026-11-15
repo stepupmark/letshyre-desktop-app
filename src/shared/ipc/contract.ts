@@ -26,6 +26,7 @@ import {
   type SessionStep,
 } from "@shared/session/session-machine";
 import { CAMERA_HINTS } from "@shared/vision/camera-incidents";
+import { tierSettingsSchema } from "@shared/vision/device-tier";
 import type { IpcChannel, IpcEvent } from "./channels";
 
 export const WINDOW_ROLES = ["setup", "interview", "recorder"] as const;
@@ -198,9 +199,21 @@ export const contract = {
     roles: INTERVIEW,
     states: ["interviewing"],
   },
+  "vision.config": {
+    input: z.void(),
+    output: tierSettingsSchema,
+    roles: ["interview", "recorder"],
+    states: LOCKED,
+  },
+  "vision.degrade": {
+    input: z.strictObject({ reason: z.enum(["faceWatchSlow", "phoneWatchSlow"]) }),
+    output: tierSettingsSchema,
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
   "recording.config": {
     input: z.void(),
-    output: z.strictObject({ fps: z.number(), bitsPerSecond: z.number() }),
+    output: z.strictObject({ bitsPerSecond: z.number() }),
     roles: RECORDER,
     states: LOCKED,
   },
