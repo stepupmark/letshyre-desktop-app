@@ -18,7 +18,6 @@ const config = {
         input: {
           main: "src/main/main.ts",
           sentinel: "src/utility/sentinel/sentinel.ts",
-          uploader: "src/utility/uploader/uploader.ts",
         },
         output: cjsOutput,
       },

@@ -249,6 +249,8 @@ export const createInterviewController = (options: ControllerOptions) => {
 
     sessionId: (): string | null => ids?.sessionId ?? null,
 
+    interviewId: (): string | null => ids?.interviewId ?? null,
+
     endFor: (reason: TerminationReason): void => dispatch({ type: "terminate", reason }),
 
     isStarted: (): boolean => state.phase !== "ready" && state.phase !== "startFailed",

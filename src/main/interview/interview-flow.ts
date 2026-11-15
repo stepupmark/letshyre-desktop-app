@@ -1,6 +1,7 @@
 import type { BrowserWindow } from "electron";
 import type { InterviewApi } from "@main/api/interview.api";
 import type { VisionApi } from "@main/api/vision.api";
+import type { ScreenRecorder } from "@main/recording/screen-recorder";
 import { DEFAULT_INTERVIEW_RULES, INTERVIEW_DURATION_MS } from "@main/config/interview-rules";
 import { record } from "@main/journal/event-journal";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
@@ -16,11 +17,16 @@ import { createInterviewController, type InterviewController } from "./interview
 
 const requestFrame = (delayMs: number) => broadcast("vision.frameRequested", { delayMs });
 
-type FlowOptions = { api: InterviewApi; vision: VisionApi; openSetupWindow: () => void };
+type FlowOptions = {
+  api: InterviewApi;
+  vision: VisionApi;
+  recorder: ScreenRecorder;
+  openSetupWindow: () => void;
+};
 
 // Swaps the setup window for the locked interview window and back, and owns everything
 // that lives only while the machine is locked.
-export const createInterviewFlow = ({ api, vision, openSetupWindow }: FlowOptions) => {
+export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: FlowOptions) => {
   let controller: InterviewController | null = null;
   let window: BrowserWindow | null = null;
   let stopGuard: (() => void) | null = null;
@@ -37,6 +43,7 @@ export const createInterviewFlow = ({ api, vision, openSetupWindow }: FlowOption
     faces = null;
     camera?.stop();
     camera = null;
+    void recorder.stop();
     void setLockdown(false);
   };
 
@@ -63,6 +70,8 @@ export const createInterviewFlow = ({ api, vision, openSetupWindow }: FlowOption
           report: current.report,
           requestFrame,
         });
+        const interviewId = current.interviewId();
+        if (interviewId) void recorder.start(interviewId);
         const sessionId = current.sessionId();
         if (sessionId) {
           faces ??= createFaceMonitor({

@@ -29,6 +29,10 @@ export const IPC_CHANNELS = [
   "interview.exit",
   "interview.finish",
   "vision.frame",
+  "recording.config",
+  "recording.chunk",
+  "recording.failed",
+  "recording.stopped",
 ] as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[number];
@@ -39,6 +43,8 @@ export const IPC_EVENTS = [
   "interview.changed",
   "interview.exitRequested",
   "vision.frameRequested",
+  "recording.setBitrate",
+  "recording.stop",
 ] as const;
 
 export type IpcEvent = (typeof IPC_EVENTS)[number];

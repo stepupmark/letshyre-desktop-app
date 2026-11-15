@@ -27,7 +27,7 @@ import {
 } from "@shared/session/session-machine";
 import type { IpcChannel, IpcEvent } from "./channels";
 
-export const WINDOW_ROLES = ["setup", "interview"] as const;
+export const WINDOW_ROLES = ["setup", "interview", "recorder"] as const;
 
 export type WindowRole = (typeof WINDOW_ROLES)[number];
 
@@ -56,6 +56,7 @@ type ContractEntry = {
 const BEFORE_LOCK = ["idle", ...SETUP_STEPS] as const;
 const SETUP: readonly WindowRole[] = ["setup"];
 const INTERVIEW: readonly WindowRole[] = ["interview"];
+const RECORDER: readonly WindowRole[] = ["recorder"];
 const LOCKED = ["locked", "interviewing", "submitting", "done"] as const;
 
 export const contract = {
@@ -196,6 +197,27 @@ export const contract = {
     roles: INTERVIEW,
     states: ["interviewing"],
   },
+  "recording.config": {
+    input: z.void(),
+    output: z.strictObject({ fps: z.number(), bitsPerSecond: z.number() }),
+    roles: RECORDER,
+    states: LOCKED,
+  },
+  "recording.chunk": {
+    input: z.strictObject({
+      bytes: z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= 32 * 1024 * 1024),
+    }),
+    output: z.void(),
+    roles: RECORDER,
+    states: LOCKED,
+  },
+  "recording.failed": {
+    input: z.strictObject({ message: z.string().max(500) }),
+    output: z.void(),
+    roles: RECORDER,
+    states: LOCKED,
+  },
+  "recording.stopped": { input: z.void(), output: z.void(), roles: RECORDER, states: LOCKED },
 } as const satisfies Record<IpcChannel, ContractEntry>;
 
 export const events = {
@@ -204,6 +226,8 @@ export const events = {
   "interview.changed": interviewViewSchema,
   "interview.exitRequested": z.strictObject({}),
   "vision.frameRequested": z.strictObject({ delayMs: z.number().int().min(0).max(10_000) }),
+  "recording.setBitrate": z.strictObject({ bitsPerSecond: z.number().int().positive() }),
+  "recording.stop": z.strictObject({}),
 } as const satisfies Record<IpcEvent, z.ZodType>;
 
 export type IpcInput<C extends IpcChannel> = z.input<(typeof contract)[C]["input"]>;

@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { utilityProcess, type UtilityProcess } from "electron";
 import { logger } from "./logger";
 
-export type UtilityName = "sentinel" | "uploader";
+export type UtilityName = "sentinel";
 
 export const startUtility = (name: UtilityName, args: string[] = []): UtilityProcess => {
   const child = utilityProcess.fork(join(__dirname, `${name}.cjs`), args, {

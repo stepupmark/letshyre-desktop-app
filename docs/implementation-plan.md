@@ -576,7 +576,8 @@ keyboard hook, taskbar and dead man's switch in the sentinel; see
 Phase 5 is in progress. Its first slice, face verification during the interview, is in
 [decisions/0006-phase-5-face-verification.md](decisions/0006-phase-5-face-verification.md). The second,
 camera checks for an empty seat, other people and phones, is in
-[decisions/0007-phase-5-camera-checks.md](decisions/0007-phase-5-camera-checks.md).
+[decisions/0007-phase-5-camera-checks.md](decisions/0007-phase-5-camera-checks.md). Screen
+recording and upload are in [decisions/0008-phase-5-recording.md](decisions/0008-phase-5-recording.md).
 
 ## 11. Risks and open items
 

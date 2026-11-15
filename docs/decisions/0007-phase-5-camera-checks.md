@@ -26,7 +26,7 @@ backend and Chromium's fake camera; not against the real detector.
 
 - Baselines for furniture-like objects (TV, book) and the soft gaze and eyes-closed hints.
 - The vision worker with device tiers and on-device watches; frames still go over IPC.
-- Recording with compositing, the uploader utility, and voice activity detection.
+- Recording (done in 0008) and voice activity detection.
 
 ## Verified here
 

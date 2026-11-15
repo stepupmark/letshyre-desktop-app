@@ -122,6 +122,30 @@ const SCENES = {
 let scene: keyof typeof SCENES = "clean";
 const isScene = (name: string): name is keyof typeof SCENES => name in SCENES;
 
+// Recording uploads, kept so the chunks can be played back from /mock/recordings.
+type Upload = { interviewId: string; chunks: Map<number, Buffer>; completed: boolean };
+const uploads = new Map<string, Upload>();
+// Fails this many chunk uploads in a row, set with GET /mock/chunk-failures/<n>.
+let chunkFailures = 0;
+
+// The named parts of a multipart body; values stay as raw bytes.
+const multipart = (request: IncomingMessage, body: Buffer): Map<string, Buffer> => {
+  const boundary = /boundary=(?:"([^"]+)"|([^;]+))/.exec(request.headers["content-type"] ?? "");
+  const parts = new Map<string, Buffer>();
+  const marker = Buffer.from(`--${boundary?.[1] ?? boundary?.[2] ?? ""}`);
+  let at = body.indexOf(marker);
+  while (at !== -1) {
+    const next = body.indexOf(marker, at + marker.length);
+    if (next === -1) break;
+    const part = body.subarray(at + marker.length + 2, next - 2);
+    const split = part.indexOf("\r\n\r\n");
+    const name = /name="([^"]+)"/.exec(part.subarray(0, split).toString("latin1"))?.[1];
+    if (name) parts.set(name, part.subarray(split + 4));
+    at = next;
+  }
+  return parts;
+};
+
 const sessionIdOf = (body: Buffer): string =>
   /name="session_id"\r\n\r\n([^\r]+)/.exec(body.toString("latin1"))?.[1] ?? "";
 
@@ -335,6 +359,71 @@ const server = createServer((request, response) => {
     if (request.method === "GET" && path.startsWith("/mock/face-match/")) {
       facesMatch = path.endsWith("/true");
       return send(response, 200, { facesMatch });
+    }
+
+    if (request.method === "POST" && path === "/user/v1/candidate_interview/video_upload/start/") {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const interviewId = String((await readJson(request))["interview_id"]);
+      const uploadId = randomUUID();
+      uploads.set(uploadId, { interviewId, chunks: new Map(), completed: false });
+      console.log(`  recording started for interview ${interviewId}`);
+      return send(response, 200, { success: true, data: { upload_id: uploadId } });
+    }
+
+    if (request.method === "POST" && path === "/user/v1/candidate_interview/video_upload/chunk/") {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const parts = multipart(request, await readBody(request));
+      const upload = uploads.get(parts.get("upload_id")?.toString() ?? "");
+      const index = Number(parts.get("chunk_index")?.toString());
+      const chunk = parts.get("chunk");
+      if (!upload || !chunk || !Number.isInteger(index))
+        return send(response, 400, { success: false });
+      if (chunkFailures > 0) {
+        chunkFailures -= 1;
+        console.log(`  chunk ${index} refused (${chunkFailures} more to fail)`);
+        return send(response, 503, { success: false });
+      }
+      upload.chunks.set(index, chunk);
+      console.log(`  chunk ${index}: ${chunk.length} bytes`);
+      return send(response, 200, { success: true });
+    }
+
+    if (
+      request.method === "POST" &&
+      path === "/user/v1/candidate_interview/video_upload/complete/"
+    ) {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const upload = uploads.get(String((await readJson(request))["upload_id"]));
+      if (!upload) return send(response, 404, { success: false });
+      upload.completed = true;
+      console.log(`  recording complete: ${upload.chunks.size} chunks`);
+      return send(response, 202, { success: true });
+    }
+
+    if (request.method === "GET" && path.startsWith("/mock/chunk-failures/")) {
+      chunkFailures = Number(path.split("/").at(-1)) || 0;
+      return send(response, 200, { chunkFailures });
+    }
+
+    if (request.method === "GET" && path === "/mock/recordings") {
+      return send(
+        response,
+        200,
+        [...uploads].map(([id, upload]) => ({
+          id,
+          interviewId: upload.interviewId,
+          completed: upload.completed,
+          chunks: [...upload.chunks.keys()].toSorted((a, b) => a - b),
+        })),
+      );
+    }
+
+    if (request.method === "GET" && path.startsWith("/mock/recordings/")) {
+      const [, , , id, index] = path.split("/");
+      const chunk = uploads.get(id ?? "")?.chunks.get(Number(index));
+      if (!chunk) return send(response, 404, { success: false });
+      response.writeHead(200, { "content-type": "video/webm", "access-control-allow-origin": "*" });
+      return response.end(chunk);
     }
 
     if (request.method === "GET" && path.startsWith("/mock/detect/")) {

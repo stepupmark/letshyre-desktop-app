@@ -4,3 +4,8 @@ interface Window {
     on: (event: string, listener: (payload: unknown) => void) => () => void;
   };
 }
+
+// Chromium-only, not yet in the DOM typings.
+interface MediaRecorderOptions {
+  videoKeyFrameIntervalDuration?: number;
+}

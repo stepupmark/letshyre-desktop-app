@@ -1,0 +1,40 @@
+import { expect, test } from "vitest";
+import { createWebmChunker } from "./webm-chunker";
+
+// Video is track 1, audio track 2, as Chromium's MediaRecorder writes them.
+const HEADER = [0x1a, 0x45, 0xdf, 0xa3, 0xd7, 0x81, 0x01, 0x86, 0x85, 0x56, 0x5f, 0x56, 0x50, 0x38];
+const block = (track: number, keyframe: boolean) => [
+  0xa3,
+  0x84,
+  0x80 | track,
+  0,
+  0,
+  keyframe ? 0x80 : 0,
+];
+// An unknown-size Cluster with a Timecode, as Chromium writes them.
+const CLUSTER_START = [0x1f, 0x43, 0xb6, 0x75, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff];
+const TIMECODE = [0xe7, 0x81, 0x00];
+const cluster = (...blocks: number[][]) => [...CLUSTER_START, ...TIMECODE, ...blocks.flat()];
+
+test("chunks start with the init segment and cut only where a video keyframe begins", () => {
+  let clock = 0;
+  const chunks: number[][] = [];
+  const chunker = createWebmChunker({
+    targetMs: 15_000,
+    onChunk: (chunk) => chunks.push([...chunk]),
+    now: () => clock,
+  });
+  const first = cluster(block(1, true));
+  const delta = cluster(block(2, true), block(1, false));
+  const key = cluster(block(2, true), block(1, true));
+
+  chunker.push(new Uint8Array([...HEADER, ...first, ...delta]));
+  clock = 16_000;
+  chunker.push(new Uint8Array([...key, ...delta, ...delta]));
+  chunker.flush();
+
+  expect(chunks).toEqual([
+    [...HEADER, ...first, ...delta],
+    [...HEADER, ...key, ...delta, ...delta],
+  ]);
+});

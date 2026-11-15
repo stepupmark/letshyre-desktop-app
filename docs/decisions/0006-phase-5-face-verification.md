@@ -30,7 +30,7 @@ makes the mock stop matching.
 - Frames go over IPC from the page. The plan's vision worker with `ImageBitmap` transfer,
   device tiers and on-device face and phone watches come next.
 - No-face, several faces and phones, and the "identity check X of Y" notice: done in 0007.
-- Recording with compositing, the uploader utility, and voice activity detection.
+- Recording (done in 0008) and voice activity detection.
 
 ## Verified here
 
