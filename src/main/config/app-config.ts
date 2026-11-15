@@ -1,0 +1,32 @@
+import { app } from "electron";
+import { z } from "zod";
+
+// Baked in at build time. v1 read a .env next to the executable, which let
+// anyone with file access point the app at their own server.
+const httpUrl = z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, ""));
+
+const configSchema = z.strictObject({
+  apiBaseUrl: httpUrl,
+  supportUrl: z.url({ protocol: /^https$/ }).optional(),
+});
+
+export type AppConfig = z.infer<typeof configSchema>;
+
+let config: AppConfig | undefined;
+
+export const loadConfig = (): AppConfig => {
+  const parsed = configSchema.parse({
+    apiBaseUrl: import.meta.env.MAIN_VITE_API_BASE_URL,
+    supportUrl: import.meta.env.MAIN_VITE_SUPPORT_URL || undefined,
+  });
+  if (app.isPackaged && !parsed.apiBaseUrl.startsWith("https://")) {
+    throw new Error("A packaged build must use an https API.");
+  }
+  config = parsed;
+  return parsed;
+};
+
+export const getConfig = (): AppConfig => {
+  if (!config) throw new Error("Config read before loadConfig()");
+  return config;
+};

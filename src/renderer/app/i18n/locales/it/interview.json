@@ -1,0 +1,372 @@
+{
+  "header": {
+    "attempted": "{attempted} domande su {total} completate",
+    "complianceFlags": "Segnalazioni di conformità: {violations}/{max}",
+    "complianceSecure": "Conformità: Sicura",
+    "monitoringActive": "Monitoraggio attivo",
+    "recording": "Registrazione"
+  },
+  "scoreCard": {
+    "overallPerformance": "Prestazione complessiva",
+    "overallPerformanceDesc": "Basata su correttezza, comunicazione e profondità tecnica.",
+    "communicationMetrics": "Metriche di comunicazione",
+    "metricClarity": "Chiarezza",
+    "metricConfidence": "Sicurezza",
+    "metricRelevance": "Pertinenza",
+    "metricDepthOfThought": "Profondità di pensiero",
+    "metricKeyConcepts": "Concetti chiave",
+    "keyStrengths": "Punti di forza principali",
+    "needsImprovement": "Aree da migliorare",
+    "recommendations": "Raccomandazioni",
+    "questionBreakdown": "Dettaglio delle domande",
+    "correct": "Corretto",
+    "incorrect": "Errato",
+    "question": "Domanda",
+    "codeSnippet": "Frammento di codice",
+    "yourAnswer": "La sua risposta",
+    "noAnswerProvided": "Nessuna risposta fornita",
+    "score": "Punteggio",
+    "notAnswered": "Senza risposta",
+    "answeredCount": "{answered} su {total} con risposta",
+    "correctAnswer": "Risposta corretta",
+    "ending": {
+      "completed": {
+        "title": "Colloquio completato",
+        "subtitle": "Ecco come sei andato in ogni domanda."
+      },
+      "expired": {
+        "title": "Tempo scaduto",
+        "subtitle": "Il tempo è scaduto, quindi le tue risposte sono state inviate."
+      },
+      "terminated": {
+        "title": "Colloquio terminato in anticipo",
+        "subtitle": "Il colloquio è stato interrotto e inviato con le risposte che hai dato."
+      },
+      "autoSubmitted": {
+        "title": "Colloquio inviato",
+        "subtitle": "Il colloquio è stato inviato automaticamente con le risposte che hai dato."
+      }
+    }
+  },
+  "terminated": {
+    "heading": "Colloquio interrotto",
+    "description": "Il colloquio è stato automaticamente interrotto a causa di più violazioni delle regole di integrità dell'esame (cambio di finestra o uscita dalla modalità a schermo intero)."
+  },
+  "violationWarning": {
+    "rec": "REC",
+    "securityFlag": "Violazione {violationCount} di {total}",
+    "warning": "Avviso",
+    "identityCheck": "Verifica dell'identità {count} di {total}",
+    "defaultTitle": "Avviso di cambio finestra",
+    "defaultDescription": "L'uscita dalla schermata del colloquio viene registrata come violazione",
+    "defaultButtonText": "Ho capito, torna al colloquio",
+    "alsoDetected": "Rilevato anche",
+    "stillDetected": "Ancora rilevato",
+    "finalWarning": "Questo è il tuo ultimo avviso. Un'altra violazione terminerà il colloquio."
+  },
+  "autoSubmitLoader": {
+    "noInternet": "Nessuna connessione Internet",
+    "submissionFailed": "Invio non riuscito",
+    "interviewSubmitted": "Colloquio inviato!",
+    "submittingInterview": "Invio del colloquio in corso",
+    "waitingForConnection": "In attesa di connessione",
+    "actionNeeded": "Azione richiesta",
+    "done": "Fatto",
+    "reason": "Motivo: {reason}",
+    "reasonAutoSubmitted": "Inviato automaticamente",
+    "reasonTimeUp": "Tempo scaduto",
+    "reasonConnectionIssues": "Problemi di connessione",
+    "reasonPolicyFlags": "Soglia di segnalazioni raggiunta",
+    "messageOffline": "Non si preoccupi — le sue risposte sono salvate. Invieremo automaticamente non appena tornerà online.",
+    "messageError": "{errorText} Le sue risposte sono salvate — la preghiamo di riprovare.",
+    "messageErrorGenericFallback": "Si è verificato un problema durante l'invio del colloquio.",
+    "messageSuccess": "Fatto! I suoi risultati sono in fase di preparazione.",
+    "messageSubmitting": "Un momento — stiamo salvando le sue risposte e preparando i risultati. La preghiamo di non chiudere questa pagina.",
+    "tryAgain": "Riprova",
+    "retrying": "Nuovo tentativo…",
+    "waitingOffline": "Riproveremo automaticamente non appena tornerà online.",
+    "waitingError": "Tocchi \"Riprova\" per inviare di nuovo. I suoi progressi sono al sicuro.",
+    "waitingSuccess": "Reindirizzamento ai suoi risultati…",
+    "waitingSubmitting": "Attenda, non chiuda né aggiorni questa pagina."
+  },
+  "violations": {
+    "tabSwitch": {
+      "title": "Cambio di scheda rilevato",
+      "description": "Non è consentito uscire dalla schermata del colloquio. Ulteriori violazioni termineranno il colloquio."
+    },
+    "fullscreenExit": {
+      "title": "Uscita dallo schermo intero rilevata",
+      "description": "Non è consentito uscire dalla modalità a schermo intero. Ulteriori violazioni termineranno il colloquio."
+    },
+    "fullscreenRestore": {
+      "title": "Schermo intero obbligatorio",
+      "description": "Il colloquio deve rimanere a schermo intero.",
+      "action": "Torna a schermo intero"
+    },
+    "windowResize": {
+      "title": "Ridimensionamento della finestra rilevato",
+      "description": "Non è consentito ridimensionare la finestra o annullarne l'ingrandimento. Ulteriori violazioni termineranno il colloquio."
+    },
+    "noFace": {
+      "title": "Candidato non rilevato",
+      "description": "Assicurati di essere posizionato correttamente davanti alla fotocamera."
+    },
+    "noFaceGuidance": {
+      "title": "Mantieni il viso nell'inquadratura",
+      "description": "Mantieni il viso al centro dell'inquadratura."
+    },
+    "multipleFaces": {
+      "title": "Più persone rilevate",
+      "description": "Solo tu dovresti essere visibile nella schermata del colloquio. Assicurati che nessun altro sia inquadrato."
+    },
+    "prohibitedObject": {
+      "title": "Dispositivo non consentito rilevato",
+      "description": "Metti via il seguente dispositivo per continuare il colloquio: {object}."
+    },
+    "multipleDevices": {
+      "title": "Dispositivi non consentiti rilevati",
+      "description": "Metti via i seguenti dispositivi per continuare il colloquio: {object}."
+    },
+    "cellPhone": {
+      "title": "Telefono cellulare rilevato",
+      "description": "I telefoni cellulari non sono consentiti durante il colloquio. Metti via il telefono per continuare."
+    },
+    "notLooking": {
+      "title": "Guarda la fotocamera",
+      "description": "Tieni lo sguardo sullo schermo. Distogliere lo sguardo ripetutamente verrà segnalato."
+    },
+    "eyesClosed": {
+      "title": "Occhi chiusi rilevati",
+      "description": "Tieni gli occhi aperti e resta concentrato durante il colloquio."
+    },
+    "windowFocus": {
+      "title": "Finestra del colloquio non attiva",
+      "description": "Hai fatto clic fuori dalla finestra del colloquio. Mantieni sempre attiva la finestra del colloquio."
+    },
+    "cameraOff": {
+      "title": "Fotocamera disattivata",
+      "description": "La fotocamera ha smesso di trasmettere il video. Riattivala per continuare il colloquio."
+    },
+    "cameraOffHint": {
+      "title": "La fotocamera si è fermata",
+      "description": "Riattiva la fotocamera. Se resta spenta, verrà conteggiata come violazione."
+    },
+    "lookingAway": {
+      "title": "Sguardo distolto troppo a lungo",
+      "description": "Hai distolto lo sguardo dallo schermo troppo a lungo. Mantieni l'attenzione sul colloquio."
+    },
+    "electron": {
+      "externalDisplay": {
+        "title": "Schermo esterno rilevato",
+        "description": "È stato rilevato uno schermo esterno. Scollega tutti i monitor esterni per continuare."
+      },
+      "screenSharing": {
+        "title": "Condivisione dello schermo rilevata",
+        "description": "È stata rilevata la condivisione o la duplicazione dello schermo. Chiudi subito tutte le app di condivisione."
+      },
+      "securityMonitor": {
+        "title": "Monitor di sicurezza interrotto",
+        "description": "Il monitor di sicurezza è stato interrotto. Ciò potrebbe indicare un tentativo di manomissione."
+      },
+      "windowAction": {
+        "title": "Azione sulla finestra rilevata",
+        "description": "La finestra del colloquio è stata ridotta a icona o chiusa. Mantienila sempre in primo piano."
+      },
+      "overlay": {
+        "title": "Finestra sovrapposta rilevata",
+        "description": "Un'app mostra una finestra trasparente sopra il colloquio. Chiudila per continuare."
+      },
+      "generic": {
+        "title": "Violazione della sicurezza rilevata",
+        "description": "È stata rilevata una violazione delle regole di sicurezza. Risolvila immediatamente."
+      },
+      "blockedApp": {
+        "title": "App bloccata rilevata",
+        "description": "È stata aperta un'app non consentita durante il colloquio."
+      },
+      "aiTool": {
+        "title": "Assistente IA rilevato",
+        "description": "Durante il colloquio era in esecuzione un'app di assistente IA."
+      },
+      "renamedApp": {
+        "title": "App camuffata rilevata",
+        "description": "Un'app bloccata era in esecuzione con un altro nome."
+      },
+      "mirroredDisplay": {
+        "title": "Duplicazione dello schermo rilevata",
+        "description": "Il tuo schermo viene duplicato su un altro display. Interrompi la duplicazione e scollega subito il display aggiuntivo."
+      },
+      "remoteSession": {
+        "title": "Desktop remoto rilevato",
+        "description": "Questo computer veniva usato tramite una sessione di desktop remoto."
+      },
+      "virtualMachine": {
+        "title": "Macchina virtuale rilevata",
+        "description": "Il colloquio era in esecuzione in una macchina virtuale, il che non è consentito."
+      },
+      "virtualCamera": {
+        "title": "Videocamera virtuale rilevata",
+        "description": "Su questo computer è stata trovata un'app di videocamera virtuale. Può mostrare al colloquio un video al posto tuo."
+      }
+    },
+    "objects": {
+      "cellPhone": "telefono",
+      "laptop": "computer portatile",
+      "tv": "schermo",
+      "book": "libro",
+      "unknown": "dispositivo non consentito"
+    },
+    "faceMismatch": {
+      "title": "Verifica dell'identità non riuscita",
+      "description": "Non siamo riusciti a confermare che ci sia ancora tu davanti alla fotocamera. Resta da solo davanti alla fotocamera, guarda lo schermo e tieni il viso ben illuminato. Se continua a succedere, il colloquio verrà terminato."
+    },
+    "faceUnclear": {
+      "title": "Guarda la fotocamera",
+      "description": "Non vediamo il tuo viso abbastanza chiaramente per confermare che sei tu. Guarda lo schermo e assicurati che il viso sia ben illuminato."
+    }
+  },
+  "termination": {
+    "acknowledge": "Ho capito",
+    "countdown": "Prosecuzione automatica tra {count}s",
+    "violationLimit": {
+      "title": "Colloquio terminato",
+      "pill": "Violazioni delle regole",
+      "description": "Hai raggiunto {violations} violazioni. Il colloquio è stato inviato con le risposte completate.",
+      "finalReason": "Violazione {count} di {total} · Ha terminato il colloquio",
+      "allViolations": "Tutte le violazioni"
+    },
+    "faceMismatch": {
+      "title": "Colloquio terminato",
+      "pill": "Verifica dell'identità non riuscita",
+      "description": "La verifica dell'identità non è riuscita più volte, quindi non abbiamo potuto confermare che fossi ancora tu davanti alla fotocamera. Il colloquio è stato inviato con le risposte completate."
+    },
+    "networkDisconnects": {
+      "title": "Colloquio terminato",
+      "pill": "Connessione persa",
+      "description": "La connessione è caduta {disconnects} volte. Il colloquio è stato inviato con le risposte completate."
+    },
+    "timeExpired": {
+      "title": "Tempo scaduto",
+      "pill": "Limite di tempo raggiunto",
+      "description": "Il tempo del colloquio è terminato. Le tue risposte sono state inviate."
+    },
+    "electronSecurity": {
+      "title": "Colloquio terminato",
+      "pill": "Violazione di sicurezza",
+      "description": "Una violazione della politica di sicurezza ha terminato il colloquio. È stato inviato con le risposte completate.",
+      "detected": "Rilevato"
+    },
+    "generic": {
+      "title": "Colloquio terminato",
+      "pill": "Inviato automaticamente",
+      "description": "Il colloquio è stato inviato con le risposte completate."
+    }
+  },
+  "desktopUpdate": {
+    "heading": "Aggiorna l'app desktop",
+    "description": "Questa versione dell'app desktop LetsHyre non è aggiornata. Chiudila, installa la versione più recente e poi riavvia il colloquio."
+  },
+  "inInterview": {
+    "timer": {
+      "label": "Tempo rimanente",
+      "warning": "Mancano {minutes} min al termine del colloquio.",
+      "warningHint": "Inizia a concludere la risposta attuale."
+    },
+    "virtualCamera": "La tua videocamera mostra una videocamera virtuale, non la tua webcam. Collega la tua webcam reale.",
+    "offline": {
+      "message": "Sei offline. La tua risposta è salvata su questo dispositivo. Disconnessione {disconnects} di {max}."
+    },
+    "held": {
+      "restrikeIn": "Conterà come un'altra violazione tra {time}",
+      "restrikeNow": "Conterà come un'altra violazione al prossimo controllo",
+      "restrikePending": "Se resta così, conterà come un'altra violazione."
+    },
+    "fix": {
+      "tabSwitch": "Resta su questa scheda finché non invii l'ultima risposta.",
+      "fullscreenExit": "Premi il pulsante qui sotto per tornare a schermo intero e restaci.",
+      "windowResize": "Tieni la finestra ingrandita fino alla fine del colloquio.",
+      "windowFocus": "Chiudi le altre finestre e fai clic solo all'interno del colloquio.",
+      "noFace": "Siediti di fronte alla fotocamera con tutto il viso nell'inquadratura.",
+      "multipleFaces": "Chiedi a chiunque altro di lasciare la stanza, poi continua.",
+      "prohibitedObject": "Porta il dispositivo ({object}) fuori dalla stanza o ben lontano dall'inquadratura.",
+      "multipleDevices": "Porta i tuoi dispositivi ({object}) fuori dalla stanza o ben lontano dall'inquadratura.",
+      "cellPhone": "Spegni il telefono e mettilo fuori portata e fuori vista.",
+      "lookingAway": "Guarda lo schermo mentre rispondi.",
+      "cameraOff": "Riaccendi la fotocamera e assicurati che nulla la copra.",
+      "faceMismatch": "Guarda la fotocamera con una buona luce e senza nessun altro inquadrato.",
+      "electron": {
+        "externalDisplay": "Scollega subito ogni monitor, TV o proiettore aggiuntivo.",
+        "mirroredDisplay": "Disattiva la duplicazione dello schermo e scollega lo schermo aggiuntivo.",
+        "screenSharing": "Interrompi la condivisione dello schermo e chiudi l'app di condivisione.",
+        "blockedApp": "Chiudi l'app e tienila chiusa fino alla fine del colloquio.",
+        "aiTool": "Chiudi l'assistente IA e tienilo chiuso.",
+        "overlay": "Chiudi l'app che compare sopra il colloquio.",
+        "renamedApp": "Chiudi l'app e non riaprirla durante il colloquio.",
+        "remoteSession": "Termina la sessione remota e usa direttamente questo computer.",
+        "virtualMachine": "Svolgi il colloquio su un computer normale, non su una macchina virtuale.",
+        "virtualCamera": "Disattiva o disinstalla l'app di videocamera virtuale, così viene usata solo la tua webcam reale.",
+        "securityMonitor": "Non chiudere né modificare gli strumenti di sicurezza dell'app desktop.",
+        "windowAction": "Tieni la finestra del colloquio aperta e sullo schermo.",
+        "generic": "Chiudi tutto ciò che hai aperto oltre al colloquio."
+      }
+    },
+    "toasts": {
+      "cameraUnavailable": "La tua videocamera non è disponibile. Controlla che sia collegata e consentita; la sorveglianza ne ha bisogno.",
+      "proctoringUnavailable": "I controlli di sorveglianza sono temporaneamente non disponibili.",
+      "proctoringUnavailableHint": "La sessione viene ancora registrata. Resta davanti alla videocamera.",
+      "recordingFailed": "La registrazione dello schermo non è riuscita. Il colloquio continua senza.",
+      "offline": "Internet disconnesso ({count} di {max})",
+      "offlineHint": "Il colloquio viene inviato automaticamente se la connessione cade {max} volte.",
+      "online": "Internet di nuovo connesso. Puoi continuare il colloquio.",
+      "fullscreenFailed": "Impossibile passare a schermo intero. Riprova.",
+      "rightClick": "Il clic destro è disattivato durante il colloquio.",
+      "clipboard": "Copiare, tagliare e incollare sono disattivati durante il colloquio."
+    }
+  },
+  "preStart": {
+    "rules": {
+      "title": "Prima di iniziare",
+      "intro": "Questo colloquio è sorvegliato tramite la tua videocamera e il tuo schermo. Ecco cosa controlla la sorveglianza.",
+      "strikesTitle": "Questi contano come infrazione",
+      "strikes": {
+        "window": "Lasciare la finestra del colloquio, cambiare scheda o uscire dallo schermo intero",
+        "people": "Un'altra persona inquadrata, o nessuno inquadrato",
+        "devices": "Un telefono o un altro dispositivo vietato inquadrato",
+        "apps": "App, condivisione dello schermo o schermi aggiuntivi bloccati dall'app desktop"
+      },
+      "warningsTitle": "Questi danno solo un avviso",
+      "warnings": {
+        "faceFrame": "Il tuo viso esce per un attimo dall'inquadratura",
+        "lighting": "Luce scarsa o viso poco visibile",
+        "cameraPause": "La videocamera che si ferma per un momento"
+      },
+      "limitsTitle": "I limiti",
+      "limits": {
+        "strikes": "Dopo {max} infrazioni il colloquio termina e le tue risposte vengono inviate.",
+        "held": "Un dispositivo lasciato inquadrato, o una videocamera lasciata spenta, costa un'altra infrazione ogni {seconds} secondi.",
+        "face": "Se il tuo viso non corrisponde alla tua foto {inARow} volte di fila, o {total} volte in tutto, il colloquio termina.",
+        "network": "Se la connessione internet cade {max} volte, il colloquio viene inviato. Le cadute non sono infrazioni."
+      },
+      "acknowledge": "Ho capito"
+    },
+    "camera": {
+      "title": "Controllo della videocamera",
+      "description": "Verifichiamo che la videocamera ti veda bene prima che inizi il colloquio.",
+      "starting": "Avvio del controllo della videocamera…",
+      "checks": {
+        "oneFace": "È inquadrato solo il tuo viso",
+        "centred": "Il tuo viso è al centro dell'inquadratura",
+        "bright": "Il tuo viso è ben illuminato"
+      },
+      "attempt": "Tentativo {attempt} di {max}",
+      "passed": "Tutto pronto. Puoi iniziare il colloquio.",
+      "unavailable": "Il controllo della videocamera non può essere eseguito su questo dispositivo. Puoi comunque continuare.",
+      "virtualTitle": "È stata trovata solo una videocamera virtuale",
+      "virtualBody": "Il colloquio richiede la tua webcam reale, non una videocamera virtuale come OBS. Collega o accendi la webcam integrata o USB, poi riprova.",
+      "tryAgain": "Riprova",
+      "skipHint": "Ancora non passa? Puoi continuare comunque. Verrà annotato per chi valuta.",
+      "start": "Inizia il colloquio",
+      "continueAnyway": "Continua comunque"
+    }
+  }
+}

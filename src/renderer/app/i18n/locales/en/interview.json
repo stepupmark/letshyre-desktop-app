@@ -1,0 +1,372 @@
+{
+  "header": {
+    "attempted": "Attempted {attempted} out of {total} Questions",
+    "complianceFlags": "Compliance Flags: {violations}/{max}",
+    "complianceSecure": "Compliance: Secure",
+    "monitoringActive": "Monitoring Active",
+    "recording": "Recording"
+  },
+  "scoreCard": {
+    "overallPerformance": "Overall Performance",
+    "overallPerformanceDesc": "Based on correctness, communication, and technical depth.",
+    "communicationMetrics": "Communication Metrics",
+    "metricClarity": "Clarity",
+    "metricConfidence": "Confidence",
+    "metricRelevance": "Relevance",
+    "metricDepthOfThought": "Depth of Thought",
+    "metricKeyConcepts": "Key Concepts",
+    "keyStrengths": "Key Strengths",
+    "needsImprovement": "Needs Improvement",
+    "recommendations": "Recommendations",
+    "questionBreakdown": "Detailed Question Breakdown",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "question": "Question",
+    "codeSnippet": "Code Snippet",
+    "yourAnswer": "Your Answer",
+    "noAnswerProvided": "No answer provided",
+    "score": "Score",
+    "notAnswered": "Not answered",
+    "answeredCount": "{answered} of {total} answered",
+    "correctAnswer": "Correct answer",
+    "ending": {
+      "completed": {
+        "title": "Interview complete",
+        "subtitle": "Here's how you did on each question."
+      },
+      "expired": {
+        "title": "Time's up",
+        "subtitle": "Your time ran out, so your answers were submitted."
+      },
+      "terminated": {
+        "title": "Interview ended early",
+        "subtitle": "Your interview was stopped and submitted with the answers you gave."
+      },
+      "autoSubmitted": {
+        "title": "Interview submitted",
+        "subtitle": "Your interview was submitted automatically with the answers you gave."
+      }
+    }
+  },
+  "terminated": {
+    "heading": "Interview Terminated",
+    "description": "Your interview has been automatically terminated due to multiple violations of the exam integrity rules (navigating away from the window or exiting full-screen)."
+  },
+  "violationWarning": {
+    "rec": "REC",
+    "securityFlag": "Violation {violationCount} of {total}",
+    "warning": "Warning",
+    "identityCheck": "Identity check {count} of {total}",
+    "defaultTitle": "Window Switch Warning",
+    "defaultDescription": "Navigating away from the interview screen is being logged as a violation",
+    "defaultButtonText": "I Understand, Return to Interview",
+    "alsoDetected": "Also detected",
+    "stillDetected": "Still detected",
+    "finalWarning": "This is your final warning. One more violation will end your interview."
+  },
+  "autoSubmitLoader": {
+    "noInternet": "No Internet Connection",
+    "submissionFailed": "Submission Failed",
+    "interviewSubmitted": "Interview Submitted!",
+    "submittingInterview": "Submitting Your Interview",
+    "waitingForConnection": "Waiting for connection",
+    "actionNeeded": "Action needed",
+    "done": "Done",
+    "reason": "Reason: {reason}",
+    "reasonAutoSubmitted": "Auto-submitted",
+    "reasonTimeUp": "Time's up",
+    "reasonConnectionIssues": "Connection issues",
+    "reasonPolicyFlags": "Policy flags reached",
+    "messageOffline": "Don't worry — your answers are saved. We'll submit automatically when you're back online.",
+    "messageError": "{errorText} Your answers are saved — please try again.",
+    "messageErrorGenericFallback": "Something went wrong submitting your interview.",
+    "messageSuccess": "All done! Your results are being prepared now.",
+    "messageSubmitting": "Hang tight — we're saving your answers and preparing your results. Please don't close this page.",
+    "tryAgain": "Try Again",
+    "retrying": "Retrying…",
+    "waitingOffline": "We'll retry automatically when you're back online.",
+    "waitingError": "Tap “Try Again” to resubmit. Your progress is safe.",
+    "waitingSuccess": "Redirecting to your results…",
+    "waitingSubmitting": "Please wait, do not close or refresh this page."
+  },
+  "violations": {
+    "tabSwitch": {
+      "title": "Tab Switch Detected",
+      "description": "Navigating away from the interview screen is not allowed. Continued violations will end your interview."
+    },
+    "fullscreenExit": {
+      "title": "Fullscreen Exit Detected",
+      "description": "Exiting fullscreen is not allowed. Continued violations will end your interview."
+    },
+    "fullscreenRestore": {
+      "title": "Fullscreen required",
+      "description": "Your interview must stay in fullscreen.",
+      "action": "Return to fullscreen"
+    },
+    "windowResize": {
+      "title": "Window Resize Detected",
+      "description": "Resizing or un-maximizing the window is not allowed. Continued violations will end your interview."
+    },
+    "noFace": {
+      "title": "Candidate Not Detected",
+      "description": "Ensure you are properly positioned in front of the camera."
+    },
+    "noFaceGuidance": {
+      "title": "Keep Face in Frame",
+      "description": "Please keep your face centered in the frame."
+    },
+    "multipleFaces": {
+      "title": "Multiple People Detected",
+      "description": "Only you should be visible on the interview screen. Please ensure no one else is in view."
+    },
+    "prohibitedObject": {
+      "title": "Prohibited Device Detected",
+      "description": "Please put away the {object} to continue the interview."
+    },
+    "multipleDevices": {
+      "title": "Prohibited Devices Detected",
+      "description": "Please put away your {object} to continue the interview."
+    },
+    "cellPhone": {
+      "title": "Cell Phone Detected",
+      "description": "Mobile phones are not permitted during the interview. Please put away your phone to continue."
+    },
+    "notLooking": {
+      "title": "Look at the Camera",
+      "description": "Please keep your eyes on the screen. Looking away repeatedly will be flagged."
+    },
+    "eyesClosed": {
+      "title": "Eyes Closed Detected",
+      "description": "Please keep your eyes open and stay focused during the interview."
+    },
+    "windowFocus": {
+      "title": "Interview Window Lost Focus",
+      "description": "You clicked outside the interview window. Keep the interview window active at all times."
+    },
+    "cameraOff": {
+      "title": "Camera Turned Off",
+      "description": "Your camera stopped sending video. Turn it back on to continue the interview."
+    },
+    "cameraOffHint": {
+      "title": "Your Camera Stopped",
+      "description": "Turn your camera back on. If it stays off, it will count as a violation."
+    },
+    "lookingAway": {
+      "title": "Looking Away Too Long",
+      "description": "You looked away from the screen for too long. Keep your attention on the interview."
+    },
+    "electron": {
+      "externalDisplay": {
+        "title": "External Display Detected",
+        "description": "An external display was detected. Disconnect all external monitors to continue."
+      },
+      "screenSharing": {
+        "title": "Screen Sharing Detected",
+        "description": "Screen sharing or mirroring was detected. Close all sharing apps immediately."
+      },
+      "securityMonitor": {
+        "title": "Security Monitor Interrupted",
+        "description": "The security monitor was interrupted. This may indicate a tamper attempt."
+      },
+      "windowAction": {
+        "title": "Window Action Detected",
+        "description": "The interview window was minimized or closed. Please keep it in focus at all times."
+      },
+      "overlay": {
+        "title": "Overlay Window Detected",
+        "description": "An app is showing a see-through window on top of the interview. Close it to continue."
+      },
+      "generic": {
+        "title": "Security Violation Detected",
+        "description": "A security policy violation was detected. Please resolve it immediately."
+      },
+      "blockedApp": {
+        "title": "Blocked App Detected",
+        "description": "An app that isn't allowed during the interview was opened."
+      },
+      "aiTool": {
+        "title": "AI Assistant Detected",
+        "description": "An AI assistant app was running during the interview."
+      },
+      "renamedApp": {
+        "title": "Disguised App Detected",
+        "description": "A blocked app was running under a different name."
+      },
+      "mirroredDisplay": {
+        "title": "Screen Mirroring Detected",
+        "description": "Your screen is being duplicated to another display. Stop mirroring and unplug the extra display now."
+      },
+      "remoteSession": {
+        "title": "Remote Desktop Detected",
+        "description": "This computer was being used through a remote desktop session."
+      },
+      "virtualMachine": {
+        "title": "Virtual Machine Detected",
+        "description": "The interview was running inside a virtual machine, which isn't allowed."
+      },
+      "virtualCamera": {
+        "title": "Virtual Camera Detected",
+        "description": "A virtual camera app was found on this computer. It can show the interview a video instead of you."
+      }
+    },
+    "objects": {
+      "cellPhone": "phone",
+      "laptop": "laptop",
+      "tv": "screen",
+      "book": "book",
+      "unknown": "prohibited device"
+    },
+    "faceMismatch": {
+      "title": "Identity Check Failed",
+      "description": "We couldn't confirm it's still you on camera. Stay alone in front of the camera, face the screen and keep your face well lit. If this keeps happening, your interview will end."
+    },
+    "faceUnclear": {
+      "title": "Face the Camera",
+      "description": "We can't see your face clearly enough to confirm it's you. Face the screen and make sure your face is well lit."
+    }
+  },
+  "termination": {
+    "acknowledge": "I Understand",
+    "countdown": "Continuing automatically in {count}s",
+    "violationLimit": {
+      "title": "Interview Ended",
+      "pill": "Policy violations",
+      "description": "You reached {violations} compliance violations. Your interview has been submitted with the answers you completed.",
+      "finalReason": "Violation {count} of {total} · Ended the interview",
+      "allViolations": "All violations"
+    },
+    "faceMismatch": {
+      "title": "Interview Ended",
+      "pill": "Identity check failed",
+      "description": "Identity verification failed repeatedly, so we could not confirm it was still you on camera. Your interview has been submitted with the answers you completed."
+    },
+    "networkDisconnects": {
+      "title": "Interview Ended",
+      "pill": "Connection lost",
+      "description": "Your connection dropped {disconnects} times. Your interview has been submitted with the answers you completed."
+    },
+    "timeExpired": {
+      "title": "Time's Up",
+      "pill": "Time limit reached",
+      "description": "Your interview time has ended. Your answers have been submitted."
+    },
+    "electronSecurity": {
+      "title": "Interview Ended",
+      "pill": "Security violation",
+      "description": "A security policy violation ended your interview. It has been submitted with the answers you completed.",
+      "detected": "Detected"
+    },
+    "generic": {
+      "title": "Interview Ended",
+      "pill": "Auto-submitted",
+      "description": "Your interview has been submitted with the answers you completed."
+    }
+  },
+  "desktopUpdate": {
+    "heading": "Update the desktop app",
+    "description": "This version of the LetsHyre desktop app is out of date. Close it, install the latest version, then start your interview again."
+  },
+  "inInterview": {
+    "timer": {
+      "label": "Time remaining",
+      "warning": "{minutes} min left in your interview.",
+      "warningHint": "Start wrapping up your current answer."
+    },
+    "virtualCamera": "Your camera is showing a virtual camera, not your webcam. Connect your real webcam.",
+    "offline": {
+      "message": "You're offline. Your answer is saved on this device. Disconnect {disconnects} of {max}."
+    },
+    "held": {
+      "restrikeIn": "Counts as another violation in {time}",
+      "restrikeNow": "Counts as another violation at the next check",
+      "restrikePending": "This will count as another violation if it stays."
+    },
+    "fix": {
+      "tabSwitch": "Stay on this tab until you submit your last answer.",
+      "fullscreenExit": "Press the button below to go back to fullscreen, and stay there.",
+      "windowResize": "Keep the window maximized until the interview ends.",
+      "windowFocus": "Close other windows and click only inside the interview.",
+      "noFace": "Sit facing the camera with your whole face in the frame.",
+      "multipleFaces": "Ask anyone else to leave the room, then carry on.",
+      "prohibitedObject": "Move the {object} out of the room or well out of the camera's view.",
+      "multipleDevices": "Move your {object} out of the room or well out of the camera's view.",
+      "cellPhone": "Switch your phone off and put it out of reach and out of view.",
+      "lookingAway": "Look at the screen while you answer.",
+      "cameraOff": "Turn your camera back on and make sure nothing is covering it.",
+      "faceMismatch": "Face the camera in good light, with nobody else in view.",
+      "electron": {
+        "externalDisplay": "Unplug every extra monitor, TV or projector now.",
+        "mirroredDisplay": "Turn off screen mirroring and unplug the extra display.",
+        "screenSharing": "Stop sharing your screen and close the sharing app.",
+        "blockedApp": "Close the app and keep it closed until the interview ends.",
+        "aiTool": "Quit the AI assistant and keep it closed.",
+        "overlay": "Close the app that is drawing over the interview.",
+        "renamedApp": "Quit the app and don't open it again during the interview.",
+        "remoteSession": "End the remote session and use this computer directly.",
+        "virtualMachine": "Take the interview on a regular computer, not a virtual machine.",
+        "virtualCamera": "Turn off or uninstall the virtual camera app so only your real webcam is used.",
+        "securityMonitor": "Don't close or change the desktop app's security tools.",
+        "windowAction": "Keep the interview window open and on screen.",
+        "generic": "Close anything you opened besides the interview."
+      }
+    },
+    "toasts": {
+      "cameraUnavailable": "Your camera isn't available. Check it's connected and allowed; proctoring needs it.",
+      "proctoringUnavailable": "Proctoring checks are temporarily unavailable.",
+      "proctoringUnavailableHint": "Your session is still being recorded. Stay in front of the camera.",
+      "recordingFailed": "Screen recording failed. The interview continues without it.",
+      "offline": "Internet disconnected ({count} of {max})",
+      "offlineHint": "Your interview is submitted automatically if your connection drops {max} times.",
+      "online": "Internet reconnected. You can carry on with your interview.",
+      "fullscreenFailed": "Couldn't switch to fullscreen. Try again.",
+      "rightClick": "Right-click is disabled during the interview.",
+      "clipboard": "Copying, cutting and pasting are disabled during the interview."
+    }
+  },
+  "preStart": {
+    "rules": {
+      "title": "Before you begin",
+      "intro": "This interview is proctored through your camera and screen. Here is what the proctoring looks for.",
+      "strikesTitle": "These count as a strike",
+      "strikes": {
+        "window": "Leaving the interview window, switching tabs or exiting fullscreen",
+        "people": "Someone else in view, or nobody in view",
+        "devices": "A phone or another prohibited device in view",
+        "apps": "Apps, screen sharing or extra displays the desktop app blocks"
+      },
+      "warningsTitle": "These only give you a warning",
+      "warnings": {
+        "faceFrame": "Your face briefly leaving the frame",
+        "lighting": "Poor lighting or an unclear view of your face",
+        "cameraPause": "Your camera pausing for a moment"
+      },
+      "limitsTitle": "The limits",
+      "limits": {
+        "strikes": "After {max} strikes the interview ends and your answers are submitted.",
+        "held": "A device left in view, or a camera left off, costs another strike every {seconds} seconds.",
+        "face": "If your face doesn't match your photo {inARow} times in a row, or {total} times in all, the interview ends.",
+        "network": "If your internet drops {max} times, the interview is submitted. Drops are not strikes."
+      },
+      "acknowledge": "I understand"
+    },
+    "camera": {
+      "title": "Camera check",
+      "description": "Let's make sure the camera can see you clearly before the interview starts.",
+      "starting": "Starting the camera check…",
+      "checks": {
+        "oneFace": "Only your face is in view",
+        "centred": "Your face is in the middle of the frame",
+        "bright": "Your face is well lit"
+      },
+      "attempt": "Attempt {attempt} of {max}",
+      "passed": "All set. You can start the interview.",
+      "unavailable": "The camera check can't run on this device. You can still continue.",
+      "virtualTitle": "Only a virtual camera was found",
+      "virtualBody": "The interview needs your real webcam, not a virtual camera like OBS. Connect or turn on your built-in or USB webcam, then try again.",
+      "tryAgain": "Try again",
+      "skipHint": "Still not passing? You can continue anyway. This will be noted for the reviewer.",
+      "start": "Start interview",
+      "continueAnyway": "Continue anyway"
+    }
+  }
+}

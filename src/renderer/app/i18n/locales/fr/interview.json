@@ -1,0 +1,372 @@
+{
+  "header": {
+    "attempted": "{attempted} question(s) répondue(s) sur {total}",
+    "complianceFlags": "Alertes de conformité : {violations}/{max}",
+    "complianceSecure": "Conformité : sécurisée",
+    "monitoringActive": "Surveillance active",
+    "recording": "Enregistrement en cours"
+  },
+  "scoreCard": {
+    "overallPerformance": "Performance globale",
+    "overallPerformanceDesc": "Basé sur l'exactitude, la communication et la profondeur technique.",
+    "communicationMetrics": "Indicateurs de communication",
+    "metricClarity": "Clarté",
+    "metricConfidence": "Confiance",
+    "metricRelevance": "Pertinence",
+    "metricDepthOfThought": "Profondeur de réflexion",
+    "metricKeyConcepts": "Maîtrise des concepts clés",
+    "keyStrengths": "Points forts",
+    "needsImprovement": "Axes d'amélioration",
+    "recommendations": "Recommandations",
+    "questionBreakdown": "Détail des questions",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "question": "Question",
+    "codeSnippet": "Extrait de code",
+    "yourAnswer": "Votre réponse",
+    "noAnswerProvided": "Aucune réponse fournie",
+    "score": "Score",
+    "notAnswered": "Sans réponse",
+    "answeredCount": "{answered} sur {total} répondues",
+    "correctAnswer": "Bonne réponse",
+    "ending": {
+      "completed": {
+        "title": "Entretien terminé",
+        "subtitle": "Voici vos résultats pour chaque question."
+      },
+      "expired": {
+        "title": "Temps écoulé",
+        "subtitle": "Votre temps est écoulé, vos réponses ont donc été envoyées."
+      },
+      "terminated": {
+        "title": "Entretien interrompu",
+        "subtitle": "Votre entretien a été arrêté et envoyé avec les réponses que vous avez données."
+      },
+      "autoSubmitted": {
+        "title": "Entretien envoyé",
+        "subtitle": "Votre entretien a été envoyé automatiquement avec les réponses que vous avez données."
+      }
+    }
+  },
+  "terminated": {
+    "heading": "Entretien interrompu",
+    "description": "Votre entretien a été automatiquement interrompu en raison de violations répétées des règles d'intégrité de l'examen (changement de fenêtre ou sortie du mode plein écran)."
+  },
+  "violationWarning": {
+    "rec": "REC",
+    "securityFlag": "Infraction {violationCount} sur {total}",
+    "warning": "Avertissement",
+    "identityCheck": "Vérification d'identité {count} sur {total}",
+    "defaultTitle": "Avertissement de changement de fenêtre",
+    "defaultDescription": "Le fait de quitter l'écran de l'entretien est enregistré comme une violation",
+    "defaultButtonText": "J'ai compris, retourner à l'entretien",
+    "alsoDetected": "Également détecté",
+    "stillDetected": "Toujours détecté",
+    "finalWarning": "Ceci est votre dernier avertissement. Une infraction de plus mettra fin à votre entretien."
+  },
+  "autoSubmitLoader": {
+    "noInternet": "Aucune connexion Internet",
+    "submissionFailed": "Échec de l'envoi",
+    "interviewSubmitted": "Entretien envoyé !",
+    "submittingInterview": "Envoi de votre entretien en cours",
+    "waitingForConnection": "En attente de connexion",
+    "actionNeeded": "Action requise",
+    "done": "Terminé",
+    "reason": "Motif : {reason}",
+    "reasonAutoSubmitted": "Envoyé automatiquement",
+    "reasonTimeUp": "Temps écoulé",
+    "reasonConnectionIssues": "Problèmes de connexion",
+    "reasonPolicyFlags": "Seuil de violations atteint",
+    "messageOffline": "Ne vous inquiétez pas — vos réponses sont enregistrées. Nous les enverrons automatiquement dès que vous serez de nouveau en ligne.",
+    "messageError": "{errorText} Vos réponses sont enregistrées — veuillez réessayer.",
+    "messageErrorGenericFallback": "Une erreur s'est produite lors de l'envoi de votre entretien.",
+    "messageSuccess": "Terminé ! Vos résultats sont en cours de préparation.",
+    "messageSubmitting": "Merci de patienter — nous enregistrons vos réponses et préparons vos résultats. Veuillez ne pas fermer cette page.",
+    "tryAgain": "Réessayer",
+    "retrying": "Nouvelle tentative…",
+    "waitingOffline": "Nous réessaierons automatiquement dès que vous serez de nouveau en ligne.",
+    "waitingError": "Appuyez sur « Réessayer » pour renvoyer. Votre progression est sauvegardée.",
+    "waitingSuccess": "Redirection vers vos résultats…",
+    "waitingSubmitting": "Veuillez patienter, ne fermez pas et n'actualisez pas cette page."
+  },
+  "violations": {
+    "tabSwitch": {
+      "title": "Changement d'onglet détecté",
+      "description": "Quitter l'écran de l'entretien n'est pas autorisé. D'autres infractions mettront fin à votre entretien."
+    },
+    "fullscreenExit": {
+      "title": "Sortie du plein écran détectée",
+      "description": "Quitter le plein écran n'est pas autorisé. D'autres infractions mettront fin à votre entretien."
+    },
+    "fullscreenRestore": {
+      "title": "Plein écran requis",
+      "description": "Votre entretien doit rester en plein écran.",
+      "action": "Revenir en plein écran"
+    },
+    "windowResize": {
+      "title": "Redimensionnement de la fenêtre détecté",
+      "description": "Redimensionner la fenêtre ou annuler son agrandissement n'est pas autorisé. D'autres infractions mettront fin à votre entretien."
+    },
+    "noFace": {
+      "title": "Candidat non détecté",
+      "description": "Assurez-vous d'être correctement placé face à la caméra."
+    },
+    "noFaceGuidance": {
+      "title": "Gardez votre visage dans le cadre",
+      "description": "Veuillez garder votre visage centré dans le cadre."
+    },
+    "multipleFaces": {
+      "title": "Plusieurs personnes détectées",
+      "description": "Vous seul devez être visible à l'écran de l'entretien. Veuillez vous assurer que personne d'autre n'est dans le champ."
+    },
+    "prohibitedObject": {
+      "title": "Appareil interdit détecté",
+      "description": "Veuillez ranger l'appareil suivant pour poursuivre l'entretien : {object}."
+    },
+    "multipleDevices": {
+      "title": "Appareils interdits détectés",
+      "description": "Veuillez ranger les appareils suivants pour poursuivre l'entretien : {object}."
+    },
+    "cellPhone": {
+      "title": "Téléphone portable détecté",
+      "description": "Les téléphones portables ne sont pas autorisés pendant l'entretien. Veuillez ranger votre téléphone pour continuer."
+    },
+    "notLooking": {
+      "title": "Regardez la caméra",
+      "description": "Veuillez garder les yeux sur l'écran. Détourner le regard de façon répétée sera signalé."
+    },
+    "eyesClosed": {
+      "title": "Yeux fermés détectés",
+      "description": "Veuillez garder les yeux ouverts et rester concentré pendant l'entretien."
+    },
+    "windowFocus": {
+      "title": "Fenêtre de l'entretien inactive",
+      "description": "Vous avez cliqué en dehors de la fenêtre de l'entretien. Gardez la fenêtre de l'entretien active en permanence."
+    },
+    "cameraOff": {
+      "title": "Caméra désactivée",
+      "description": "Votre caméra n'envoie plus de vidéo. Réactivez-la pour poursuivre l'entretien."
+    },
+    "cameraOffHint": {
+      "title": "Votre caméra s'est arrêtée",
+      "description": "Réactivez votre caméra. Si elle reste désactivée, cela comptera comme une infraction."
+    },
+    "lookingAway": {
+      "title": "Regard détourné trop longtemps",
+      "description": "Vous avez détourné le regard de l'écran trop longtemps. Restez concentré sur l'entretien."
+    },
+    "electron": {
+      "externalDisplay": {
+        "title": "Écran externe détecté",
+        "description": "Un écran externe a été détecté. Déconnectez tous les moniteurs externes pour continuer."
+      },
+      "screenSharing": {
+        "title": "Partage d'écran détecté",
+        "description": "Un partage ou une duplication d'écran a été détecté. Fermez immédiatement toutes les applications de partage."
+      },
+      "securityMonitor": {
+        "title": "Moniteur de sécurité interrompu",
+        "description": "Le moniteur de sécurité a été interrompu. Cela peut indiquer une tentative de manipulation."
+      },
+      "windowAction": {
+        "title": "Action sur la fenêtre détectée",
+        "description": "La fenêtre de l'entretien a été réduite ou fermée. Veuillez la garder au premier plan en permanence."
+      },
+      "overlay": {
+        "title": "Fenêtre superposée détectée",
+        "description": "Une application affiche une fenêtre transparente par-dessus l'entretien. Fermez-la pour continuer."
+      },
+      "generic": {
+        "title": "Infraction de sécurité détectée",
+        "description": "Une infraction à la politique de sécurité a été détectée. Veuillez la corriger immédiatement."
+      },
+      "blockedApp": {
+        "title": "Application bloquée détectée",
+        "description": "Une application non autorisée pendant l'entretien a été ouverte."
+      },
+      "aiTool": {
+        "title": "Assistant IA détecté",
+        "description": "Une application d'assistant IA était en cours d'exécution pendant l'entretien."
+      },
+      "renamedApp": {
+        "title": "Application déguisée détectée",
+        "description": "Une application bloquée s'exécutait sous un autre nom."
+      },
+      "mirroredDisplay": {
+        "title": "Duplication d'écran détectée",
+        "description": "Votre écran est dupliqué sur un autre affichage. Arrêtez la duplication et débranchez l'écran supplémentaire maintenant."
+      },
+      "remoteSession": {
+        "title": "Bureau à distance détecté",
+        "description": "Cet ordinateur était utilisé via une session de bureau à distance."
+      },
+      "virtualMachine": {
+        "title": "Machine virtuelle détectée",
+        "description": "L'entretien s'exécutait dans une machine virtuelle, ce qui n'est pas autorisé."
+      },
+      "virtualCamera": {
+        "title": "Caméra virtuelle détectée",
+        "description": "Une application de caméra virtuelle a été trouvée sur cet ordinateur. Elle peut montrer une vidéo à l'entretien à votre place."
+      }
+    },
+    "objects": {
+      "cellPhone": "téléphone",
+      "laptop": "ordinateur portable",
+      "tv": "écran",
+      "book": "livre",
+      "unknown": "appareil interdit"
+    },
+    "faceMismatch": {
+      "title": "Échec de la vérification d'identité",
+      "description": "Nous n'avons pas pu confirmer que c'est toujours vous devant la caméra. Restez seul face à la caméra, regardez l'écran et gardez votre visage bien éclairé. Si cela se reproduit, votre entretien prendra fin."
+    },
+    "faceUnclear": {
+      "title": "Faites face à la caméra",
+      "description": "Nous ne voyons pas assez bien votre visage pour confirmer que c'est vous. Regardez l'écran et assurez-vous que votre visage est bien éclairé."
+    }
+  },
+  "termination": {
+    "acknowledge": "J'ai compris",
+    "countdown": "Poursuite automatique dans {count}s",
+    "violationLimit": {
+      "title": "Entretien terminé",
+      "pill": "Infractions aux règles",
+      "description": "Vous avez atteint {violations} infractions. Votre entretien a été soumis avec les réponses complétées.",
+      "finalReason": "Infraction {count} sur {total} · A mis fin à l'entretien",
+      "allViolations": "Toutes les infractions"
+    },
+    "faceMismatch": {
+      "title": "Entretien terminé",
+      "pill": "Échec de la vérification d'identité",
+      "description": "La vérification d'identité a échoué à plusieurs reprises, nous n'avons donc pas pu confirmer que c'était toujours vous devant la caméra. Votre entretien a été soumis avec les réponses complétées."
+    },
+    "networkDisconnects": {
+      "title": "Entretien terminé",
+      "pill": "Connexion perdue",
+      "description": "Votre connexion a été interrompue {disconnects} fois. Votre entretien a été soumis avec les réponses complétées."
+    },
+    "timeExpired": {
+      "title": "Temps écoulé",
+      "pill": "Limite de temps atteinte",
+      "description": "Le temps de votre entretien est écoulé. Vos réponses ont été soumises."
+    },
+    "electronSecurity": {
+      "title": "Entretien terminé",
+      "pill": "Violation de sécurité",
+      "description": "Une violation de la politique de sécurité a mis fin à votre entretien. Il a été soumis avec les réponses complétées.",
+      "detected": "Détecté"
+    },
+    "generic": {
+      "title": "Entretien terminé",
+      "pill": "Soumis automatiquement",
+      "description": "Votre entretien a été soumis avec les réponses complétées."
+    }
+  },
+  "desktopUpdate": {
+    "heading": "Mettez à jour l'application de bureau",
+    "description": "Cette version de l'application de bureau LetsHyre est obsolète. Fermez-la, installez la dernière version, puis relancez votre entretien."
+  },
+  "inInterview": {
+    "timer": {
+      "label": "Temps restant",
+      "warning": "Il reste {minutes} min à votre entretien.",
+      "warningHint": "Commencez à conclure votre réponse en cours."
+    },
+    "virtualCamera": "Votre caméra affiche une caméra virtuelle, pas votre webcam. Branchez votre vraie webcam.",
+    "offline": {
+      "message": "Vous êtes hors ligne. Votre réponse est enregistrée sur cet appareil. Déconnexion {disconnects} sur {max}."
+    },
+    "held": {
+      "restrikeIn": "Comptera comme une nouvelle infraction dans {time}",
+      "restrikeNow": "Comptera comme une nouvelle infraction au prochain contrôle",
+      "restrikePending": "Si cela persiste, cela comptera comme une nouvelle infraction."
+    },
+    "fix": {
+      "tabSwitch": "Restez sur cet onglet jusqu'à l'envoi de votre dernière réponse.",
+      "fullscreenExit": "Appuyez sur le bouton ci-dessous pour revenir en plein écran, et restez-y.",
+      "windowResize": "Gardez la fenêtre agrandie jusqu'à la fin de l'entretien.",
+      "windowFocus": "Fermez les autres fenêtres et cliquez uniquement dans l'entretien.",
+      "noFace": "Placez-vous face à la caméra, le visage entièrement dans le cadre.",
+      "multipleFaces": "Demandez à toute autre personne de quitter la pièce, puis continuez.",
+      "prohibitedObject": "Sortez l'appareil ({object}) de la pièce ou éloignez-le bien du champ de la caméra.",
+      "multipleDevices": "Sortez vos appareils ({object}) de la pièce ou éloignez-les bien du champ de la caméra.",
+      "cellPhone": "Éteignez votre téléphone et rangez-le hors de portée et hors de vue.",
+      "lookingAway": "Regardez l'écran pendant que vous répondez.",
+      "cameraOff": "Rallumez votre caméra et vérifiez que rien ne la couvre.",
+      "faceMismatch": "Faites face à la caméra dans un endroit bien éclairé, sans personne d'autre dans le champ.",
+      "electron": {
+        "externalDisplay": "Débranchez dès maintenant tout moniteur, téléviseur ou projecteur supplémentaire.",
+        "mirroredDisplay": "Désactivez la recopie d'écran et débranchez l'écran supplémentaire.",
+        "screenSharing": "Arrêtez le partage d'écran et fermez l'application de partage.",
+        "blockedApp": "Fermez l'application et laissez-la fermée jusqu'à la fin de l'entretien.",
+        "aiTool": "Quittez l'assistant IA et laissez-le fermé.",
+        "overlay": "Fermez l'application qui s'affiche par-dessus l'entretien.",
+        "renamedApp": "Quittez l'application et ne la rouvrez pas pendant l'entretien.",
+        "remoteSession": "Mettez fin à la session à distance et utilisez directement cet ordinateur.",
+        "virtualMachine": "Passez l'entretien sur un ordinateur classique, pas dans une machine virtuelle.",
+        "virtualCamera": "Désactivez ou désinstallez l'application de caméra virtuelle pour que seule votre vraie webcam soit utilisée.",
+        "securityMonitor": "Ne fermez pas et ne modifiez pas les outils de sécurité de l'application de bureau.",
+        "windowAction": "Gardez la fenêtre de l'entretien ouverte et à l'écran.",
+        "generic": "Fermez tout ce que vous avez ouvert en dehors de l'entretien."
+      }
+    },
+    "toasts": {
+      "cameraUnavailable": "Votre caméra n'est pas disponible. Vérifiez qu'elle est branchée et autorisée ; la surveillance en a besoin.",
+      "proctoringUnavailable": "Les vérifications de surveillance sont temporairement indisponibles.",
+      "proctoringUnavailableHint": "Votre session est toujours enregistrée. Restez face à la caméra.",
+      "recordingFailed": "L'enregistrement de l'écran a échoué. L'entretien continue sans lui.",
+      "offline": "Internet déconnecté ({count} sur {max})",
+      "offlineHint": "Votre entretien est envoyé automatiquement si votre connexion coupe {max} fois.",
+      "online": "Internet reconnecté. Vous pouvez poursuivre votre entretien.",
+      "fullscreenFailed": "Impossible de passer en plein écran. Réessayez.",
+      "rightClick": "Le clic droit est désactivé pendant l'entretien.",
+      "clipboard": "Copier, couper et coller sont désactivés pendant l'entretien."
+    }
+  },
+  "preStart": {
+    "rules": {
+      "title": "Avant de commencer",
+      "intro": "Cet entretien est surveillé par votre caméra et votre écran. Voici ce que la surveillance vérifie.",
+      "strikesTitle": "Ceci compte comme une infraction",
+      "strikes": {
+        "window": "Quitter la fenêtre de l'entretien, changer d'onglet ou quitter le plein écran",
+        "people": "Une autre personne visible, ou personne de visible",
+        "devices": "Un téléphone ou un autre appareil interdit visible",
+        "apps": "Les applications, le partage d'écran ou les écrans supplémentaires que l'application de bureau bloque"
+      },
+      "warningsTitle": "Ceci donne seulement un avertissement",
+      "warnings": {
+        "faceFrame": "Votre visage sort brièvement du cadre",
+        "lighting": "Un mauvais éclairage ou un visage peu visible",
+        "cameraPause": "Votre caméra qui s'interrompt un instant"
+      },
+      "limitsTitle": "Les limites",
+      "limits": {
+        "strikes": "Après {max} infractions, l'entretien se termine et vos réponses sont envoyées.",
+        "held": "Un appareil laissé visible, ou une caméra laissée éteinte, coûte une infraction de plus toutes les {seconds} secondes.",
+        "face": "Si votre visage ne correspond pas à votre photo {inARow} fois de suite, ou {total} fois au total, l'entretien se termine.",
+        "network": "Si votre connexion internet coupe {max} fois, l'entretien est envoyé. Les coupures ne sont pas des infractions."
+      },
+      "acknowledge": "J'ai compris"
+    },
+    "camera": {
+      "title": "Vérification de la caméra",
+      "description": "Vérifions que la caméra vous voit bien avant le début de l'entretien.",
+      "starting": "Démarrage de la vérification de la caméra…",
+      "checks": {
+        "oneFace": "Seul votre visage est visible",
+        "centred": "Votre visage est au centre de l'image",
+        "bright": "Votre visage est bien éclairé"
+      },
+      "attempt": "Essai {attempt} sur {max}",
+      "passed": "Tout est prêt. Vous pouvez commencer l'entretien.",
+      "unavailable": "La vérification de la caméra ne peut pas se faire sur cet appareil. Vous pouvez quand même continuer.",
+      "virtualTitle": "Seule une caméra virtuelle a été trouvée",
+      "virtualBody": "L'entretien a besoin de votre vraie webcam, pas d'une caméra virtuelle comme OBS. Branchez ou activez votre webcam intégrée ou USB, puis réessayez.",
+      "tryAgain": "Réessayer",
+      "skipHint": "Toujours pas validé ? Vous pouvez continuer quand même. Ce sera noté pour l'évaluateur.",
+      "start": "Commencer l'entretien",
+      "continueAnyway": "Continuer quand même"
+    }
+  }
+}

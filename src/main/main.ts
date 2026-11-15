@@ -1,22 +1,58 @@
 import { join } from "node:path";
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, net } from "electron";
+import { createAuthApi } from "./api/auth.api";
+import { createBackendClient, createHttp, type FetchFn } from "./api/backend-client";
+import { createProfileApi } from "./api/profile.api";
+import { createAuthManager } from "./auth/auth-manager";
+import { loadConfig } from "./config/app-config";
 import { appHandlers } from "./ipc/handlers/app.handlers";
+import { createAuthHandlers } from "./ipc/handlers/auth.handlers";
+import { localeHandlers } from "./ipc/handlers/locale.handlers";
+import { createProfileHandlers } from "./ipc/handlers/profile.handlers";
 import { registerIpcRouter } from "./ipc/ipc-router";
-import { logger } from "./platform/logger";
+import { flushJournal, openJournal, record } from "./journal/event-journal";
+import { getLanguage, loadLanguage } from "./platform/locale";
+import { logger, setLogDirectory } from "./platform/logger";
 import { startUtility } from "./platform/utility-host";
 import { registerAppScheme, serveApp } from "./security/app-protocol";
 import { createSetupWindow } from "./windows/setup-window";
+import { registerWindow } from "./windows/window-registry";
 
 const usesDevServer = !app.isPackaged && Boolean(process.env["ELECTRON_RENDERER_URL"]);
+
+// Chromium's network stack: system proxy and OS certificate store.
+const fetch: FetchFn = (input, init) => net.fetch(input instanceof URL ? input.href : input, init);
 
 const start = async (): Promise<void> => {
   try {
     await app.whenReady();
+    setLogDirectory(app.getPath("logs"));
+    const config = loadConfig();
+    await Promise.all([openJournal(), loadLanguage()]);
+    record({ type: "app.started", version: app.getVersion() });
+
+    const auth = createAuthManager(createAuthApi(createHttp(config.apiBaseUrl, fetch)));
+    const backend = createBackendClient({
+      baseURL: config.apiBaseUrl,
+      fetch,
+      getAccessToken: auth.getAccessToken,
+      getLanguage,
+      refreshTokens: auth.refresh,
+    });
+    const profile = createProfileApi(backend, fetch, !app.isPackaged);
+
+    registerIpcRouter({
+      ...appHandlers,
+      ...createAuthHandlers(auth),
+      ...createProfileHandlers(profile, auth),
+      ...localeHandlers,
+    });
+    await auth.restore();
+
     if (!usesDevServer) await serveApp(join(__dirname, "../renderer/client"));
-    registerIpcRouter({ ...appHandlers });
     startUtility("sentinel");
     startUtility("uploader");
-    createSetupWindow();
+    registerWindow(createSetupWindow(), "setup");
   } catch (error) {
     logger.error("startup failed", error);
     app.exit(1);
@@ -33,6 +69,8 @@ if (!app.requestSingleInstanceLock()) {
     if (window?.isMinimized()) window.restore();
     window?.focus();
   });
-  app.on("window-all-closed", () => app.quit());
+  app.on("window-all-closed", () => {
+    void flushJournal().finally(() => app.quit());
+  });
   void start();
 }

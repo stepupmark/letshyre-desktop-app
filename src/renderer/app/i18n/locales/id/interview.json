@@ -1,0 +1,372 @@
+{
+  "header": {
+    "attempted": "Menjawab {attempted} dari {total} Pertanyaan",
+    "complianceFlags": "Tanda Kepatuhan: {violations}/{max}",
+    "complianceSecure": "Kepatuhan: Aman",
+    "monitoringActive": "Pemantauan Aktif",
+    "recording": "Merekam"
+  },
+  "scoreCard": {
+    "overallPerformance": "Kinerja Keseluruhan",
+    "overallPerformanceDesc": "Berdasarkan ketepatan, komunikasi, dan kedalaman teknis.",
+    "communicationMetrics": "Metrik Komunikasi",
+    "metricClarity": "Kejelasan",
+    "metricConfidence": "Kepercayaan Diri",
+    "metricRelevance": "Relevansi",
+    "metricDepthOfThought": "Kedalaman Pemikiran",
+    "metricKeyConcepts": "Konsep Utama",
+    "keyStrengths": "Kekuatan Utama",
+    "needsImprovement": "Perlu Ditingkatkan",
+    "recommendations": "Rekomendasi",
+    "questionBreakdown": "Rincian Pertanyaan secara Detail",
+    "correct": "Benar",
+    "incorrect": "Salah",
+    "question": "Pertanyaan",
+    "codeSnippet": "Cuplikan Kode",
+    "yourAnswer": "Jawaban Anda",
+    "noAnswerProvided": "Tidak ada jawaban yang diberikan",
+    "score": "Skor",
+    "notAnswered": "Tidak dijawab",
+    "answeredCount": "{answered} dari {total} dijawab",
+    "correctAnswer": "Jawaban benar",
+    "ending": {
+      "completed": {
+        "title": "Wawancara selesai",
+        "subtitle": "Berikut hasil Anda untuk setiap pertanyaan."
+      },
+      "expired": {
+        "title": "Waktu habis",
+        "subtitle": "Waktu Anda habis, jadi jawaban Anda telah dikirim."
+      },
+      "terminated": {
+        "title": "Wawancara berakhir lebih awal",
+        "subtitle": "Wawancara Anda dihentikan dan dikirim dengan jawaban yang telah Anda berikan."
+      },
+      "autoSubmitted": {
+        "title": "Wawancara terkirim",
+        "subtitle": "Wawancara Anda dikirim otomatis dengan jawaban yang telah Anda berikan."
+      }
+    }
+  },
+  "terminated": {
+    "heading": "Wawancara Dihentikan",
+    "description": "Wawancara Anda telah dihentikan secara otomatis karena beberapa pelanggaran terhadap aturan integritas ujian (berpindah dari jendela wawancara atau keluar dari mode layar penuh)."
+  },
+  "violationWarning": {
+    "rec": "REC",
+    "securityFlag": "Pelanggaran {violationCount} dari {total}",
+    "warning": "Peringatan",
+    "identityCheck": "Pemeriksaan identitas {count} dari {total}",
+    "defaultTitle": "Peringatan Perpindahan Jendela",
+    "defaultDescription": "Berpindah dari layar wawancara sedang dicatat sebagai pelanggaran",
+    "defaultButtonText": "Saya Mengerti, Kembali ke Wawancara",
+    "alsoDetected": "Juga Terdeteksi",
+    "stillDetected": "Masih Terdeteksi",
+    "finalWarning": "Ini peringatan terakhir Anda. Satu pelanggaran lagi akan mengakhiri wawancara Anda."
+  },
+  "autoSubmitLoader": {
+    "noInternet": "Tidak Ada Koneksi Internet",
+    "submissionFailed": "Pengiriman Gagal",
+    "interviewSubmitted": "Wawancara Terkirim!",
+    "submittingInterview": "Mengirimkan Wawancara Anda",
+    "waitingForConnection": "Menunggu koneksi",
+    "actionNeeded": "Tindakan diperlukan",
+    "done": "Selesai",
+    "reason": "Alasan: {reason}",
+    "reasonAutoSubmitted": "Dikirim otomatis",
+    "reasonTimeUp": "Waktu habis",
+    "reasonConnectionIssues": "Masalah koneksi",
+    "reasonPolicyFlags": "Batas tanda kebijakan tercapai",
+    "messageOffline": "Jangan khawatir — jawaban Anda telah tersimpan. Kami akan mengirimkan secara otomatis saat Anda kembali online.",
+    "messageError": "{errorText} Jawaban Anda telah tersimpan — silakan coba lagi.",
+    "messageErrorGenericFallback": "Terjadi kesalahan saat mengirimkan wawancara Anda.",
+    "messageSuccess": "Semua selesai! Hasil Anda sedang disiapkan sekarang.",
+    "messageSubmitting": "Mohon tunggu — kami sedang menyimpan jawaban Anda dan menyiapkan hasil Anda. Mohon jangan tutup halaman ini.",
+    "tryAgain": "Coba Lagi",
+    "retrying": "Mencoba lagi…",
+    "waitingOffline": "Kami akan mencoba lagi secara otomatis saat Anda kembali online.",
+    "waitingError": "Ketuk \"Coba Lagi\" untuk mengirim ulang. Progres Anda aman.",
+    "waitingSuccess": "Mengalihkan ke hasil Anda…",
+    "waitingSubmitting": "Mohon tunggu, jangan tutup atau muat ulang halaman ini."
+  },
+  "violations": {
+    "tabSwitch": {
+      "title": "Perpindahan Tab Terdeteksi",
+      "description": "Meninggalkan layar wawancara tidak diizinkan. Pelanggaran berikutnya akan mengakhiri wawancara Anda."
+    },
+    "fullscreenExit": {
+      "title": "Keluar dari Layar Penuh Terdeteksi",
+      "description": "Keluar dari layar penuh tidak diizinkan. Pelanggaran berikutnya akan mengakhiri wawancara Anda."
+    },
+    "fullscreenRestore": {
+      "title": "Layar penuh diperlukan",
+      "description": "Wawancara Anda harus tetap dalam mode layar penuh.",
+      "action": "Kembali ke layar penuh"
+    },
+    "windowResize": {
+      "title": "Perubahan Ukuran Jendela Terdeteksi",
+      "description": "Mengubah ukuran jendela atau membatalkan mode maksimal tidak diizinkan. Pelanggaran berikutnya akan mengakhiri wawancara Anda."
+    },
+    "noFace": {
+      "title": "Kandidat Tidak Terdeteksi",
+      "description": "Pastikan posisi Anda sudah tepat di depan kamera."
+    },
+    "noFaceGuidance": {
+      "title": "Jaga Wajah di Dalam Bingkai",
+      "description": "Harap jaga wajah Anda tetap di tengah bingkai."
+    },
+    "multipleFaces": {
+      "title": "Beberapa Orang Terdeteksi",
+      "description": "Hanya Anda yang boleh terlihat di layar wawancara. Pastikan tidak ada orang lain yang terlihat."
+    },
+    "prohibitedObject": {
+      "title": "Perangkat Terlarang Terdeteksi",
+      "description": "Harap singkirkan {object} untuk melanjutkan wawancara."
+    },
+    "multipleDevices": {
+      "title": "Beberapa Perangkat Terlarang Terdeteksi",
+      "description": "Harap singkirkan {object} Anda untuk melanjutkan wawancara."
+    },
+    "cellPhone": {
+      "title": "Ponsel Terdeteksi",
+      "description": "Ponsel tidak diizinkan selama wawancara. Harap singkirkan ponsel Anda untuk melanjutkan."
+    },
+    "notLooking": {
+      "title": "Lihat ke Kamera",
+      "description": "Harap arahkan pandangan Anda ke layar. Memalingkan pandangan berulang kali akan ditandai."
+    },
+    "eyesClosed": {
+      "title": "Mata Tertutup Terdeteksi",
+      "description": "Harap buka mata Anda dan tetap fokus selama wawancara."
+    },
+    "windowFocus": {
+      "title": "Jendela Wawancara Tidak Aktif",
+      "description": "Anda mengklik di luar jendela wawancara. Pastikan jendela wawancara tetap aktif setiap saat."
+    },
+    "cameraOff": {
+      "title": "Kamera Dimatikan",
+      "description": "Kamera Anda berhenti mengirimkan video. Nyalakan kembali untuk melanjutkan wawancara."
+    },
+    "cameraOffHint": {
+      "title": "Kamera Anda Berhenti",
+      "description": "Nyalakan kembali kamera Anda. Jika tetap mati, ini akan dihitung sebagai pelanggaran."
+    },
+    "lookingAway": {
+      "title": "Terlalu Lama Memalingkan Pandangan",
+      "description": "Anda memalingkan pandangan dari layar terlalu lama. Tetap fokus pada wawancara."
+    },
+    "electron": {
+      "externalDisplay": {
+        "title": "Layar Eksternal Terdeteksi",
+        "description": "Layar eksternal terdeteksi. Lepaskan semua monitor eksternal untuk melanjutkan."
+      },
+      "screenSharing": {
+        "title": "Berbagi Layar Terdeteksi",
+        "description": "Berbagi layar atau pencerminan layar terdeteksi. Segera tutup semua aplikasi berbagi."
+      },
+      "securityMonitor": {
+        "title": "Monitor Keamanan Terganggu",
+        "description": "Monitor keamanan terganggu. Hal ini dapat menandakan upaya manipulasi."
+      },
+      "windowAction": {
+        "title": "Tindakan Jendela Terdeteksi",
+        "description": "Jendela wawancara diminimalkan atau ditutup. Harap selalu biarkan jendela ini tetap aktif."
+      },
+      "overlay": {
+        "title": "Jendela Overlay Terdeteksi",
+        "description": "Sebuah aplikasi menampilkan jendela transparan di atas wawancara. Tutup untuk melanjutkan."
+      },
+      "generic": {
+        "title": "Pelanggaran Keamanan Terdeteksi",
+        "description": "Pelanggaran kebijakan keamanan terdeteksi. Harap segera atasi."
+      },
+      "blockedApp": {
+        "title": "Aplikasi Terlarang Terdeteksi",
+        "description": "Aplikasi yang tidak diizinkan selama wawancara telah dibuka."
+      },
+      "aiTool": {
+        "title": "Asisten AI Terdeteksi",
+        "description": "Aplikasi asisten AI berjalan selama wawancara."
+      },
+      "renamedApp": {
+        "title": "Aplikasi Samaran Terdeteksi",
+        "description": "Aplikasi terlarang berjalan dengan nama yang berbeda."
+      },
+      "mirroredDisplay": {
+        "title": "Pencerminan Layar Terdeteksi",
+        "description": "Layar Anda sedang diduplikasi ke layar lain. Hentikan pencerminan dan cabut layar tambahan sekarang."
+      },
+      "remoteSession": {
+        "title": "Desktop Jarak Jauh Terdeteksi",
+        "description": "Komputer ini digunakan melalui sesi desktop jarak jauh."
+      },
+      "virtualMachine": {
+        "title": "Mesin Virtual Terdeteksi",
+        "description": "Wawancara berjalan di dalam mesin virtual, yang tidak diizinkan."
+      },
+      "virtualCamera": {
+        "title": "Kamera virtual terdeteksi",
+        "description": "Aplikasi kamera virtual ditemukan di komputer ini. Aplikasi itu bisa menampilkan video ke wawancara, bukan Anda."
+      }
+    },
+    "objects": {
+      "cellPhone": "ponsel",
+      "laptop": "laptop",
+      "tv": "layar",
+      "book": "buku",
+      "unknown": "perangkat terlarang"
+    },
+    "faceMismatch": {
+      "title": "Verifikasi Identitas Gagal",
+      "description": "Kami tidak dapat memastikan bahwa masih Anda yang ada di kamera. Tetaplah sendirian di depan kamera, hadap ke layar, dan pastikan wajah Anda cukup terang. Jika ini terus terjadi, wawancara Anda akan diakhiri."
+    },
+    "faceUnclear": {
+      "title": "Hadap ke kamera",
+      "description": "Wajah Anda tidak terlihat cukup jelas untuk memastikan bahwa ini Anda. Hadap ke layar dan pastikan wajah Anda cukup cahaya."
+    }
+  },
+  "termination": {
+    "acknowledge": "Saya Mengerti",
+    "countdown": "Lanjut otomatis dalam {count}d",
+    "violationLimit": {
+      "title": "Wawancara Berakhir",
+      "pill": "Pelanggaran kebijakan",
+      "description": "Anda mencapai {violations} pelanggaran. Wawancara Anda dikirim beserta jawaban yang telah diselesaikan.",
+      "finalReason": "Pelanggaran {count} dari {total} · Mengakhiri wawancara",
+      "allViolations": "Semua pelanggaran"
+    },
+    "faceMismatch": {
+      "title": "Wawancara Berakhir",
+      "pill": "Verifikasi identitas gagal",
+      "description": "Verifikasi identitas gagal berulang kali, sehingga kami tidak dapat memastikan bahwa itu masih Anda di kamera. Wawancara Anda dikirim beserta jawaban yang telah diselesaikan."
+    },
+    "networkDisconnects": {
+      "title": "Wawancara Berakhir",
+      "pill": "Koneksi terputus",
+      "description": "Koneksi Anda terputus {disconnects} kali. Wawancara Anda dikirim beserta jawaban yang telah diselesaikan."
+    },
+    "timeExpired": {
+      "title": "Waktu Habis",
+      "pill": "Batas waktu tercapai",
+      "description": "Waktu wawancara Anda telah berakhir. Jawaban Anda telah dikirim."
+    },
+    "electronSecurity": {
+      "title": "Wawancara Berakhir",
+      "pill": "Pelanggaran keamanan",
+      "description": "Pelanggaran kebijakan keamanan mengakhiri wawancara Anda. Wawancara dikirim beserta jawaban yang telah diselesaikan.",
+      "detected": "Terdeteksi"
+    },
+    "generic": {
+      "title": "Wawancara Berakhir",
+      "pill": "Dikirim otomatis",
+      "description": "Wawancara Anda dikirim beserta jawaban yang telah diselesaikan."
+    }
+  },
+  "desktopUpdate": {
+    "heading": "Perbarui Aplikasi Desktop",
+    "description": "Versi aplikasi desktop LetsHyre ini sudah usang. Tutup aplikasi, instal versi terbaru, lalu mulai wawancara Anda lagi."
+  },
+  "inInterview": {
+    "timer": {
+      "label": "Sisa waktu",
+      "warning": "Sisa {minutes} menit dalam wawancara Anda.",
+      "warningHint": "Mulailah menyelesaikan jawaban Anda saat ini."
+    },
+    "virtualCamera": "Kamera Anda menampilkan kamera virtual, bukan webcam Anda. Hubungkan webcam asli Anda.",
+    "offline": {
+      "message": "Anda sedang offline. Jawaban Anda tersimpan di perangkat ini. Terputus {disconnects} dari {max}."
+    },
+    "held": {
+      "restrikeIn": "Dihitung sebagai pelanggaran lagi dalam {time}",
+      "restrikeNow": "Dihitung sebagai pelanggaran lagi pada pemeriksaan berikutnya",
+      "restrikePending": "Jika tetap begini, ini akan dihitung sebagai pelanggaran lagi."
+    },
+    "fix": {
+      "tabSwitch": "Tetap di tab ini sampai Anda mengirim jawaban terakhir.",
+      "fullscreenExit": "Tekan tombol di bawah untuk kembali ke layar penuh, dan tetap di sana.",
+      "windowResize": "Biarkan jendela tetap dimaksimalkan sampai wawancara selesai.",
+      "windowFocus": "Tutup jendela lain dan klik hanya di dalam wawancara.",
+      "noFace": "Duduklah menghadap kamera dengan seluruh wajah terlihat di bingkai.",
+      "multipleFaces": "Minta orang lain meninggalkan ruangan, lalu lanjutkan.",
+      "prohibitedObject": "Pindahkan perangkat ({object}) keluar ruangan atau jauh dari pandangan kamera.",
+      "multipleDevices": "Pindahkan perangkat Anda ({object}) keluar ruangan atau jauh dari pandangan kamera.",
+      "cellPhone": "Matikan ponsel Anda dan letakkan di luar jangkauan serta di luar pandangan.",
+      "lookingAway": "Lihat ke layar saat Anda menjawab.",
+      "cameraOff": "Nyalakan kembali kamera Anda dan pastikan tidak ada yang menutupinya.",
+      "faceMismatch": "Hadap ke kamera dengan pencahayaan yang baik, tanpa orang lain terlihat.",
+      "electron": {
+        "externalDisplay": "Cabut semua monitor, TV, atau proyektor tambahan sekarang.",
+        "mirroredDisplay": "Matikan pencerminan layar dan cabut layar tambahan.",
+        "screenSharing": "Hentikan berbagi layar dan tutup aplikasi berbagi.",
+        "blockedApp": "Tutup aplikasi dan biarkan tertutup sampai wawancara selesai.",
+        "aiTool": "Tutup asisten AI dan biarkan tetap tertutup.",
+        "overlay": "Tutup aplikasi yang tampil di atas wawancara.",
+        "renamedApp": "Tutup aplikasi dan jangan membukanya lagi selama wawancara.",
+        "remoteSession": "Akhiri sesi jarak jauh dan gunakan komputer ini secara langsung.",
+        "virtualMachine": "Ikuti wawancara di komputer biasa, bukan di mesin virtual.",
+        "virtualCamera": "Matikan atau hapus aplikasi kamera virtual agar hanya webcam asli Anda yang dipakai.",
+        "securityMonitor": "Jangan menutup atau mengubah alat keamanan aplikasi desktop.",
+        "windowAction": "Biarkan jendela wawancara tetap terbuka dan tampil di layar.",
+        "generic": "Tutup semua yang Anda buka selain wawancara."
+      }
+    },
+    "toasts": {
+      "cameraUnavailable": "Kamera Anda tidak tersedia. Pastikan kamera terhubung dan diizinkan; pengawasan memerlukannya.",
+      "proctoringUnavailable": "Pemeriksaan pengawasan untuk sementara tidak tersedia.",
+      "proctoringUnavailableHint": "Sesi Anda masih direkam. Tetap di depan kamera.",
+      "recordingFailed": "Perekaman layar gagal. Wawancara berlanjut tanpanya.",
+      "offline": "Internet terputus ({count} dari {max})",
+      "offlineHint": "Wawancara Anda dikirim otomatis jika koneksi terputus {max} kali.",
+      "online": "Internet tersambung kembali. Anda bisa melanjutkan wawancara.",
+      "fullscreenFailed": "Tidak bisa beralih ke layar penuh. Coba lagi.",
+      "rightClick": "Klik kanan dinonaktifkan selama wawancara.",
+      "clipboard": "Menyalin, memotong, dan menempel dinonaktifkan selama wawancara."
+    }
+  },
+  "preStart": {
+    "rules": {
+      "title": "Sebelum Anda mulai",
+      "intro": "Wawancara ini diawasi melalui kamera dan layar Anda. Inilah yang diperhatikan oleh pengawasan.",
+      "strikesTitle": "Ini dihitung sebagai pelanggaran",
+      "strikes": {
+        "window": "Meninggalkan jendela wawancara, berpindah tab, atau keluar dari layar penuh",
+        "people": "Ada orang lain yang terlihat, atau tidak ada siapa pun yang terlihat",
+        "devices": "Ponsel atau perangkat terlarang lain terlihat",
+        "apps": "Aplikasi, berbagi layar, atau layar tambahan yang diblokir aplikasi desktop"
+      },
+      "warningsTitle": "Ini hanya memberi peringatan",
+      "warnings": {
+        "faceFrame": "Wajah Anda sebentar keluar dari bingkai",
+        "lighting": "Pencahayaan buruk atau wajah Anda kurang jelas",
+        "cameraPause": "Kamera Anda berhenti sejenak"
+      },
+      "limitsTitle": "Batasnya",
+      "limits": {
+        "strikes": "Setelah {max} pelanggaran, wawancara berakhir dan jawaban Anda dikirim.",
+        "held": "Perangkat yang dibiarkan terlihat, atau kamera yang dibiarkan mati, dihitung satu pelanggaran lagi setiap {seconds} detik.",
+        "face": "Jika wajah Anda tidak cocok dengan foto Anda {inARow} kali berturut-turut, atau {total} kali secara keseluruhan, wawancara berakhir.",
+        "network": "Jika internet Anda terputus {max} kali, wawancara dikirim. Putusnya koneksi bukan pelanggaran."
+      },
+      "acknowledge": "Saya mengerti"
+    },
+    "camera": {
+      "title": "Pemeriksaan kamera",
+      "description": "Mari pastikan kamera bisa melihat Anda dengan jelas sebelum wawancara dimulai.",
+      "starting": "Memulai pemeriksaan kamera…",
+      "checks": {
+        "oneFace": "Hanya wajah Anda yang terlihat",
+        "centred": "Wajah Anda di tengah bingkai",
+        "bright": "Wajah Anda cukup terang"
+      },
+      "attempt": "Percobaan {attempt} dari {max}",
+      "passed": "Semua siap. Anda bisa memulai wawancara.",
+      "unavailable": "Pemeriksaan kamera tidak bisa berjalan di perangkat ini. Anda tetap bisa melanjutkan.",
+      "virtualTitle": "Hanya kamera virtual yang ditemukan",
+      "virtualBody": "Wawancara memerlukan webcam asli Anda, bukan kamera virtual seperti OBS. Hubungkan atau nyalakan webcam bawaan atau USB Anda, lalu coba lagi.",
+      "tryAgain": "Coba lagi",
+      "skipHint": "Masih belum lolos? Anda tetap bisa melanjutkan. Ini akan dicatat untuk peninjau.",
+      "start": "Mulai wawancara",
+      "continueAnyway": "Tetap lanjutkan"
+    }
+  }
+}

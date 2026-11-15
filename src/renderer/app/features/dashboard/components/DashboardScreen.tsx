@@ -1,0 +1,41 @@
+import { useMutation } from "@tanstack/react-query";
+import { LogOut } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { logoutMutation } from "@/features/auth";
+import { useSessionStore } from "@/features/session";
+import { Button } from "@/components/ui/button";
+import { ProfileCard } from "./ProfileCard";
+
+export function DashboardScreen() {
+  const { t } = useTranslation();
+  const user = useSessionStore((state) => state.snapshot.user);
+  const logout = useMutation(logoutMutation());
+
+  if (!user) return null;
+
+  return (
+    <div className="min-h-screen">
+      <header className="flex items-center justify-between border-b bg-card px-6 py-3">
+        <img src="/logo.png" alt="LetsHyre" className="h-7" />
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={logout.isPending}
+          onClick={() => logout.mutate()}
+        >
+          <LogOut aria-hidden />
+          {logout.isPending ? t("dashboard.loggingOut") : t("dashboard.logout")}
+        </Button>
+      </header>
+      <main className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-2xl font-semibold">
+            {t("dashboard.welcomeName", { name: user.name.split(/\s+/)[0] ?? user.name })}
+          </h1>
+          <p className="text-muted-foreground">{t("dashboard.cardText")}</p>
+        </div>
+        <ProfileCard user={user} />
+      </main>
+    </div>
+  );
+}

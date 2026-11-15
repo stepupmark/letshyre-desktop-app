@@ -1,0 +1,81 @@
+{
+  "mcq": {
+    "selectOption": "続行するには選択肢を選んでください。",
+    "badge": "選択問題"
+  },
+  "typing": {
+    "provideAnswer": "続行するには回答を入力してください。",
+    "badge": "記述式",
+    "placeholder": "ここに回答を入力してください...",
+    "characters": "{count} 文字",
+    "answerTip": "簡潔かつ明確に回答してください"
+  },
+  "code": {
+    "selectOption": "続行するには選択肢を選んでください。",
+    "provideAnswer": "続行するにはコードの回答を入力してください。",
+    "badgePseudocode": "疑似コード選択問題",
+    "badgeCoding": "コーディング",
+    "placeholder": "ここにコードを入力してください...",
+    "editorLabel": "質問 {number} のコード回答",
+    "position": "{line} 行、{column} 列",
+    "characters": "{count} / {max} 文字",
+    "pasteDisabled": "この質問では貼り付けが無効です。回答を入力してください。",
+    "draftSaved": "下書きを保存しました"
+  },
+  "voice": {
+    "badge": "音声問題",
+    "verifying": "音声による本人確認を行っています…",
+    "verified": "音声を確認しました ✓",
+    "mismatchDetected": "音声の不一致を検出しました",
+    "matchResult": "本人確認が完了しました。信頼スコア: {score}%",
+    "mismatchResult": "この音声は登録済みのサンプルと一致しません。スコア: {score}%。回答を送信することは可能です。",
+    "enrolling": "音声を登録しています…",
+    "enrolled": "音声を登録しました",
+    "mismatchToast": "音声の不一致を検出しました。登録済みの声で話しているかご確認ください。",
+    "compareFailed": "音声の照合に失敗しました。",
+    "recordAnswer": "続行するには回答を録音してください。",
+    "startRecording": "録音開始",
+    "stopRecording": "録音停止",
+    "listen": "再生",
+    "pause": "一時停止",
+    "reRecord": "録り直す",
+    "recordedStatus": "録音が完了しました。再生または録り直しができます。",
+    "recordingStatus": "録音中…",
+    "readyStatus": "準備ができたら録音を開始してください",
+    "tipsTitle": "録音のコツ",
+    "tip1": "はっきりと、普段どおりの速さで話してください",
+    "tip2": "マイクがミュートになっていないか確認してください",
+    "tip3": "周囲の雑音をできるだけ減らしてください",
+    "preparing": "マイクを準備しています…",
+    "microphone": "マイク",
+    "microphoneFallback": "マイク {number}",
+    "inputLevel": "マイクの音量",
+    "micMuted": "マイクがミュートになっているようです。録音を続けるにはミュートを解除してください。",
+    "errors": {
+      "micUnavailable": "マイクへのアクセスが拒否されたか、利用できません。ブラウザの権限を確認して、もう一度お試しください。",
+      "noSound": "音声が録音されませんでした。マイクが接続され、ミュートになっていないことを確認して、もう一度録音してください。",
+      "playbackFailed": "録音を再生できませんでした。回答をもう一度録音してください。",
+      "unplayable": "録音を再生可能な形式で保存できませんでした。もう一度録音してください。",
+      "playbackBlocked": "ブラウザが再生をブロックしました。もう一度「聞く」を押してください。",
+      "virtualMic": "仮想オーディオデバイスやループバックデバイスは使用できません。実際のマイクを選択して、もう一度録音してください。",
+      "micDisconnected": "マイクの接続が切れました。再接続するか別のマイクを選択して、もう一度録音してください。",
+      "micSwitched": "選択したマイクが使用できなくなったため、別のマイクに切り替えました。"
+    }
+  },
+  "shell": {
+    "submittingFinal": "最終回答を送信しています...",
+    "generatingNext": "次の面接質問を生成しています...",
+    "submitting": "送信中...",
+    "submitInterview": "面接を提出する",
+    "nextQuestion": "次の質問",
+    "submitFailed": "回答を送信できませんでした。",
+    "retry": "再試行",
+    "answersFinal": "次に進むと回答は変更できません。",
+    "finalConfirmTitle": "面接を提出しますか？",
+    "finalConfirmBody": "これで面接が終了します。回答は変更できなくなります。",
+    "goBack": "戻る"
+  },
+  "loader": {
+    "preparing": "次の質問を準備しています…"
+  }
+}

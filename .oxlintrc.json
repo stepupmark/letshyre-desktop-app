@@ -51,7 +51,7 @@
       }
     },
     {
-      "files": ["src/main/platform/logger.ts", "spikes/**"],
+      "files": ["src/main/platform/logger.ts", "spikes/**", "scripts/**"],
       "rules": {
         "no-console": "off"
       }

@@ -1,0 +1,81 @@
+{
+  "mcq": {
+    "selectOption": "Veuillez sélectionner une option pour continuer.",
+    "badge": "QCM"
+  },
+  "typing": {
+    "provideAnswer": "Veuillez fournir une réponse pour continuer.",
+    "badge": "Saisie",
+    "placeholder": "Saisissez votre réponse ici...",
+    "characters": "{count} caractères",
+    "answerTip": "Répondez de façon claire et concise"
+  },
+  "code": {
+    "selectOption": "Veuillez sélectionner une option pour continuer.",
+    "provideAnswer": "Veuillez fournir votre réponse de code pour continuer.",
+    "badgePseudocode": "QCM de pseudocode",
+    "badgeCoding": "Codage",
+    "placeholder": "Saisissez votre code ici...",
+    "editorLabel": "Réponse en code pour la question {number}",
+    "position": "Ligne {line}, col. {column}",
+    "characters": "{count} / {max} caractères",
+    "pasteDisabled": "Le collage est désactivé pour cette question. Veuillez saisir votre réponse.",
+    "draftSaved": "Brouillon enregistré"
+  },
+  "voice": {
+    "badge": "Question vocale",
+    "verifying": "Vérification de votre identité vocale…",
+    "verified": "Voix vérifiée ✓",
+    "mismatchDetected": "Incompatibilité vocale détectée",
+    "matchResult": "Identité confirmée. Score de confiance : {score} %",
+    "mismatchResult": "Cette voix ne correspond pas à l'échantillon enregistré. Score : {score} %. Vous pouvez tout de même soumettre votre réponse.",
+    "enrolling": "Enregistrement de la voix en cours…",
+    "enrolled": "Voix enregistrée",
+    "mismatchToast": "Incompatibilité vocale détectée. Veuillez utiliser votre voix enregistrée.",
+    "compareFailed": "Échec de la comparaison vocale.",
+    "recordAnswer": "Veuillez enregistrer votre réponse pour continuer.",
+    "startRecording": "Démarrer l'enregistrement",
+    "stopRecording": "Arrêter l'enregistrement",
+    "listen": "Écouter",
+    "pause": "Pause",
+    "reRecord": "Réenregistrer",
+    "recordedStatus": "Audio enregistré avec succès. Vous pouvez l'écouter ou le réenregistrer.",
+    "recordingStatus": "Enregistrement en cours…",
+    "readyStatus": "Prêt à enregistrer quand vous voulez",
+    "tipsTitle": "Conseils d'enregistrement",
+    "tip1": "Parlez clairement et à un rythme normal",
+    "tip2": "Assurez-vous que votre micro n'est pas coupé",
+    "tip3": "Essayez de minimiser le bruit de fond",
+    "preparing": "Préparation de votre micro…",
+    "microphone": "Micro",
+    "microphoneFallback": "Micro {number}",
+    "inputLevel": "Niveau du micro",
+    "micMuted": "Votre micro semble coupé. Réactivez-le pour continuer l'enregistrement.",
+    "errors": {
+      "micUnavailable": "L'accès au micro a été refusé ou est indisponible. Vérifiez les autorisations du navigateur et réessayez.",
+      "noSound": "Aucun son n'a été capté. Vérifiez que votre micro est branché et non coupé, puis enregistrez à nouveau.",
+      "playbackFailed": "Votre enregistrement n'a pas pu être lu. Veuillez réenregistrer votre réponse.",
+      "unplayable": "Votre enregistrement n'a pas pu être enregistré dans un format lisible. Veuillez réenregistrer.",
+      "playbackBlocked": "Votre navigateur a bloqué la lecture. Appuyez de nouveau sur Écouter.",
+      "virtualMic": "Les périphériques audio virtuels ou de bouclage ne sont pas autorisés. Choisissez votre vrai micro et réenregistrez.",
+      "micDisconnected": "Votre micro a été déconnecté. Rebranchez-le ou choisissez-en un autre, puis réenregistrez.",
+      "micSwitched": "Le micro sélectionné n'est plus disponible, nous en avons donc choisi un autre."
+    }
+  },
+  "shell": {
+    "submittingFinal": "Envoi de votre réponse finale...",
+    "generatingNext": "Génération de votre prochaine question d'entretien...",
+    "submitting": "Envoi en cours...",
+    "submitInterview": "Soumettre l'entretien",
+    "nextQuestion": "Question suivante",
+    "submitFailed": "Impossible d'envoyer votre réponse.",
+    "retry": "Réessayer",
+    "answersFinal": "Les réponses ne peuvent plus être modifiées une fois validées.",
+    "finalConfirmTitle": "Envoyer votre entretien ?",
+    "finalConfirmBody": "Cela met fin à votre entretien. Vous ne pourrez plus modifier vos réponses.",
+    "goBack": "Retour"
+  },
+  "loader": {
+    "preparing": "Préparation de votre prochaine question…"
+  }
+}

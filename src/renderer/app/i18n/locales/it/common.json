@@ -1,0 +1,69 @@
+{
+  "initialLoading": {
+    "heading": "Preparazione del colloquio in corso",
+    "description": "Stiamo configurando la sua sessione di colloquio personalizzata e generando domande su misura in base al suo profilo. La preghiamo di attendere..."
+  },
+  "leftPanel": {
+    "aiInterviewerActive": "Intervistatore IA attivo",
+    "aiInterviewerAlt": "Intervistatore IA"
+  },
+  "postInterviewHeader": {
+    "viewDashboard": "Visualizza dashboard"
+  },
+  "startFailed": {
+    "exhausted": {
+      "title": "Non hai più tentativi di colloquio",
+      "description": "Hai usato tutti i tentativi di colloquio, quindi non è possibile avviarne uno nuovo. Contatta l'assistenza se pensi che sia un errore."
+    },
+    "rejected": {
+      "title": "Non è stato possibile avviare il colloquio",
+      "description": "La richiesta di colloquio non è stata accettata. Torna alla dashboard e riprova, oppure contatta l'assistenza."
+    },
+    "network": {
+      "title": "Impossibile raggiungere il server del colloquio",
+      "description": "Controlla la connessione a internet e riprova."
+    },
+    "server": {
+      "title": "Qualcosa è andato storto da parte nostra",
+      "description": "Non è colpa tua. Riprova tra un momento."
+    },
+    "retry": "Riprova"
+  },
+  "desktopExit": {
+    "backToDashboard": "Torna alla dashboard"
+  },
+  "support": {
+    "help": {
+      "button": "Aiuto",
+      "title": "Serve aiuto?",
+      "description": "Soluzioni rapide ai problemi più comuni. Il colloquio continua mentre questa finestra è aperta.",
+      "camera": {
+        "title": "Problemi con la videocamera",
+        "body": "Controlla che niente copra l'obiettivo e che nessun'altra app stia usando la videocamera. Mettiti di fronte alla luce e tieni il viso al centro dell'inquadratura."
+      },
+      "network": {
+        "title": "Problemi di connessione",
+        "body": "Se la connessione cade, resta su questa schermata e non chiudere la finestra. Ogni caduta viene contata, quindi avvicinati al router o passa a una rete più stabile se puoi."
+      },
+      "display": {
+        "title": "Problemi con lo schermo",
+        "body": "Tieni il colloquio a schermo intero su un solo schermo. Scollega i monitor aggiuntivi e chiudi le app di condivisione o registrazione dello schermo, perché contano come infrazioni."
+      },
+      "contactTitle": "Contatta l'assistenza",
+      "email": "Email",
+      "website": "Sito web",
+      "close": "Chiudi"
+    },
+    "whatNext": {
+      "title": "Cosa succede ora",
+      "completed": {
+        "review": "Le tue risposte e il registro della sorveglianza vanno al team di selezione.",
+        "contact": "Il team di selezione valuta il tuo colloquio e ti contatterà per i prossimi passi."
+      },
+      "ended": {
+        "submitted": "Le risposte date finora sono state inviate.",
+        "review": "Il team di selezione esamina la registrazione e l'accaduto, poi ti contatta per i prossimi passi."
+      }
+    }
+  }
+}

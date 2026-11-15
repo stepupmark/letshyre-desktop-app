@@ -559,6 +559,10 @@ typescript-eslint, which provides the same deprecation rule.
 Phase 0 is done. Results, including the two fallbacks taken, are in
 [decisions/0001-phase-0-spike-results.md](decisions/0001-phase-0-spike-results.md).
 
+Phase 1 is done against a local mock of the API; see
+[decisions/0002-phase-1-platform-core.md](decisions/0002-phase-1-platform-core.md) and
+[threat-model.md](threat-model.md).
+
 ## 11. Risks and open items
 
 - **macOS cannot be built or tested from this Windows machine.** The Rust addon's macOS half, kiosk behaviour, content protection on macOS 15+, and notarization need a macOS CI runner and a real Mac. v1's docs say the same about its macOS process killer.

@@ -1,0 +1,81 @@
+{
+  "mcq": {
+    "selectOption": "Selecciona una opción para continuar.",
+    "badge": "Opción múltiple"
+  },
+  "typing": {
+    "provideAnswer": "Proporciona una respuesta para continuar.",
+    "badge": "Escritura",
+    "placeholder": "Escribe aquí tu respuesta...",
+    "characters": "{count} caracteres",
+    "answerTip": "Responde de forma clara y concisa"
+  },
+  "code": {
+    "selectOption": "Selecciona una opción para continuar.",
+    "provideAnswer": "Proporciona tu respuesta de código para continuar.",
+    "badgePseudocode": "Pseudocódigo (opción múltiple)",
+    "badgeCoding": "Programación",
+    "placeholder": "Escribe tu código aquí...",
+    "editorLabel": "Respuesta de código para la pregunta {number}",
+    "position": "Lín. {line}, col. {column}",
+    "characters": "{count} / {max} caracteres",
+    "pasteDisabled": "Pegar está desactivado en esta pregunta. Escribe tu respuesta.",
+    "draftSaved": "Borrador guardado"
+  },
+  "voice": {
+    "badge": "Pregunta de voz",
+    "verifying": "Verificando tu identidad de voz…",
+    "verified": "Voz verificada ✓",
+    "mismatchDetected": "Discrepancia de voz detectada",
+    "matchResult": "Identidad confirmada. Puntuación de confianza: {score}%",
+    "mismatchResult": "Esta voz no coincide con la muestra registrada. Puntuación: {score}%. Aún puedes enviar tu respuesta.",
+    "enrolling": "Registrando voz…",
+    "enrolled": "Voz registrada",
+    "mismatchToast": "Discrepancia de voz detectada. Asegúrate de usar tu voz registrada.",
+    "compareFailed": "Error al comparar la voz.",
+    "recordAnswer": "Graba tu respuesta para continuar.",
+    "startRecording": "Iniciar grabación",
+    "stopRecording": "Detener grabación",
+    "listen": "Escuchar",
+    "pause": "Pausar",
+    "reRecord": "Regrabar",
+    "recordedStatus": "Audio grabado correctamente. Puedes escucharlo o regrabarlo.",
+    "recordingStatus": "Grabación en curso…",
+    "readyStatus": "Listo para grabar cuando quieras",
+    "tipsTitle": "Consejos de grabación",
+    "tip1": "Habla con claridad y a un ritmo normal",
+    "tip2": "Asegúrate de que tu micrófono no esté silenciado",
+    "tip3": "Intenta minimizar el ruido de fondo",
+    "preparing": "Preparando tu micrófono…",
+    "microphone": "Micrófono",
+    "microphoneFallback": "Micrófono {number}",
+    "inputLevel": "Nivel del micrófono",
+    "micMuted": "Tu micrófono parece estar silenciado. Actívalo para seguir grabando.",
+    "errors": {
+      "micUnavailable": "Se denegó el acceso al micrófono o no está disponible. Revisa los permisos del navegador e inténtalo de nuevo.",
+      "noSound": "No se captó ningún sonido. Comprueba que el micrófono esté conectado y no silenciado, y vuelve a grabar.",
+      "playbackFailed": "No se pudo reproducir tu grabación. Vuelve a grabar tu respuesta.",
+      "unplayable": "No se pudo guardar tu grabación en un formato reproducible. Vuelve a grabar.",
+      "playbackBlocked": "Tu navegador bloqueó la reproducción. Pulsa Escuchar de nuevo.",
+      "virtualMic": "No se permiten dispositivos de audio virtuales o de bucle. Elige tu micrófono real y vuelve a grabar.",
+      "micDisconnected": "Tu micrófono se desconectó. Vuelve a conectarlo o elige otro y graba de nuevo.",
+      "micSwitched": "El micrófono seleccionado ya no está disponible, así que cambiamos a otro."
+    }
+  },
+  "shell": {
+    "submittingFinal": "Enviando tu respuesta final...",
+    "generatingNext": "Generando tu siguiente pregunta de la entrevista...",
+    "submitting": "Enviando...",
+    "submitInterview": "Enviar entrevista",
+    "nextQuestion": "Siguiente pregunta",
+    "submitFailed": "No se pudo enviar tu respuesta.",
+    "retry": "Reintentar",
+    "answersFinal": "Las respuestas no se pueden cambiar después de avanzar.",
+    "finalConfirmTitle": "¿Enviar tu entrevista?",
+    "finalConfirmBody": "Esto finaliza tu entrevista. No podrás cambiar ninguna respuesta.",
+    "goBack": "Volver"
+  },
+  "loader": {
+    "preparing": "Preparando tu siguiente pregunta…"
+  }
+}

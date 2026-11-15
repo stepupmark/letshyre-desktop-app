@@ -1,0 +1,69 @@
+{
+  "initialLoading": {
+    "heading": "Preparando su entrevista",
+    "description": "Estamos configurando su sesión de entrevista personalizada y generando preguntas adaptadas a su perfil. Por favor, espere..."
+  },
+  "leftPanel": {
+    "aiInterviewerActive": "Entrevistador de IA activo",
+    "aiInterviewerAlt": "Entrevistador de IA"
+  },
+  "postInterviewHeader": {
+    "viewDashboard": "Ver panel de control"
+  },
+  "startFailed": {
+    "exhausted": {
+      "title": "No te quedan intentos de entrevista",
+      "description": "Has usado todos tus intentos de entrevista, así que no se puede iniciar una nueva. Contacta con soporte si crees que es un error."
+    },
+    "rejected": {
+      "title": "No se pudo iniciar tu entrevista",
+      "description": "La solicitud de entrevista no fue aceptada. Vuelve al panel e inténtalo de nuevo, o contacta con soporte."
+    },
+    "network": {
+      "title": "No se puede conectar con el servidor de la entrevista",
+      "description": "Revisa tu conexión a internet e inténtalo de nuevo."
+    },
+    "server": {
+      "title": "Algo salió mal por nuestra parte",
+      "description": "No es culpa tuya. Vuelve a intentarlo en un momento."
+    },
+    "retry": "Intentar de nuevo"
+  },
+  "desktopExit": {
+    "backToDashboard": "Volver al panel"
+  },
+  "support": {
+    "help": {
+      "button": "Obtener ayuda",
+      "title": "¿Necesitas ayuda?",
+      "description": "Soluciones rápidas a problemas comunes. Tu entrevista sigue en curso mientras esto está abierto.",
+      "camera": {
+        "title": "Problemas con la cámara",
+        "body": "Comprueba que nada tape la lente y que ninguna otra aplicación use la cámara. Ponte de cara a la luz y mantén tu cara en el centro del encuadre."
+      },
+      "network": {
+        "title": "Problemas de conexión",
+        "body": "Si se corta tu internet, quédate en esta pantalla y no cierres la ventana. Cada corte cuenta, así que acércate al router o cambia a una red más estable si puedes."
+      },
+      "display": {
+        "title": "Problemas de pantalla",
+        "body": "Mantén la entrevista en pantalla completa en una sola pantalla. Desconecta los monitores adicionales y cierra las aplicaciones de compartir o grabar pantalla, porque cuentan como faltas."
+      },
+      "contactTitle": "Contactar con soporte",
+      "email": "Correo electrónico",
+      "website": "Sitio web",
+      "close": "Cerrar"
+    },
+    "whatNext": {
+      "title": "Qué pasa ahora",
+      "completed": {
+        "review": "Tus respuestas y el registro de supervisión van al equipo de selección.",
+        "contact": "El equipo de selección revisa tu entrevista y te contactará sobre los siguientes pasos."
+      },
+      "ended": {
+        "submitted": "Se han enviado las respuestas que diste hasta ahora.",
+        "review": "El equipo de selección revisa la grabación y lo que ocurrió, y luego te contacta sobre los siguientes pasos."
+      }
+    }
+  }
+}

@@ -1,0 +1,372 @@
+{
+  "header": {
+    "attempted": "{attempted} de {total} preguntas respondidas",
+    "complianceFlags": "Alertas de cumplimiento: {violations}/{max}",
+    "complianceSecure": "Cumplimiento: seguro",
+    "monitoringActive": "Monitoreo activo",
+    "recording": "Grabando"
+  },
+  "scoreCard": {
+    "overallPerformance": "Desempeño general",
+    "overallPerformanceDesc": "Basado en la precisión, la comunicación y la profundidad técnica.",
+    "communicationMetrics": "Métricas de comunicación",
+    "metricClarity": "Claridad",
+    "metricConfidence": "Confianza",
+    "metricRelevance": "Relevancia",
+    "metricDepthOfThought": "Profundidad de pensamiento",
+    "metricKeyConcepts": "Dominio de conceptos clave",
+    "keyStrengths": "Puntos fuertes",
+    "needsImprovement": "Áreas de mejora",
+    "recommendations": "Recomendaciones",
+    "questionBreakdown": "Desglose detallado de preguntas",
+    "correct": "Correcto",
+    "incorrect": "Incorrecto",
+    "question": "Pregunta",
+    "codeSnippet": "Fragmento de código",
+    "yourAnswer": "Tu respuesta",
+    "noAnswerProvided": "No se proporcionó respuesta",
+    "score": "Puntuación",
+    "notAnswered": "Sin responder",
+    "answeredCount": "{answered} de {total} respondidas",
+    "correctAnswer": "Respuesta correcta",
+    "ending": {
+      "completed": {
+        "title": "Entrevista completada",
+        "subtitle": "Así te fue en cada pregunta."
+      },
+      "expired": {
+        "title": "Se acabó el tiempo",
+        "subtitle": "Tu tiempo terminó, así que se enviaron tus respuestas."
+      },
+      "terminated": {
+        "title": "La entrevista terminó antes de tiempo",
+        "subtitle": "Tu entrevista se detuvo y se envió con las respuestas que diste."
+      },
+      "autoSubmitted": {
+        "title": "Entrevista enviada",
+        "subtitle": "Tu entrevista se envió automáticamente con las respuestas que diste."
+      }
+    }
+  },
+  "terminated": {
+    "heading": "Entrevista finalizada",
+    "description": "Tu entrevista se ha finalizado automáticamente debido a múltiples infracciones de las normas de integridad del examen (cambiar de ventana o salir de pantalla completa)."
+  },
+  "violationWarning": {
+    "rec": "REC",
+    "securityFlag": "Infracción {violationCount} de {total}",
+    "warning": "Advertencia",
+    "identityCheck": "Verificación de identidad {count} de {total}",
+    "defaultTitle": "Advertencia de cambio de ventana",
+    "defaultDescription": "Salir de la pantalla de la entrevista se está registrando como una infracción",
+    "defaultButtonText": "Entendido, volver a la entrevista",
+    "alsoDetected": "También se detectó",
+    "stillDetected": "Se sigue detectando",
+    "finalWarning": "Esta es su advertencia final. Una infracción más finalizará su entrevista."
+  },
+  "autoSubmitLoader": {
+    "noInternet": "Sin conexión a Internet",
+    "submissionFailed": "Error al enviar",
+    "interviewSubmitted": "¡Entrevista enviada!",
+    "submittingInterview": "Enviando tu entrevista",
+    "waitingForConnection": "Esperando conexión",
+    "actionNeeded": "Se requiere una acción",
+    "done": "Listo",
+    "reason": "Motivo: {reason}",
+    "reasonAutoSubmitted": "Enviado automáticamente",
+    "reasonTimeUp": "Se acabó el tiempo",
+    "reasonConnectionIssues": "Problemas de conexión",
+    "reasonPolicyFlags": "Límite de infracciones alcanzado",
+    "messageOffline": "No te preocupes: tus respuestas están guardadas. Las enviaremos automáticamente en cuanto vuelvas a estar en línea.",
+    "messageError": "{errorText} Tus respuestas están guardadas: por favor, inténtalo de nuevo.",
+    "messageErrorGenericFallback": "Ocurrió un error al enviar tu entrevista.",
+    "messageSuccess": "¡Listo! Tus resultados se están preparando.",
+    "messageSubmitting": "Espera un momento: estamos guardando tus respuestas y preparando tus resultados. Por favor, no cierres esta página.",
+    "tryAgain": "Intentar de nuevo",
+    "retrying": "Reintentando…",
+    "waitingOffline": "Reintentaremos automáticamente en cuanto vuelvas a estar en línea.",
+    "waitingError": "Toca «Intentar de nuevo» para reenviar. Tu progreso está guardado.",
+    "waitingSuccess": "Redirigiendo a tus resultados…",
+    "waitingSubmitting": "Por favor, espera, no cierres ni actualices esta página."
+  },
+  "violations": {
+    "tabSwitch": {
+      "title": "Cambio de pestaña detectado",
+      "description": "No está permitido salir de la pantalla de la entrevista. Nuevas infracciones finalizarán su entrevista."
+    },
+    "fullscreenExit": {
+      "title": "Salida de pantalla completa detectada",
+      "description": "No está permitido salir de la pantalla completa. Nuevas infracciones finalizarán su entrevista."
+    },
+    "fullscreenRestore": {
+      "title": "Se requiere pantalla completa",
+      "description": "Su entrevista debe permanecer en pantalla completa.",
+      "action": "Volver a pantalla completa"
+    },
+    "windowResize": {
+      "title": "Cambio de tamaño de ventana detectado",
+      "description": "No está permitido cambiar el tamaño de la ventana ni dejar de maximizarla. Nuevas infracciones finalizarán su entrevista."
+    },
+    "noFace": {
+      "title": "Candidato no detectado",
+      "description": "Asegúrese de estar correctamente situado frente a la cámara."
+    },
+    "noFaceGuidance": {
+      "title": "Mantenga el rostro en el encuadre",
+      "description": "Mantenga su rostro centrado en el encuadre."
+    },
+    "multipleFaces": {
+      "title": "Varias personas detectadas",
+      "description": "Solo usted debe ser visible en la pantalla de la entrevista. Asegúrese de que no haya nadie más a la vista."
+    },
+    "prohibitedObject": {
+      "title": "Dispositivo prohibido detectado",
+      "description": "Retire el siguiente dispositivo para continuar con la entrevista: {object}."
+    },
+    "multipleDevices": {
+      "title": "Dispositivos prohibidos detectados",
+      "description": "Retire los siguientes dispositivos para continuar con la entrevista: {object}."
+    },
+    "cellPhone": {
+      "title": "Teléfono móvil detectado",
+      "description": "No se permiten teléfonos móviles durante la entrevista. Guarde su teléfono para continuar."
+    },
+    "notLooking": {
+      "title": "Mire a la cámara",
+      "description": "Mantenga la vista en la pantalla. Apartar la mirada repetidamente quedará registrado."
+    },
+    "eyesClosed": {
+      "title": "Ojos cerrados detectados",
+      "description": "Mantenga los ojos abiertos y concéntrese durante la entrevista."
+    },
+    "windowFocus": {
+      "title": "Ventana de la entrevista inactiva",
+      "description": "Hizo clic fuera de la ventana de la entrevista. Mantenga la ventana de la entrevista activa en todo momento."
+    },
+    "cameraOff": {
+      "title": "Cámara apagada",
+      "description": "Su cámara dejó de enviar video. Vuelva a encenderla para continuar con la entrevista."
+    },
+    "cameraOffHint": {
+      "title": "Su cámara se detuvo",
+      "description": "Vuelva a encender su cámara. Si sigue apagada, contará como una infracción."
+    },
+    "lookingAway": {
+      "title": "Mirada apartada demasiado tiempo",
+      "description": "Apartó la mirada de la pantalla durante demasiado tiempo. Mantenga la atención en la entrevista."
+    },
+    "electron": {
+      "externalDisplay": {
+        "title": "Pantalla externa detectada",
+        "description": "Se detectó una pantalla externa. Desconecte todos los monitores externos para continuar."
+      },
+      "screenSharing": {
+        "title": "Uso compartido de pantalla detectado",
+        "description": "Se detectó que la pantalla se está compartiendo o duplicando. Cierre de inmediato todas las aplicaciones para compartir."
+      },
+      "securityMonitor": {
+        "title": "Monitor de seguridad interrumpido",
+        "description": "El monitor de seguridad se interrumpió. Esto puede indicar un intento de manipulación."
+      },
+      "windowAction": {
+        "title": "Acción de ventana detectada",
+        "description": "La ventana de la entrevista se minimizó o se cerró. Manténgala en primer plano en todo momento."
+      },
+      "overlay": {
+        "title": "Ventana superpuesta detectada",
+        "description": "Una aplicación muestra una ventana transparente sobre la entrevista. Ciérrala para continuar."
+      },
+      "generic": {
+        "title": "Infracción de seguridad detectada",
+        "description": "Se detectó una infracción de la política de seguridad. Resuélvala de inmediato."
+      },
+      "blockedApp": {
+        "title": "Aplicación bloqueada detectada",
+        "description": "Se abrió una aplicación que no está permitida durante la entrevista."
+      },
+      "aiTool": {
+        "title": "Asistente de IA detectado",
+        "description": "Una aplicación de asistente de IA estaba en ejecución durante la entrevista."
+      },
+      "renamedApp": {
+        "title": "Aplicación camuflada detectada",
+        "description": "Una aplicación bloqueada se estaba ejecutando con otro nombre."
+      },
+      "mirroredDisplay": {
+        "title": "Duplicación de pantalla detectada",
+        "description": "Tu pantalla se está duplicando en otra pantalla. Detén la duplicación y desconecta la pantalla adicional ahora."
+      },
+      "remoteSession": {
+        "title": "Escritorio remoto detectado",
+        "description": "Este equipo se estaba usando a través de una sesión de escritorio remoto."
+      },
+      "virtualMachine": {
+        "title": "Máquina virtual detectada",
+        "description": "La entrevista se estaba ejecutando dentro de una máquina virtual, lo cual no está permitido."
+      },
+      "virtualCamera": {
+        "title": "Cámara virtual detectada",
+        "description": "Se encontró una aplicación de cámara virtual en este ordenador. Puede mostrar a la entrevista un vídeo en lugar de a ti."
+      }
+    },
+    "objects": {
+      "cellPhone": "teléfono",
+      "laptop": "portátil",
+      "tv": "pantalla",
+      "book": "libro",
+      "unknown": "dispositivo prohibido"
+    },
+    "faceMismatch": {
+      "title": "Verificación de identidad fallida",
+      "description": "No pudimos confirmar que sigues siendo tú frente a la cámara. Mantente solo frente a la cámara, mira la pantalla y asegúrate de que tu rostro esté bien iluminado. Si esto sigue ocurriendo, tu entrevista terminará."
+    },
+    "faceUnclear": {
+      "title": "Mire a la cámara",
+      "description": "No vemos su rostro con la claridad suficiente para confirmar que es usted. Mire hacia la pantalla y asegúrese de que su rostro esté bien iluminado."
+    }
+  },
+  "termination": {
+    "acknowledge": "Entendido",
+    "countdown": "Continuando automáticamente en {count}s",
+    "violationLimit": {
+      "title": "Entrevista finalizada",
+      "pill": "Infracciones de la política",
+      "description": "Alcanzó {violations} infracciones. Su entrevista se envió con las respuestas que completó.",
+      "finalReason": "Infracción {count} de {total} · Finalizó la entrevista",
+      "allViolations": "Todas las infracciones"
+    },
+    "faceMismatch": {
+      "title": "Entrevista finalizada",
+      "pill": "Verificación de identidad fallida",
+      "description": "La verificación de identidad falló repetidamente, por lo que no pudimos confirmar que siguiera siendo usted en la cámara. Su entrevista se envió con las respuestas que completó."
+    },
+    "networkDisconnects": {
+      "title": "Entrevista finalizada",
+      "pill": "Conexión perdida",
+      "description": "Su conexión se interrumpió {disconnects} veces. Su entrevista se envió con las respuestas que completó."
+    },
+    "timeExpired": {
+      "title": "Se acabó el tiempo",
+      "pill": "Límite de tiempo alcanzado",
+      "description": "El tiempo de su entrevista ha terminado. Sus respuestas se enviaron."
+    },
+    "electronSecurity": {
+      "title": "Entrevista finalizada",
+      "pill": "Infracción de seguridad",
+      "description": "Una infracción de la política de seguridad finalizó su entrevista. Se envió con las respuestas que completó.",
+      "detected": "Detectado"
+    },
+    "generic": {
+      "title": "Entrevista finalizada",
+      "pill": "Enviada automáticamente",
+      "description": "Su entrevista se envió con las respuestas que completó."
+    }
+  },
+  "desktopUpdate": {
+    "heading": "Actualiza la aplicación de escritorio",
+    "description": "Esta versión de la aplicación de escritorio de LetsHyre está desactualizada. Ciérrala, instala la versión más reciente y vuelve a iniciar tu entrevista."
+  },
+  "inInterview": {
+    "timer": {
+      "label": "Tiempo restante",
+      "warning": "Quedan {minutes} min de tu entrevista.",
+      "warningHint": "Empieza a cerrar tu respuesta actual."
+    },
+    "virtualCamera": "Tu cámara muestra una cámara virtual, no tu cámara web. Conecta tu cámara web real.",
+    "offline": {
+      "message": "No tienes conexión. Tu respuesta está guardada en este dispositivo. Desconexión {disconnects} de {max}."
+    },
+    "held": {
+      "restrikeIn": "Contará como otra infracción en {time}",
+      "restrikeNow": "Contará como otra infracción en la próxima comprobación",
+      "restrikePending": "Si sigue así, contará como otra infracción."
+    },
+    "fix": {
+      "tabSwitch": "Quédate en esta pestaña hasta enviar tu última respuesta.",
+      "fullscreenExit": "Pulsa el botón de abajo para volver a pantalla completa y quédate en ella.",
+      "windowResize": "Mantén la ventana maximizada hasta que termine la entrevista.",
+      "windowFocus": "Cierra las demás ventanas y haz clic solo dentro de la entrevista.",
+      "noFace": "Siéntate frente a la cámara con toda la cara dentro del encuadre.",
+      "multipleFaces": "Pide a cualquier otra persona que salga de la sala y continúa.",
+      "prohibitedObject": "Saca el dispositivo ({object}) de la sala o déjalo bien fuera de la vista de la cámara.",
+      "multipleDevices": "Saca tus dispositivos ({object}) de la sala o déjalos bien fuera de la vista de la cámara.",
+      "cellPhone": "Apaga tu teléfono y déjalo fuera de tu alcance y de la vista.",
+      "lookingAway": "Mira la pantalla mientras respondes.",
+      "cameraOff": "Vuelve a encender la cámara y asegúrate de que nada la tape.",
+      "faceMismatch": "Mira a la cámara con buena luz y sin nadie más a la vista.",
+      "electron": {
+        "externalDisplay": "Desconecta ahora cualquier monitor, televisor o proyector adicional.",
+        "mirroredDisplay": "Desactiva la duplicación de pantalla y desconecta la pantalla adicional.",
+        "screenSharing": "Deja de compartir la pantalla y cierra la aplicación para compartir.",
+        "blockedApp": "Cierra la aplicación y mantenla cerrada hasta que termine la entrevista.",
+        "aiTool": "Cierra el asistente de IA y mantenlo cerrado.",
+        "overlay": "Cierra la aplicación que se muestra encima de la entrevista.",
+        "renamedApp": "Cierra la aplicación y no la vuelvas a abrir durante la entrevista.",
+        "remoteSession": "Termina la sesión remota y usa este ordenador directamente.",
+        "virtualMachine": "Haz la entrevista en un ordenador normal, no en una máquina virtual.",
+        "virtualCamera": "Desactiva o desinstala la aplicación de cámara virtual para que solo se use tu cámara web real.",
+        "securityMonitor": "No cierres ni modifiques las herramientas de seguridad de la aplicación de escritorio.",
+        "windowAction": "Mantén la ventana de la entrevista abierta y en pantalla.",
+        "generic": "Cierra todo lo que hayas abierto además de la entrevista."
+      }
+    },
+    "toasts": {
+      "cameraUnavailable": "Tu cámara no está disponible. Comprueba que esté conectada y permitida; la supervisión la necesita.",
+      "proctoringUnavailable": "Las comprobaciones de supervisión no están disponibles temporalmente.",
+      "proctoringUnavailableHint": "Tu sesión se sigue grabando. Quédate frente a la cámara.",
+      "recordingFailed": "La grabación de pantalla falló. La entrevista continúa sin ella.",
+      "offline": "Internet desconectado ({count} de {max})",
+      "offlineHint": "Tu entrevista se envía automáticamente si tu conexión se corta {max} veces.",
+      "online": "Internet reconectado. Puedes seguir con tu entrevista.",
+      "fullscreenFailed": "No se pudo pasar a pantalla completa. Inténtalo de nuevo.",
+      "rightClick": "El clic derecho está desactivado durante la entrevista.",
+      "clipboard": "Copiar, cortar y pegar están desactivados durante la entrevista."
+    }
+  },
+  "preStart": {
+    "rules": {
+      "title": "Antes de empezar",
+      "intro": "Esta entrevista se supervisa a través de tu cámara y tu pantalla. Esto es lo que revisa la supervisión.",
+      "strikesTitle": "Esto cuenta como una falta",
+      "strikes": {
+        "window": "Salir de la ventana de la entrevista, cambiar de pestaña o salir de la pantalla completa",
+        "people": "Otra persona a la vista, o nadie a la vista",
+        "devices": "Un teléfono u otro dispositivo prohibido a la vista",
+        "apps": "Aplicaciones, pantalla compartida o pantallas adicionales que bloquea la aplicación de escritorio"
+      },
+      "warningsTitle": "Esto solo da un aviso",
+      "warnings": {
+        "faceFrame": "Tu cara sale un momento del encuadre",
+        "lighting": "Poca luz o una vista poco clara de tu cara",
+        "cameraPause": "Tu cámara se detiene un momento"
+      },
+      "limitsTitle": "Los límites",
+      "limits": {
+        "strikes": "Tras {max} faltas, la entrevista termina y se envían tus respuestas.",
+        "held": "Un dispositivo que sigue a la vista, o una cámara apagada, cuesta otra falta cada {seconds} segundos.",
+        "face": "Si tu cara no coincide con tu foto {inARow} veces seguidas, o {total} veces en total, la entrevista termina.",
+        "network": "Si tu internet se corta {max} veces, la entrevista se envía. Los cortes no son faltas."
+      },
+      "acknowledge": "Entendido"
+    },
+    "camera": {
+      "title": "Comprobación de cámara",
+      "description": "Vamos a comprobar que la cámara te ve bien antes de empezar la entrevista.",
+      "starting": "Iniciando la comprobación de cámara…",
+      "checks": {
+        "oneFace": "Solo tu cara está a la vista",
+        "centred": "Tu cara está en el centro del encuadre",
+        "bright": "Tu cara está bien iluminada"
+      },
+      "attempt": "Intento {attempt} de {max}",
+      "passed": "Todo listo. Puedes empezar la entrevista.",
+      "unavailable": "La comprobación de cámara no puede hacerse en este dispositivo. Aun así puedes continuar.",
+      "virtualTitle": "Solo se encontró una cámara virtual",
+      "virtualBody": "La entrevista necesita tu cámara web real, no una cámara virtual como OBS. Conecta o enciende tu cámara integrada o USB y vuelve a intentarlo.",
+      "tryAgain": "Intentar de nuevo",
+      "skipHint": "¿Sigue sin pasar? Puedes continuar de todos modos. Quedará anotado para quien revise.",
+      "start": "Empezar entrevista",
+      "continueAnyway": "Continuar de todos modos"
+    }
+  }
+}

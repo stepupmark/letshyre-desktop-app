@@ -1,0 +1,59 @@
+# Threat model
+
+Who the app defends against, what it does about each, and what it cannot stop. Penetration
+testers and reviewers should start here. Update this file when a defence changes.
+
+## Assets
+
+| Asset                            | Why it matters                                                           |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| Interview integrity              | The score must reflect the candidate's own work, unaided                 |
+| Candidate credentials and tokens | Account takeover; someone else sits the interview                        |
+| Recordings, face and voice data  | Biometric data, regulated in many jurisdictions                          |
+| The proctoring record            | Evidence for or against a candidate; must not be editable                |
+| The candidate's machine          | The app hides the taskbar and blocks keys; it must always give them back |
+
+## Adversaries
+
+| Level            | Who                         | Typical attempt                                                                                | Our answer                                                                                                             |
+| ---------------- | --------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1. Opportunistic | Most candidates who cheat   | Second browser tab, phone on the desk, a friend in the room, copy and paste                    | Lockdown window, focus and clipboard watch, camera and vision checks, recording (Phases 3 to 5)                        |
+| 2. Tool-assisted | Uses off-the-shelf software | AI overlay, screen sharing, remote desktop, virtual camera, second monitor                     | Sentinel process and window scans, display count, content protection, kill and block (Phase 3)                         |
+| 3. Technical     | Can modify software         | Edit the app's files, patch memory, run it under a debugger, fake API responses                | V8 bytecode and encrypted journal (built); fuses, asar integrity, signing, server-side decisions (Phase 6 and backend) |
+| 4. Out of reach  | Physical or kernel access   | Second device out of camera view, HDMI capture hardware, kernel drivers, a VM we cannot detect | Not defended. Recording and human review are the backstop                                                              |
+
+## Defences by surface
+
+Each surface says whether its defence is built or planned, and in which phase.
+
+**Renderer (built).** Sandboxed, context-isolated, no Node. Loaded only from `app://bundle`, with a CSP
+that allows no inline script except React Router's own, which is allowed by hash. Navigation
+away and new windows are refused.
+
+**IPC (built).** One channel name, checked against a fixed list in the preload. Main checks that the
+sender is our top-level frame on our origin, that its window role may call the channel, and that
+the session is in a step that allows it. The input is parsed with zod before any handler runs.
+The renderer cannot log out once the interview is locked, by construction.
+
+**Credentials (built).** Tokens stay in main and are stored with the OS keystore. The renderer only ever
+sees display fields. Logs are scrubbed of bearer tokens. Login errors return fixed codes, never
+the server's text.
+
+**Configuration (built).** The API address is compiled in. A packaged build refuses plain `http`.
+
+**Evidence (journal built; server decisions planned, needs backend work).** The journal is
+append-only, encrypted per line and authenticated, with the key in the OS keystore. The server,
+not the client, is to have the final word on strikes and termination (plan section 12, item 9).
+
+**The machine (planned, Phase 3).** The sentinel releases every OS-level change if main stops answering for
+10 seconds, and on any crash. An emergency key chord always opens the exit dialog.
+
+## Known gaps
+
+- A candidate with administrator rights can stop the app. The server sees the heartbeat stop and
+  records it; we do not try to prevent it.
+- Ctrl+Alt+Del, Win+L, UAC prompts and the power button cannot be blocked on Windows.
+- Content protection on macOS 15 and later may not hide our window from other apps. It needs
+  testing on a Mac (plan section 11).
+- Until signing is set up, builds are unsigned and some machines block parts of them (decision
+  0001).

@@ -7,6 +7,9 @@ import {
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { useSessionSync } from "@/features/session";
+import { initI18n } from "@/i18n/i18n";
+import { invoke } from "@/lib/ipc-client";
 import { AppProviders } from "@/providers/AppProviders";
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -21,7 +24,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body className="bg-neutral-50 text-neutral-900 antialiased">
+      <body>
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -30,7 +33,17 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
+export async function clientLoader() {
+  await initI18n(await invoke("locale.get"));
+  return null;
+}
+
 export function HydrateFallback() {
+  return null;
+}
+
+function SessionSync() {
+  useSessionSync();
   return null;
 }
 
@@ -51,6 +64,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 export default function Root() {
   return (
     <AppProviders>
+      <SessionSync />
       <Outlet />
     </AppProviders>
   );

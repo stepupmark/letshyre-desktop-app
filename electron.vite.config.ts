@@ -1,4 +1,4 @@
-import { defineConfig } from "electron-vite";
+import { defineConfig, loadEnv } from "electron-vite";
 
 const cjsOutput = {
   format: "cjs",
@@ -8,7 +8,7 @@ const cjsOutput = {
 
 // No renderer entry: React Router needs Vite's buildApp(), which electron-vite
 // does not call. The renderer is built and served through vite.config.ts.
-export default defineConfig({
+const config = {
   main: {
     resolve: { tsconfigPaths: true },
     build: {
@@ -37,4 +37,13 @@ export default defineConfig({
       },
     },
   },
+};
+
+export default defineConfig(({ command, mode }) => {
+  if (command === "build" && mode === "production" && !loadEnv(mode).MAIN_VITE_API_BASE_URL) {
+    throw new Error(
+      "MAIN_VITE_API_BASE_URL is required for a production build (see .env.example).",
+    );
+  }
+  return config;
 });

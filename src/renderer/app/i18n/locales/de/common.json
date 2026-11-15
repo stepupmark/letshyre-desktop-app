@@ -1,0 +1,69 @@
+{
+  "initialLoading": {
+    "heading": "Ihr Interview wird vorbereitet",
+    "description": "Wir richten Ihre persönliche Interviewsitzung ein und generieren passende Fragen basierend auf Ihrem Profil. Bitte haben Sie einen Moment Geduld..."
+  },
+  "leftPanel": {
+    "aiInterviewerActive": "KI-Interviewer aktiv",
+    "aiInterviewerAlt": "KI-Interviewer"
+  },
+  "postInterviewHeader": {
+    "viewDashboard": "Dashboard anzeigen"
+  },
+  "startFailed": {
+    "exhausted": {
+      "title": "Keine Interviewversuche mehr übrig",
+      "description": "Du hast alle Interviewversuche aufgebraucht, daher kann kein neues Interview starten. Wende dich an den Support, wenn du das für einen Fehler hältst."
+    },
+    "rejected": {
+      "title": "Dein Interview konnte nicht starten",
+      "description": "Die Interviewanfrage wurde nicht angenommen. Kehre zum Dashboard zurück und versuche es erneut oder wende dich an den Support."
+    },
+    "network": {
+      "title": "Der Interviewserver ist nicht erreichbar",
+      "description": "Prüfe deine Internetverbindung und versuche es erneut."
+    },
+    "server": {
+      "title": "Bei uns ist etwas schiefgelaufen",
+      "description": "Das liegt nicht an dir. Bitte versuche es gleich noch einmal."
+    },
+    "retry": "Erneut versuchen"
+  },
+  "desktopExit": {
+    "backToDashboard": "Zurück zum Dashboard"
+  },
+  "support": {
+    "help": {
+      "button": "Hilfe",
+      "title": "Brauchst du Hilfe?",
+      "description": "Schnelle Lösungen für häufige Probleme. Dein Interview läuft weiter, während dies geöffnet ist.",
+      "camera": {
+        "title": "Probleme mit der Kamera",
+        "body": "Prüfe, dass nichts die Linse verdeckt und keine andere App die Kamera nutzt. Setz dich mit dem Gesicht zum Licht und halte dein Gesicht in der Bildmitte."
+      },
+      "network": {
+        "title": "Verbindungsprobleme",
+        "body": "Wenn dein Internet abbricht, bleib auf diesem Bildschirm und schließ das Fenster nicht. Jeder Abbruch wird gezählt, also geh näher an deinen Router oder wechsle wenn möglich in ein stabileres Netz."
+      },
+      "display": {
+        "title": "Probleme mit dem Bildschirm",
+        "body": "Lass das Interview im Vollbild auf einem einzigen Bildschirm. Trenne zusätzliche Monitore und schließ Apps zur Bildschirmfreigabe oder -aufnahme, denn sie zählen als Verstöße."
+      },
+      "contactTitle": "Support kontaktieren",
+      "email": "E-Mail",
+      "website": "Website",
+      "close": "Schließen"
+    },
+    "whatNext": {
+      "title": "Wie es weitergeht",
+      "completed": {
+        "review": "Deine Antworten und das Aufsichtsprotokoll gehen an das Recruiting-Team.",
+        "contact": "Das Recruiting-Team prüft dein Interview und meldet sich wegen der nächsten Schritte bei dir."
+      },
+      "ended": {
+        "submitted": "Die Antworten, die du bisher gegeben hast, wurden abgegeben.",
+        "review": "Das Recruiting-Team prüft die Aufnahme und was passiert ist und meldet sich dann wegen der nächsten Schritte bei dir."
+      }
+    }
+  }
+}

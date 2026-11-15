@@ -1,15 +1,11 @@
-import { AppInfoCard, appInfoQuery } from "@/features/support";
-import { queryClient } from "@/lib/query-client";
+import { redirect } from "react-router";
+import { getSession, routeForStep } from "@/features/session";
 
 export async function clientLoader() {
-  await queryClient.query(appInfoQuery());
-  return null;
+  const { step } = await getSession();
+  return redirect(routeForStep(step));
 }
 
 export default function IndexRoute() {
-  return (
-    <main className="grid min-h-screen place-items-center p-8">
-      <AppInfoCard />
-    </main>
-  );
+  return null;
 }

@@ -1,0 +1,81 @@
+{
+  "mcq": {
+    "selectOption": "Please select an option to proceed.",
+    "badge": "MCQ"
+  },
+  "typing": {
+    "provideAnswer": "Please provide an answer to proceed.",
+    "badge": "Typing",
+    "placeholder": "Type here your answer...",
+    "characters": "{count} characters",
+    "answerTip": "Answer clearly and concisely"
+  },
+  "code": {
+    "selectOption": "Please select an option to proceed.",
+    "provideAnswer": "Please provide your code answer to proceed.",
+    "badgePseudocode": "Pseudocode MCQ",
+    "badgeCoding": "Coding",
+    "placeholder": "Type your code here...",
+    "editorLabel": "Code answer for question {number}",
+    "position": "Ln {line}, Col {column}",
+    "characters": "{count} / {max} characters",
+    "pasteDisabled": "Pasting is turned off for this question. Please type your answer.",
+    "draftSaved": "Draft saved"
+  },
+  "voice": {
+    "badge": "Voice Question",
+    "verifying": "Verifying your voice identity…",
+    "verified": "Voice Verified ✓",
+    "mismatchDetected": "Voice Mismatch Detected",
+    "matchResult": "Identity confirmed. Confidence score: {score}%",
+    "mismatchResult": "This voice doesn't match the registered sample. Score: {score}%. You can still submit your answer.",
+    "enrolling": "Enrolling voice…",
+    "enrolled": "Voice enrolled",
+    "mismatchToast": "Voice mismatch detected. Please ensure you're using your registered voice.",
+    "compareFailed": "Voice comparison failed.",
+    "recordAnswer": "Please record your answer to proceed.",
+    "startRecording": "Start Recording",
+    "stopRecording": "Stop Recording",
+    "listen": "Listen",
+    "pause": "Pause",
+    "reRecord": "Re-record",
+    "recordedStatus": "Audio recorded successfully. You can listen or re-record.",
+    "recordingStatus": "Recording in progress…",
+    "readyStatus": "Ready to record when you are",
+    "tipsTitle": "Recording Tips",
+    "tip1": "Speak clearly and at a normal pace",
+    "tip2": "Ensure your microphone is not muted",
+    "tip3": "Try to minimize background noise",
+    "preparing": "Getting your microphone ready…",
+    "microphone": "Microphone",
+    "microphoneFallback": "Microphone {number}",
+    "inputLevel": "Microphone level",
+    "micMuted": "Your microphone seems muted. Unmute it to keep recording.",
+    "errors": {
+      "micUnavailable": "Microphone access was denied or is unavailable. Check your browser permissions and try again.",
+      "noSound": "No sound was captured. Check that your microphone is connected and not muted, then record again.",
+      "playbackFailed": "Your recording couldn't be played back. Please re-record your answer.",
+      "unplayable": "Your recording couldn't be saved in a playable format. Please record again.",
+      "playbackBlocked": "Your browser blocked playback. Press Listen again.",
+      "virtualMic": "Virtual or loopback audio devices aren't allowed. Choose your real microphone and record again.",
+      "micDisconnected": "Your microphone was disconnected. Reconnect it or choose another one, then record again.",
+      "micSwitched": "Your selected microphone isn't available anymore, so we switched to another one."
+    }
+  },
+  "shell": {
+    "submittingFinal": "Submitting your final answer...",
+    "generatingNext": "Generating Your Next Interview Question...",
+    "submitting": "Submitting...",
+    "submitInterview": "Submit Interview",
+    "nextQuestion": "Next Question",
+    "submitFailed": "Couldn't submit your answer.",
+    "retry": "Retry",
+    "answersFinal": "Answers can't be changed after you move on.",
+    "finalConfirmTitle": "Submit your interview?",
+    "finalConfirmBody": "This ends your interview. You won't be able to change any answers.",
+    "goBack": "Go back"
+  },
+  "loader": {
+    "preparing": "Preparing your next question…"
+  }
+}

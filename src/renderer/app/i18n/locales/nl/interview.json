@@ -1,0 +1,372 @@
+{
+  "header": {
+    "attempted": "{attempted} van {total} vragen beantwoord",
+    "complianceFlags": "Nalevingsmeldingen: {violations}/{max}",
+    "complianceSecure": "Naleving: Veilig",
+    "monitoringActive": "Bewaking actief",
+    "recording": "Opname"
+  },
+  "scoreCard": {
+    "overallPerformance": "Algemene prestatie",
+    "overallPerformanceDesc": "Gebaseerd op juistheid, communicatie en technische diepgang.",
+    "communicationMetrics": "Communicatiestatistieken",
+    "metricClarity": "Duidelijkheid",
+    "metricConfidence": "Zelfvertrouwen",
+    "metricRelevance": "Relevantie",
+    "metricDepthOfThought": "Denkdiepte",
+    "metricKeyConcepts": "Kernconcepten",
+    "keyStrengths": "Belangrijkste sterke punten",
+    "needsImprovement": "Verbeterpunten",
+    "recommendations": "Aanbevelingen",
+    "questionBreakdown": "Gedetailleerd overzicht van vragen",
+    "correct": "Correct",
+    "incorrect": "Onjuist",
+    "question": "Vraag",
+    "codeSnippet": "Codefragment",
+    "yourAnswer": "Uw antwoord",
+    "noAnswerProvided": "Geen antwoord gegeven",
+    "score": "Score",
+    "notAnswered": "Niet beantwoord",
+    "answeredCount": "{answered} van {total} beantwoord",
+    "correctAnswer": "Juist antwoord",
+    "ending": {
+      "completed": {
+        "title": "Interview voltooid",
+        "subtitle": "Zo deed je het bij elke vraag."
+      },
+      "expired": {
+        "title": "De tijd is om",
+        "subtitle": "Je tijd is op, dus je antwoorden zijn verstuurd."
+      },
+      "terminated": {
+        "title": "Interview vroegtijdig beëindigd",
+        "subtitle": "Je interview is gestopt en verstuurd met de antwoorden die je gaf."
+      },
+      "autoSubmitted": {
+        "title": "Interview verstuurd",
+        "subtitle": "Je interview is automatisch verstuurd met de antwoorden die je gaf."
+      }
+    }
+  },
+  "terminated": {
+    "heading": "Interview beëindigd",
+    "description": "Uw interview is automatisch beëindigd vanwege meerdere overtredingen van de examenregels (het venster verlaten of het volledige scherm afsluiten)."
+  },
+  "violationWarning": {
+    "rec": "REC",
+    "securityFlag": "Overtreding {violationCount} van {total}",
+    "warning": "Waarschuwing",
+    "identityCheck": "Identiteitscontrole {count} van {total}",
+    "defaultTitle": "Waarschuwing: venster gewisseld",
+    "defaultDescription": "Het verlaten van het interviewscherm wordt geregistreerd als een overtreding",
+    "defaultButtonText": "Ik begrijp het, terug naar interview",
+    "alsoDetected": "Ook gedetecteerd",
+    "stillDetected": "Nog steeds gedetecteerd",
+    "finalWarning": "Dit is uw laatste waarschuwing. Nog één overtreding beëindigt uw interview."
+  },
+  "autoSubmitLoader": {
+    "noInternet": "Geen internetverbinding",
+    "submissionFailed": "Indienen mislukt",
+    "interviewSubmitted": "Interview ingediend!",
+    "submittingInterview": "Uw interview wordt ingediend",
+    "waitingForConnection": "Wachten op verbinding",
+    "actionNeeded": "Actie vereist",
+    "done": "Voltooid",
+    "reason": "Reden: {reason}",
+    "reasonAutoSubmitted": "Automatisch ingediend",
+    "reasonTimeUp": "Tijd is om",
+    "reasonConnectionIssues": "Verbindingsproblemen",
+    "reasonPolicyFlags": "Beleidsmeldingen bereikt",
+    "messageOffline": "Geen zorgen — uw antwoorden zijn opgeslagen. We dienen automatisch in zodra u weer online bent.",
+    "messageError": "{errorText} Uw antwoorden zijn opgeslagen — probeer het opnieuw.",
+    "messageErrorGenericFallback": "Er is iets misgegaan bij het indienen van uw interview.",
+    "messageSuccess": "Helemaal klaar! Uw resultaten worden nu voorbereid.",
+    "messageSubmitting": "Even geduld — we slaan uw antwoorden op en bereiden uw resultaten voor. Sluit deze pagina niet.",
+    "tryAgain": "Opnieuw proberen",
+    "retrying": "Opnieuw proberen…",
+    "waitingOffline": "We proberen het automatisch opnieuw zodra u weer online bent.",
+    "waitingError": "Tik op \"Opnieuw proberen\" om opnieuw in te dienen. Uw voortgang is veilig.",
+    "waitingSuccess": "U wordt doorgestuurd naar uw resultaten…",
+    "waitingSubmitting": "Wacht alstublieft, sluit deze pagina niet en ververs deze niet."
+  },
+  "violations": {
+    "tabSwitch": {
+      "title": "Tabbladwissel gedetecteerd",
+      "description": "Het verlaten van het interviewscherm is niet toegestaan. Verdere overtredingen beëindigen uw interview."
+    },
+    "fullscreenExit": {
+      "title": "Volledig scherm verlaten gedetecteerd",
+      "description": "Het verlaten van het volledige scherm is niet toegestaan. Verdere overtredingen beëindigen uw interview."
+    },
+    "fullscreenRestore": {
+      "title": "Volledig scherm vereist",
+      "description": "Uw interview moet op volledig scherm blijven.",
+      "action": "Terug naar volledig scherm"
+    },
+    "windowResize": {
+      "title": "Wijziging van venstergrootte gedetecteerd",
+      "description": "Het wijzigen van de venstergrootte of het opheffen van de maximalisatie is niet toegestaan. Verdere overtredingen beëindigen uw interview."
+    },
+    "noFace": {
+      "title": "Kandidaat niet gedetecteerd",
+      "description": "Zorg ervoor dat u goed voor de camera zit."
+    },
+    "noFaceGuidance": {
+      "title": "Houd uw gezicht in beeld",
+      "description": "Houd uw gezicht in het midden van het beeld."
+    },
+    "multipleFaces": {
+      "title": "Meerdere personen gedetecteerd",
+      "description": "Alleen u mag zichtbaar zijn op het interviewscherm. Zorg ervoor dat er niemand anders in beeld is."
+    },
+    "prohibitedObject": {
+      "title": "Niet-toegestaan apparaat gedetecteerd",
+      "description": "Leg het volgende apparaat weg om door te gaan met het interview: {object}."
+    },
+    "multipleDevices": {
+      "title": "Niet-toegestane apparaten gedetecteerd",
+      "description": "Leg de volgende apparaten weg om door te gaan met het interview: {object}."
+    },
+    "cellPhone": {
+      "title": "Mobiele telefoon gedetecteerd",
+      "description": "Mobiele telefoons zijn niet toegestaan tijdens het interview. Leg uw telefoon weg om door te gaan."
+    },
+    "notLooking": {
+      "title": "Kijk naar de camera",
+      "description": "Houd uw ogen op het scherm gericht. Herhaaldelijk wegkijken wordt gemarkeerd."
+    },
+    "eyesClosed": {
+      "title": "Gesloten ogen gedetecteerd",
+      "description": "Houd uw ogen open en blijf geconcentreerd tijdens het interview."
+    },
+    "windowFocus": {
+      "title": "Interviewvenster niet meer actief",
+      "description": "U hebt buiten het interviewvenster geklikt. Houd het interviewvenster altijd actief."
+    },
+    "cameraOff": {
+      "title": "Camera uitgeschakeld",
+      "description": "Uw camera verzendt geen video meer. Schakel deze weer in om het interview voort te zetten."
+    },
+    "cameraOffHint": {
+      "title": "Uw camera is gestopt",
+      "description": "Zet uw camera weer aan. Als deze uit blijft, telt dit als een overtreding."
+    },
+    "lookingAway": {
+      "title": "Te lang weggekeken",
+      "description": "U hebt te lang van het scherm weggekeken. Houd uw aandacht bij het interview."
+    },
+    "electron": {
+      "externalDisplay": {
+        "title": "Extern beeldscherm gedetecteerd",
+        "description": "Er is een extern beeldscherm gedetecteerd. Koppel alle externe monitoren los om door te gaan."
+      },
+      "screenSharing": {
+        "title": "Schermdeling gedetecteerd",
+        "description": "Schermdeling of schermspiegeling is gedetecteerd. Sluit onmiddellijk alle apps voor schermdeling."
+      },
+      "securityMonitor": {
+        "title": "Beveiligingsmonitor onderbroken",
+        "description": "De beveiligingsmonitor is onderbroken. Dit kan wijzen op een manipulatiepoging."
+      },
+      "windowAction": {
+        "title": "Vensteractie gedetecteerd",
+        "description": "Het interviewvenster is geminimaliseerd of gesloten. Houd het altijd op de voorgrond."
+      },
+      "overlay": {
+        "title": "Overlayvenster gedetecteerd",
+        "description": "Een app toont een doorzichtig venster boven het interview. Sluit het om verder te gaan."
+      },
+      "generic": {
+        "title": "Beveiligingsovertreding gedetecteerd",
+        "description": "Er is een overtreding van het beveiligingsbeleid gedetecteerd. Los dit onmiddellijk op."
+      },
+      "blockedApp": {
+        "title": "Geblokkeerde app gedetecteerd",
+        "description": "Er is een app geopend die tijdens het interview niet is toegestaan."
+      },
+      "aiTool": {
+        "title": "AI-assistent gedetecteerd",
+        "description": "Er draaide een AI-assistent-app tijdens het interview."
+      },
+      "renamedApp": {
+        "title": "Vermomde app gedetecteerd",
+        "description": "Een geblokkeerde app draaide onder een andere naam."
+      },
+      "mirroredDisplay": {
+        "title": "Schermspiegeling gedetecteerd",
+        "description": "Je scherm wordt gedupliceerd naar een ander beeldscherm. Stop nu met spiegelen en koppel het extra beeldscherm los."
+      },
+      "remoteSession": {
+        "title": "Extern bureaublad gedetecteerd",
+        "description": "Deze computer werd gebruikt via een sessie met een extern bureaublad."
+      },
+      "virtualMachine": {
+        "title": "Virtuele machine gedetecteerd",
+        "description": "Het interview draaide in een virtuele machine, wat niet is toegestaan."
+      },
+      "virtualCamera": {
+        "title": "Virtuele camera gevonden",
+        "description": "Er is een app voor een virtuele camera op deze computer gevonden. Die kan het gesprek een video laten zien in plaats van jou."
+      }
+    },
+    "objects": {
+      "cellPhone": "telefoon",
+      "laptop": "laptop",
+      "tv": "scherm",
+      "book": "boek",
+      "unknown": "niet-toegestaan apparaat"
+    },
+    "faceMismatch": {
+      "title": "Identiteitscontrole mislukt",
+      "description": "We konden niet bevestigen dat jij nog voor de camera zit. Blijf alleen voor de camera, kijk naar het scherm en zorg dat je gezicht goed verlicht is. Als dit blijft gebeuren, wordt je interview beëindigd."
+    },
+    "faceUnclear": {
+      "title": "Kijk naar de camera",
+      "description": "We zien uw gezicht niet duidelijk genoeg om te bevestigen dat u het bent. Kijk naar het scherm en zorg dat uw gezicht goed verlicht is."
+    }
+  },
+  "termination": {
+    "acknowledge": "Ik begrijp het",
+    "countdown": "Automatisch verder over {count}s",
+    "violationLimit": {
+      "title": "Interview beëindigd",
+      "pill": "Beleidsovertredingen",
+      "description": "U heeft {violations} overtredingen bereikt. Uw interview is ingediend met de antwoorden die u heeft voltooid.",
+      "finalReason": "Overtreding {count} van {total} · Hierdoor is het interview beëindigd",
+      "allViolations": "Alle overtredingen"
+    },
+    "faceMismatch": {
+      "title": "Interview beëindigd",
+      "pill": "Identiteitscontrole mislukt",
+      "description": "De identiteitscontrole is herhaaldelijk mislukt, dus we konden niet bevestigen dat u nog voor de camera zat. Uw interview is ingediend met de antwoorden die u heeft voltooid."
+    },
+    "networkDisconnects": {
+      "title": "Interview beëindigd",
+      "pill": "Verbinding verbroken",
+      "description": "Uw verbinding is {disconnects} keer verbroken. Uw interview is ingediend met de antwoorden die u heeft voltooid."
+    },
+    "timeExpired": {
+      "title": "Tijd is om",
+      "pill": "Tijdslimiet bereikt",
+      "description": "Uw interviewtijd is voorbij. Uw antwoorden zijn ingediend."
+    },
+    "electronSecurity": {
+      "title": "Interview beëindigd",
+      "pill": "Beveiligingsovertreding",
+      "description": "Een overtreding van het beveiligingsbeleid heeft uw interview beëindigd. Het is ingediend met de antwoorden die u heeft voltooid.",
+      "detected": "Gedetecteerd"
+    },
+    "generic": {
+      "title": "Interview beëindigd",
+      "pill": "Automatisch ingediend",
+      "description": "Uw interview is ingediend met de antwoorden die u heeft voltooid."
+    }
+  },
+  "desktopUpdate": {
+    "heading": "Werk de desktop-app bij",
+    "description": "Deze versie van de LetsHyre-desktop-app is verouderd. Sluit de app, installeer de nieuwste versie en start je interview daarna opnieuw."
+  },
+  "inInterview": {
+    "timer": {
+      "label": "Resterende tijd",
+      "warning": "Nog {minutes} min in je interview.",
+      "warningHint": "Begin je huidige antwoord af te ronden."
+    },
+    "virtualCamera": "Je camera toont een virtuele camera in plaats van je webcam. Sluit je echte webcam aan.",
+    "offline": {
+      "message": "Je bent offline. Je antwoord is op dit apparaat opgeslagen. Verbroken verbinding {disconnects} van {max}."
+    },
+    "held": {
+      "restrikeIn": "Telt over {time} als nog een overtreding",
+      "restrikeNow": "Telt bij de volgende controle als nog een overtreding",
+      "restrikePending": "Als het zo blijft, telt het als nog een overtreding."
+    },
+    "fix": {
+      "tabSwitch": "Blijf op dit tabblad tot je je laatste antwoord hebt verstuurd.",
+      "fullscreenExit": "Klik op de knop hieronder om terug te gaan naar volledig scherm, en blijf daar.",
+      "windowResize": "Houd het venster gemaximaliseerd tot het interview voorbij is.",
+      "windowFocus": "Sluit andere vensters en klik alleen binnen het interview.",
+      "noFace": "Ga recht voor de camera zitten met je hele gezicht in beeld.",
+      "multipleFaces": "Vraag iedereen anders de kamer te verlaten en ga dan verder.",
+      "prohibitedObject": "Haal het apparaat ({object}) de kamer uit of ruim buiten beeld van de camera.",
+      "multipleDevices": "Haal je apparaten ({object}) de kamer uit of ruim buiten beeld van de camera.",
+      "cellPhone": "Zet je telefoon uit en leg hem buiten bereik en uit het zicht.",
+      "lookingAway": "Kijk naar het scherm terwijl je antwoordt.",
+      "cameraOff": "Zet je camera weer aan en zorg dat niets hem bedekt.",
+      "faceMismatch": "Kijk in de camera met goed licht en zonder iemand anders in beeld.",
+      "electron": {
+        "externalDisplay": "Koppel nu elke extra monitor, tv of projector los.",
+        "mirroredDisplay": "Zet schermspiegeling uit en koppel het extra scherm los.",
+        "screenSharing": "Stop met je scherm delen en sluit de deel-app.",
+        "blockedApp": "Sluit de app en houd hem gesloten tot het interview voorbij is.",
+        "aiTool": "Sluit de AI-assistent af en houd hem gesloten.",
+        "overlay": "Sluit de app die over het interview heen wordt getoond.",
+        "renamedApp": "Sluit de app af en open hem niet opnieuw tijdens het interview.",
+        "remoteSession": "Beëindig de externe sessie en gebruik deze computer rechtstreeks.",
+        "virtualMachine": "Doe het interview op een gewone computer, niet in een virtuele machine.",
+        "virtualCamera": "Zet de app voor de virtuele camera uit of verwijder hem, zodat alleen je echte webcam wordt gebruikt.",
+        "securityMonitor": "Sluit of wijzig de beveiligingsonderdelen van de desktop-app niet.",
+        "windowAction": "Houd het interviewvenster open en op het scherm.",
+        "generic": "Sluit alles wat je naast het interview hebt geopend."
+      }
+    },
+    "toasts": {
+      "cameraUnavailable": "Je camera is niet beschikbaar. Controleer of hij aangesloten en toegestaan is; de controle heeft hem nodig.",
+      "proctoringUnavailable": "De controles zijn tijdelijk niet beschikbaar.",
+      "proctoringUnavailableHint": "Je sessie wordt nog steeds opgenomen. Blijf voor de camera.",
+      "recordingFailed": "De schermopname is mislukt. Het gesprek gaat zonder verder.",
+      "offline": "Internetverbinding verbroken ({count} van {max})",
+      "offlineHint": "Je gesprek wordt automatisch ingediend als je verbinding {max} keer wegvalt.",
+      "online": "Internet weer verbonden. Je kunt verder met je gesprek.",
+      "fullscreenFailed": "Kon niet naar volledig scherm gaan. Probeer het opnieuw.",
+      "rightClick": "Rechtsklikken is uitgeschakeld tijdens het gesprek.",
+      "clipboard": "Kopiëren, knippen en plakken zijn uitgeschakeld tijdens het gesprek."
+    }
+  },
+  "preStart": {
+    "rules": {
+      "title": "Voordat je begint",
+      "intro": "Dit gesprek wordt via je camera en scherm gecontroleerd. Hierop let de controle.",
+      "strikesTitle": "Dit telt als een overtreding",
+      "strikes": {
+        "window": "Het gespreksvenster verlaten, van tabblad wisselen of het volledige scherm verlaten",
+        "people": "Iemand anders in beeld, of niemand in beeld",
+        "devices": "Een telefoon of een ander verboden apparaat in beeld",
+        "apps": "Apps, scherm delen of extra beeldschermen die de desktop-app blokkeert"
+      },
+      "warningsTitle": "Hiervoor krijg je alleen een waarschuwing",
+      "warnings": {
+        "faceFrame": "Je gezicht gaat even uit beeld",
+        "lighting": "Slechte verlichting of je gezicht is slecht te zien",
+        "cameraPause": "Je camera hapert even"
+      },
+      "limitsTitle": "De limieten",
+      "limits": {
+        "strikes": "Na {max} overtredingen stopt het gesprek en worden je antwoorden ingediend.",
+        "held": "Een apparaat dat in beeld blijft, of een camera die uit blijft, kost elke {seconds} seconden een extra overtreding.",
+        "face": "Als je gezicht {inARow} keer achter elkaar, of {total} keer in totaal, niet overeenkomt met je foto, stopt het gesprek.",
+        "network": "Als je internet {max} keer wegvalt, wordt het gesprek ingediend. Uitval is geen overtreding."
+      },
+      "acknowledge": "Ik begrijp het"
+    },
+    "camera": {
+      "title": "Cameracheck",
+      "description": "We controleren of de camera je goed ziet voordat het gesprek begint.",
+      "starting": "Cameracheck starten…",
+      "checks": {
+        "oneFace": "Alleen je gezicht is in beeld",
+        "centred": "Je gezicht staat in het midden van het beeld",
+        "bright": "Je gezicht is goed verlicht"
+      },
+      "attempt": "Poging {attempt} van {max}",
+      "passed": "Alles klaar. Je kunt het gesprek starten.",
+      "unavailable": "De cameracheck kan op dit apparaat niet worden uitgevoerd. Je kunt toch doorgaan.",
+      "virtualTitle": "Alleen een virtuele camera gevonden",
+      "virtualBody": "Voor het gesprek is je echte webcam nodig, geen virtuele camera zoals OBS. Sluit je ingebouwde of USB-webcam aan of zet hem aan en probeer het opnieuw.",
+      "tryAgain": "Opnieuw proberen",
+      "skipHint": "Lukt het nog steeds niet? Je kunt toch doorgaan. Dit wordt genoteerd voor de beoordelaar.",
+      "start": "Gesprek starten",
+      "continueAnyway": "Toch doorgaan"
+    }
+  }
+}

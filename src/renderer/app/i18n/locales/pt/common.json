@@ -1,0 +1,69 @@
+{
+  "initialLoading": {
+    "heading": "Preparando sua entrevista",
+    "description": "Estamos configurando sua sessão de entrevista personalizada e gerando perguntas adequadas com base no seu perfil. Por favor, aguarde..."
+  },
+  "leftPanel": {
+    "aiInterviewerActive": "Entrevistador de IA ativo",
+    "aiInterviewerAlt": "Entrevistador de IA"
+  },
+  "postInterviewHeader": {
+    "viewDashboard": "Ver painel"
+  },
+  "startFailed": {
+    "exhausted": {
+      "title": "Você não tem mais tentativas de entrevista",
+      "description": "Você usou todas as suas tentativas de entrevista, então uma nova não pode ser iniciada. Fale com o suporte se achar que isso é um erro."
+    },
+    "rejected": {
+      "title": "Não foi possível iniciar sua entrevista",
+      "description": "A solicitação de entrevista não foi aceita. Volte ao painel e tente novamente, ou fale com o suporte."
+    },
+    "network": {
+      "title": "Não foi possível conectar ao servidor da entrevista",
+      "description": "Verifique sua conexão com a internet e tente novamente."
+    },
+    "server": {
+      "title": "Algo deu errado do nosso lado",
+      "description": "Não é culpa sua. Tente novamente em instantes."
+    },
+    "retry": "Tentar novamente"
+  },
+  "desktopExit": {
+    "backToDashboard": "Voltar ao painel"
+  },
+  "support": {
+    "help": {
+      "button": "Obter ajuda",
+      "title": "Precisa de ajuda?",
+      "description": "Soluções rápidas para problemas comuns. Sua entrevista continua enquanto isto está aberto.",
+      "camera": {
+        "title": "Problemas com a câmera",
+        "body": "Confira se nada cobre a lente e se nenhum outro aplicativo está usando a câmera. Fique de frente para a luz e mantenha o rosto no centro do enquadramento."
+      },
+      "network": {
+        "title": "Problemas de conexão",
+        "body": "Se a sua internet cair, fique nesta tela e não feche a janela. Cada queda é contada, então chegue mais perto do roteador ou mude para uma rede mais estável, se puder."
+      },
+      "display": {
+        "title": "Problemas de tela",
+        "body": "Mantenha a entrevista em tela cheia em uma única tela. Desconecte monitores extras e feche aplicativos de compartilhamento ou gravação de tela, pois contam como infrações."
+      },
+      "contactTitle": "Falar com o suporte",
+      "email": "E-mail",
+      "website": "Site",
+      "close": "Fechar"
+    },
+    "whatNext": {
+      "title": "O que acontece agora",
+      "completed": {
+        "review": "Suas respostas e o registro da supervisão vão para a equipe de contratação.",
+        "contact": "A equipe de contratação avalia sua entrevista e vai entrar em contato sobre os próximos passos."
+      },
+      "ended": {
+        "submitted": "As respostas que você deu até agora foram enviadas.",
+        "review": "A equipe de contratação avalia a gravação e o que aconteceu, depois entra em contato sobre os próximos passos."
+      }
+    }
+  }
+}
