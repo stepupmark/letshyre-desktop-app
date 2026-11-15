@@ -1,38 +1,47 @@
-import { execFile } from "node:child_process";
 import { app, screen } from "electron";
 import { ALL_BLOCKED } from "@shared/blocklist/blocklist";
-import type { DisplayScan, ProcessScan } from "@shared/policy/scan.schema";
-import { matchMacCommands, matchWindowsImages } from "./process-list";
-
-const PROCESS_TIMEOUT_MS = 4000;
+import type { DisplayScan, MachineCheck } from "@shared/policy/scan.schema";
+import type { MachineScan } from "@shared/sentinel/sentinel-protocol";
+import { scanWithSentinel } from "@main/sentinel/sentinel-client";
+import { matchRunning } from "./process-list";
 
 // Developers usually have a browser or chat app open. A packaged build ignores this.
 const isFakeClean = (): boolean => !app.isPackaged && process.env["PROCTOR_FAKE_SCAN"] === "clean";
 
-export const scanProcesses = (): Promise<ProcessScan> =>
-  new Promise((resolve) => {
-    if (isFakeClean()) {
-      resolve({ status: "clear", found: [] });
-      return;
-    }
-    const isMac = process.platform === "darwin";
-    const [command, args] = isMac ? ["ps", ["-Aco", "comm="]] : ["tasklist", ["/FO", "CSV", "/NH"]];
-    execFile(command, args, { timeout: PROCESS_TIMEOUT_MS, windowsHide: true }, (error, stdout) => {
-      if (error) {
-        resolve({ status: "indeterminate" });
-        return;
-      }
-      const match = isMac ? matchMacCommands : matchWindowsImages;
-      resolve({ status: "clear", found: match(stdout, ALL_BLOCKED) });
-    });
-  });
+// PIDs from the latest deep scan's threats. Only these may be closed by PID.
+let threatPids = new Set<number>();
 
-// Mirrored screens count as one display here; the sentinel's panel count covers them in Phase 3.
-export const scanDisplays = (): DisplayScan => {
+export const isThreatPid = (pid: number): boolean => threatPids.has(pid);
+
+// Windows' Duplicate mode shows one logical display for two panels, so the sentinel's
+// physical count is required there; elsewhere the logical count is all there is.
+const scanDisplays = (scan: MachineScan | null): DisplayScan => {
+  let logical: number;
   try {
-    const count = screen.getAllDisplays().length;
-    return { status: count > 1 ? "violation" : "clear", count };
+    logical = screen.getAllDisplays().length;
   } catch {
     return { status: "indeterminate" };
   }
+  if (process.platform === "win32" && scan?.monitors == null) return { status: "indeterminate" };
+  const count = Math.max(logical, scan?.monitors ?? 0);
+  return { status: count > 1 ? "violation" : "clear", count };
+};
+
+export const scanMachine = async (): Promise<MachineCheck> => {
+  const scan = await scanWithSentinel();
+  const display = scanDisplays(scan);
+  if (!scan) {
+    threatPids = new Set();
+    return { display, processes: { status: "indeterminate" }, deep: { status: "indeterminate" } };
+  }
+  const deep = isFakeClean() ? { ...scan.deep, threats: [], notices: [] } : scan.deep;
+  threatPids = new Set(deep.threats.flatMap((threat) => threat.pid ?? []));
+  return {
+    display,
+    processes: {
+      status: "clear",
+      found: isFakeClean() ? [] : matchRunning(scan.processes, ALL_BLOCKED),
+    },
+    deep: { status: "done", result: deep },
+  };
 };

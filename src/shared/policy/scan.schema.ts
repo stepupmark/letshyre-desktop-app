@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PROCESS_CATEGORIES } from "@shared/blocklist/blocklist";
+import { threatSchema, type DeepResult } from "@shared/sentinel/threat.schema";
 
 // "indeterminate" means the probe could not answer. It is never read as clean.
 export type DisplayScan =
@@ -7,7 +8,11 @@ export type DisplayScan =
 
 export type ProcessScan = { status: "clear"; found: string[] } | { status: "indeterminate" };
 
-export const CHECK_IDS = ["hdmi", ...PROCESS_CATEGORIES] as const;
+export type DeepScan = { status: "done"; result: DeepResult } | { status: "indeterminate" };
+
+export type MachineCheck = { display: DisplayScan; processes: ProcessScan; deep: DeepScan };
+
+export const CHECK_IDS = ["hdmi", ...PROCESS_CATEGORIES, "deep"] as const;
 
 export type CheckId = (typeof CHECK_IDS)[number];
 
@@ -20,6 +25,8 @@ export const verdictSchema = z.strictObject({
   status: z.enum(["pass", "fail", "unverified"]),
   apps: z.array(blockedAppSchema),
   displayCount: z.number().optional(),
+  threats: z.array(threatSchema).optional(),
+  notices: z.array(z.string()).optional(),
 });
 
 export type Verdict = z.infer<typeof verdictSchema>;

@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 import type { Verdict } from "@shared/policy/scan.schema";
 import { cn } from "@/lib/cn";
 import { CHECK_COPY } from "../lib/check-copy";
+import { ThreatList } from "./ThreatList";
 
 const ICONS = { pass: CircleCheck, fail: CircleAlert, unverified: CircleHelp } as const;
 
-type CheckCardProps = { verdict: Verdict };
+type CheckCardProps = { verdict: Verdict; onClosed: () => void };
 
-export function CheckCard({ verdict }: CheckCardProps) {
+export function CheckCard({ verdict, onClosed }: CheckCardProps) {
   const { t } = useTranslation();
   const copy = CHECK_COPY[verdict.id];
   const Icon = ICONS[verdict.status];
@@ -19,10 +20,16 @@ export function CheckCard({ verdict }: CheckCardProps) {
       const key =
         verdict.id === "hdmi"
           ? "preflightResults.hdmiUnverified"
-          : "preflightResults.checkUnverified";
+          : verdict.id === "deep"
+            ? "preflightResults.agentUnverified"
+            : "preflightResults.checkUnverified";
       return t(key, { rescan: t("preflight.rescan") });
     }
-    return t(copy.failing, { count: verdict.displayCount ?? 0 });
+    return t(copy.failing, {
+      count: verdict.displayCount ?? 0,
+      n: verdict.threats?.length ?? 0,
+      rescan: t("preflight.rescan"),
+    });
   })();
 
   return (
@@ -39,18 +46,12 @@ export function CheckCard({ verdict }: CheckCardProps) {
       <div className="flex min-w-0 flex-col gap-1">
         <p className="font-medium">{t(copy.title)}</p>
         <p className="text-sm text-muted-foreground">{detail}</p>
-        {verdict.apps.length > 0 && (
-          <ul className="mt-1 flex flex-wrap gap-1.5">
-            {verdict.apps.map((app) => (
-              <li
-                key={app.process}
-                className="rounded-md border border-destructive-border bg-destructive-soft px-2 py-0.5 text-sm text-destructive"
-              >
-                {app.name}
-              </li>
-            ))}
-          </ul>
-        )}
+        <ThreatList
+          apps={verdict.apps}
+          threats={verdict.threats}
+          notices={verdict.notices}
+          onClosed={onClosed}
+        />
         {verdict.status !== "pass" && (
           <p className="text-xs text-faint-foreground">{t(copy.why)}</p>
         )}

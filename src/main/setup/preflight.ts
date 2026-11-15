@@ -1,12 +1,11 @@
 import { buildVerdicts, canProceed } from "@shared/policy/preflight-verdict";
 import type { PreflightResult } from "@shared/policy/scan.schema";
 import { record } from "@main/journal/event-journal";
-import { scanDisplays, scanProcesses } from "@main/scanners/scanners";
+import { scanMachine } from "@main/scanners/scanners";
 import { updateEvidence } from "./setup-evidence";
 
 export const runPreflight = async (): Promise<PreflightResult> => {
-  const processes = await scanProcesses();
-  const verdicts = buildVerdicts(scanDisplays(), processes);
+  const verdicts = buildVerdicts(await scanMachine());
   const passed = canProceed(verdicts);
   updateEvidence({ preflightPassedAt: passed ? Date.now() : null });
   record({

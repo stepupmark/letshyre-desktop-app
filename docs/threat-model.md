@@ -18,7 +18,7 @@ testers and reviewers should start here. Update this file when a defence changes
 | Level            | Who                         | Typical attempt                                                                                | Our answer                                                                                                             |
 | ---------------- | --------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | 1. Opportunistic | Most candidates who cheat   | Second browser tab, phone on the desk, a friend in the room, copy and paste                    | Lockdown window, focus and clipboard watch, camera and vision checks, recording (Phases 3 to 5)                        |
-| 2. Tool-assisted | Uses off-the-shelf software | AI overlay, screen sharing, remote desktop, virtual camera, second monitor                     | Sentinel process and window scans, display count, content protection, kill and block (Phase 3)                         |
+| 2. Tool-assisted | Uses off-the-shelf software | AI overlay, screen sharing, remote desktop, virtual camera, second monitor                     | Sentinel process and window scans, physical display count, close app (built); content protection (Phase 4)             |
 | 3. Technical     | Can modify software         | Edit the app's files, patch memory, run it under a debugger, fake API responses                | V8 bytecode and encrypted journal (built); fuses, asar integrity, signing, server-side decisions (Phase 6 and backend) |
 | 4. Out of reach  | Physical or kernel access   | Second device out of camera view, HDMI capture hardware, kernel drivers, a VM we cannot detect | Not defended. Recording and human review are the backstop                                                              |
 
@@ -39,12 +39,16 @@ The renderer cannot log out once the interview is locked, by construction.
 sees display fields. Logs are scrubbed of bearer tokens. Login errors return fixed codes, never
 the server's text.
 
-**Setup steps (built; deep checks in Phase 3).** Main moves the session only on evidence it
+**Setup steps (built).** Main moves the session only on evidence it
 collected itself: a fresh passing security check, OS camera and microphone access, a matched
 face, a submitted voice sample, a recorded role. Between the security check and the interview a
 guard re-scans every two seconds and blocks the page when something reappears; a scan that
-cannot answer blocks too. The scanners are a process list and a display count until the
-sentinel arrives.
+cannot answer blocks too.
+
+**The sentinel (built on Windows; macOS partial).** A separate utility process scans processes,
+windows, devices and displays through koffi (decision 0004). Main restarts it if it exits or
+goes quiet for 10 seconds, and treats every check as unverified meanwhile. Close accepts only
+blocklisted names or PIDs from the latest scan, and never touches this app's own processes.
 
 **Configuration (built).** The API address is compiled in. A packaged build refuses plain `http`.
 
@@ -52,7 +56,7 @@ sentinel arrives.
 append-only, encrypted per line and authenticated, with the key in the OS keystore. The server,
 not the client, is to have the final word on strikes and termination (plan section 12, item 9).
 
-**The machine (planned, Phase 3).** The sentinel releases every OS-level change if main stops answering for
+**The machine (planned, Phase 4).** The sentinel releases every OS-level change if main stops answering for
 10 seconds, and on any crash. An emergency key chord always opens the exit dialog.
 
 ## Known gaps
@@ -62,5 +66,7 @@ not the client, is to have the final word on strikes and termination (plan secti
 - Ctrl+Alt+Del, Win+L, UAC prompts and the power button cannot be blocked on Windows.
 - Content protection on macOS 15 and later may not hide our window from other apps. It needs
   testing on a Mac (plan section 11).
+- The deep scan does not yet check network connections, loaded modules or command-line flags,
+  and on macOS it has no window, overlay or audio checks (decision 0004).
 - Until signing is set up, builds are unsigned and some machines block parts of them (decision
   0001).

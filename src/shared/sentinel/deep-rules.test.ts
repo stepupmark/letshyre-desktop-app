@@ -1,0 +1,108 @@
+import { expect, test } from "vitest";
+import {
+  biosIsVm,
+  findAiTools,
+  findRenamedApps,
+  findVirtualCameras,
+  findWindowThreats,
+  keepPersistent,
+  OVERLAY_MIN_VISIBLE_MS,
+  readableName,
+  type ProcessInfo,
+  type WindowInfo,
+} from "./deep-rules";
+
+const proc = (pid: number, name: string, path: string | null = null): ProcessInfo => ({
+  pid,
+  ppid: 1,
+  name,
+  path,
+});
+
+const OVERLAY_STYLE = 0x80000 | 0x20 | 0x8;
+const own = "c:\\program files\\letshyre\\letshyre.exe";
+const driverStore = "c:\\windows\\system32\\driverstore\\filerepository";
+
+const win = (id: string, pid: number, extra: Partial<WindowInfo> = {}): WindowInfo => ({
+  id,
+  pid,
+  title: "",
+  className: "",
+  exStyle: 0,
+  captureExcluded: false,
+  ...extra,
+});
+
+test("only real virtual machines count, never a Surface or a Hyper-V host", () => {
+  expect(biosIsVm("Microsoft Corporation", "Surface Laptop 5")).toBe(false);
+  expect(biosIsVm("Microsoft Corporation", "Virtual Machine")).toBe(true);
+  expect(biosIsVm("VMware, Inc.", "VMware20,1")).toBe(true);
+  expect(biosIsVm("QEMU", "Standard PC (Q35 + ICH9, 2009)")).toBe(true);
+  expect(biosIsVm("Lenovo", "KVMart 14")).toBe(false);
+});
+
+test("overlays count only after staying up, and never from system pop-ups or this app", () => {
+  const procs = [
+    proc(10, "helper.exe", "c:\\users\\a\\helper.exe"),
+    proc(11, "explorer.exe", "c:\\windows\\explorer.exe"),
+    proc(12, "letshyre.exe", own),
+    proc(13, "notes.exe", "c:\\notes\\notes.exe"),
+  ];
+  const windows = [
+    win("a", 10, { exStyle: OVERLAY_STYLE }),
+    win("b", 11, { exStyle: OVERLAY_STYLE }),
+    win("c", 12, { captureExcluded: true }),
+    win("d", 13, { captureExcluded: true }),
+  ];
+  const context = { procs, ownPaths: new Set([own]), driverStore };
+
+  const first = keepPersistent(new Map(), ["a", "b", "c", "d"], 0);
+  expect(findWindowThreats(windows, { ...context, persistent: first.persistent })).toEqual([]);
+
+  const later = keepPersistent(first.firstSeen, ["a", "b", "c", "d"], OVERLAY_MIN_VISIBLE_MS);
+  expect(findWindowThreats(windows, { ...context, persistent: later.persistent })).toEqual([
+    { type: "overlay", name: "helper.exe", pid: 10 },
+    { type: "hiddenWindow", name: "notes.exe", pid: 13 },
+  ]);
+});
+
+test("a blocked app renamed to dodge the name check is caught by its original name", () => {
+  const procs = [
+    proc(20, "notepad2.exe", "c:\\x\\notepad2.exe"),
+    proc(21, "zoom.exe", "c:\\zoom\\zoom.exe"),
+    proc(22, "letshyre.exe", own),
+  ];
+  const originals = new Map([
+    ["c:\\x\\notepad2.exe", "Zoom.exe"],
+    ["c:\\zoom\\zoom.exe", "Zoom.exe"],
+    [own, "Zoom.exe"],
+  ]);
+  expect(findRenamedApps(procs, originals, new Set([own]))).toEqual([
+    { type: "renamedApp", name: "Zoom", pid: 20 },
+  ]);
+});
+
+test("AI tools are found by install folder even when renamed", () => {
+  const procs = [
+    proc(30, "svc.exe", "c:\\users\\a\\appdata\\local\\cluely\\svc.exe"),
+    proc(31, "code.exe", "c:\\vs code\\code.exe"),
+  ];
+  expect(findAiTools(procs).map((threat) => threat.pid)).toEqual([30]);
+});
+
+test("a virtual camera blocks only while something feeds it", () => {
+  const labels = ["OBS Virtual Camera", "ManyCam Virtual Webcam", "NVIDIA Broadcast"];
+  const idle = findVirtualCameras(labels, [], false);
+  expect(idle.threats).toEqual([]);
+  expect(idle.notices).toEqual(["OBS Virtual Camera", "ManyCam Virtual Webcam"]);
+
+  const live = findVirtualCameras(labels, [proc(40, "ManyCam.exe")], true);
+  expect(live.threats).toEqual([
+    { type: "virtualCamera", name: "OBS Virtual Camera" },
+    { type: "virtualCamera", name: "ManyCam Virtual Webcam", pid: 40 },
+  ]);
+});
+
+test("an app named with blank-looking characters shows its install folder", () => {
+  expect(readableName("\u2800.exe", "c:\\users\\a\\parakeet ai\\\u2800.exe")).toBe("parakeet ai");
+});

@@ -1,0 +1,152 @@
+import type { UtilityProcess } from "electron";
+import type { z } from "zod";
+import {
+  closeOutcomeSchema,
+  type CloseOutcome,
+  type CloseTarget,
+} from "@shared/sentinel/close-plan";
+import {
+  machineScanSchema,
+  sentinelMessageSchema,
+  type MachineScan,
+  type MainMessage,
+  type SentinelCommand,
+  type SentinelOp,
+} from "@shared/sentinel/sentinel-protocol";
+import { record } from "@main/journal/event-journal";
+import { logger } from "@main/platform/logger";
+import { startUtility } from "@main/platform/utility-host";
+
+const TIMEOUT_MS: Record<SentinelOp, number> = { scan: 4000, close: 8000 };
+const PING_INTERVAL_MS = 2000;
+// Silence this long means the sentinel is hung; it is killed and restarted.
+const SILENCE_LIMIT_MS = 10_000;
+const RESTART_DELAYS_MS = [1000, 2000, 5000, 10_000, 30_000];
+// Up this long and the next crash starts the backoff from the beginning again.
+const STABLE_AFTER_MS = 60_000;
+
+type Pending = { op: SentinelOp; settle: (data: unknown) => void; timer: NodeJS.Timeout };
+
+let child: UtilityProcess | null = null;
+let ready = false;
+let stopping = false;
+let restarts = 0;
+let startedAt = 0;
+let lastHeard = 0;
+let nextId = 1;
+let heartbeat: NodeJS.Timeout | null = null;
+const pending = new Map<number, Pending>();
+const startListeners = new Set<(name: string, pid: number) => void>();
+
+const settleAll = (): void => {
+  for (const [id, entry] of pending) {
+    clearTimeout(entry.timer);
+    entry.settle(null);
+    pending.delete(id);
+  }
+};
+
+const onMessage = (raw: unknown): void => {
+  lastHeard = Date.now();
+  const parsed = sentinelMessageSchema.safeParse(raw);
+  if (!parsed.success) {
+    logger.warn("sentinel sent an unknown message");
+    return;
+  }
+  const message = parsed.data;
+  switch (message.type) {
+    case "ready":
+      ready = true;
+      return;
+    case "pong":
+      return;
+    case "processStarted":
+      for (const listener of startListeners) listener(message.name, message.pid);
+      return;
+    case "result":
+    case "failed": {
+      const entry = pending.get(message.id);
+      if (!entry) return;
+      pending.delete(message.id);
+      clearTimeout(entry.timer);
+      if (message.type === "failed") logger.warn(`sentinel ${entry.op} failed: ${message.message}`);
+      entry.settle(message.type === "result" ? message.data : null);
+    }
+  }
+};
+
+const spawn = (): void => {
+  ready = false;
+  startedAt = Date.now();
+  lastHeard = startedAt;
+  const current = startUtility("sentinel");
+  child = current;
+  current.on("message", onMessage);
+  current.once("exit", (code) => {
+    if (child !== current) return;
+    child = null;
+    ready = false;
+    settleAll();
+    if (stopping) return;
+    record({ type: "sentinel.exited", code });
+    if (Date.now() - startedAt > STABLE_AFTER_MS) restarts = 0;
+    const delay = RESTART_DELAYS_MS[Math.min(restarts, RESTART_DELAYS_MS.length - 1)];
+    restarts += 1;
+    setTimeout(spawn, delay);
+  });
+};
+
+export const startSentinel = (): void => {
+  stopping = false;
+  spawn();
+  heartbeat = setInterval(() => {
+    if (!child) return;
+    if (Date.now() - lastHeard > SILENCE_LIMIT_MS) {
+      logger.warn("sentinel stopped answering; restarting it");
+      child.kill();
+      return;
+    }
+    child.postMessage({ op: "ping" } satisfies MainMessage);
+  }, PING_INTERVAL_MS);
+};
+
+export const stopSentinel = (): void => {
+  stopping = true;
+  if (heartbeat) clearInterval(heartbeat);
+  child?.kill();
+};
+
+// Resolves to null when the sentinel is down or slow.
+const ask = (command: SentinelCommand): Promise<unknown> => {
+  if (!child || !ready) return Promise.resolve(null);
+  const target = child;
+  return new Promise((resolve) => {
+    const id = nextId++;
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      logger.warn(`sentinel ${command.op} timed out`);
+      resolve(null);
+    }, TIMEOUT_MS[command.op]);
+    pending.set(id, { op: command.op, timer, settle: resolve });
+    target.postMessage({ ...command, id } satisfies MainMessage);
+  });
+};
+
+const validated = <T>(schema: z.ZodType<T>, data: unknown): T | null => {
+  if (data === null) return null;
+  const result = schema.safeParse(data);
+  if (!result.success) logger.warn("sentinel returned an invalid result");
+  return result.success ? result.data : null;
+};
+
+// Null means unverified to every caller.
+export const scanWithSentinel = async (): Promise<MachineScan | null> =>
+  validated(machineScanSchema, await ask({ op: "scan" }));
+
+export const closeWithSentinel = async (target: CloseTarget): Promise<CloseOutcome | null> =>
+  validated(closeOutcomeSchema, await ask({ op: "close", input: target }));
+
+export const onProcessStarted = (listener: (name: string, pid: number) => void): (() => void) => {
+  startListeners.add(listener);
+  return () => startListeners.delete(listener);
+};

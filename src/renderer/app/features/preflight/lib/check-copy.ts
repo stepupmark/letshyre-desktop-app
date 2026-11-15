@@ -37,4 +37,10 @@ export const CHECK_COPY = {
     clear: "preflightResults.aiClear",
     failing: "preflightResults.aiRunning",
   },
+  deep: {
+    title: "preflightResults.agentTitle",
+    why: "preflight.agentWhy",
+    clear: "preflightResults.agentClear",
+    failing: "preflightResults.agentThreatsDetected",
+  },
 } as const satisfies Record<CheckId, Record<"title" | "why" | "clear" | "failing", string>>;

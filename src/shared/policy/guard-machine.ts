@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { blockedAppSchema, CHECK_IDS } from "./scan.schema";
+import { threatSchema } from "@shared/sentinel/threat.schema";
 import { buildVerdicts } from "./preflight-verdict";
-import type { DisplayScan, ProcessScan } from "./scan.schema";
+import { blockedAppSchema, CHECK_IDS, type MachineCheck } from "./scan.schema";
 
 export const GUARD_INTERVAL_MS = 2000;
 // Ticks in a row before a block lifts, and before silent probes block.
@@ -12,6 +12,7 @@ export const guardIssueSchema = z.strictObject({
   check: z.enum(CHECK_IDS),
   apps: z.array(blockedAppSchema),
   displayCount: z.number().optional(),
+  threats: z.array(threatSchema).optional(),
 });
 
 export type GuardIssue = z.infer<typeof guardIssueSchema>;
@@ -34,13 +35,14 @@ export const initialGuard: GuardMachine = {
   unansweredStreak: 0,
 };
 
-export const classifyTick = (display: DisplayScan, processes: ProcessScan): GuardTick => {
+export const classifyTick = (check: MachineCheck): GuardTick => {
   const tick: GuardTick = { dirty: [], unanswered: [] };
-  for (const verdict of buildVerdicts(display, processes)) {
+  for (const verdict of buildVerdicts(check)) {
     const issue: GuardIssue = {
       check: verdict.id,
       apps: verdict.apps,
       ...(verdict.displayCount === undefined ? {} : { displayCount: verdict.displayCount }),
+      ...(verdict.threats ? { threats: verdict.threats } : {}),
     };
     if (verdict.status === "fail") tick.dirty.push(issue);
     if (verdict.status === "unverified") tick.unanswered.push(issue);

@@ -19,6 +19,7 @@ import { logger, setLogDirectory } from "./platform/logger";
 import { startUtility } from "./platform/utility-host";
 import { GUARDED_STEPS, startGuard, stopGuard } from "./guard/flow-guard";
 import { registerAppScheme, serveApp } from "./security/app-protocol";
+import { startSentinel, stopSentinel } from "./sentinel/sentinel-client";
 import { restrictPermissions } from "./security/permissions";
 import { onSessionChange } from "./session/session-store";
 import { resetEvidence } from "./setup/setup-evidence";
@@ -64,7 +65,7 @@ const start = async (): Promise<void> => {
     await auth.restore();
 
     if (!usesDevServer) await serveApp(join(__dirname, "../renderer/client"));
-    startUtility("sentinel");
+    startSentinel();
     startUtility("uploader");
     registerWindow(createSetupWindow(), "setup");
   } catch (error) {
@@ -84,6 +85,7 @@ if (!app.requestSingleInstanceLock()) {
     window?.focus();
   });
   app.on("window-all-closed", () => {
+    stopSentinel();
     void flushJournal().finally(() => app.quit());
   });
   void start();

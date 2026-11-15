@@ -10,6 +10,5 @@ export const startUtility = (name: UtilityName): UtilityProcess => {
   });
   child.once("spawn", () => logger.info(`${name} started (pid ${child.pid})`));
   child.once("exit", (code) => logger.warn(`${name} exited with code ${code}`));
-  child.on("message", (message) => logger.info(`${name} says`, message));
   return child;
 };

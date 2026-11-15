@@ -1,4 +1,7 @@
 onlyBuiltDependencies:
   - electron
   - esbuild
+# koffi loads its prebuilt binary from its platform package; its build script is not needed.
+ignoredBuiltDependencies:
+  - koffi
 minimumReleaseAge: 1440

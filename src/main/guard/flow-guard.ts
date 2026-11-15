@@ -6,9 +6,12 @@ import {
   type GuardMachine,
   type GuardState,
 } from "@shared/policy/guard-machine";
+import { ALL_BLOCKED } from "@shared/blocklist/blocklist";
+import { findAiTools } from "@shared/sentinel/deep-rules";
 import type { SessionStep } from "@shared/session/session-machine";
 import { record } from "@main/journal/event-journal";
-import { scanDisplays, scanProcesses } from "@main/scanners/scanners";
+import { scanMachine } from "@main/scanners/scanners";
+import { onProcessStarted } from "@main/sentinel/sentinel-client";
 import { updateEvidence } from "@main/setup/setup-evidence";
 import { broadcast } from "@main/windows/window-registry";
 
@@ -34,9 +37,22 @@ const apply = (next: GuardMachine): void => {
 };
 
 const tick = async (door: boolean): Promise<void> => {
-  const processes = await scanProcesses();
-  apply(nextGuard(machine, classifyTick(scanDisplays(), processes), door));
+  const check = await scanMachine();
+  apply(nextGuard(machine, classifyTick(check), door));
 };
+
+const BLOCKED = new Set(ALL_BLOCKED);
+let nudging = false;
+
+// A blocked app that just started is checked now rather than on the next tick.
+onProcessStarted((name, pid) => {
+  const suspicious = BLOCKED.has(name) || findAiTools([{ pid, ppid: 0, name, path: null }]).length;
+  if (!running || nudging || !suspicious) return;
+  nudging = true;
+  void tick(false).finally(() => {
+    nudging = false;
+  });
+});
 
 const loop = async (): Promise<void> => {
   if (!running) return;

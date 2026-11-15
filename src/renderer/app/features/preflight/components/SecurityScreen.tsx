@@ -45,7 +45,7 @@ export function SecurityScreen() {
           </p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {result.verdicts.map((verdict) => (
-              <CheckCard key={verdict.id} verdict={verdict} />
+              <CheckCard key={verdict.id} verdict={verdict} onClosed={() => rescan()} />
             ))}
           </ul>
         </>

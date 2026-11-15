@@ -1,0 +1,378 @@
+// The deep checks as pure functions over facts the sentinel collects. Keyword lists and
+// rules are ported from v1's agent.py, which stays the reference for behaviour.
+import { ALL_BLOCKED, displayName } from "@shared/blocklist/blocklist";
+import type { Threat } from "./threat.schema";
+
+export type ProcessInfo = { pid: number; ppid: number; name: string; path: string | null };
+
+export type WindowInfo = {
+  id: string;
+  pid: number;
+  title: string;
+  className: string;
+  exStyle: number;
+  captureExcluded: boolean;
+};
+
+const SUSPICIOUS_WINDOW_TITLES = [
+  "parakeet",
+  "chatgpt",
+  "claude ai",
+  "gemini",
+  "copilot",
+  "deepseek",
+  "perplexity",
+  "final round",
+  "finalround",
+  "interview copilot",
+  "interview coder",
+  "interviewcoder",
+  "cluely",
+  "locked in ai",
+  "lockedinai",
+  "sensei ai",
+  "sensai",
+  "interview solver",
+  "interviewman",
+  "aceround",
+  "ace round",
+  "hedy ai",
+  "hedyai",
+  "pmodule",
+  "interview assistant",
+  "ai answer",
+  "ai helper",
+  "coding assistant",
+  "answer overlay",
+  "stealth mode",
+  "invisible overlay",
+];
+
+const SUSPICIOUS_WINDOW_CLASSES = ["tcplistener", "websocketserver", "apiproxy", "tunnelserver"];
+
+const SAFE_WINDOW_CLASSES = [
+  "chrome",
+  "widgetwin",
+  "msedge",
+  "firefox",
+  "opera",
+  "shell_traywnd",
+  "progman",
+  "button",
+  "tooltips_class32",
+];
+
+const AI_TOOL_PROCESS_KEYWORDS = [
+  "pmodule",
+  "parakeet",
+  "finalround",
+  "final round",
+  "final_round",
+  "interviewcoder",
+  "interview-coder",
+  "interview_coder",
+  "cluely",
+  "lockedin",
+  "locked-in",
+  "locked_in",
+  "sensai",
+  "sensei",
+  "interviewsolver",
+  "interview-solver",
+  "interviewman",
+  "interview-man",
+  "aceround",
+  "ace-round",
+  "hedy",
+  "hedyai",
+  "interviewcopilot",
+  "interview-copilot",
+  "interviewassistant",
+  "interview-assistant",
+];
+
+const AI_TOOL_PATH_KEYWORDS = [
+  "parakeet",
+  "pmodule",
+  "finalroundai",
+  "final round ai",
+  "interviewcoder",
+  "cluely",
+  "lockedinai",
+  "locked in ai",
+  "sensaiai",
+  "interviewsolver",
+  "interviewman",
+  "aceround",
+  "hedyai",
+];
+
+const AUTOMATION_MARKERS = [
+  "chromedriver",
+  "geckodriver",
+  "edgedriver",
+  "phantomjs",
+  "selenium",
+  "webdriver",
+];
+
+// System pop-ups that legitimately draw click-through topmost windows.
+const OVERLAY_ALLOWED = new Set([
+  "explorer.exe",
+  "searchhost.exe",
+  "shellexperiencehost.exe",
+  "textinputhost.exe",
+  "nvidia share.exe",
+  "gamebar.exe",
+  "gamebarftserver.exe",
+  "widgets.exe",
+  "startmenuexperiencehost.exe",
+  "msedgewebview2.exe",
+  "runtimebroker.exe",
+]);
+
+// Laptop on-screen displays, trusted only from the driver store, which needs admin to write.
+const OVERLAY_TRUSTED_IN_DRIVER_STORE = new Set(["fnhotkeyutility.exe"]);
+
+export const OVERLAY_MIN_VISIBLE_MS = 5000;
+
+const VIRTUAL_AUDIO_KEYWORDS = [
+  "vb-cable",
+  "vb-audio",
+  "voicemeeter",
+  "virtual cable",
+  "blackhole",
+  "soundflower",
+  "loopback",
+  "virtual audio",
+  "cable input",
+  "cable output",
+];
+
+const VIRTUAL_CAMERA_KEYWORDS = [
+  "obs virtual camera",
+  "obs-camera",
+  "manycam",
+  "snap camera",
+  "xsplit vcam",
+  "e2esoft",
+  "logi capture",
+  "logitech capture",
+  "altercam",
+  "camtwist",
+  "mmhmm",
+  "splitcam",
+  "youcam",
+  "virtual camera",
+  "virtual webcam",
+];
+
+// NVIDIA Broadcast filters the real webcam's own picture, so it is not a substitute feed.
+const VIRTUAL_CAMERA_ALLOWED = ["nvidia broadcast"];
+
+// The app that feeds each camera, by image name without ".exe".
+const VIRTUAL_CAMERA_FEEDERS: readonly (readonly [string, readonly string[]])[] = [
+  ["obs", ["obs64", "obs32", "obs"]],
+  ["manycam", ["manycam"]],
+  ["snap camera", ["snap camera"]],
+  ["xsplit", ["xsplit.vcam", "xsplitvcam"]],
+  ["e2esoft", ["vcam"]],
+  ["logi", ["logicapture", "logi capture"]],
+  ["altercam", ["altercam"]],
+  ["camtwist", ["camtwist"]],
+  ["mmhmm", ["mmhmm"]],
+  ["splitcam", ["splitcam"]],
+  ["youcam", ["youcam"]],
+];
+
+// Guest-side tools only. Hyper-V and WSL host services must never be listed.
+const VM_GUEST_PROCESSES = new Set([
+  "vmtoolsd.exe",
+  "vboxservice.exe",
+  "vboxtray.exe",
+  "qemu-ga.exe",
+  "xenservice.exe",
+]);
+const VM_BIOS_KEYWORDS = ["vmware", "virtualbox", "innotek", "qemu", "parallels", "bochs"];
+
+const RENAMED_BLOCKLIST = new Set(ALL_BLOCKED.filter((name) => name.endsWith(".exe")));
+
+const lower = (text: string | null): string => (text ?? "").toLowerCase();
+const stem = (name: string): string => name.replace(/\.[^.\\/]*$/, "");
+const includesAny = (text: string, keywords: readonly string[]): boolean =>
+  keywords.some((keyword) => text.includes(keyword));
+
+// Blank-looking characters some tools use so their name reads as empty (ParakeetAI ships as
+// U+2800 ".exe").
+const visible = (text: string): string => text.replace(/[⠀ㅤᅟᅠﾠ\p{C}\p{Z}]/gu, "");
+
+// A name a person can read: the friendly name, the image, or failing that the install folder.
+export const readableName = (name: string, path: string | null): string => {
+  const known = displayName(lower(name));
+  if (known !== lower(name)) return known;
+  if (visible(stem(name))) return name;
+  const folder = (path ?? "").split(/[\\/]/).slice(-2, -1)[0] ?? "";
+  return visible(folder) ? folder : "";
+};
+
+const threatFor = (type: Threat["type"], proc: ProcessInfo): Threat => ({
+  type,
+  name: readableName(proc.name, proc.path),
+  pid: proc.pid,
+});
+
+export const findAiTools = (procs: readonly ProcessInfo[]): Threat[] =>
+  procs
+    .filter(
+      (proc) =>
+        includesAny(lower(proc.name), AI_TOOL_PROCESS_KEYWORDS) ||
+        includesAny(lower(proc.path), AI_TOOL_PATH_KEYWORDS),
+    )
+    .map((proc) => threatFor("aiTool", proc));
+
+export const findAutomation = (procs: readonly ProcessInfo[]): Threat[] =>
+  procs
+    .filter((proc) => includesAny(lower(proc.path) || lower(proc.name), AUTOMATION_MARKERS))
+    .map((proc) => threatFor("automation", proc));
+
+const WS_EX_CLICK_THROUGH_OVERLAY = 0x80000 | 0x20 | 0x8;
+
+const isAllowedOverlay = (proc: ProcessInfo, driverStore: string): boolean => {
+  const name = lower(proc.name);
+  if (OVERLAY_ALLOWED.has(name)) return true;
+  return OVERLAY_TRUSTED_IN_DRIVER_STORE.has(name) && lower(proc.path).startsWith(driverStore);
+};
+
+// Windows that matter for the overlay rules: click-through topmost layered, or hidden from
+// screen capture. Their ids feed the persistence filter before findWindowThreats runs.
+export const isOverlayCandidate = (win: WindowInfo): boolean =>
+  (win.exStyle & WS_EX_CLICK_THROUGH_OVERLAY) === WS_EX_CLICK_THROUGH_OVERLAY ||
+  win.captureExcluded;
+
+// Remembers when each overlay was first seen; pop-ups like the volume display come and go.
+export const keepPersistent = (
+  firstSeen: ReadonlyMap<string, number>,
+  ids: readonly string[],
+  now: number,
+): { firstSeen: Map<string, number>; persistent: Set<string> } => {
+  const next = new Map(ids.map((id) => [id, firstSeen.get(id) ?? now]));
+  const persistent = new Set(
+    [...next].filter(([, since]) => now - since >= OVERLAY_MIN_VISIBLE_MS).map(([id]) => id),
+  );
+  return { firstSeen: next, persistent };
+};
+
+type WindowScanContext = {
+  procs: readonly ProcessInfo[];
+  persistent: ReadonlySet<string>;
+  ownPaths: ReadonlySet<string>;
+  driverStore: string;
+};
+
+// One threat per process and type; titles and class names stay out of what is shown.
+export const findWindowThreats = (
+  windows: readonly WindowInfo[],
+  { procs, persistent, ownPaths, driverStore }: WindowScanContext,
+): Threat[] => {
+  const byPid = new Map(procs.map((proc) => [proc.pid, proc]));
+  const found = new Map<string, Threat>();
+  const add = (type: Threat["type"], proc: ProcessInfo) => {
+    found.set(`${type}:${proc.pid}`, threatFor(type, proc));
+  };
+
+  for (const win of windows) {
+    const proc = byPid.get(win.pid);
+    if (!proc || ownPaths.has(lower(proc.path))) continue;
+    const className = lower(win.className);
+
+    if (includesAny(lower(win.title), SUSPICIOUS_WINDOW_TITLES)) add("windowTitle", proc);
+    if (
+      !includesAny(className, SAFE_WINDOW_CLASSES) &&
+      includesAny(className, SUSPICIOUS_WINDOW_CLASSES)
+    ) {
+      add("windowClass", proc);
+    }
+    if (!persistent.has(win.id) || isAllowedOverlay(proc, driverStore)) continue;
+    if (win.captureExcluded) add("hiddenWindow", proc);
+    else if (isOverlayCandidate(win)) add("overlay", proc);
+  }
+  return [...found.values()];
+};
+
+const normaliseOriginal = (original: string): string => {
+  const name = lower(original).replace(/\.mui$/, "");
+  return /\.[^.]+$/.test(name) ? name : `${name}.exe`;
+};
+
+// A blocked app renamed to dodge the image-name check, caught by its version resource.
+export const findRenamedApps = (
+  procs: readonly ProcessInfo[],
+  originals: ReadonlyMap<string, string | null>,
+  ownPaths: ReadonlySet<string>,
+): Threat[] =>
+  procs.flatMap((proc) => {
+    const name = lower(proc.name);
+    if (!proc.path || RENAMED_BLOCKLIST.has(name) || ownPaths.has(lower(proc.path))) return [];
+    const raw = originals.get(proc.path);
+    if (!raw) return [];
+    const original = normaliseOriginal(raw);
+    if (!RENAMED_BLOCKLIST.has(original) || original === name) return [];
+    return [{ type: "renamedApp" as const, name: displayName(original), pid: proc.pid }];
+  });
+
+// Surface devices also report "Microsoft Corporation"; only Hyper-V guests say "Virtual Machine".
+export const biosIsVm = (maker: string, model: string): boolean => {
+  const both = `${lower(maker.trim())} ${lower(model.trim())}`;
+  if (includesAny(both, VM_BIOS_KEYWORDS) || /\b(?:kvm|xen)\b/.test(both)) return true;
+  return (
+    lower(maker.trim()) === "microsoft corporation" && lower(model.trim()) === "virtual machine"
+  );
+};
+
+export const hasVmGuestTools = (procs: readonly ProcessInfo[]): boolean =>
+  procs.some(
+    (proc) => VM_GUEST_PROCESSES.has(lower(proc.name)) || lower(proc.name).startsWith("prl_tools"),
+  );
+
+export const isVirtualCamera = (label: string): boolean => {
+  const name = lower(label);
+  return !includesAny(name, VIRTUAL_CAMERA_ALLOWED) && includesAny(name, VIRTUAL_CAMERA_KEYWORDS);
+};
+
+// A camera is live when its feeder runs (or, for OBS on Windows, its shared memory exists).
+// One only installed comes back as a notice: OBS registers its camera on install.
+export const findVirtualCameras = (
+  labels: readonly string[],
+  procs: readonly ProcessInfo[],
+  obsLive: boolean | null,
+): { threats: Threat[]; notices: string[] } => {
+  const threats: Threat[] = [];
+  const notices: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of labels) {
+    const label = raw.trim();
+    if (!isVirtualCamera(label) || seen.has(lower(label))) continue;
+    seen.add(lower(label));
+    const images = VIRTUAL_CAMERA_FEEDERS.find(([vendor]) => lower(label).includes(vendor));
+    const feeder = images && procs.find((proc) => images[1].includes(lower(stem(proc.name))));
+    const live = images?.[0] === "obs" && obsLive !== null ? obsLive : Boolean(feeder);
+    if (!live) {
+      notices.push(label);
+      continue;
+    }
+    threats.push(
+      feeder
+        ? { type: "virtualCamera", name: label, pid: feeder.pid }
+        : {
+            type: "virtualCamera",
+            name: label,
+          },
+    );
+  }
+  return { threats, notices };
+};
+
+export const findVirtualAudio = (deviceNames: readonly string[]): Threat[] =>
+  [...new Set(deviceNames.map((name) => name.trim()))]
+    .filter((name) => includesAny(lower(name), VIRTUAL_AUDIO_KEYWORDS))
+    .map((name) => ({ type: "virtualAudio" as const, name }));

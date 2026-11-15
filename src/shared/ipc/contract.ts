@@ -4,6 +4,7 @@ import { LANGUAGE_CODES } from "@shared/i18n/languages";
 import { guardStateSchema } from "@shared/policy/guard-machine";
 import { preflightResultSchema } from "@shared/policy/scan.schema";
 import { candidateProfileSchema } from "@shared/profile/profile.schema";
+import { closeOutcomeSchema, closeTargetSchema } from "@shared/sentinel/close-plan";
 import {
   advanceInputSchema,
   advanceResultSchema,
@@ -112,6 +113,13 @@ export const contract = {
   },
   "guard.get": { input: z.void(), output: guardStateSchema, roles: SETUP, states: SETUP_STEPS },
   "guard.check": { input: z.void(), output: guardStateSchema, roles: SETUP, states: SETUP_STEPS },
+  // Never during the interview: closing apps then would hide what was running.
+  "apps.close": {
+    input: closeTargetSchema,
+    output: closeOutcomeSchema,
+    roles: SETUP,
+    states: ["security", "permissions", "identity", "role", "rules"],
+  },
   "permissions.request": {
     input: z.void(),
     output: mediaAccessSchema,

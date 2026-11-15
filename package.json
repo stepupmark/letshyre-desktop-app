@@ -65,6 +65,7 @@
     "i18next-icu": "2.7.0",
     "intl-messageformat": "12.1.5",
     "isbot": "5.2.3",
+    "koffi": "3.3.3",
     "lucide-react": "1.73.0",
     "radix-ui": "1.8.1",
     "react": "19.3.1",

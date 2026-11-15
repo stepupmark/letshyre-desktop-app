@@ -13,6 +13,7 @@ export const IPC_CHANNELS = [
   "preflight.run",
   "guard.get",
   "guard.check",
+  "apps.close",
   "permissions.request",
   "identity.submitVoice",
   "identity.submitPhoto",

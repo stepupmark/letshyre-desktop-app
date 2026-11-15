@@ -9,6 +9,10 @@ files:
   - out/renderer/client/**
   - package.json
 asar: true
+# koffi's native binary cannot load from inside the archive.
+asarUnpack:
+  - "**/node_modules/koffi/**"
+  - "**/node_modules/@koromix/koffi-*/**"
 win:
   target:
     - target: nsis

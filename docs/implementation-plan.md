@@ -566,6 +566,9 @@ Phase 1 is done against a local mock of the API; see
 Phase 2 is done with the Node-only scanners; see
 [decisions/0003-phase-2-setup-flow.md](decisions/0003-phase-2-setup-flow.md).
 
+Phase 3 is done on Windows with koffi in place of the Rust addon, and the lockdown pieces moved
+to Phase 4; see [decisions/0004-phase-3-sentinel.md](decisions/0004-phase-3-sentinel.md).
+
 ## 11. Risks and open items
 
 - **macOS cannot be built or tested from this Windows machine.** The Rust addon's macOS half, kiosk behaviour, content protection on macOS 15+, and notarization need a macOS CI runner and a real Mac. v1's docs say the same about its macOS process killer.

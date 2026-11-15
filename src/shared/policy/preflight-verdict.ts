@@ -1,5 +1,12 @@
 import { categoryOf, displayName, PROCESS_CATEGORIES } from "@shared/blocklist/blocklist";
-import { CHECK_IDS, type DisplayScan, type ProcessScan, type Verdict } from "./scan.schema";
+import {
+  CHECK_IDS,
+  type DeepScan,
+  type DisplayScan,
+  type MachineCheck,
+  type ProcessScan,
+  type Verdict,
+} from "./scan.schema";
 
 export const mapDisplay = (scan: DisplayScan): Verdict => {
   if (scan.status === "indeterminate") return { id: "hdmi", status: "unverified", apps: [] };
@@ -22,8 +29,17 @@ export const mapProcesses = (scan: ProcessScan): Verdict[] =>
     };
   });
 
-export const buildVerdicts = (display: DisplayScan, processes: ProcessScan): Verdict[] => {
-  const byId = new Map([mapDisplay(display), ...mapProcesses(processes)].map((v) => [v.id, v]));
+// A threat fails the card even when other checks errored; errors alone leave it unverified.
+export const mapDeep = (scan: DeepScan): Verdict => {
+  if (scan.status === "indeterminate") return { id: "deep", status: "unverified", apps: [] };
+  const { threats, notices, failed } = scan.result;
+  if (threats.length > 0) return { id: "deep", status: "fail", apps: [], threats, notices };
+  return { id: "deep", status: failed.length > 0 ? "unverified" : "pass", apps: [], notices };
+};
+
+export const buildVerdicts = ({ display, processes, deep }: MachineCheck): Verdict[] => {
+  const all = [mapDisplay(display), ...mapProcesses(processes), mapDeep(deep)];
+  const byId = new Map(all.map((verdict) => [verdict.id, verdict]));
   return CHECK_IDS.flatMap((id) => byId.get(id) ?? []);
 };
 

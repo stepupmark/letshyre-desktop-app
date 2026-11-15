@@ -9,28 +9,29 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { checkGuard } from "../api/preflight.api";
 import { CHECK_COPY } from "../lib/check-copy";
 import { useGuardStore } from "../stores/guard.store";
+import { ThreatList } from "./ThreatList";
 
 const keepOpen = (event: Event) => event.preventDefault();
 
-function IssueRow({ issue }: { issue: GuardIssue }) {
+function IssueRow({ issue, onClosed }: { issue: GuardIssue; onClosed: () => void }) {
   const { t } = useTranslation();
+  const found = issue.apps.length > 0 || (issue.threats?.length ?? 0) > 0;
+  // Close buttons say what to do; the manual hint is for what cannot be closed from here.
+  const closable = issue.apps.length > 0 || Boolean(issue.threats?.some((threat) => threat.pid));
   const hint =
     issue.check === "hdmi"
       ? issue.displayCount
         ? t("securityGuard.hintDisplayCount", { count: issue.displayCount })
         : t("securityGuard.hintUnverified")
-      : issue.apps.length > 0
+      : found
         ? t("securityGuard.hintManual")
         : t("securityGuard.hintUnverified");
 
   return (
     <li className="flex flex-col gap-1 rounded-lg border p-3">
-      <p className="font-medium">
-        {issue.apps.length > 0
-          ? issue.apps.map((app) => app.name).join(", ")
-          : t(CHECK_COPY[issue.check].title)}
-      </p>
-      <p className="text-sm text-muted-foreground">{hint}</p>
+      <p className="font-medium">{t(CHECK_COPY[issue.check].title)}</p>
+      {!closable && <p className="text-sm text-muted-foreground">{hint}</p>}
+      <ThreatList apps={issue.apps} threats={issue.threats} onClosed={onClosed} />
     </li>
   );
 }
@@ -44,7 +45,9 @@ export function GuardModal() {
   const leave = useMutation(leaveMutation());
 
   const isOpen = guard.status !== "clear";
-  const hasApps = guard.issues.some((issue) => issue.apps.length > 0);
+  const hasApps = guard.issues.some(
+    (issue) => issue.apps.length > 0 || (issue.threats?.length ?? 0) > 0,
+  );
   const [title, description] =
     guard.status === "unverified"
       ? (["securityGuard.titleUnverified", "securityGuard.descUnverified"] as const)
@@ -82,7 +85,7 @@ export function GuardModal() {
             <DialogDescription>{t(description)}</DialogDescription>
             <ul className="flex flex-col gap-2">
               {guard.issues.map((issue) => (
-                <IssueRow key={issue.check} issue={issue} />
+                <IssueRow key={issue.check} issue={issue} onClosed={() => check.mutate()} />
               ))}
             </ul>
             <div className="flex justify-between gap-3">

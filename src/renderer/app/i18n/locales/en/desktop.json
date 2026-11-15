@@ -351,6 +351,7 @@
     "threatWindowClass": "Suspicious app window",
     "threatAiTool": "AI assistant app",
     "threatOverlay": "Hidden screen overlay",
+    "threatHiddenWindow": "Window hidden from screen sharing",
     "threatVirtualAudio": "Virtual audio device",
     "threatVirtualCamera": "Virtual camera",
     "threatRemoteSession": "Remote desktop session",

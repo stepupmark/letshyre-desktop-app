@@ -1,3 +1,4 @@
+import { IpcError } from "@shared/ipc/result";
 import { checkDoor } from "@shared/setup/door-check";
 import { reduceSession, type SessionStep } from "@shared/session/session-machine";
 import { toIpcError } from "@main/api/api-error";
@@ -9,6 +10,8 @@ import type { IpcHandlers } from "@main/ipc/ipc-router";
 import { record } from "@main/journal/event-journal";
 import { getLanguage } from "@main/platform/locale";
 import { logger } from "@main/platform/logger";
+import { isThreatPid } from "@main/scanners/scanners";
+import { closeWithSentinel } from "@main/sentinel/sentinel-client";
 import { dispatchSession, getSession } from "@main/session/session-store";
 import { readMediaAccess, requestMediaAccess } from "@main/setup/media-access";
 import { runPreflight } from "@main/setup/preflight";
@@ -20,6 +23,7 @@ type SetupChannel =
   | "preflight.run"
   | "guard.get"
   | "guard.check"
+  | "apps.close"
   | "permissions.request"
   | "identity.submitVoice"
   | "identity.submitPhoto"
@@ -72,6 +76,19 @@ export const createSetupHandlers = (
   "guard.check": async () => {
     await doorCheck();
     return getGuard();
+  },
+
+  // Apps by blocklisted name; anything else only by a PID the latest deep scan reported.
+  "apps.close": async (target) => {
+    if (target.kind === "pid" && !isThreatPid(target.pid)) throw new IpcError("BAD_INPUT");
+    const outcome = await closeWithSentinel(target);
+    if (!outcome) throw new IpcError("INTERNAL");
+    record({
+      type: "apps.closed",
+      target: target.kind === "app" ? target.process : "threat",
+      outcome,
+    });
+    return outcome;
   },
 
   "permissions.request": async () => {

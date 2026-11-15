@@ -1,0 +1,34 @@
+import { z } from "zod";
+import type { CloseTarget } from "./close-plan";
+import { deepResultSchema } from "./threat.schema";
+
+export const machineScanSchema = z.strictObject({
+  // Lowercased image names of everything running.
+  processes: z.array(z.string()),
+  // Physical panels, which counts both screens in Windows' Duplicate mode. Null when the
+  // platform has no such count or the query failed.
+  monitors: z.number().int().nonnegative().nullable(),
+  deep: deepResultSchema,
+});
+
+export type MachineScan = z.infer<typeof machineScanSchema>;
+
+export type SentinelCommand = { op: "scan" } | { op: "close"; input: CloseTarget };
+
+export type SentinelOp = SentinelCommand["op"];
+
+export type MainMessage = (SentinelCommand & { id: number }) | { op: "ping" };
+
+export const sentinelMessageSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("ready") }),
+  z.strictObject({ type: z.literal("pong") }),
+  z.strictObject({ type: z.literal("result"), id: z.number(), data: z.unknown() }),
+  z.strictObject({ type: z.literal("failed"), id: z.number(), message: z.string() }),
+  z.strictObject({
+    type: z.literal("processStarted"),
+    name: z.string(),
+    pid: z.number().int(),
+  }),
+]);
+
+export type SentinelMessage = z.infer<typeof sentinelMessageSchema>;
