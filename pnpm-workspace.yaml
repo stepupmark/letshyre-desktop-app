@@ -1,0 +1,4 @@
+onlyBuiltDependencies:
+  - electron
+  - esbuild
+minimumReleaseAge: 1440

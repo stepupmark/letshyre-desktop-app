@@ -1,0 +1,27 @@
+appId: com.letshyre.secure
+productName: LetsHyre Secure Interview
+directories:
+  output: dist
+  buildResources: resources
+files:
+  - out/main/**
+  - out/preload/**
+  - out/renderer/client/**
+  - package.json
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: true
+  perMachine: false
+mac:
+  category: public.app-category.education
+  hardenedRuntime: true
+  target:
+    # electron-updater on macOS updates from the zip, not the dmg.
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
