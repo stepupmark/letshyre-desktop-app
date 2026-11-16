@@ -1,11 +1,24 @@
 import axios, { isAxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
+import { logger } from "@main/platform/logger";
 
 export type FetchFn = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
 export const REQUEST_TIMEOUT_MS = 15_000;
 
-export const createHttp = (baseURL: string, fetch: FetchFn): AxiosInstance =>
-  axios.create({
+// Requests run in main, so the window's DevTools never see them. Without a status the
+// cause (refused, DNS, certificate, proxy) lives only in error.cause; this keeps it.
+export const describeFailure = (error: unknown): string | null => {
+  if (!isAxiosError(error) || error.response?.status === 401) return null;
+  const { method = "get", baseURL = "", url = "" } = error.config ?? {};
+  const full = /^https?:/.test(url) ? url : `${baseURL.replace(/\/$/, "")}/${url.replace(/^\//, "")}`;
+  const target = `${method.toUpperCase()} ${full.split("?")[0]}`;
+  if (error.response) return `${target} -> ${error.response.status}`;
+  const cause = error.cause instanceof Error ? error.cause.message : "";
+  return [`${target} ->`, error.code, cause || error.message].filter(Boolean).join(" ");
+};
+
+export const createHttp = (baseURL: string, fetch: FetchFn): AxiosInstance => {
+  const http = axios.create({
     baseURL,
     adapter: "fetch",
     env: { fetch },
@@ -13,6 +26,13 @@ export const createHttp = (baseURL: string, fetch: FetchFn): AxiosInstance =>
     // make it serialise FormData uploads as JSON instead of multipart.
     timeout: REQUEST_TIMEOUT_MS,
   });
+  http.interceptors.response.use(undefined, (error: unknown) => {
+    const failure = describeFailure(error);
+    if (failure) logger.warn(`http ${failure}`);
+    throw error;
+  });
+  return http;
+};
 
 type BackendClientOptions = {
   baseURL: string;

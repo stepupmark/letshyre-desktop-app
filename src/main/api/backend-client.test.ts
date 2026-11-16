@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { createBackendClient, type FetchFn } from "./backend-client";
+import { createBackendClient, createHttp, describeFailure, type FetchFn } from "./backend-client";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -39,4 +39,14 @@ test("a failed refresh surfaces the 401 without looping", async () => {
 
   await expect(client.get("/a")).rejects.toMatchObject({ response: { status: 401 } });
   expect(refreshTokens).toHaveBeenCalledTimes(1);
+});
+
+test("a request with no response keeps its transport cause for the log", async () => {
+  const http = createHttp("http://api.test/v1/", async () => {
+    throw new Error("net::ERR_CONNECTION_REFUSED");
+  });
+  const error: unknown = await http.post("/login/?next=x", {}).catch((caught: unknown) => caught);
+  expect(describeFailure(error)).toBe(
+    "POST http://api.test/v1/login/ -> net::ERR_CONNECTION_REFUSED",
+  );
 });
