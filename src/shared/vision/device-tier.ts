@@ -11,14 +11,21 @@ export const tierSettingsSchema = z.strictObject({
   faceWatchMs: z.number().nullable(),
   phoneWatchMs: z.number().nullable(),
   recordingFps: z.number(),
+  // Width of the frames sent to the cloud checks; wider finds a phone at arm's length.
+  cloudWidth: z.number(),
 });
+
+// "watchFailed": the on-device models did not load at all.
+export const DEGRADE_REASONS = ["faceWatchSlow", "phoneWatchSlow", "watchFailed"] as const;
+
+export type DegradeReason = (typeof DEGRADE_REASONS)[number];
 
 export type TierSettings = z.infer<typeof tierSettingsSchema>;
 
 const SETTINGS: Record<DeviceTier, TierSettings> = {
-  A: { tier: "A", faceWatchMs: 300, phoneWatchMs: 1000, recordingFps: 8 },
-  B: { tier: "B", faceWatchMs: 500, phoneWatchMs: 2000, recordingFps: 5 },
-  C: { tier: "C", faceWatchMs: 1000, phoneWatchMs: null, recordingFps: 4 },
+  A: { tier: "A", faceWatchMs: 300, phoneWatchMs: 1000, recordingFps: 8, cloudWidth: 960 },
+  B: { tier: "B", faceWatchMs: 500, phoneWatchMs: 2000, recordingFps: 5, cloudWidth: 640 },
+  C: { tier: "C", faceWatchMs: 1000, phoneWatchMs: null, recordingFps: 4, cloudWidth: 640 },
 };
 
 export type DeviceProfile = { cores: number; memoryGb: number; softwareGpu: boolean };

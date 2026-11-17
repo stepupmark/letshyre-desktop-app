@@ -32,7 +32,7 @@ import {
 } from "@shared/session/session-machine";
 import { CAMERA_HINTS, CAMERA_STATES } from "@shared/vision/camera-incidents";
 import { updateStateSchema } from "@shared/update/update.schema";
-import { tierSettingsSchema } from "@shared/vision/device-tier";
+import { DEGRADE_REASONS, tierSettingsSchema } from "@shared/vision/device-tier";
 import type { IpcChannel, IpcEvent } from "./channels";
 
 export const WINDOW_ROLES = ["setup", "interview", "recorder"] as const;
@@ -233,6 +233,15 @@ export const contract = {
     roles: INTERVIEW,
     states: ["interviewing"],
   },
+  "vision.local": {
+    input: z.strictObject({
+      faces: z.number().int().min(0).max(20),
+      phone: z.number().min(0).max(1).nullable(),
+    }),
+    output: z.void(),
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
   "vision.config": {
     input: z.void(),
     output: tierSettingsSchema,
@@ -240,7 +249,7 @@ export const contract = {
     states: LOCKED,
   },
   "vision.degrade": {
-    input: z.strictObject({ reason: z.enum(["faceWatchSlow", "phoneWatchSlow"]) }),
+    input: z.strictObject({ reason: z.enum(DEGRADE_REASONS) }),
     output: tierSettingsSchema,
     roles: INTERVIEW,
     states: ["interviewing"],
@@ -273,6 +282,12 @@ export const contract = {
     states: LOCKED,
   },
   "recording.stopped": { input: z.void(), output: z.void(), roles: RECORDER, states: LOCKED },
+  "recording.speech": {
+    input: z.strictObject({ speechMs: z.number().int().min(0).max(600_000) }),
+    output: z.void(),
+    roles: RECORDER,
+    states: LOCKED,
+  },
 } as const satisfies Record<IpcChannel, ContractEntry>;
 
 export const events = {
@@ -281,6 +296,7 @@ export const events = {
   "interview.changed": interviewViewSchema,
   "interview.exitRequested": z.strictObject({}),
   "vision.frameRequested": z.strictObject({ delayMs: z.number().int().min(0).max(10_000) }),
+  "vision.fallback": z.strictObject({ on: z.boolean() }),
   "interview.hint": z.strictObject({ hint: z.enum(CAMERA_HINTS) }),
   "update.changed": updateStateSchema,
   "recording.setBitrate": z.strictObject({ bitsPerSecond: z.number().int().positive() }),

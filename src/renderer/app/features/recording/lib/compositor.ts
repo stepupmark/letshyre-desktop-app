@@ -144,6 +144,7 @@ export const startCompositor = async ({
   return {
     mimeType,
     microphoneLabel: micStream?.getAudioTracks()[0]?.label ?? null,
+    microphone: micStream,
     setBitrate: (next: number) => {
       // The next segment starts before this one stops, so no frames fall between them.
       const previous = segment;

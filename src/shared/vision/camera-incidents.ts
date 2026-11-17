@@ -9,12 +9,13 @@ import type { DetectFinding, ObjectLabel } from "./detect-rules";
 export type IncidentKey = "noFace" | "multipleFaces" | "object";
 
 // Shown to the candidate, never counted: the site's soft warnings.
-export const CAMERA_HINTS = ["noFace", "notLooking", "eyesClosed"] as const;
+export const CAMERA_HINTS = ["noFace", "notLooking", "eyesClosed", "checksUnavailable"] as const;
 
 export type CameraHint = (typeof CAMERA_HINTS)[number];
 
 // What the interview window says about its camera stream.
-export const CAMERA_STATES = ["live", "muted", "ended", "denied"] as const;
+// "frozen" and "covered" come from the on-device feed watch, not the stream itself.
+export const CAMERA_STATES = ["live", "muted", "ended", "denied", "frozen", "covered"] as const;
 
 export type CameraState = (typeof CAMERA_STATES)[number];
 
@@ -78,12 +79,32 @@ const codeOf = ({ key, labels }: Seen): ViolationCode => {
   return labels.length === 1 && labels[0] === "cell phone" ? "phone" : "device";
 };
 
-export const createCameraIncidents = ({ heldMs }: { heldMs: number }) => {
+// On-device samples are noisier than the cloud's, so their source asks for more of them.
+type IncidentOptions = { heldMs: number; window?: number; needed?: number };
+
+const LOCAL_PHONE_AT = 0.5;
+
+// One on-device reading as findings. It never confirms on one frame.
+export const localFindings = (faces: number, phone: number | null): DetectFinding[] => {
+  const findings: DetectFinding[] = [];
+  if (faces === 0) findings.push({ kind: "noFace" });
+  if (faces > 1) findings.push({ kind: "multipleFaces" });
+  if (phone !== null && phone >= LOCAL_PHONE_AT) {
+    findings.push({ kind: "object", label: "cell phone", instant: false });
+  }
+  return findings;
+};
+
+export const createCameraIncidents = ({
+  heldMs,
+  window = WINDOW,
+  needed = NEEDED,
+}: IncidentOptions) => {
   const incidents = new Map<IncidentKey, Incident>();
   const gaze = new Map<"notLooking" | "eyesClosed", boolean[]>();
 
   const isDue = (key: IncidentKey, incident: Incident, instant: boolean, now: number) => {
-    const confirmed = instant || incident.hits.filter(Boolean).length >= NEEDED;
+    const confirmed = instant || incident.hits.filter(Boolean).length >= needed;
     if (!confirmed) return false;
     if (key === "noFace" && now - incident.startedAt < NO_FACE_STRIKE_AFTER_MS) return false;
     if (incident.struckAt === null) return true;
@@ -107,7 +128,7 @@ export const createCameraIncidents = ({ heldMs }: { heldMs: number }) => {
       for (const [key, incident] of incidents) {
         if (present.has(key)) continue;
         incident.misses += 1;
-        incident.hits = [...incident.hits, false].slice(-WINDOW);
+        incident.hits = [...incident.hits, false].slice(-window);
       }
 
       const due: CameraStrike[] = [];
@@ -120,7 +141,7 @@ export const createCameraIncidents = ({ heldMs }: { heldMs: number }) => {
         const incident: Incident = isNew
           ? { hits: [], startedAt: now, lastSeenAt: now, misses: 0, struckAt: null, restrikes: 0 }
           : previous;
-        incident.hits = [...incident.hits, true].slice(-WINDOW);
+        incident.hits = [...incident.hits, true].slice(-window);
         incident.lastSeenAt = now;
         incident.misses = 0;
         incidents.set(each.key, incident);

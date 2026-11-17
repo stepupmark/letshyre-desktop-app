@@ -1,9 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useFramingCheck } from "@/features/vision";
 import { beginInterview, exitInterview } from "../api/interview.api";
 
 const FAILURE_COPY = {
@@ -16,6 +18,8 @@ const FAILURE_COPY = {
 } as const;
 
 const STRIKES = ["window", "people", "devices", "apps"] as const;
+// After this long without passing, the candidate may start anyway.
+const SKIP_AFTER_MS = 30_000;
 
 // The last screen before the clock starts. Leaving here uses no attempt.
 export function PreStartScreen({ view }: { view: InterviewView }) {
@@ -26,6 +30,21 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
   const leave = useMutation({ mutationKey: ["interview", "exit"], mutationFn: exitInterview });
   const starting = view.phase === "starting" || begin.isPending;
   const failure = view.startFailure ? FAILURE_COPY[view.startFailure] : null;
+  const { videoRef: cameraRef, status: framing } = useFramingCheck(!starting);
+  const [canSkip, setCanSkip] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setCanSkip(true), SKIP_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const framed = framing === "ready" || framing === "unavailable";
+  const statusText =
+    framing === "checking"
+      ? t("preStart.camera.starting")
+      : framing === "ready"
+        ? t("preStart.camera.passed")
+        : framing === "unavailable"
+          ? t("preStart.camera.unavailable")
+          : t(`preStart.camera.status.${framing}`);
 
   if (starting) {
     return (
@@ -62,6 +81,25 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
         </ul>
       </section>
 
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <video
+          ref={cameraRef}
+          muted
+          playsInline
+          aria-hidden
+          className="h-36 w-48 shrink-0 -scale-x-100 rounded-lg bg-black object-cover"
+        />
+        <div className="flex flex-col gap-1">
+          <h2 className="font-semibold">{t("preStart.camera.title")}</h2>
+          <p className="text-sm" role="status">
+            {statusText}
+          </p>
+          {!framed && canSkip && (
+            <p className="text-xs text-muted-foreground">{t("preStart.camera.stillFailing")}</p>
+          )}
+        </div>
+      </section>
+
       {failure && (
         <Alert>
           <strong className="block">{tCommon(failure.title)}</strong>
@@ -74,7 +112,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
         <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
           {tDesktop("interviewWindow.leave")}
         </Button>
-        <Button onClick={() => begin.mutate()}>
+        <Button disabled={!framed && !canSkip} onClick={() => begin.mutate()}>
           {failure ? tCommon("startFailed.retry") : tDesktop("interviewWindow.begin")}
         </Button>
       </div>

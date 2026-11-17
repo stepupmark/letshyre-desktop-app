@@ -98,7 +98,7 @@ const start = async (): Promise<void> => {
       ...localeHandlers,
       ...createSetupHandlers(createIdentityApi(backend), createRoleApi(backend)),
       ...createInterviewHandlers(interview),
-      ...createRecordingHandlers(recorder),
+      ...createRecordingHandlers(recorder, interview.speech),
       ...createUpdateHandlers(updater),
     });
     restrictPermissions();

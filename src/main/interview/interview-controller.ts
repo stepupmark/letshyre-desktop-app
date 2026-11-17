@@ -399,6 +399,9 @@ export const createInterviewController = (options: ControllerOptions) => {
 
     isStarted: (): boolean => state.phase !== "ready" && state.phase !== "startFailed",
 
+    // Whether the backend answered its last probe.
+    isOnline: (): boolean => misses === 0,
+
     // Waits up to `limitMs` for a submission in flight, then for the saved copy to be written.
     settle: async (limitMs: number): Promise<void> => {
       const until = Date.now() + limitMs;

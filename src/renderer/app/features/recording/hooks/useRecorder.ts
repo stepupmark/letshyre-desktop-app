@@ -1,8 +1,25 @@
 import { useEffect } from "react";
+import { listenForSpeech } from "@/features/voice";
 import { invoke, subscribe } from "@/lib/ipc-client";
 import { startCompositor } from "../lib/compositor";
 
 const describe = (error: unknown) => (error instanceof Error ? error.message : String(error));
+// Speech on the microphone is summed in windows this long and sent to main.
+const SPEECH_WINDOW_MS = 60_000;
+
+// Someone dictating answers during a text question is heard here, not just in voice answers.
+const watchSpeech = (stream: MediaStream, isStopping: () => boolean) => {
+  const window = async () => {
+    const listener = await listenForSpeech(stream, () => undefined);
+    await new Promise((resolve) => setTimeout(resolve, SPEECH_WINDOW_MS));
+    const summary = await listener.finish();
+    if (summary) await invoke("recording.speech", { speechMs: summary.speechMs });
+  };
+  const loop = async () => {
+    while (!isStopping()) await window();
+  };
+  void loop().catch(() => undefined);
+};
 
 // Runs the recording for as long as main keeps the recorder window open.
 export function useRecorder() {
@@ -48,6 +65,7 @@ export function useRecorder() {
       if (label !== null) {
         void invoke("media.opened", { kind: "microphone", label }).catch(() => undefined);
       }
+      if (compositor.microphone) watchSpeech(compositor.microphone, () => stopping);
       if (stopping) await compositor.stop();
     };
     void begin().catch((error: unknown) => report(describe(error)));

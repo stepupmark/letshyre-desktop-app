@@ -26,7 +26,18 @@ export type VisionRequest =
 export type VisionReply =
   | { type: "ready"; phoneWatch: boolean }
   | { type: "loadFailed"; error: string }
-  | { type: "watched"; id: number; faces: number; phone: number | null; ms: number }
+  | {
+      type: "watched";
+      id: number;
+      faces: number;
+      // Largest face as a share of the frame, 0 with none.
+      faceArea: number;
+      phone: number | null;
+      // Mean luminance, and mean change from the last frame, both 0 to 1.
+      brightness: number;
+      change: number;
+      ms: number;
+    }
   | { type: "encoded"; id: number; jpeg: Uint8Array }
   | { type: "failed"; id: number; error: string };
 
@@ -70,9 +81,43 @@ const load = async (phoneWatch: boolean) => {
   return true;
 };
 
+// A thumbnail is enough to tell a covered lens or a frame that never changes.
+const THUMB_W = 16;
+const THUMB_H = 12;
+const thumbCanvas = new OffscreenCanvas(THUMB_W, THUMB_H);
+const thumbContext = thumbCanvas.getContext("2d", { willReadFrequently: true });
+let previousThumb: Float32Array | null = null;
+
+const feedOf = (frame: ImageBitmap) => {
+  if (!thumbContext) return { brightness: 1, change: 1 };
+  thumbContext.drawImage(frame, 0, 0, THUMB_W, THUMB_H);
+  const { data } = thumbContext.getImageData(0, 0, THUMB_W, THUMB_H);
+  const luma = new Float32Array(THUMB_W * THUMB_H);
+  for (let i = 0; i < luma.length; i += 1) {
+    const [r = 0, g = 0, b = 0] = data.subarray(i * 4, i * 4 + 3);
+    luma[i] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+  const brightness = luma.reduce((sum, value) => sum + value, 0) / luma.length;
+  const last = previousThumb;
+  const change = last
+    ? luma.reduce((sum, value, i) => sum + Math.abs(value - (last[i] ?? 0)), 0) / luma.length
+    : 1;
+  previousThumb = luma;
+  return { brightness, change };
+};
+
 const watch = (frame: ImageBitmap, at: number, phone: boolean) => {
   const started = performance.now();
-  const found = faces?.detectForVideo(frame, at).detections.length ?? 0;
+  const detections = faces?.detectForVideo(frame, at).detections ?? [];
+  const found = detections.length;
+  const faceArea = Math.max(
+    0,
+    ...detections.map(
+      ({ boundingBox: box }) =>
+        ((box?.width ?? 0) * (box?.height ?? 0)) / (frame.width * frame.height),
+    ),
+  );
+  const feed = feedOf(frame);
   const best =
     phone && phones
       ? Math.max(
@@ -82,7 +127,7 @@ const watch = (frame: ImageBitmap, at: number, phone: boolean) => {
             .detections.map((d) => d.categories[0]?.score ?? 0),
         )
       : null;
-  return { faces: found, phone: best, ms: performance.now() - started };
+  return { faces: found, faceArea, phone: best, ...feed, ms: performance.now() - started };
 };
 
 const encode = async (frame: ImageBitmap, quality: number) => {

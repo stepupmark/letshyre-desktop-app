@@ -34,6 +34,7 @@ export const IPC_CHANNELS = [
   "media.opened",
   "vision.frame",
   "vision.cameraState",
+  "vision.local",
   "vision.config",
   "vision.degrade",
   "update.get",
@@ -42,6 +43,7 @@ export const IPC_CHANNELS = [
   "recording.chunk",
   "recording.failed",
   "recording.stopped",
+  "recording.speech",
 ] as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[number];
@@ -52,6 +54,7 @@ export const IPC_EVENTS = [
   "interview.changed",
   "interview.exitRequested",
   "vision.frameRequested",
+  "vision.fallback",
   "interview.hint",
   "update.changed",
   "recording.setBitrate",

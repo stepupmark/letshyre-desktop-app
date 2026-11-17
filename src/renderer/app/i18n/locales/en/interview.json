@@ -247,6 +247,22 @@
     "protectionStopped": {
       "title": "Interview Protection Stopped",
       "description": "The app's security monitor was stopped several times. Do not end its process during the interview."
+    },
+    "cameraChecksBlocked": {
+      "title": "Camera Checks Blocked",
+      "description": "The camera check service has been unreachable while the rest of the app works. Turn off anything blocking it, such as a firewall rule or a VPN."
+    },
+    "cameraFrozen": {
+      "title": "Camera Picture Frozen",
+      "description": "Your camera picture has not changed at all. Make sure your real webcam is live and nothing replaces its picture."
+    },
+    "cameraCovered": {
+      "title": "Camera Covered",
+      "description": "Your camera picture is dark. Uncover the camera and keep your face lit."
+    },
+    "checksUnavailable": {
+      "title": "Camera checks unavailable",
+      "description": "We can't reach the camera check service. Check your internet connection, firewall or VPN."
     }
   },
   "termination": {
@@ -405,7 +421,15 @@
       "tryAgain": "Try again",
       "skipHint": "Still not passing? You can continue anyway. This will be noted for the reviewer.",
       "start": "Start interview",
-      "continueAnyway": "Continue anyway"
+      "continueAnyway": "Continue anyway",
+      "status": {
+        "noFace": "We can't see your face. Sit in front of the camera.",
+        "multipleFaces": "More than one face is in view. Make sure you are alone.",
+        "tooFar": "Move closer so your face fills more of the picture.",
+        "tooDark": "The picture is too dark. Turn on a light in front of you.",
+        "ok": "Hold still for a moment…"
+      },
+      "stillFailing": "Still not passing? You can start anyway, but a poorly framed camera may count as violations."
     }
   }
 }

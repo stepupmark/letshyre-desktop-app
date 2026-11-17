@@ -4,12 +4,11 @@ import {
   pickTier,
   settingsFor,
   stepDown,
+  type DegradeReason,
   type DeviceTier,
   type TierSettings,
 } from "@shared/vision/device-tier";
 import { record } from "@main/journal/event-journal";
-
-export type DegradeReason = "faceWatchSlow" | "phoneWatchSlow";
 
 // Picks the device tier once and steps it down for the rest of the interview when the
 // on-device watches cannot keep up. Order of sacrifice is fixed: local trigger cadence
@@ -36,6 +35,11 @@ export const createDeviceGovernor = () => {
 
     degrade: (reason: DegradeReason): TierSettings => {
       const from = (current ??= measured());
+      // Models that never loaded are not a slow device; only recorded.
+      if (reason === "watchFailed") {
+        record({ type: "device.watchFailed", tier: from });
+        return settingsFor(from);
+      }
       current = stepDown(from);
       if (current !== from) record({ type: "device.degraded", from, to: current, reason });
       return settingsFor(current);

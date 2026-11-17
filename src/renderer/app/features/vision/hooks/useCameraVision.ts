@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { CameraState } from "@shared/vision/camera-incidents";
+import { createFeedWatch } from "@shared/vision/feed-watch";
 import { invoke, subscribe } from "@/lib/ipc-client";
 import { createLocalWatch } from "../lib/local-watch";
 import { createVisionClient } from "../lib/vision-client";
 
 const CLOUD_MS = 5000;
-const CLOUD_WIDTH = 640;
+// While the cloud checks are blocked, on-device samples go to main at most this often.
+const LOCAL_SAMPLE_MS = 1000;
 const WATCH_WIDTH = 320;
 const JPEG_QUALITY = 0.8;
 // Local triggers closer together than this would only repeat the same question.
@@ -50,12 +52,17 @@ export function useCameraVision(active: boolean) {
 
     let sending = false;
     let lastTrigger = -Infinity;
+    let cloudWidth = 640;
+    let fallback = false;
+    const offFallback = subscribe("vision.fallback", ({ on }) => {
+      fallback = on;
+    });
     const sendFrame = async () => {
       const video = videoRef.current;
       if (!video || !ready() || sending) return;
       sending = true;
       try {
-        const jpeg = await vision.encode(await grab(video, CLOUD_WIDTH), JPEG_QUALITY);
+        const jpeg = await vision.encode(await grab(video, cloudWidth), JPEG_QUALITY);
         if (jpeg && !stopped) await invoke("vision.frame", { jpeg: new Uint8Array(jpeg) });
       } catch {
         // The next tick tries again; a missed frame never counts against anyone.
@@ -70,10 +77,17 @@ export function useCameraVision(active: boolean) {
 
     const runWatches = async () => {
       let settings = await invoke("vision.config");
+      cloudWidth = settings.cloudWidth;
       const loaded = await vision.load(settings.phoneWatchMs !== null);
-      if (loaded === null || stopped) return;
+      if (loaded === null) {
+        void invoke("vision.degrade", { reason: "watchFailed" }).catch(() => undefined);
+        return;
+      }
+      if (stopped) return;
       const watch = createLocalWatch();
+      const feed = createFeedWatch();
       let lastPhone = -Infinity;
+      let lastLocal = -Infinity;
       let at = 0;
       const step = async () => {
         const video = videoRef.current;
@@ -86,6 +100,13 @@ export function useCameraVision(active: boolean) {
           at = Math.max(now, at + 2);
           const result = await vision.watch(await grab(video, WATCH_WIDTH), at, phone);
           if (result && !stopped) {
+            const state = feed(result, now);
+            if (state) report(state === "ok" ? "live" : state);
+            if (fallback && now - lastLocal >= LOCAL_SAMPLE_MS) {
+              lastLocal = now;
+              const sample = { faces: Math.min(result.faces, 20), phone: result.phone };
+              void invoke("vision.local", sample).catch(() => undefined);
+            }
             const { trigger, tooSlow } = watch.observe(result);
             if (trigger && now - lastTrigger >= TRIGGER_GAP_MS) {
               lastTrigger = now;
@@ -158,6 +179,7 @@ export function useCameraVision(active: boolean) {
       clearInterval(cloud);
       for (const timer of timers) clearTimeout(timer);
       offRequest();
+      offFallback();
       vision.close();
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;

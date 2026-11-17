@@ -33,8 +33,6 @@ import { createInterviewController, type InterviewController } from "./interview
 
 const requestFrame = (delayMs: number) => broadcast("vision.frameRequested", { delayMs });
 
-const cameraState = (state: CameraState) => record({ type: "camera.state", state });
-
 // The page shows its own exit dialog; if it has not said so by then, it is broken.
 const EXIT_ACK_MS = 2000;
 const CLIPBOARD_CLEAR_MS = 5000;
@@ -174,6 +172,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
       report: current.report,
       requestFrame,
       hint: (hint) => broadcast("interview.hint", { hint }),
+      apiUp: current.isOnline,
+      onFallback: (on) => broadcast("vision.fallback", { on }),
     });
     watchdog.frame();
     liveTimers = [
@@ -274,6 +274,18 @@ export const createInterviewFlow = (options: FlowOptions) => {
     if (kind === "microphone" && isVirtualAudio(label)) current.report("virtual_audio", [label]);
   };
 
+  const cameraState = (state: CameraState) => {
+    record({ type: "camera.state", state });
+    if (state === "frozen") controller?.report("camera_frozen", []);
+    if (state === "covered") controller?.report("camera_covered", []);
+  };
+
+  const local = (count: number, phone: number | null) => camera?.local(count, phone);
+
+  // Speech heard on the chosen microphone during the interview, for a reviewer.
+  const speech = (speechMs: number) =>
+    record({ type: "audio.speech", speechMs, question: controller?.view().questionNumber ?? 0 });
+
   const exitShown = () => {
     if (exitAck) clearTimeout(exitAck);
     exitAck = null;
@@ -294,6 +306,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
     exitShown,
     frame,
     cameraState,
+    local,
+    speech,
     mediaOpened,
     shutdown,
     governor,

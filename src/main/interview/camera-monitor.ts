@@ -1,5 +1,10 @@
 import type { ViolationCode, ViolationDecision } from "@shared/interview/violation-policy";
-import { createCameraIncidents, type CameraHint } from "@shared/vision/camera-incidents";
+import {
+  createCameraIncidents,
+  localFindings,
+  type CameraHint,
+} from "@shared/vision/camera-incidents";
+import type { DetectFinding } from "@shared/vision/detect-rules";
 import type { VisionApi } from "@main/api/vision.api";
 import { record } from "@main/journal/event-journal";
 
@@ -9,6 +14,51 @@ const BURST_MS = 1000;
 const MAX_BURSTS = 9;
 // The same hint is not repeated sooner than this.
 const HINT_GAP_MS = 5000;
+// On-device samples confirm on three of the last four.
+const LOCAL_WINDOW = 4;
+const LOCAL_NEEDED = 3;
+const GAZE_SHARE_MS = 60_000;
+
+export const OUTAGE_HINT_MS = 30_000;
+export const OUTAGE_FALLBACK_MS = 60_000;
+export const OUTAGE_BLOCKED_MS = 120_000;
+
+export type OutageStep = "hint" | "fallbackOn" | "fallbackOff" | "blocked" | null;
+
+// A vision host that stops answering while our own API still does looks like a blocked
+// host, not an outage: a hint, then the on-device checks, then a strike, which repeats every
+// minute after. An API that is down too is our network, and counts for nothing.
+export const createVisionOutage = () => {
+  let since: number | null = null;
+  let stage = 0;
+  return (available: boolean, apiUp: boolean, now: number): OutageStep => {
+    if (available) {
+      const wasFallback = stage >= 2;
+      since = null;
+      stage = 0;
+      return wasFallback ? "fallbackOff" : null;
+    }
+    if (!apiUp) {
+      since = null;
+      return null;
+    }
+    since ??= now;
+    const elapsed = now - since;
+    if (elapsed >= OUTAGE_BLOCKED_MS) {
+      since = now - OUTAGE_FALLBACK_MS;
+      return "blocked";
+    }
+    if (stage < 2 && elapsed >= OUTAGE_FALLBACK_MS) {
+      stage = 2;
+      return "fallbackOn";
+    }
+    if (stage < 1 && elapsed >= OUTAGE_HINT_MS) {
+      stage = 1;
+      return "hint";
+    }
+    return null;
+  };
+};
 
 type CameraMonitorOptions = {
   api: VisionApi;
@@ -16,16 +66,68 @@ type CameraMonitorOptions = {
   report: (code: ViolationCode, apps: string[]) => ViolationDecision | null;
   requestFrame: (delayMs: number) => void;
   hint: (hint: CameraHint) => void;
+  // Whether our own backend answered its last probe.
+  apiUp: () => boolean;
+  onFallback: (on: boolean) => void;
 };
 
-// Sends camera frames to the detector and turns what it sees into strikes. A detector
-// that cannot answer never counts against the candidate.
+// Sends camera frames to the detector and turns what it sees into strikes. A detector that
+// cannot answer never counts by itself; one that stays silent while the API answers does.
 export const createCameraMonitor = (options: CameraMonitorOptions) => {
   const incidents = createCameraIncidents({ heldMs: options.heldMs });
+  const local = createCameraIncidents({
+    heldMs: options.heldMs,
+    window: LOCAL_WINDOW,
+    needed: LOCAL_NEEDED,
+  });
+  const outage = createVisionOutage();
   let inFlight = false;
   let stopped = false;
+  let fallback = false;
   let bursts = 0;
   const hinted = new Map<CameraHint, number>();
+  let gaze: { at: number; away: boolean }[] = [];
+  let gazeReportedAt = performance.now();
+
+  const hint = (each: CameraHint, now: number) => {
+    if (now - (hinted.get(each) ?? -Infinity) < HINT_GAP_MS) return;
+    hinted.set(each, now);
+    record({ type: "camera.hint", hint: each });
+    options.hint(each);
+  };
+
+  const strike = (source: typeof incidents, findings: DetectFinding[], now: number) => {
+    const { due, pending, hints } = source.observe(findings, now);
+    for (const each of hints) hint(each, now);
+    for (const struck of due) {
+      const decision = options.report(struck.code, struck.labels);
+      if (decision === "strike" || decision === "terminate") source.landed(struck.key, now);
+    }
+    return pending;
+  };
+
+  // The share of the last minute spent looking away, for a reviewer until it is tuned.
+  const trackGaze = (findings: DetectFinding[], now: number) => {
+    gaze = [
+      ...gaze.filter((sample) => now - sample.at < GAZE_SHARE_MS),
+      { at: now, away: findings.some((finding) => finding.kind === "notLooking") },
+    ];
+    if (now - gazeReportedAt < GAZE_SHARE_MS) return;
+    gazeReportedAt = now;
+    const share = gaze.filter((sample) => sample.away).length / gaze.length;
+    record({ type: "camera.gazeShare", share: Math.round(share * 100) / 100 });
+  };
+
+  const onOutage = (step: OutageStep, now: number) => {
+    if (step === null) return;
+    record({ type: "camera.visionOutage", step });
+    if (step === "hint") hint("checksUnavailable", now);
+    if (step === "blocked") options.report("camera_checks_blocked", []);
+    if (step === "fallbackOn" || step === "fallbackOff") {
+      fallback = step === "fallbackOn";
+      options.onFallback(fallback);
+    }
+  };
 
   return {
     frame: async (jpeg: Uint8Array): Promise<void> => {
@@ -34,27 +136,27 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
       try {
         const findings = await options.api.detect(jpeg);
         if (stopped) return;
+        const now = performance.now();
+        onOutage(outage(findings !== null, options.apiUp(), now), now);
         if (!findings) {
           record({ type: "camera.unavailable" });
           return;
         }
-        const now = performance.now();
-        const { due, pending, hints } = incidents.observe(findings, now);
-        for (const hint of hints) {
-          if (now - (hinted.get(hint) ?? -Infinity) < HINT_GAP_MS) continue;
-          hinted.set(hint, now);
-          options.hint(hint);
-        }
-        for (const strike of due) {
-          const decision = options.report(strike.code, strike.labels);
-          if (decision === "strike" || decision === "terminate") incidents.landed(strike.key, now);
-        }
+        trackGaze(findings, now);
+        const pending = strike(incidents, findings, now);
         bursts = pending ? bursts + 1 : 0;
         if (pending && bursts <= MAX_BURSTS) options.requestFrame(BURST_MS);
       } finally {
         inFlight = false;
       }
     },
+
+    // An on-device sample; it only counts while the cloud checks are blocked.
+    local: (faces: number, phone: number | null): void => {
+      if (stopped || !fallback) return;
+      strike(local, localFindings(faces, phone), performance.now());
+    },
+
     stop: () => {
       stopped = true;
     },

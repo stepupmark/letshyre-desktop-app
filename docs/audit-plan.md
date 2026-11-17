@@ -426,6 +426,8 @@ Goal: the camera checks cannot be switched off, and they see more.
 Tests: `camera-incidents` (on-device samples need three of four; a phone seen with no face still strikes as a phone); `camera-monitor` (120 s of unavailable vision with a healthy API gives one `camera_checks_blocked`; with the API down too, none).
 Done when: blocking the vision host mid-interview is reported within 60 s and struck within 120 s; a photo held to the camera is caught.
 
+Status: in code, not yet run on a device. A frozen or covered camera is judged on the device from a small thumbnail, and its thresholds need tuning in the lab. The cloud liveness score, the earbud and watch classes, the `looking_away` strike and the second-speaker check wait on the backend; until then, gaze share and speech time are journaled on this computer only. Tier A sends 960 px frames to the cloud checks (V11), and its bandwidth needs measuring.
+
 ### Phase 5: violation policy and evidence (3 days)
 
 Goal: every strike can be checked by a reviewer and understood by the candidate.

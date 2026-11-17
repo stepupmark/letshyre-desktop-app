@@ -12,6 +12,7 @@ const COPY = {
   noFace: "violations.noFaceGuidance",
   notLooking: "violations.notLooking",
   eyesClosed: "violations.eyesClosed",
+  checksUnavailable: "violations.checksUnavailable",
 } as const satisfies Record<Hint, string>;
 
 // A passing nudge from the camera checks. It never counts and never blocks.

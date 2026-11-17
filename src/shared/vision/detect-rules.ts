@@ -1,8 +1,9 @@
-// What a `/api/v1/detect` answer shows, ported from the site's detectViolations. Face
-// presence gates everything below it: a frame with no face can't support a claim about
-// what the candidate is holding.
+// What a `/api/v1/detect` answer shows, ported from the site's detectViolations. Objects are
+// reported whatever the faces show: a phone held up while leaning out of frame is still a
+// phone. Gaze only counts for a candidate seen alone.
 
-export const OBJECT_LABELS = ["cell phone", "laptop"] as const;
+// A book is notes; a "tv" is any second screen, monitors included.
+export const OBJECT_LABELS = ["cell phone", "laptop", "book", "tv"] as const;
 
 export type ObjectLabel = (typeof OBJECT_LABELS)[number];
 
@@ -24,6 +25,9 @@ const OBJECT_RULES: Record<ObjectLabel, { classId: number; minArea: number; inst
   {
     "cell phone": { classId: 67, minArea: 0.004, instantAt: 0.6 },
     laptop: { classId: 63, minArea: 0.005 },
+    // Larger floors: a shelf of books or a TV across the room is not in reach.
+    book: { classId: 73, minArea: 0.02 },
+    tv: { classId: 62, minArea: 0.03 },
   };
 
 type Json = Record<string, unknown>;
@@ -104,8 +108,11 @@ const objectFindings = (result: Json): DetectFinding[] => {
 export const readDetection = (body: unknown): DetectFinding[] | null => {
   const result = record(body);
   if (result["success"] !== true) return null;
-  if (hasSecondPerson(result)) return [{ kind: "multipleFaces" }];
-  if (result["face_detected"] !== true || result["face_count"] === 0) return [{ kind: "noFace" }];
+  const objects = objectFindings(result);
+  if (hasSecondPerson(result)) return [{ kind: "multipleFaces" }, ...objects];
+  if (result["face_detected"] !== true || result["face_count"] === 0) {
+    return [{ kind: "noFace" }, ...objects];
+  }
   // Gaze and closed eyes are only ever hints, and only for a candidate seen alone.
   const gaze: DetectFinding[] =
     result["looking_at_camera"] === false
@@ -113,5 +120,5 @@ export const readDetection = (body: unknown): DetectFinding[] | null => {
       : result["eyes_open"] === false
         ? [{ kind: "eyesClosed" }]
         : [];
-  return [...objectFindings(result), ...gaze];
+  return [...objects, ...gaze];
 };

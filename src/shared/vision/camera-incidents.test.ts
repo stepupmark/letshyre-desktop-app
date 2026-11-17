@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createCameraIncidents } from "./camera-incidents";
+import { createCameraIncidents, localFindings } from "./camera-incidents";
 import { readDetection, type DetectFinding } from "./detect-rules";
 
 const HELD_MS = 30_000;
@@ -22,14 +22,17 @@ const withFaces = (faces: object[]) => ({
   objects_detected: [{ label: "cell phone", confidence: 0.9, area_ratio: 0.02 }],
 });
 
-test("a second person outranks everything, but a small face in the background is not one", () => {
-  expect(readDetection(withFaces([face(0.2), face(0.1)]))).toEqual([{ kind: "multipleFaces" }]);
+test("a second person is reported with what is in view; a small face behind is not one", () => {
+  expect(readDetection(withFaces([face(0.2), face(0.1)]))).toEqual([
+    { kind: "multipleFaces" },
+    { kind: "object", label: "cell phone", instant: true },
+  ]);
   expect(readDetection(withFaces([face(0.2), face(0.01)]))).toEqual([
     { kind: "object", label: "cell phone", instant: true },
   ]);
 });
 
-test("no face hides objects, faint boxes are dropped, and a failed check says nothing", () => {
+test("faint boxes are dropped, and a failed check says nothing", () => {
   const objects = [{ class_id: 67, label: "phone", confidence: 0.3, area_ratio: 0.02 }];
   expect(readDetection({ success: true, face_detected: false, objects_detected: objects })).toEqual(
     [noFace],
@@ -80,4 +83,23 @@ test("a strike held back stays due, and a phone joining a laptop strikes once as
   incidents.observe([laptop, phone(false)], 0);
   expect(codes(incidents.observe([laptop, phone(false)], 1000))).toEqual(["device"]);
   expect(codes(incidents.observe([laptop, phone(false)], 2000))).toEqual(["device"]);
+});
+
+test("a phone seen with no face still strikes as a phone", () => {
+  const body = {
+    success: true,
+    face_detected: false,
+    objects_detected: [{ class_id: 67, confidence: 0.9, area_ratio: 0.02 }],
+  };
+  const findings = readDetection(body) ?? [];
+  expect(codes(createCameraIncidents({ heldMs: HELD_MS }).observe(findings, 0))).toEqual(["phone"]);
+});
+
+test("on-device samples need three of the last four", () => {
+  const incidents = createCameraIncidents({ heldMs: HELD_MS, window: 4, needed: 3 });
+  const phoneSample = localFindings(1, 0.9);
+  expect(codes(incidents.observe(phoneSample, 0))).toEqual([]);
+  expect(codes(incidents.observe(localFindings(1, 0.1), 1000))).toEqual([]);
+  expect(codes(incidents.observe(phoneSample, 2000))).toEqual([]);
+  expect(codes(incidents.observe(phoneSample, 3000))).toEqual(["phone"]);
 });

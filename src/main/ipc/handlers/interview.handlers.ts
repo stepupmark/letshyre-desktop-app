@@ -20,6 +20,7 @@ type InterviewChannel =
   | "media.opened"
   | "vision.frame"
   | "vision.cameraState"
+  | "vision.local"
   | "vision.config"
   | "vision.degrade";
 
@@ -66,6 +67,8 @@ export const createInterviewHandlers = (
     },
 
     "vision.cameraState": async (state) => flow.cameraState(state),
+
+    "vision.local": async ({ faces, phone }) => flow.local(faces, phone),
 
     "vision.config": async () => flow.governor.settings(),
 
