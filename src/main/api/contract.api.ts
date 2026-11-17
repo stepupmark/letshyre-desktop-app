@@ -13,6 +13,8 @@ const PATHS = {
   journal: `${BASE}/journal/`,
   evidence: `${BASE}/evidence/`,
   allowedVersion: "/user/v1/desktop/allowed_version/",
+  // Takes a throwaway upload and discards it, for "Check my computer".
+  uplink: "/user/v1/desktop/uplink_test/",
 };
 const TIMEOUT_MS = 8000;
 const UPLOAD_TIMEOUT_MS = 60_000;
@@ -129,6 +131,17 @@ export const createContractApi = (backend: AxiosInstance) => ({
       form.append("session_id", sessionId);
       form.append("frame", new Blob([new Uint8Array(jpeg)], { type: "image/jpeg" }), name);
       await backend.postForm(PATHS.evidence, form, { timeout: UPLOAD_TIMEOUT_MS });
+    }),
+
+  // Megabits per second for one upload of `bytes`, sent the way recording chunks are.
+  uplinkTest: (bytes: Uint8Array) =>
+    optional(async () => {
+      const form = new FormData();
+      form.append("probe", new Blob([new Uint8Array(bytes)], { type: "video/webm" }), "probe.webm");
+      const started = performance.now();
+      await backend.postForm(PATHS.uplink, form, { timeout: UPLOAD_TIMEOUT_MS });
+      const elapsed = Math.max(0.001, (performance.now() - started) / 1000);
+      return (bytes.byteLength * 8) / 1_000_000 / elapsed;
     }),
 
   allowedVersion: () =>

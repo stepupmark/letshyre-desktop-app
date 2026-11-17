@@ -1,0 +1,23 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { wasRestored } from "../api/interview.api";
+
+const SHOWN_MS = 5000;
+
+// After the page crashed and was reloaded mid-interview, so the candidate knows nothing was lost.
+export function RestoredNotice() {
+  const { t } = useTranslation();
+  const [shown, setShown] = useState(wasRestored);
+  useEffect(() => {
+    if (!shown) return;
+    const timer = setTimeout(() => setShown(false), SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [shown]);
+
+  if (!shown) return null;
+  return (
+    <p role="status" className="rounded-lg border bg-accent p-3 text-sm text-accent-foreground">
+      {t("interviewWindow.restored")}
+    </p>
+  );
+}

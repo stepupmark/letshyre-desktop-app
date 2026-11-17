@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { emergencyKeys } from "@/lib/emergency-keys";
 import { invoke } from "@/lib/ipc-client";
 import { Label } from "@/components/ui/label";
 import { rulesQuery } from "../api/rules.api";
@@ -75,6 +76,9 @@ export function RulesScreen() {
         <Label htmlFor={agreeId}>{t("rules.agree")}</Label>
       </div>
       <p className="text-sm text-muted-foreground">{t("rules.timerNote")}</p>
+      <p className="text-sm text-muted-foreground">
+        {t("interviewWindow.emergency", { keys: emergencyKeys() })}
+      </p>
       <p className="text-sm text-muted-foreground">
         {t("rules.consent")}{" "}
         <button

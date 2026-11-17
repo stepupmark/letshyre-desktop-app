@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { emergencyKeys } from "@/lib/emergency-keys";
 import { subscribe } from "@/lib/ipc-client";
 import { exitInterview, exitShown } from "../api/interview.api";
 
@@ -27,6 +28,9 @@ export function ExitDialog() {
       <DialogContent>
         <DialogTitle>{t("interviewWindow.exitTitle")}</DialogTitle>
         <DialogDescription>{t("interviewWindow.exitBody")}</DialogDescription>
+        <p className="text-xs text-muted-foreground">
+          {t("interviewWindow.emergency", { keys: emergencyKeys() })}
+        </p>
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={() => setIsOpen(false)}>
             {t("interviewWindow.exitCancel")}

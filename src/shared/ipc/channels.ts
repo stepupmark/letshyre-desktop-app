@@ -8,6 +8,8 @@ export const IPC_CHANNELS = [
   "session.get",
   "session.advance",
   "session.leave",
+  "session.practice",
+  "checkup.run",
   "auth.login",
   "auth.logout",
   "profile.get",
@@ -53,6 +55,7 @@ export const IPC_CHANNELS = [
   "recording.speech",
   "recording.recapture",
   "recording.diskSpace",
+  "recording.progress",
 ] as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[number];
@@ -65,6 +68,7 @@ export const IPC_EVENTS = [
   "vision.frameRequested",
   "vision.fallback",
   "interview.hint",
+  "interview.health",
   "update.changed",
   "recording.setBitrate",
   "recording.stop",

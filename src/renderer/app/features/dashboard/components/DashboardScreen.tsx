@@ -6,7 +6,9 @@ import { logoutMutation } from "@/features/auth";
 import { useSessionStore } from "@/features/session";
 import { UpdateBanner } from "@/features/update";
 import { Button } from "@/components/ui/button";
+import { invoke } from "@/lib/ipc-client";
 import { profileQuery } from "../queries/profile.queries";
+import { CheckupCard } from "./CheckupCard";
 import { ProfileCard } from "./ProfileCard";
 import { SupportFooter } from "./SupportFooter";
 
@@ -17,6 +19,11 @@ export function DashboardScreen() {
   const navigate = useNavigate();
   const profile = useQuery(profileQuery());
   const isExhausted = (profile.data?.attempts?.remaining ?? 1) <= 0;
+  const start = useMutation({
+    mutationKey: ["session", "practice"],
+    mutationFn: (practice: boolean) => invoke("session.practice", { on: practice }),
+    onSuccess: () => void navigate("/setup/language"),
+  });
 
   if (!user) return null;
 
@@ -44,14 +51,30 @@ export function DashboardScreen() {
         </div>
         <ProfileCard user={user} />
         <div className="flex flex-col items-end gap-2">
-          <Button size="lg" disabled={isExhausted} onClick={() => void navigate("/setup/language")}>
-            {t("dashboard.takeInterview")}
-          </Button>
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button
+              size="lg"
+              variant="outline"
+              disabled={start.isPending}
+              onClick={() => start.mutate(true)}
+            >
+              {t("dashboard.practice")}
+            </Button>
+            <Button
+              size="lg"
+              disabled={isExhausted || start.isPending}
+              onClick={() => start.mutate(false)}
+            >
+              {t("dashboard.takeInterview")}
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground">{t("dashboard.practiceNote")}</p>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <ShieldCheck aria-hidden className="size-4 text-primary" />
             {t("dashboard.securityNote")}
           </p>
         </div>
+        <CheckupCard />
         <SupportFooter />
       </main>
     </div>

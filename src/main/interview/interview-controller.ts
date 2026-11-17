@@ -53,6 +53,8 @@ type ControllerOptions = {
   api: InterviewApi;
   limits: InterviewLimits;
   durationMs: number;
+  // A practice run leaves nothing to send at the next sign-in.
+  practice: boolean;
   getRoleChoice: () => RoleChoice | null;
   isReachable: () => Promise<boolean>;
   // The server's heartbeat; until it exists, the probe above counts disconnects.
@@ -158,6 +160,7 @@ export const createInterviewController = (options: ControllerOptions) => {
     scorecard: state.scorecard,
     startFailure: state.startFailure,
     draft: draftText(),
+    practice: options.practice,
   });
 
   const store = (task: () => Promise<void>) => {
@@ -169,7 +172,7 @@ export const createInterviewController = (options: ControllerOptions) => {
   // Written while live too, so a killed app still sends the draft at the next sign-in.
   const savePending = (reason: TerminationReason) => {
     const user = getSession().user;
-    if (!ids || !user) return;
+    if (!ids || !user || options.practice) return;
     const entry = { userId: user.id, ...ids, reason, draft: draftText() };
     store(() => savePendingSubmission(entry));
   };

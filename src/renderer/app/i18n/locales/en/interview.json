@@ -49,6 +49,10 @@
       "pending": {
         "title": "Interview saved",
         "subtitle": "We could not reach the server, so your interview is saved on this computer and will be sent automatically the next time you open the app and sign in."
+      },
+      "practice": {
+        "title": "Practice complete",
+        "subtitle": "Nothing was scored or sent, and no attempt was used. When you're ready, start the real interview from the dashboard."
       }
     }
   },
@@ -434,6 +438,7 @@
     },
     "lowDisk": "Your computer is almost out of storage. Free up at least 500 MB before you start, or part of your recording may be lost.",
     "preparing": "Preparing your questions. This can take up to a minute.",
-    "cancel": "Cancel and go back"
+    "cancel": "Cancel and go back",
+    "slowDevice": "Your computer is running slowly. Close other apps for the best experience."
   }
 }

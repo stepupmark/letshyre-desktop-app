@@ -222,6 +222,7 @@ export const interviewViewSchema = z.strictObject({
   scorecard: scorecardSchema.nullable(),
   startFailure: z.enum(START_FAILURES).nullable(),
   draft: z.string(),
+  practice: z.boolean(),
 });
 
 export type InterviewView = z.infer<typeof interviewViewSchema>;

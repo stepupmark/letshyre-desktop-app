@@ -1,11 +1,21 @@
 import { queryOptions } from "@tanstack/react-query";
+import { isLive, type InterviewPhase } from "@shared/interview/interview-machine";
 import type { AnswerInput, DraftInput, VoiceDraftInput } from "@shared/interview/interview.schema";
 import { invoke } from "@/lib/ipc-client";
+
+// The phase this page first saw. Live means the page was reloaded mid-interview.
+let firstPhase: InterviewPhase | null = null;
+
+export const wasRestored = (): boolean => firstPhase !== null && isLive(firstPhase);
 
 export const interviewQuery = () =>
   queryOptions({
     queryKey: ["interview"],
-    queryFn: () => invoke("interview.get"),
+    queryFn: async () => {
+      const view = await invoke("interview.get");
+      firstPhase ??= view.phase;
+      return view;
+    },
     // Main pushes every change; a refetch would only race it.
     staleTime: "static",
     retry: false,
@@ -16,6 +26,21 @@ export const devicesQuery = () =>
   queryOptions({
     queryKey: ["media", "devices"],
     queryFn: () => invoke("media.devices"),
+    staleTime: "static",
+  });
+
+// Polled on the score page while the recording finishes uploading.
+export const uploadProgressQuery = () =>
+  queryOptions({
+    queryKey: ["recording", "progress"],
+    queryFn: () => invoke("recording.progress"),
+    refetchInterval: (query) => (query.state.data?.pending === 0 ? false : 2000),
+  });
+
+export const visionTierQuery = () =>
+  queryOptions({
+    queryKey: ["vision", "config"],
+    queryFn: () => invoke("vision.config"),
     staleTime: "static",
   });
 

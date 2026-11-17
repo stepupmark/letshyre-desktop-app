@@ -70,6 +70,7 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
   return (
     <Dialog open>
       <DialogContent
+        role="alertdialog"
         onEscapeKeyDown={keepOpen}
         onPointerDownOutside={keepOpen}
         onInteractOutside={keepOpen}

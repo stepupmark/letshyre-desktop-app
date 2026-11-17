@@ -28,6 +28,7 @@ import { chooseDevice, getEvidence, updateEvidence } from "@main/setup/setup-evi
 type SetupChannel =
   | "session.advance"
   | "session.leave"
+  | "session.practice"
   | "preflight.run"
   | "guard.get"
   | "guard.check"
@@ -79,7 +80,9 @@ export const createSetupHandlers = (
     if (GUARDED_DOORS.includes(to)) await doorCheck();
     if (to === "identity") updateEvidence({ media: readMediaAccess() });
 
-    const refusal = checkDoor(to, getEvidence(), Date.now());
+    // Practice uses no attempt, so it is open with none left.
+    const found = checkDoor(to, getEvidence(), Date.now());
+    const refusal = found === "noAttempts" && current.practice ? null : found;
     if (refusal) {
       record({ type: "setup.doorRefused", to, refusal });
       return { ok: false, refusal };
@@ -91,6 +94,10 @@ export const createSetupHandlers = (
 
   "session.leave": async () => {
     dispatchSession({ type: "setupLeft" });
+  },
+
+  "session.practice": async ({ on }) => {
+    if (getSession().practice !== on) dispatchSession({ type: "practiceChosen", on });
   },
 
   "preflight.run": () => runPreflight(),
@@ -121,8 +128,11 @@ export const createSetupHandlers = (
     return media;
   },
 
+  // Practice checks nothing on the server: the steps are the same, the answer always yes.
   "identity.submitVoice": async ({ deviceId, ...input }) => {
-    await orIpcError(identity.submitVoice({ ...input, locale: getLanguage() }));
+    if (!getSession().practice) {
+      await orIpcError(identity.submitVoice({ ...input, locale: getLanguage() }));
+    }
     updateEvidence({ voiceSubmitted: true });
     chooseDevice({ microphoneId: deviceId });
     record({ type: "identity.voiceSubmitted", bytes: input.audio.byteLength });
@@ -133,7 +143,9 @@ export const createSetupHandlers = (
     if (now < photoLockedUntil) throw new IpcError("RATE_LIMITED");
     if (photoAttempts >= PHOTO_ATTEMPTS) photoAttempts = 0;
     photoAttempts += 1;
-    const { match, reason } = await orIpcError(identity.submitPhoto(jpeg));
+    const { match, reason } = getSession().practice
+      ? { match: true, reason: null }
+      : await orIpcError(identity.submitPhoto(jpeg));
     updateEvidence({ faceMatched: match });
     if (match) chooseDevice({ cameraId: deviceId });
     setReferencePhoto(match ? jpeg : null);

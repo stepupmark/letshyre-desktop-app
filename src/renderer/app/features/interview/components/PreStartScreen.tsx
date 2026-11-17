@@ -6,7 +6,13 @@ import type { InterviewView } from "@shared/interview/interview-machine";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useFramingCheck } from "@/features/vision";
-import { beginInterview, diskSpaceQuery, exitInterview } from "../api/interview.api";
+import { emergencyKeys } from "@/lib/emergency-keys";
+import {
+  beginInterview,
+  diskSpaceQuery,
+  exitInterview,
+  visionTierQuery,
+} from "../api/interview.api";
 
 const FAILURE_COPY = {
   network: { title: "startFailed.network.title", description: "startFailed.network.description" },
@@ -37,6 +43,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
     return () => clearTimeout(timer);
   }, []);
   const disk = useQuery(diskSpaceQuery());
+  const tier = useQuery(visionTierQuery());
   const framed = framing === "ready" || framing === "unavailable";
   const statusText =
     framing === "checking"
@@ -105,6 +112,12 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
       </section>
 
       {disk.data?.enough === false && <Alert>{t("preStart.lowDisk")}</Alert>}
+      {tier.data?.tier === "C" && (
+        <p className="text-sm text-muted-foreground">{t("preStart.slowDevice")}</p>
+      )}
+      <p className="text-sm text-muted-foreground">
+        {tDesktop("interviewWindow.emergency", { keys: emergencyKeys() })}
+      </p>
 
       {failure && (
         <Alert>

@@ -58,7 +58,9 @@
     "updateRequired": "This version of the app is no longer supported. Restart it to install the update, then try again.",
     "copyDiagnostics": "Copy diagnostics for support",
     "diagnosticsCopied": "Copied. Paste it into your message to support.",
-    "keystoreUnavailable": "This computer cannot store your sign-in securely, so you'll need to sign in again next time you open the app."
+    "keystoreUnavailable": "This computer cannot store your sign-in securely, so you'll need to sign in again next time you open the app.",
+    "practice": "Practice first",
+    "practiceNote": "Try the setup and a two-question mock interview. It uses no attempt and sends nothing."
   },
   "hiw": {
     "pageTitle": "How It Works — LetsHyre",
@@ -509,18 +511,8 @@
     "rules": "Interview rules"
   },
   "practice": {
-    "title": "Check my computer",
-    "sub": "A practice run of the security check, so you can fix anything before your interview.",
-    "allPassed": "All checks passed. Your computer is ready.",
-    "checkingTitle": "Checking your computer…",
-    "checkingBody": "This is a practice run. It doesn't start your interview or use an attempt.",
-    "readyTitle": "Your computer is ready",
-    "readyBody": "Everything passed. The same check runs again when you start your interview.",
-    "attentionTitle": "Some things need attention",
-    "attentionBody": "Close the apps marked below and check again, so the real check goes smoothly.",
-    "incompleteTitle": "Some checks couldn't finish",
-    "incompleteBody": "Check again in a moment. If it keeps happening, contact support.",
-    "backToDashboard": "Back to dashboard"
+    "badge": "Practice",
+    "setupNote": "This is a practice run. It uses no attempt, and nothing you do is sent or scored."
   },
   "interviewWindow": {
     "begin": "Start interview",
@@ -536,6 +528,36 @@
     "errorTitle": "Something went wrong",
     "errorBody": "The interview page hit a problem. Your answers and time are kept by the app. Reload the page to carry on, or leave the interview.",
     "reload": "Reload page",
-    "exit": "Leave the interview"
+    "exit": "Leave the interview",
+    "emergency": "If you get stuck, press {keys} at any time to leave the interview.",
+    "statusGood": "Connection, camera and recording are working",
+    "statusOffline": "Reconnecting to the server. Keep going; your answers are kept.",
+    "statusCamera": "Camera needed. Check that it is connected and nothing covers it.",
+    "statusRecording": "The recording hit a problem and is retrying. Keep going.",
+    "restored": "We restored your interview. Your answers are safe.",
+    "saved": "Answer {number} saved",
+    "twoMinutes": "2 minutes left. Finish your current answer.",
+    "uploading": "Uploading your recording. Keep the app open until it finishes: {count, plural, one {# part} other {# parts}} left.",
+    "uploaded": "Your recording has been uploaded."
+  },
+  "checkup": {
+    "title": "Check my computer",
+    "sub": "Find problems now rather than during your interview.",
+    "run": "Run the check",
+    "running": "Checking…",
+    "again": "Check again",
+    "uplink": "Upload speed",
+    "uplinkValue": "{mbps} Mbps",
+    "uplinkSlow": "Too slow for the recording. Move closer to your router, use a cable, or pause other uploads and downloads.",
+    "uplinkFailed": "We couldn't reach our servers. Check your internet connection.",
+    "uplinkUnavailable": "This test isn't available yet.",
+    "speed": "Computer speed",
+    "tierA": "Good",
+    "tierB": "Fair",
+    "tierC": "Slow",
+    "tierSlow": "Close other apps and browser tabs before you start.",
+    "camera": "Camera",
+    "microphone": "Microphone",
+    "working": "Working"
   }
 }

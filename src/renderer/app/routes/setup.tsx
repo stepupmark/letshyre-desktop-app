@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { SETUP_STEPS } from "@shared/session/session-machine";
 import { GuardModal, useGuardSync } from "@/features/preflight";
@@ -10,8 +11,10 @@ export async function clientLoader() {
 }
 
 export default function SetupLayout() {
+  const { t } = useTranslation();
   useGuardSync();
   const step = useSessionStore((state) => state.snapshot.step);
+  const practice = useSessionStore((state) => state.snapshot.practice);
   const current = step === "authenticated" ? "language" : step;
 
   return (
@@ -20,7 +23,13 @@ export default function SetupLayout() {
         <img src="/logo.png" alt="LetsHyre" className="h-7 self-start" />
         {isIndicatorStep(current) && <StepIndicator current={current} />}
       </header>
-      <main className="mx-auto max-w-3xl p-6">
+      <main className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
+        {practice && (
+          <p className="rounded-lg border bg-accent p-3 text-sm text-accent-foreground">
+            <strong className="me-1.5">{t("practice.badge")}</strong>
+            {t("practice.setupNote")}
+          </p>
+        )}
         <Outlet />
       </main>
       <GuardModal />

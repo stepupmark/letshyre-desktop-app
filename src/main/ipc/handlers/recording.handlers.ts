@@ -8,7 +8,8 @@ type RecordingChannels =
   | "recording.stopped"
   | "recording.speech"
   | "recording.recapture"
-  | "recording.diskSpace";
+  | "recording.diskSpace"
+  | "recording.progress";
 
 export const createRecordingHandlers = (
   recorder: ScreenRecorder,
@@ -21,4 +22,5 @@ export const createRecordingHandlers = (
   "recording.speech": async ({ speechMs }) => onSpeech(speechMs),
   "recording.recapture": async ({ source }) => recorder.recapture(source),
   "recording.diskSpace": async () => ({ enough: await recorder.hasSpace() }),
+  "recording.progress": async () => recorder.progress(),
 });

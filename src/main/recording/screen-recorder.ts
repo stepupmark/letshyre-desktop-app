@@ -16,6 +16,8 @@ import { createUploadQueue, type UploadQueue } from "./upload-queue";
 const STOP_GRACE_MS = 10_000;
 // About 15 minutes of recording with room to spare.
 const MIN_FREE_BYTES = 500 * 1024 ** 2;
+// A failure or a stalled upload shows as trouble for this long.
+const TROUBLE_SHOWN_MS = 30_000;
 
 const loadKey = async (dir: string): Promise<Buffer> => {
   const file = protectedFile(join(dir, "recording.key"));
@@ -39,6 +41,12 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
   let stopping: Promise<void> | null = null;
   // Uploads with a queue in this run, so a leftover scan never starts a second one.
   const queued = new Set<string>();
+  // Every queue still sending, this interview's and leftovers alike.
+  const sending = new Set<UploadQueue>();
+  let troubleAt = -Infinity;
+  const trouble = () => {
+    troubleAt = Date.now();
+  };
   const bitrate = createBitrateController();
 
   const ready = async (): Promise<SpillStore> => {
@@ -132,6 +140,7 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
         store: spill,
         manifest,
         isSignedIn,
+        onPark: trouble,
         onBacklog: (backlog) => {
           const changed = bitrate.observe(backlog, performance.now());
           if (changed) {
@@ -141,6 +150,7 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
         },
       });
       queued.add(manifest.id);
+      sending.add(queue);
       open();
       record({ type: "recording.started" });
     },
@@ -157,6 +167,7 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
         await queue.add(bytes);
       } catch (error) {
         logger.warn("recording chunk could not be written", error);
+        trouble();
         record({ type: "recording.diskError", bytes: bytes.byteLength });
       }
     },
@@ -168,7 +179,23 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
     },
 
     failed: (message: string): void => {
+      trouble();
       record({ type: "recording.failed", reason: message });
+    },
+
+    healthy: (): boolean => Date.now() - troubleAt > TROUBLE_SHOWN_MS,
+
+    // What is still to upload across every queue; a finished one drops out.
+    progress: (): { pending: number; total: number } => {
+      let pending = 0;
+      let total = 0;
+      for (const each of sending) {
+        const progress = each.progress();
+        if (progress.pending === 0) sending.delete(each);
+        pending += progress.pending;
+        total += progress.total;
+      }
+      return { pending, total };
     },
 
     stopped: (): void => stopped?.(),
@@ -206,7 +233,9 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
         const sent = new Set(manifest.sent ?? []);
         const waiting = (await spill.waiting(manifest.id)).filter((index) => !sent.has(index));
         record({ type: "recording.resumed", chunks: waiting.length });
-        createUploadQueue({ api, store: spill, manifest, waiting, isSignedIn }).resume();
+        const leftover = createUploadQueue({ api, store: spill, manifest, waiting, isSignedIn });
+        sending.add(leftover);
+        leftover.resume();
       }
     },
   };

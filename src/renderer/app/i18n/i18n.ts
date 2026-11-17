@@ -11,7 +11,8 @@ import { loadFont } from "./fonts";
 
 export const NAMESPACES = ["common", "errors", "interview", "questions", "desktop"] as const;
 
-const bundles = import.meta.glob<{ default: Record<string, unknown> }>("./locales/*/*.json");
+// Only English goes into the build for now (see LANGUAGES); widen this with it.
+const bundles = import.meta.glob<{ default: Record<string, unknown> }>("./locales/en/*.json");
 
 const loadBundle = async (code: LanguageCode) => {
   const entries = await Promise.all(

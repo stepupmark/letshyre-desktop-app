@@ -32,6 +32,7 @@ type QueueOptions = {
   waiting?: number[];
   isSignedIn: () => boolean;
   onBacklog?: (backlog: number) => void;
+  onPark?: () => void;
 };
 
 // Uploads one interview's chunks from disk, two at a time, and completes the upload once the
@@ -44,6 +45,7 @@ export const createUploadQueue = ({
   waiting = [],
   isSignedIn,
   onBacklog,
+  onPark,
 }: QueueOptions) => {
   const queue = [...waiting];
   let active = 0;
@@ -124,6 +126,7 @@ export const createUploadQueue = ({
   const park = () => {
     if (parked || done) return;
     record({ type: "recording.parked", backlog: queue.length, signedIn: isSignedIn() });
+    onPark?.();
     parked = setTimeout(() => {
       parked = null;
       pump();
@@ -196,6 +199,13 @@ export const createUploadQueue = ({
     },
 
     resume: pump,
+
+    // Chunks still to send; never zero until the upload is complete, as a recording still
+    // running or the closing call are work left too.
+    progress: (): { pending: number; total: number } => ({
+      pending: done ? 0 : Math.max(queue.length + active, 1),
+      total: manifest.nextIndex,
+    }),
   };
 };
 

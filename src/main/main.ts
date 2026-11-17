@@ -25,6 +25,7 @@ import { localeHandlers } from "./ipc/handlers/locale.handlers";
 import { createProfileHandlers } from "./ipc/handlers/profile.handlers";
 import { createRecordingHandlers } from "./ipc/handlers/recording.handlers";
 import { createUpdateHandlers } from "./ipc/handlers/update.handlers";
+import { createCheckupHandlers } from "./ipc/handlers/checkup.handlers";
 import { createSetupHandlers } from "./ipc/handlers/setup.handlers";
 import { registerIpcRouter } from "./ipc/ipc-router";
 import { flushJournal, openJournal, record } from "./journal/event-journal";
@@ -87,6 +88,34 @@ const start = async (): Promise<void> => {
       createRecordingApi(backend),
       () => auth.getUser() !== null,
     );
+    // Closing while the recording still uploads asks first; otherwise it resumes at the next
+    // sign-in, within seven days.
+    const openSetup = () => {
+      const window = createSetupWindow();
+      registerWindow(window, "setup");
+      let confirmed = false;
+      const ask = async () => {
+        const { response } = await dialog.showMessageBox(window, {
+          type: "warning",
+          buttons: ["Keep the app open", "Quit anyway"],
+          defaultId: 0,
+          cancelId: 0,
+          title: "Your recording is still uploading",
+          message: "Your recording is still uploading",
+          detail:
+            "Keep the app open until it finishes. If you quit, it continues the next time you sign in on this computer, within 7 days.",
+        });
+        record({ type: "app.quitWhileUploading", quit: response === 1 });
+        if (response !== 1 || window.isDestroyed()) return;
+        confirmed = true;
+        window.close();
+      };
+      window.on("close", (event) => {
+        if (confirmed || recorder.progress().pending === 0) return;
+        event.preventDefault();
+        void ask();
+      });
+    };
     const updater = startAppUpdater((state) => broadcast("update.changed", state));
     const contract = createContractApi(backend);
     const rules = createRulesSource(contract, app.isPackaged);
@@ -98,7 +127,7 @@ const start = async (): Promise<void> => {
       vision: createVisionApi(createHttp(config.aiDetectionUrl, fetch)),
       recorder,
       isReachable: createReachability(config.apiBaseUrl, fetch),
-      openSetupWindow: () => registerWindow(createSetupWindow(), "setup"),
+      openSetupWindow: () => openSetup(),
     });
     flow = interview;
 
@@ -119,6 +148,7 @@ const start = async (): Promise<void> => {
       ...createInterviewHandlers(interview),
       ...createRecordingHandlers(recorder, interview.speech),
       ...createUpdateHandlers(updater),
+      ...createCheckupHandlers(contract, interview.governor),
     });
     restrictPermissions();
     removeDefaultMenu();
@@ -140,7 +170,7 @@ const start = async (): Promise<void> => {
 
     if (!usesDevServer) await serveApp(join(__dirname, "../renderer/client"));
     startSentinel();
-    registerWindow(createSetupWindow(), "setup");
+    openSetup();
   } catch (error) {
     logger.error("startup failed", error);
     const support = import.meta.env.MAIN_VITE_SUPPORT_URL;

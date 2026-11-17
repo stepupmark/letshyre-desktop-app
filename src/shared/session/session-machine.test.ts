@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { initialSession, reduceSession, type SessionSnapshot } from "./session-machine";
 
 const user = { id: "1", name: "Asha Rao", email: "asha@example.test", role: "Candidate" };
-const at = (step: SessionSnapshot["step"]): SessionSnapshot => ({ step, user });
+const at = (step: SessionSnapshot["step"]): SessionSnapshot => ({ step, user, practice: false });
 
 test("login is accepted only from idle", () => {
   expect(reduceSession(initialSession, { type: "loggedIn", user })).toEqual(at("authenticated"));

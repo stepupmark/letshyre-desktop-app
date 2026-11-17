@@ -1,5 +1,11 @@
 import { join } from "node:path";
-import { _electron as electron, expect, test, type Page } from "@playwright/test";
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from "@playwright/test";
 
 // The whole candidate path through the real UI, against the mock backend. The fake camera
 // and a recorded voice stand in for the candidate.
@@ -24,49 +30,62 @@ const recordFor = async (page: Page, ms: number) => {
   await button(page, "Stop Recording").click();
 };
 
+// Sign-in and every setup step, up to the interview window opening.
+const throughSetup = async (app: ElectronApplication, practice: boolean): Promise<Page> => {
+  const setup = await app.firstWindow();
+  // An earlier run may have left a session that the app restores.
+  const email = setup.getByLabel("Email", { exact: true });
+  await expect(email.or(button(setup, "Log out"))).toBeVisible();
+  if (!(await email.isVisible())) await button(setup, "Log out").click();
+  await email.fill("candidate@example.test");
+  await setup.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
+  await button(setup, "Sign in").click();
+  await button(setup, practice ? "Practice first" : "Take interview").click();
+
+  await button(setup, "Continue").click();
+  await expect(button(setup, "Continue")).toBeEnabled({ timeout: 30_000 });
+  await button(setup, "Continue").click();
+
+  // Devices already granted in an earlier run show as allowed; Windows has no screen row.
+  const granted = setup.getByText("All permissions granted");
+  await expect(button(setup, "Allow camera").or(granted)).toBeVisible();
+  for (const name of ["Allow camera", "Allow microphone"]) {
+    const allow = button(setup, name);
+    if (await allow.isVisible()) await allow.click();
+  }
+  await expect(granted).toBeVisible();
+  await button(setup, "Continue").click();
+
+  await recordFor(setup, 4000);
+  await button(setup, /Confirm & Submit|Continue/).click();
+  // A capture before the camera has a frame does nothing, so it is retried.
+  await expect(async () => {
+    await button(setup, "Capture Image").click();
+    await expect(button(setup, "Confirm & Submit")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await button(setup, "Confirm & Submit").click();
+  await button(setup, "Continue").click();
+
+  await button(setup, "Yes, continue").click();
+  await setup.getByLabel("I have read and understand these rules").check();
+
+  const opened = app.waitForEvent("window", (page) => page.url().endsWith("/interview"));
+  await button(setup, "Start Interview").click();
+  return opened;
+};
+
+const closeApp = async (app: ElectronApplication) => {
+  const closed = await Promise.race([
+    app.close().then(() => true),
+    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 10_000)),
+  ]);
+  if (!closed) app.process().kill();
+};
+
 test("a candidate signs in, completes setup and an interview, and gets a score", async () => {
   const app = await launch();
   try {
-    const setup = await app.firstWindow();
-    // An earlier run may have left a session that the app restores.
-    const email = setup.getByLabel("Email", { exact: true });
-    await expect(email.or(button(setup, "Log out"))).toBeVisible();
-    if (!(await email.isVisible())) await button(setup, "Log out").click();
-    await email.fill("candidate@example.test");
-    await setup.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
-    await button(setup, "Sign in").click();
-    await button(setup, "Take interview").click();
-
-    await button(setup, "Continue").click();
-    await expect(button(setup, "Continue")).toBeEnabled({ timeout: 30_000 });
-    await button(setup, "Continue").click();
-
-    // Devices already granted in an earlier run show as allowed; Windows has no screen row.
-    const granted = setup.getByText("All permissions granted");
-    await expect(button(setup, "Allow camera").or(granted)).toBeVisible();
-    for (const name of ["Allow camera", "Allow microphone"]) {
-      const allow = button(setup, name);
-      if (await allow.isVisible()) await allow.click();
-    }
-    await expect(granted).toBeVisible();
-    await button(setup, "Continue").click();
-
-    await recordFor(setup, 4000);
-    await button(setup, /Confirm & Submit|Continue/).click();
-    // A capture before the camera has a frame does nothing, so it is retried.
-    await expect(async () => {
-      await button(setup, "Capture Image").click();
-      await expect(button(setup, "Confirm & Submit")).toBeVisible({ timeout: 1000 });
-    }).toPass();
-    await button(setup, "Confirm & Submit").click();
-    await button(setup, "Continue").click();
-
-    await button(setup, "Yes, continue").click();
-    await setup.getByLabel("I have read and understand these rules").check();
-
-    const opened = app.waitForEvent("window", (page) => page.url().endsWith("/interview"));
-    await button(setup, "Start Interview").click();
-    const interview = await opened;
+    const interview = await throughSetup(app, false);
 
     await button(interview, "Start interview").click();
     await interview.getByText("B. useEffect").click();
@@ -86,10 +105,26 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
     await button(interview, "Back to dashboard").click();
     await expect(button(await app.firstWindow(), "Take interview")).toBeVisible();
   } finally {
-    const closed = await Promise.race([
-      app.close().then(() => true),
-      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 10_000)),
-    ]);
-    if (!closed) app.process().kill();
+    await closeApp(app);
+  }
+});
+
+test("a practice run goes through setup and a two-question mock interview", async () => {
+  const app = await launch();
+  try {
+    const interview = await throughSetup(app, true);
+    await expect(interview.getByText("Practice", { exact: true })).toBeVisible();
+    await button(interview, "Start interview").click();
+    await interview.getByText("A. Green").click();
+    await button(interview, "Next Question").click();
+    await interview.getByRole("textbox").fill("A small app that helps my family plan meals.");
+    await button(interview, "Submit Interview").click();
+    await interview.getByRole("dialog").getByRole("button", { name: "Submit Interview" }).click();
+
+    await expect(interview.getByText("Practice complete")).toBeVisible({ timeout: 30_000 });
+    await button(interview, "Back to dashboard").click();
+    await expect(button(await app.firstWindow(), "Take interview")).toBeVisible();
+  } finally {
+    await closeApp(app);
   }
 });

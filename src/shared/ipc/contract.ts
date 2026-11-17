@@ -34,7 +34,7 @@ import {
 } from "@shared/session/session-machine";
 import { CAMERA_HINTS, CAMERA_STATES } from "@shared/vision/camera-incidents";
 import { updateStateSchema } from "@shared/update/update.schema";
-import { DEGRADE_REASONS, tierSettingsSchema } from "@shared/vision/device-tier";
+import { DEGRADE_REASONS, DEVICE_TIERS, tierSettingsSchema } from "@shared/vision/device-tier";
 import type { IpcChannel, IpcEvent } from "./channels";
 
 export const WINDOW_ROLES = ["setup", "interview", "recorder"] as const;
@@ -90,6 +90,22 @@ export const contract = {
     output: sessionSnapshotSchema,
     roles: WINDOW_ROLES,
     states: SESSION_STEPS,
+  },
+  "session.practice": {
+    input: z.strictObject({ on: z.boolean() }),
+    output: z.void(),
+    roles: SETUP,
+    states: ["authenticated"],
+  },
+  "checkup.run": {
+    input: z.void(),
+    output: z.strictObject({
+      uplinkMbps: z.number().min(0).nullable(),
+      uplinkFailed: z.boolean(),
+      tier: z.enum(DEVICE_TIERS),
+    }),
+    roles: SETUP,
+    states: ["authenticated"],
   },
   "auth.login": {
     input: loginInputSchema,
@@ -323,6 +339,12 @@ export const contract = {
     roles: INTERVIEW,
     states: LOCKED,
   },
+  "recording.progress": {
+    input: z.void(),
+    output: z.strictObject({ pending: z.number().int().min(0), total: z.number().int().min(0) }),
+    roles: ["setup", "interview"],
+    states: SESSION_STEPS,
+  },
   "recording.speech": {
     input: z.strictObject({ speechMs: z.number().int().min(0).max(600_000) }),
     output: z.void(),
@@ -339,6 +361,11 @@ export const events = {
   "vision.frameRequested": z.strictObject({ delayMs: z.number().int().min(0).max(10_000) }),
   "vision.fallback": z.strictObject({ on: z.boolean() }),
   "interview.hint": z.strictObject({ hint: z.enum(CAMERA_HINTS) }),
+  "interview.health": z.strictObject({
+    online: z.boolean(),
+    camera: z.boolean(),
+    recording: z.boolean(),
+  }),
   "update.changed": updateStateSchema,
   "recording.setBitrate": z.strictObject({ bitsPerSecond: z.number().int().positive() }),
   "recording.stop": z.strictObject({}),

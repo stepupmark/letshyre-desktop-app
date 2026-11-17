@@ -37,6 +37,8 @@ export type AuthUser = z.infer<typeof authUserSchema>;
 export const sessionSnapshotSchema = z.strictObject({
   step: z.enum(SESSION_STEPS),
   user: authUserSchema.nullable(),
+  // A practice run: the same setup and a short mock interview that uses no attempt.
+  practice: z.boolean(),
 });
 
 export type SessionSnapshot = z.infer<typeof sessionSnapshotSchema>;
@@ -45,11 +47,12 @@ export type SessionEvent =
   | { type: "loggedIn"; user: AuthUser }
   | { type: "loggedOut" }
   | { type: "advanced"; to: SessionStep }
+  | { type: "practiceChosen"; on: boolean }
   | { type: "setupLeft" }
   | { type: "lockReleased" }
   | { type: "restarted" };
 
-export const initialSession: SessionSnapshot = { step: "idle", user: null };
+export const initialSession: SessionSnapshot = { step: "idle", user: null, practice: false };
 
 const isSetupStep = (step: SessionStep): boolean =>
   (SETUP_STEPS as readonly SessionStep[]).includes(step);
@@ -61,20 +64,26 @@ const nextStep = (step: SessionStep): SessionStep | undefined =>
 export const reduceSession = (state: SessionSnapshot, event: SessionEvent): SessionSnapshot => {
   switch (event.type) {
     case "loggedIn":
-      return state.step === "idle" ? { step: "authenticated", user: event.user } : state;
+      return state.step === "idle"
+        ? { step: "authenticated", user: event.user, practice: false }
+        : state;
     case "loggedOut":
       return isSetupStep(state.step) || state.step === "done" ? initialSession : state;
     case "advanced":
       return state.step !== "idle" && event.to === nextStep(state.step)
         ? { ...state, step: event.to }
         : state;
+    case "practiceChosen":
+      return state.step === "authenticated" && state.practice !== event.on
+        ? { ...state, practice: event.on }
+        : state;
     case "setupLeft":
-      return isSetupStep(state.step) ? { ...state, step: "authenticated" } : state;
+      return isSetupStep(state.step) ? { ...state, step: "authenticated", practice: false } : state;
     // Leaving the interview window before the interview started uses no attempt.
     case "lockReleased":
-      return state.step === "locked" ? { ...state, step: "authenticated" } : state;
+      return state.step === "locked" ? { ...state, step: "authenticated", practice: false } : state;
     case "restarted":
-      return state.step === "done" ? { ...state, step: "authenticated" } : state;
+      return state.step === "done" ? { ...state, step: "authenticated", practice: false } : state;
     default:
       return state;
   }

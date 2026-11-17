@@ -74,6 +74,8 @@ type CameraMonitorOptions = {
   seen: (code: ViolationCode) => void;
   // The frame behind a strike that landed.
   evidence: (code: ViolationCode, jpeg: Uint8Array) => void;
+  // Practice sends no frames anywhere: only the on-device checks run.
+  localOnly?: boolean;
 };
 
 // Sends camera frames to the detector and turns what it sees into strikes. A detector that
@@ -88,7 +90,7 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
   const outage = createVisionOutage();
   let inFlight = false;
   let stopped = false;
-  let fallback = false;
+  let fallback = options.localOnly === true;
   let bursts = 0;
   const hinted = new Map<CameraHint, number>();
   let gaze: { at: number; away: boolean }[] = [];
@@ -142,9 +144,11 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
     }
   };
 
+  if (fallback) options.onFallback(true);
+
   return {
     frame: async (jpeg: Uint8Array): Promise<void> => {
-      if (stopped || inFlight) return;
+      if (stopped || inFlight || options.localOnly) return;
       inFlight = true;
       try {
         const findings = await options.api.detect(jpeg);

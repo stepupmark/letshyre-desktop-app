@@ -3,12 +3,14 @@ import { useTranslation } from "react-i18next";
 import { useCameraVision } from "@/features/vision";
 import { useInterviewView } from "../hooks/useInterviewView";
 import { CameraHint } from "./CameraHint";
-import { Countdown } from "./Countdown";
+import { Countdown, TimeWarning } from "./Countdown";
 import { ExitDialog } from "./ExitDialog";
 import { InterviewError } from "./InterviewError";
 import { PreStartScreen } from "./PreStartScreen";
 import { QuestionPanel } from "./QuestionPanel";
+import { RestoredNotice } from "./RestoredNotice";
 import { ScoreScreen } from "./ScoreScreen";
+import { StatusLine } from "./StatusLine";
 import { SubmittingScreen } from "./SubmittingScreen";
 import { ViolationWarning } from "./ViolationWarning";
 
@@ -29,19 +31,35 @@ function Body() {
     case "autoSubmitFailed":
       return <SubmittingScreen view={view} />;
     case "ended":
-      return <ScoreScreen scorecard={view.scorecard} endReason={view.endReason} />;
+      return (
+        <ScoreScreen
+          scorecard={view.scorecard}
+          endReason={view.endReason}
+          practice={view.practice}
+        />
+      );
     default:
       break;
   }
 
   const isLast = view.totalQuestions !== null && view.questionNumber >= view.totalQuestions;
   const Shield = view.strikes > 0 ? ShieldAlert : ShieldCheck;
+  const clock = {
+    remainingMs: view.remainingMs,
+    receivedAt,
+    running: view.phase === "active",
+  };
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <img src="/logo.png" alt="LetsHyre" className="h-7" />
+          {view.practice && (
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+              {tDesktop("practice.badge")}
+            </span>
+          )}
           <span className="text-sm font-medium text-muted-foreground">
             {view.totalQuestions === null
               ? tDesktop("interviewWindow.question", { number: view.questionNumber })
@@ -68,14 +86,13 @@ function Body() {
               ? t("header.complianceFlags", { violations: view.strikes, max: view.maxStrikes })
               : t("header.complianceSecure")}
           </span>
-          <Countdown
-            remainingMs={view.remainingMs}
-            receivedAt={receivedAt}
-            running={view.phase === "active"}
-          />
+          <Countdown {...clock} />
         </div>
       </header>
 
+      <StatusLine questionNumber={view.questionNumber} />
+      <RestoredNotice />
+      <TimeWarning {...clock} />
       <CameraHint suppressed={view.warning !== null} />
       {view.question && (
         <QuestionPanel

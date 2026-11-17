@@ -29,12 +29,18 @@ import { getEvidence } from "@main/setup/setup-evidence";
 import { createInterviewWindow } from "@main/windows/interview-window";
 import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window-registry";
 import { createDeviceGovernor } from "@main/vision/device-governor";
-import { createCameraMonitor, createFrameWatchdog, type CameraMonitor } from "./camera-monitor";
+import {
+  createCameraMonitor,
+  createFrameWatchdog,
+  FRAME_GAP_MS,
+  type CameraMonitor,
+} from "./camera-monitor";
 import { startDetection } from "./detection-engine";
 import { listEvidence, saveEvidence } from "./evidence-store";
 import { createServerEvents } from "./server-events";
 import { createFaceMonitor, type FaceMonitor } from "./face-monitor";
 import { createInterviewController, type InterviewController } from "./interview-controller";
+import { practiceApi, PRACTICE_DURATION_MS } from "./practice";
 
 const requestFrame = (delayMs: number) => broadcast("vision.frameRequested", { delayMs });
 
@@ -48,6 +54,9 @@ const INJECTED_LIMIT = 30;
 const INJECTED_WINDOW_MS = 60_000;
 // Our own crashes are restarted quietly (F1); this many exits in one interview is not chance.
 const SENTINEL_EXIT_LIMIT = 3;
+const HEALTH_MS = 2000;
+// Frames come every few seconds; a gap this long shows "camera needed" well before it counts.
+const CAMERA_QUIET_MS = FRAME_GAP_MS / 2;
 
 type FlowOptions = {
   api: InterviewApi;
@@ -97,6 +106,10 @@ export const createInterviewFlow = (options: FlowOptions) => {
   const events = createServerEvents(options.contract);
   // The rules in force for this interview, fixed when the window locks.
   let rules: EffectiveRules = options.rules.current();
+  // Fixed when the window locks too: practice sends nothing anywhere.
+  let practice = false;
+  let lastFrameAt = 0;
+  let health = "";
 
   const onSuspend = () => controller?.suspend();
   const onResume = () => controller?.resume();
@@ -196,6 +209,19 @@ export const createInterviewFlow = (options: FlowOptions) => {
     liveListeners = [() => app.off("accessibility-support-changed", onReader), offInput, offExit];
   };
 
+  // The status line under the header: connection, camera and recording.
+  const pushHealth = (current: InterviewController) => {
+    const next = {
+      online: current.isOnline(),
+      camera: Date.now() - lastFrameAt < CAMERA_QUIET_MS,
+      recording: practice || recorder.healthy(),
+    };
+    const key = JSON.stringify(next);
+    if (key === health) return;
+    health = key;
+    broadcast("interview.health", next);
+  };
+
   const startLive = (current: InterviewController) => {
     stopDetection ??= startDetection((found) => current.report(found.code, found.apps));
     camera ??= createCameraMonitor({
@@ -209,16 +235,21 @@ export const createInterviewFlow = (options: FlowOptions) => {
       seen: current.noteSeen,
       evidence: (code, jpeg) => {
         const sessionId = current.sessionId();
-        if (sessionId) void saveEvidence(sessionId, code, jpeg);
+        if (sessionId && !practice) void saveEvidence(sessionId, code, jpeg);
       },
+      localOnly: practice,
     });
     watchdog.frame();
+    lastFrameAt = Date.now();
+    health = "";
     liveTimers = [
       setInterval(() => watchdog.check(), WATCHDOG_MS),
       // Cloud clipboard sync could carry text off the machine.
       setInterval(() => clipboard.clear(), CLIPBOARD_CLEAR_MS),
+      setInterval(() => pushHealth(current), HEALTH_MS),
     ];
     watchSignals(current);
+    if (practice) return;
     const sessionId = current.sessionId();
     const interviewId = current.interviewId();
     if (sessionId && interviewId) events.start({ sessionId, interviewId });
@@ -245,14 +276,16 @@ export const createInterviewFlow = (options: FlowOptions) => {
     governor.reset();
     clipboard.clear();
     rules = options.rules.current();
-    let reviewUploaded = false;
+    practice = getSession().practice;
+    let reviewUploaded = practice;
     const current = createInterviewController({
-      api,
+      api: practice ? practiceApi : api,
       limits: { strikes: rules.rules.strikes, disconnects: rules.rules.disconnects },
-      durationMs: rules.durationMs,
+      durationMs: practice ? PRACTICE_DURATION_MS : rules.durationMs,
+      practice,
       getRoleChoice: () => getEvidence().roleChoice,
       isReachable: options.isReachable,
-      heartbeat: options.contract.heartbeat,
+      heartbeat: practice ? async () => UNSUPPORTED : options.contract.heartbeat,
       modeOf: (code) => rules.modes[code],
       onVisionToken: vision.setToken,
       onChange: (view) => {
@@ -278,10 +311,12 @@ export const createInterviewFlow = (options: FlowOptions) => {
     });
     watchPower(true);
     blocker = powerSaveBlocker.start("prevent-display-sleep");
-    recorder.prepare();
+    if (!practice) recorder.prepare();
     // Windows only: log-off or shutdown asks the window first.
     opened.on("session-end", () => void shutdown());
-    void setLockdown(true).then((keysBlocked) => record({ type: "lockdown.on", keysBlocked }));
+    void setLockdown(true).then((keysBlocked) =>
+      record({ type: "lockdown.on", keysBlocked, practice }),
+    );
     opened.once("ready-to-show", () => {
       for (const setup of windowsWithRole("setup")) setup.destroy();
     });
@@ -309,6 +344,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
   // Every camera frame goes to both checks.
   const frame = (jpeg: Uint8Array) => {
     watchdog.frame();
+    lastFrameAt = Date.now();
     void faces?.frame(jpeg);
     void camera?.frame(jpeg);
   };

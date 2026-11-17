@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { finishInterview } from "../api/interview.api";
 import { CodeBlock, QuestionContent } from "./QuestionContent";
+import { UploadStatus } from "./UploadStatus";
 
 const ENDINGS = {
   completed: "completed",
@@ -67,13 +68,17 @@ function List({ title, items }: { title: string; items: readonly string[] }) {
   );
 }
 
-type ScoreScreenProps = { scorecard: Scorecard | null; endReason: EndReason | null };
+type ScoreScreenProps = {
+  scorecard: Scorecard | null;
+  endReason: EndReason | null;
+  practice: boolean;
+};
 
-export function ScoreScreen({ scorecard, endReason }: ScoreScreenProps) {
+export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps) {
   const { t } = useTranslation("interview");
   const { t: tDesktop } = useTranslation();
   const finish = useMutation({ mutationKey: ["interview", "finish"], mutationFn: finishInterview });
-  const ending = ENDINGS[endReason ?? "completed"];
+  const ending = practice ? "practice" : ENDINGS[endReason ?? "completed"];
   const questions = scorecard?.question_breakdown ?? [];
 
   return (
@@ -87,6 +92,8 @@ export function ScoreScreen({ scorecard, endReason }: ScoreScreenProps) {
           {tDesktop("interviewWindow.leave")}
         </Button>
       </header>
+
+      {!practice && <UploadStatus />}
 
       {scorecard && (
         <>

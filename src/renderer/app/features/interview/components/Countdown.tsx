@@ -10,17 +10,37 @@ const format = (ms: number): string => {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 };
 
-// Display only: main's own clock decides when time is up.
-export function Countdown({ remainingMs, receivedAt, running }: CountdownProps) {
-  const { t } = useTranslation();
-  const [now, setNow] = useState(() => performance.now());
+// The soft warning shows for a short while from two minutes left.
+const WARN_FROM_MS = 120_000;
+const WARN_UNTIL_MS = 105_000;
 
+// Display only: main's own clock decides when time is up.
+const useTimeLeft = ({ remainingMs, receivedAt, running }: CountdownProps): number => {
+  const [now, setNow] = useState(() => performance.now());
   useEffect(() => {
     const timer = running ? setInterval(() => setNow(performance.now()), 500) : undefined;
     return () => clearInterval(timer);
   }, [running]);
+  return running ? Math.max(0, remainingMs - (now - receivedAt)) : remainingMs;
+};
 
-  const left = running ? Math.max(0, remainingMs - (now - receivedAt)) : remainingMs;
+export function TimeWarning(props: CountdownProps) {
+  const { t } = useTranslation();
+  const left = useTimeLeft(props);
+  if (!props.running || left > WARN_FROM_MS || left <= WARN_UNTIL_MS) return null;
+  return (
+    <p
+      role="status"
+      className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-950"
+    >
+      {t("interviewWindow.twoMinutes")}
+    </p>
+  );
+}
+
+export function Countdown(props: CountdownProps) {
+  const { t } = useTranslation();
+  const left = useTimeLeft(props);
 
   return (
     <div
