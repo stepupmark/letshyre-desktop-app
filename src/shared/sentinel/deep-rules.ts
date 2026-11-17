@@ -283,6 +283,12 @@ export const findAiTools = (procs: readonly ProcessInfo[]): Threat[] =>
     .filter((proc) => isAiToolName(proc.name) || isAiToolPath(proc.path))
     .map((proc) => threatFor("aiTool", proc));
 
+const BLOCKED_NAMES = new Set(ALL_BLOCKED);
+
+// A process start worth a check straight away rather than on the next tick.
+export const isSuspiciousStart = (name: string): boolean =>
+  BLOCKED_NAMES.has(name) || isAiToolName(name);
+
 // Only the executable's own name: a developer's "selenium" project folder is not automation.
 const imageName = (proc: ProcessInfo): string =>
   lower(proc.path).split(/[\\/]/).pop() || lower(proc.name);

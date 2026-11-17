@@ -1,8 +1,8 @@
 import { screen } from "electron";
-import { ALL_BLOCKED, displayName } from "@shared/blocklist/blocklist";
+import { displayName } from "@shared/blocklist/blocklist";
 import type { ViolationCode, ViolationDecision } from "@shared/interview/violation-policy";
 import type { MachineCheck } from "@shared/policy/scan.schema";
-import { findAiTools } from "@shared/sentinel/deep-rules";
+import { isSuspiciousStart } from "@shared/sentinel/deep-rules";
 import type { ThreatType } from "@shared/sentinel/threat.schema";
 import { record } from "@main/journal/event-journal";
 import { scanMachine } from "@main/scanners/scanners";
@@ -67,8 +67,6 @@ export const unverifiedTracker = () => {
   };
 };
 
-const BLOCKED = new Set(ALL_BLOCKED);
-
 const CLOSE_AGAIN_MS = 60_000;
 const lastClosed = new Map<string, number>();
 
@@ -80,11 +78,11 @@ const closeQuietly = async (image: string) => {
   record({ type: "detection.backgroundClosed", image, outcome });
 };
 
-// One tick at the start, then every five seconds, plus one straight away when a blocked
-// app starts or a display is plugged in.
 // A HIGH finding seen once is checked again this soon, before it can end anything.
 const CONFIRM_RESCAN_MS = 3000;
 
+// One tick at the start, then every five seconds, plus one straight away when a suspicious
+// app starts or a display is plugged in.
 export const startDetection = (
   report: (finding: Finding) => ViolationDecision | null,
 ): (() => void) => {
@@ -127,8 +125,8 @@ export const startDetection = (
   void tick();
   const timer = setInterval(() => void tick(), TICK_MS);
   const nudge = () => void tick();
-  const offStarts = onProcessStarted((name, pid) => {
-    if (BLOCKED.has(name) || findAiTools([{ pid, ppid: 0, name, path: null }]).length > 0) nudge();
+  const offStarts = onProcessStarted((name) => {
+    if (isSuspiciousStart(name)) nudge();
   });
   screen.on("display-added", nudge);
 

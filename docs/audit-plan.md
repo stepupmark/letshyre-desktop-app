@@ -561,6 +561,8 @@ Status: in code, not yet run on a device; the new e2e practice path has not been
 2. Q4: the CSP check.
 3. Q6: audit, secret scan and SBOM in CI.
 
+Status: Q1 is `isSuspiciousStart` in `deep-rules.ts`, used by the flow guard and the detection engine. For Q4 the CSP keeps `style-src 'unsafe-inline'`: Radix's dialogs inject a `<style>` element to lock scrolling, and React and Radix set style attributes, so dropping it would break the dialogs. Images, fonts and fetches stay limited to our own origin, so injected CSS cannot carry anything off the machine; a nonce through `get-nonce` would remove it, but that adds a direct dependency. For Q6, CI gains a supply-chain job: `pnpm audit --prod --audit-level high`, which passes today, and gitleaks v8.21.2 over the full history, with test-only values allowed in `.gitleaks.toml`. Release builds run the same audit and keep a CycloneDX SBOM per OS as a workflow artifact. The new jobs have not run on GitHub yet, and gitleaks has not been run locally.
+
 ### Phase 13: release readiness (blocked on the open items)
 
 1. Windows signing and Mac signing with notarization.

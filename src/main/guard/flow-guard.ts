@@ -6,8 +6,7 @@ import {
   type GuardMachine,
   type GuardState,
 } from "@shared/policy/guard-machine";
-import { ALL_BLOCKED } from "@shared/blocklist/blocklist";
-import { findAiTools } from "@shared/sentinel/deep-rules";
+import { isSuspiciousStart } from "@shared/sentinel/deep-rules";
 import type { SessionStep } from "@shared/session/session-machine";
 import { record } from "@main/journal/event-journal";
 import { scanMachine } from "@main/scanners/scanners";
@@ -41,13 +40,11 @@ const tick = async (door: boolean): Promise<void> => {
   apply(nextGuard(machine, classifyTick(check), door));
 };
 
-const BLOCKED = new Set(ALL_BLOCKED);
 let nudging = false;
 
 // A blocked app that just started is checked now rather than on the next tick.
-onProcessStarted((name, pid) => {
-  const suspicious = BLOCKED.has(name) || findAiTools([{ pid, ppid: 0, name, path: null }]).length;
-  if (!running || nudging || !suspicious) return;
+onProcessStarted((name) => {
+  if (!running || nudging || !isSuspiciousStart(name)) return;
   nudging = true;
   void tick(false).finally(() => {
     nudging = false;

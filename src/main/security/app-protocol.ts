@@ -33,6 +33,9 @@ const buildCsp = (html: string): string => {
     "default-src 'self'",
     // WebAssembly for the on-device voice model; it cannot run code from strings.
     `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(" ")}`.trim(),
+    // Radix's dialogs inject a <style> element to lock scrolling, and React and Radix set
+    // style attributes. Injected CSS cannot reach another host: images, fonts and fetches
+    // are all limited to our own origin.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "media-src 'self' blob:",
