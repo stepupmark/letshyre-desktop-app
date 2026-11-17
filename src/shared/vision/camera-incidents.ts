@@ -95,6 +95,10 @@ export const localFindings = (faces: number, phone: number | null): DetectFindin
   return findings;
 };
 
+// The codes a frame's findings would strike as, for the warning's live state.
+export const codesSeen = (findings: DetectFinding[]): ViolationCode[] =>
+  group(findings).map(codeOf);
+
 export const createCameraIncidents = ({
   heldMs,
   window = WINDOW,

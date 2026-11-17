@@ -1,5 +1,6 @@
 import type { ViolationCode, ViolationDecision } from "@shared/interview/violation-policy";
 import {
+  codesSeen,
   createCameraIncidents,
   localFindings,
   type CameraHint,
@@ -69,6 +70,10 @@ type CameraMonitorOptions = {
   // Whether our own backend answered its last probe.
   apiUp: () => boolean;
   onFallback: (on: boolean) => void;
+  // Each code the frame shows, counted or not, for the warning's live state.
+  seen: (code: ViolationCode) => void;
+  // The frame behind a strike that landed.
+  evidence: (code: ViolationCode, jpeg: Uint8Array) => void;
 };
 
 // Sends camera frames to the detector and turns what it sees into strikes. A detector that
@@ -96,12 +101,20 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
     options.hint(each);
   };
 
-  const strike = (source: typeof incidents, findings: DetectFinding[], now: number) => {
+  const strike = (
+    source: typeof incidents,
+    findings: DetectFinding[],
+    now: number,
+    jpeg: Uint8Array | null,
+  ) => {
+    for (const code of codesSeen(findings)) options.seen(code);
     const { due, pending, hints } = source.observe(findings, now);
     for (const each of hints) hint(each, now);
     for (const struck of due) {
       const decision = options.report(struck.code, struck.labels);
-      if (decision === "strike" || decision === "terminate") source.landed(struck.key, now);
+      if (decision !== "strike" && decision !== "terminate") continue;
+      source.landed(struck.key, now);
+      if (jpeg) options.evidence(struck.code, jpeg);
     }
     return pending;
   };
@@ -143,7 +156,7 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
           return;
         }
         trackGaze(findings, now);
-        const pending = strike(incidents, findings, now);
+        const pending = strike(incidents, findings, now, jpeg);
         bursts = pending ? bursts + 1 : 0;
         if (pending && bursts <= MAX_BURSTS) options.requestFrame(BURST_MS);
       } finally {
@@ -154,7 +167,7 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
     // An on-device sample; it only counts while the cloud checks are blocked.
     local: (faces: number, phone: number | null): void => {
       if (stopped || !fallback) return;
-      strike(local, localFindings(faces, phone), performance.now());
+      strike(local, localFindings(faces, phone), performance.now(), null);
     },
 
     stop: () => {

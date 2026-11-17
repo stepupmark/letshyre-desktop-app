@@ -28,6 +28,7 @@ import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window
 import { createDeviceGovernor } from "@main/vision/device-governor";
 import { createCameraMonitor, createFrameWatchdog, type CameraMonitor } from "./camera-monitor";
 import { startDetection } from "./detection-engine";
+import { saveEvidence } from "./evidence-store";
 import { createFaceMonitor, type FaceMonitor } from "./face-monitor";
 import { createInterviewController, type InterviewController } from "./interview-controller";
 
@@ -174,6 +175,11 @@ export const createInterviewFlow = (options: FlowOptions) => {
       hint: (hint) => broadcast("interview.hint", { hint }),
       apiUp: current.isOnline,
       onFallback: (on) => broadcast("vision.fallback", { on }),
+      seen: current.noteSeen,
+      evidence: (code, jpeg) => {
+        const sessionId = current.sessionId();
+        if (sessionId) void saveEvidence(sessionId, code, jpeg);
+      },
     });
     watchdog.frame();
     liveTimers = [

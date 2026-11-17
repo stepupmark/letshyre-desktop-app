@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   admitViolation,
+  CONFIRM_WINDOW_MS,
   emptyLedger,
   REACTION_WINDOW_MS,
   VIOLATION_COOLDOWN_MS,
@@ -17,8 +18,13 @@ const play = (steps: [ViolationCode, number][]) => {
   });
 };
 
-test("a blocked app ends the interview at once; a display is a strike", () => {
-  expect(play([["blocked_app", 0]])).toEqual(["terminate"]);
+test("a blocked app ends the interview on a second sighting; a display is a strike", () => {
+  expect(
+    play([
+      ["blocked_app", 0],
+      ["blocked_app", 3000],
+    ]),
+  ).toEqual(["confirm", "terminate"]);
   expect(play([["external_display", 0]])).toEqual(["strike"]);
 });
 
@@ -57,4 +63,23 @@ test("a strike held by the reaction window is not counted toward termination", (
     ["overlay", REACTION_WINDOW_MS + 1],
   ]);
   expect(decisions).toEqual(["strike", "cooldown", "strike"]);
+});
+
+test("a persisting problem strikes again at 30 s, not 15 s", () => {
+  expect(
+    play([
+      ["external_display", 0],
+      ["external_display", 15_000],
+      ["external_display", 30_000],
+    ]),
+  ).toEqual(["strike", "cooldown", "strike"]);
+});
+
+test("a HIGH finding seen once and gone on the recheck does not end the interview", () => {
+  expect(
+    play([
+      ["ai_tool", 0],
+      ["ai_tool", CONFIRM_WINDOW_MS + 5000],
+    ]),
+  ).toEqual(["confirm", "confirm"]);
 });

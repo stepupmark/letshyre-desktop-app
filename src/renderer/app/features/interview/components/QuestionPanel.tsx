@@ -58,6 +58,17 @@ export function QuestionPanel({
   const hasOptions = question.options.length > 0;
 
   const latest = useRef(answer);
+  // How the answer arrived: many small edits, or one large insert at machine pace.
+  const [shownAt] = useState(() => performance.now());
+  const typing = useRef({ edits: 0, largestInsert: 0, firstEditMs: null as number | null });
+
+  const edit = (next: string) => {
+    const stats = typing.current;
+    stats.edits += 1;
+    stats.largestInsert = Math.max(stats.largestInsert, next.length - answer.length);
+    stats.firstEditMs ??= Math.round(performance.now() - shownAt);
+    setAnswer(next);
+  };
 
   const flushDraft = useCallback(() => {
     void saveDraft({ questionNumber, text: latest.current }).catch(() => undefined);
@@ -89,7 +100,7 @@ export function QuestionPanel({
         ? { kind: "audio", audio: recording.audio, mimeType: recording.mimeType }
         : null;
     }
-    return answer.trim() ? { kind: "text", answer } : null;
+    return answer.trim() ? { kind: "text", answer, typing: { ...typing.current } } : null;
   };
 
   const submit = () => {
@@ -143,7 +154,7 @@ export function QuestionPanel({
       ) : question.kind === "code" ? (
         <CodeEditor
           value={answer}
-          onChange={setAnswer}
+          onChange={edit}
           onBlur={flushDraft}
           questionNumber={questionNumber}
         />
@@ -153,7 +164,7 @@ export function QuestionPanel({
         <div className="flex flex-col gap-2">
           <textarea
             value={answer}
-            onChange={(event) => setAnswer(event.target.value)}
+            onChange={(event) => edit(event.target.value)}
             onBlur={flushDraft}
             maxLength={TEXT_ANSWER_MAX}
             onPaste={(event) => event.preventDefault()}

@@ -53,23 +53,29 @@ const MEDIUM: ReadonlySet<ViolationCode> = new Set([
   "virtual_audio",
 ]);
 
-// The same violation inside this window is one event, not several.
-export const VIOLATION_COOLDOWN_MS = 15_000;
+// The same violation inside this window is one event, not several. It matches the rules'
+// held time, so a condition left in place costs a strike every 30 s, which the warning says.
+export const VIOLATION_COOLDOWN_MS = 30_000;
+// A HIGH finding ends the interview only when a second scan within this window sees it too.
+export const CONFIRM_WINDOW_MS = 15_000;
 // After a strike the candidate gets this long to react before another can land.
 export const REACTION_WINDOW_MS = 10_000;
 
-export type ViolationDecision = "terminate" | "strike" | "cooldown";
+// "confirm": a HIGH finding seen once, waiting for a second scan before it can end anything.
+export type ViolationDecision = "terminate" | "strike" | "cooldown" | "confirm";
 
 export type ViolationLedger = {
   lastSeen: ReadonlyMap<ViolationCode, number>;
   counts: ReadonlyMap<ViolationCode, number>;
   lastStrikeAt: number | null;
+  unconfirmed: ReadonlyMap<ViolationCode, number>;
 };
 
 export const emptyLedger: ViolationLedger = {
   lastSeen: new Map(),
   counts: new Map(),
   lastStrikeAt: null,
+  unconfirmed: new Map(),
 };
 
 export const admitViolation = (
@@ -77,6 +83,16 @@ export const admitViolation = (
   code: ViolationCode,
   now: number,
 ): { decision: ViolationDecision; ledger: ViolationLedger } => {
+  if (HIGH.has(code)) {
+    const first = ledger.unconfirmed.get(code);
+    if (first === undefined || now - first > CONFIRM_WINDOW_MS) {
+      return {
+        decision: "confirm",
+        ledger: { ...ledger, unconfirmed: new Map(ledger.unconfirmed).set(code, now) },
+      };
+    }
+  }
+
   const seen = ledger.lastSeen.get(code);
   if (seen !== undefined && now - seen < VIOLATION_COOLDOWN_MS)
     return { decision: "cooldown", ledger };
@@ -86,6 +102,7 @@ export const admitViolation = (
     lastSeen: new Map(ledger.lastSeen).set(code, now),
     counts: new Map(ledger.counts).set(code, count),
     lastStrikeAt,
+    unconfirmed: ledger.unconfirmed,
   });
   if (HIGH.has(code) || (MEDIUM.has(code) && count >= 2)) {
     return { decision: "terminate", ledger: recorded(ledger.lastStrikeAt) };

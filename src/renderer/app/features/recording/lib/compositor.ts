@@ -6,6 +6,9 @@ const HALF = WIDTH / 2;
 const CHUNK_MS = 15_000;
 const TIMESLICE_MS = 1000;
 const AUDIO_BITS_PER_SECOND = 64_000;
+// The camera sits in the corner of the window half, so a strike has a picture behind it.
+const CAMERA_WIDTH = 256;
+const CAMERA_MARGIN = 12;
 // Chromium starts a Cluster at each keyframe, so every chunk cut starts on one and decodes
 // on its own. Without it only the first chunk does.
 const KEYFRAME_MS = 5000;
@@ -17,6 +20,7 @@ type CompositorOptions = {
   bitsPerSecond: number;
   // The microphone that passed the identity step; null opens the default.
   microphoneId: string | null;
+  cameraId: string | null;
   onChunk: (chunk: Uint8Array) => void;
   onError: (message: string) => void;
 };
@@ -65,6 +69,7 @@ export const startCompositor = async ({
   fps,
   bitsPerSecond,
   microphoneId,
+  cameraId,
   onChunk,
   onError,
 }: CompositorOptions) => {
@@ -81,9 +86,17 @@ export const startCompositor = async ({
       video: false,
     })
     .catch(() => null);
-  const sources = [screenStream, windowStream, micStream];
+  // No camera still records the rest; main's watchdog reports a camera that is gone.
+  const cameraStream = await navigator.mediaDevices
+    .getUserMedia({ video: cameraId ? { deviceId: { exact: cameraId } } : true, audio: false })
+    .catch(() => null);
+  const sources = [screenStream, windowStream, micStream, cameraStream];
 
-  const [screen, window] = await Promise.all([playing(screenStream), playing(windowStream)]);
+  const [screen, window, camera] = await Promise.all([
+    playing(screenStream),
+    playing(windowStream),
+    cameraStream ? playing(cameraStream) : null,
+  ]);
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -94,6 +107,11 @@ export const startCompositor = async ({
     context.fillRect(0, 0, WIDTH, HEIGHT);
     drawInto(context, screen, 0);
     drawInto(context, window, HALF);
+    if (camera?.videoWidth) {
+      const height = (CAMERA_WIDTH * camera.videoHeight) / camera.videoWidth;
+      const left = WIDTH - CAMERA_WIDTH - CAMERA_MARGIN;
+      context.drawImage(camera, left, HEIGHT - height - CAMERA_MARGIN, CAMERA_WIDTH, height);
+    }
   };
   draw();
   const timer = setInterval(draw, 1000 / fps);

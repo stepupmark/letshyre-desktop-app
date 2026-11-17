@@ -1,6 +1,6 @@
 import { screen } from "electron";
 import { ALL_BLOCKED, displayName } from "@shared/blocklist/blocklist";
-import type { ViolationCode } from "@shared/interview/violation-policy";
+import type { ViolationCode, ViolationDecision } from "@shared/interview/violation-policy";
 import type { MachineCheck } from "@shared/policy/scan.schema";
 import { findAiTools } from "@shared/sentinel/deep-rules";
 import type { ThreatType } from "@shared/sentinel/threat.schema";
@@ -82,7 +82,12 @@ const closeQuietly = async (image: string) => {
 
 // One tick at the start, then every five seconds, plus one straight away when a blocked
 // app starts or a display is plugged in.
-export const startDetection = (report: (finding: Finding) => void): (() => void) => {
+// A HIGH finding seen once is checked again this soon, before it can end anything.
+const CONFIRM_RESCAN_MS = 3000;
+
+export const startDetection = (
+  report: (finding: Finding) => ViolationDecision | null,
+): (() => void) => {
   let stopped = false;
   let running = false;
   let silent = 0;
@@ -101,7 +106,8 @@ export const startDetection = (report: (finding: Finding) => void): (() => void)
         record({ type: "detection.sentinelBack", missed: silent });
         silent = 0;
       }
-      if (unverified(check)) report({ code: "check_unverified", apps: [] });
+      const decisions: (ViolationDecision | null)[] = [];
+      if (unverified(check)) decisions.push(report({ code: "check_unverified", apps: [] }));
       if (check.deep.status === "done") {
         const flags = new Set(check.deep.result.flags);
         for (const flag of flags) if (!flagged.has(flag)) record({ type: "detection.flag", flag });
@@ -111,7 +117,8 @@ export const startDetection = (report: (finding: Finding) => void): (() => void)
       if (check.processes.status === "clear") {
         for (const image of check.processes.background ?? []) void closeQuietly(image);
       }
-      for (const finding of findingsOf(check)) report(finding);
+      for (const finding of findingsOf(check)) decisions.push(report(finding));
+      if (decisions.includes("confirm")) setTimeout(() => void tick(), CONFIRM_RESCAN_MS);
     } finally {
       running = false;
     }

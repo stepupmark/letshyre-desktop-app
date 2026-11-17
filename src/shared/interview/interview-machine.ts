@@ -211,6 +211,8 @@ export const interviewViewSchema = z.strictObject({
         count: z.number(),
         of: z.number(),
         apps: z.array(z.string()),
+        // Whether the problem was still seen in the last few seconds.
+        stillDetected: z.boolean(),
       }),
       z.strictObject({ kind: z.literal("identity"), count: z.number(), of: z.number() }),
     ])

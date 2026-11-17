@@ -125,6 +125,14 @@ export const answerInputSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("text"),
     answer: z.string().trim().min(1).max(TEXT_ANSWER_MAX),
+    // How the answer was typed: edits, the largest single insert, and time to the first edit.
+    typing: z
+      .strictObject({
+        edits: z.number().int().min(0),
+        largestInsert: z.number().int().min(0),
+        firstEditMs: z.number().int().min(0).nullable(),
+      })
+      .optional(),
   }),
   voiceTakeSchema.extend({ kind: z.literal("audio") }),
 ]);

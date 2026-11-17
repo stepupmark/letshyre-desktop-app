@@ -442,6 +442,8 @@ Goal: every strike can be checked by a reviewer and understood by the candidate.
 Tests: `violation-policy` (a persisting code restrikes at 30 s, not 15 s; a HIGH code seen once and gone on the recheck does not end the interview).
 Done when: every strike in a test interview has a matching frame or app name in the journal.
 
+Status: in code, not yet run on a device. The camera is a tile in the corner of the recording, and the frame behind each camera strike is kept encrypted on this computer. Uploading those frames and the typing signals waits on B1 and P2 (phase 9). A HIGH finding now needs a second sighting within 15 s, and a persisting problem strikes again every 30 s instead of every 15 s.
+
 ### Phase 6: recording and upload reliability (3–4 days)
 
 Goal: a recording is complete, belongs to the right person, and its failures are known.

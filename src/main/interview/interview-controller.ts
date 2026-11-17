@@ -19,6 +19,7 @@ import {
 import {
   admitViolation,
   emptyLedger,
+  VIOLATION_COOLDOWN_MS,
   type ViolationCode,
   type ViolationDecision,
   type ViolationLedger,
@@ -41,6 +42,9 @@ const AUTO_SUBMIT_GIVE_UP_MS = 120_000;
 const START_RETRY_DELAY_MS = 3000;
 const DRAFT_SAVE_MS = 2000;
 const SETTLE_POLL_MS = 100;
+// A problem reported within this long is shown as still there; checks run every 5 s.
+const STILL_DETECTED_MS = 8000;
+const PRESENCE_POLL_MS = 2000;
 
 type ControllerOptions = {
   api: InterviewApi;
@@ -94,6 +98,10 @@ export const createInterviewController = (options: ControllerOptions) => {
   let network: NodeJS.Timeout | null = null;
   let retry: NodeJS.Timeout | null = null;
   let draftTimer: NodeJS.Timeout | null = null;
+  let presence: NodeJS.Timeout | null = null;
+  const seenAt = new Map<ViolationCode, number>();
+  const heldLoggedAt = new Map<ViolationCode, number>();
+  let shownStill: boolean | null = null;
   let misses = 0;
   let submitFailures = 0;
   let firstFailureAt: number | null = null;
@@ -108,6 +116,14 @@ export const createInterviewController = (options: ControllerOptions) => {
   const draftText = (): string =>
     draft && draft.questionNumber === state.questionNumber ? draft.text : "";
 
+  const stillDetected = (code: ViolationCode): boolean =>
+    Date.now() - (seenAt.get(code) ?? -Infinity) < STILL_DETECTED_MS;
+
+  const warningView = (): InterviewView["warning"] =>
+    state.warning?.kind === "strike"
+      ? { ...state.warning, stillDetected: stillDetected(state.warning.code) }
+      : state.warning;
+
   const view = (): InterviewView => ({
     phase: state.phase,
     question: state.question,
@@ -118,7 +134,7 @@ export const createInterviewController = (options: ControllerOptions) => {
     maxStrikes: limits.strikes,
     disconnects: state.disconnects,
     maxDisconnects: limits.disconnects,
-    warning: state.warning,
+    warning: warningView(),
     reason: state.reason,
     endReason: state.endReason,
     scorecard: state.scorecard,
@@ -156,8 +172,8 @@ export const createInterviewController = (options: ControllerOptions) => {
 
   const stopTimers = () => {
     pauseClock();
-    for (const timer of [network, retry, draftTimer]) if (timer) clearTimeout(timer);
-    network = retry = draftTimer = null;
+    for (const timer of [network, retry, draftTimer, presence]) if (timer) clearTimeout(timer);
+    network = retry = draftTimer = presence = null;
   };
 
   const probeNetwork = async () => {
@@ -227,6 +243,15 @@ export const createInterviewController = (options: ControllerOptions) => {
         runClock();
         if (previous.phase === "starting") {
           startNetworkProbe();
+          // Pushes the warning again when its problem goes away or comes back.
+          presence = setInterval(() => {
+            const warning = state.warning;
+            if (warning?.kind !== "strike") return;
+            const still = stillDetected(warning.code);
+            if (still === shownStill) return;
+            shownStill = still;
+            options.onChange(view());
+          }, PRESENCE_POLL_MS);
           advanceTo("interviewing");
           options.onLiveChange(true);
           savePending("system_shutdown");
@@ -289,14 +314,29 @@ export const createInterviewController = (options: ControllerOptions) => {
     dispatch({ type: "terminate", reason: "question_unavailable" });
   };
 
+  // A source saw the problem again, whether or not it counts.
+  const noteSeen = (code: ViolationCode) => {
+    seenAt.set(code, Date.now());
+  };
+
   const report = (code: ViolationCode, apps: string[]): ViolationDecision | null => {
     if (!isLive(state.phase)) return null;
-    const admitted = admitViolation(ledger, code, Date.now());
+    const now = Date.now();
+    noteSeen(code);
+    const admitted = admitViolation(ledger, code, now);
     ledger = admitted.ledger;
-    record({ type: "interview.violation", code, decision: admitted.decision, apps });
+    // A held-back report repeats every few seconds; one line per window is enough.
+    const held = admitted.decision === "cooldown";
+    if (!held || now - (heldLoggedAt.get(code) ?? -Infinity) >= VIOLATION_COOLDOWN_MS) {
+      if (held) heldLoggedAt.set(code, now);
+      record({ type: "interview.violation", code, decision: admitted.decision, apps });
+    }
     if (admitted.decision === "terminate")
       dispatch({ type: "terminate", reason: "electron_security" });
-    if (admitted.decision === "strike") dispatch({ type: "strike", code, apps });
+    if (admitted.decision === "strike") {
+      shownStill = true;
+      dispatch({ type: "strike", code, apps });
+    }
     return admitted.decision;
   };
 
@@ -327,6 +367,9 @@ export const createInterviewController = (options: ControllerOptions) => {
     answer: async (input: AnswerInput): Promise<void> => {
       if (!ids || state.phase !== "active") return;
       dispatch({ type: "answerSent" });
+      if (input.kind === "text" && input.typing) {
+        record({ type: "answer.typing", question: state.questionNumber, ...input.typing });
+      }
       try {
         const reply = await api.answer(ids, input);
         dispatch({
@@ -358,6 +401,8 @@ export const createInterviewController = (options: ControllerOptions) => {
     },
 
     report,
+
+    noteSeen,
 
     // Sleep or a locked screen is a strike. Whether the clock moved while the machine slept
     // differs by platform, so the wall-clock gap is charged on resume.

@@ -1,13 +1,47 @@
 import { useMutation } from "@tanstack/react-query";
-import { TriangleAlert } from "lucide-react";
+import { CircleCheck, TriangleAlert } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
+import { VIOLATION_COOLDOWN_MS } from "@shared/interview/violation-policy";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { dismissWarning } from "../api/interview.api";
 import { IDENTITY_COPY, OBJECT_NAMES, VIOLATION_COPY } from "../lib/interview-copy";
 
 const keepOpen = (event: Event) => event.preventDefault();
+
+// Seconds until a problem left in place counts again, from when the warning opened.
+function useRestrikeIn(): number {
+  const [openedAt] = useState(() => performance.now());
+  const [now, setNow] = useState(openedAt);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(performance.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return Math.max(0, Math.ceil((VIOLATION_COOLDOWN_MS - (now - openedAt)) / 1000));
+}
+
+function LiveState({ still }: { still: boolean }) {
+  const { t } = useTranslation("interview");
+  const seconds = useRestrikeIn();
+  if (!still) {
+    return (
+      <p className="flex items-center gap-1.5 text-sm font-medium text-primary" role="status">
+        <CircleCheck aria-hidden className="size-4" />
+        {t("violationWarning.resolved")}
+      </p>
+    );
+  }
+  return (
+    <p className="text-sm font-medium" role="status">
+      {t("violationWarning.stillDetected")} ·{" "}
+      {seconds > 0
+        ? t("inInterview.held.restrikeIn", { time: `${seconds}s` })
+        : t("inInterview.held.restrikeNow")}
+    </p>
+  );
+}
 
 // Camera strikes name what was seen in the message, not as a list of apps.
 const CAMERA_CODES = new Set(["no_face", "multiple_faces", "phone", "device"]);
@@ -54,6 +88,7 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
         {isStrike && !CAMERA_CODES.has(warning.code) && warning.apps.length > 0 && (
           <p className="text-sm font-medium">{warning.apps.join(", ")}</p>
         )}
+        {isStrike && <LiveState key={warning.count} still={warning.stillDetected} />}
         {isStrike && warning.count === warning.of - 1 && (
           <p className="text-sm font-medium text-destructive">
             {t("violationWarning.finalWarning")}
