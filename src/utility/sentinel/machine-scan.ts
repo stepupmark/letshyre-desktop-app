@@ -100,6 +100,7 @@ export const createMachineScan = (platform: Platform, ownPaths: ReadonlySet<stri
           persistent: tracked.persistent,
           ownPaths,
           systemDirs: platform.systemDirs,
+          osDirs: platform.osDirs,
           driverStore: platform.driverStore,
         }),
       );

@@ -496,6 +496,7 @@ export const createWin32Platform = (): Platform => {
     terminate,
     driverStore: join(systemRoot, "System32", "DriverStore", "FileRepository").toLowerCase(),
     systemDirs,
+    osDirs: [],
     vmHints,
     inputDevices,
     selfCheck,

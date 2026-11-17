@@ -85,8 +85,8 @@
     "cameraDesc": "So the interviewer can see you throughout the session.",
     "micName": "Microphone",
     "micDesc": "So the interviewer can hear your responses clearly.",
-    "screenName": "Screen sharing",
-    "screenDesc": "Your screen is monitored to ensure a fair interview.",
+    "screenName": "Screen Recording",
+    "screenDesc": "Needed on a Mac to record your screen during the interview.",
     "allowCamera": "Allow camera",
     "allowMic": "Allow microphone",
     "allowScreen": "Allow screen",
@@ -102,7 +102,10 @@
     "errorBlocked": "{label} access is blocked. Enable it in your system Settings › Privacy, then click Try again.",
     "errorNoDevice": "No {label} device was found. Connect one and click Try again.",
     "errorInUse": "Your {label} is in use by another app. Close it and click Try again.",
-    "errorGeneric": "Could not access {label}. Please click Try again."
+    "errorGeneric": "Could not access {label}. Please click Try again.",
+    "screenOpenSettings": "Open settings",
+    "screenCheckAgain": "Check again",
+    "screenRestart": "Turn LetsHyre on in the Screen Recording list, then quit and reopen the app."
   },
   "preflight": {
     "title": "Security Checks",

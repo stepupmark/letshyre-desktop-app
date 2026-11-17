@@ -22,6 +22,7 @@ import {
   photoResultSchema,
   roleChoiceSchema,
   roleLookupResultSchema,
+  screenAccessSchema,
   ROLE_MAX_LENGTH,
   voiceInputSchema,
 } from "@shared/setup/setup.schema";
@@ -151,6 +152,18 @@ export const contract = {
     output: photoResultSchema,
     roles: SETUP,
     states: ["identity"],
+  },
+  "permissions.screen": {
+    input: z.void(),
+    output: screenAccessSchema,
+    roles: SETUP,
+    states: ["permissions"],
+  },
+  "permissions.openScreenSettings": {
+    input: z.void(),
+    output: z.void(),
+    roles: SETUP,
+    states: ["permissions"],
   },
   "identity.progress": {
     input: z.void(),

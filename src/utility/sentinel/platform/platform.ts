@@ -29,4 +29,7 @@ export type Platform = {
   driverStore: string;
   // Folders only an administrator can write to, lowercased: Windows and Program Files.
   systemDirs: string[];
+  // Folders only the OS itself writes to, lowercased with a trailing separator; anything
+  // running from them may draw overlays. Empty on Windows, where Program Files is not enough.
+  osDirs: string[];
 };

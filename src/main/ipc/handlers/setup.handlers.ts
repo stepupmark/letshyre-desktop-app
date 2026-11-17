@@ -14,7 +14,12 @@ import { logger } from "@main/platform/logger";
 import { isThreatPid } from "@main/scanners/scanners";
 import { closeWithSentinel } from "@main/sentinel/sentinel-client";
 import { dispatchSession, getSession } from "@main/session/session-store";
-import { readMediaAccess, requestMediaAccess } from "@main/setup/media-access";
+import {
+  openScreenSettings,
+  readMediaAccess,
+  readScreenAccess,
+  requestMediaAccess,
+} from "@main/setup/media-access";
 import { runPreflight } from "@main/setup/preflight";
 import { setReferencePhoto } from "@main/setup/reference-photo";
 import { chooseDevice, getEvidence, updateEvidence } from "@main/setup/setup-evidence";
@@ -30,6 +35,8 @@ type SetupChannel =
   | "identity.submitVoice"
   | "identity.submitPhoto"
   | "identity.progress"
+  | "permissions.screen"
+  | "permissions.openScreenSettings"
   | "role.lookup"
   | "role.choose"
   | "rules.get";
@@ -131,6 +138,10 @@ export const createSetupHandlers = (
     else if (photoAttempts >= PHOTO_ATTEMPTS) photoLockedUntil = now + PHOTO_COOLDOWN_MS;
     return { match, reason, attemptsLeft: match ? PHOTO_ATTEMPTS : PHOTO_ATTEMPTS - photoAttempts };
   },
+
+  "permissions.screen": async () => readScreenAccess(),
+
+  "permissions.openScreenSettings": () => openScreenSettings(),
 
   "identity.progress": async () => {
     const { voiceSubmitted, faceMatched } = getEvidence();

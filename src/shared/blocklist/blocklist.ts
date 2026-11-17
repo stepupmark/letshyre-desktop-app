@@ -23,6 +23,14 @@ export const ALL_BLOCKED: readonly string[] = [...new Set(Object.values(BLOCKLIS
 
 export const displayName = (image: string): string => APP_DISPLAY_NAMES[image] ?? image;
 
+// The outermost app bundle in a macOS path, lowercased ("brave browser.app"), so helpers
+// inside it count as the app. Null outside a bundle.
+export const appBundleOf = (path: string): string | null =>
+  path
+    .split("/")
+    .find((segment) => segment.toLowerCase().endsWith(".app"))
+    ?.toLowerCase() ?? null;
+
 // Anything blocked that fits no named card counts as casting or remote control.
 export const categoryOf = (image: string): ProcessCategory =>
   PROCESS_CATEGORIES.find(

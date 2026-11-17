@@ -298,11 +298,11 @@ const WS_EX_CLICK_THROUGH_OVERLAY = 0x80000 | 0x20 | 0x8;
 // cheating overlay renamed "explorer.exe" is not exempt.
 const isAllowedOverlay = (
   proc: ProcessInfo,
-  systemDirs: readonly string[],
-  driverStore: string,
+  { systemDirs, driverStore, osDirs = [] }: WindowScanContext,
 ): boolean => {
   const name = lower(proc.name);
   const path = lower(proc.path);
+  if (osDirs.some((dir) => path.startsWith(dir))) return true;
   if (OVERLAY_ALLOWED.has(name)) return systemDirs.some((dir) => path.startsWith(`${dir}\\`));
   return OVERLAY_TRUSTED_IN_DRIVER_STORE.has(name) && path.startsWith(driverStore);
 };
@@ -333,13 +333,15 @@ type WindowScanContext = {
   // Lowercased, without a trailing separator: the Windows folder and Program Files.
   systemDirs: readonly string[];
   driverStore: string;
+  osDirs?: readonly string[];
 };
 
 // One threat per process and type; titles and class names stay out of what is shown.
 export const findWindowThreats = (
   windows: readonly WindowInfo[],
-  { procs, persistent, ownPaths, systemDirs, driverStore }: WindowScanContext,
+  context: WindowScanContext,
 ): Threat[] => {
+  const { procs, persistent, ownPaths } = context;
   const byPid = new Map(procs.map((proc) => [proc.pid, proc]));
   const found = new Map<string, Threat>();
   const add = (type: Threat["type"], proc: ProcessInfo) => {
@@ -360,7 +362,7 @@ export const findWindowThreats = (
     ) {
       add("windowClass", proc);
     }
-    if (!persistent.has(win.id) || isAllowedOverlay(proc, systemDirs, driverStore)) continue;
+    if (!persistent.has(win.id) || isAllowedOverlay(proc, context)) continue;
     if (win.captureExcluded) add("hiddenWindow", proc);
     else if (isOverlayCandidate(win)) add("overlay", proc);
   }

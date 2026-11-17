@@ -506,6 +506,8 @@ Goal: a Mac candidate gets the same protection as a Windows one.
 Tests: `process-list` (a path inside `Brave Browser.app` matches `brave.app`).
 Done when: the macOS column of the lab matrix passes.
 
+Status: written and type-checked on Windows, never run on a Mac. Every native macOS check falls back to the old answer if its binding fails, so a wrong binding cannot make a scan unverified. Overlays on macOS are window layer 3 and up from outside the OS folders, and hidden windows are those that cannot be shared; both thresholds need the lab. M4, D8 and the notarized builds are lab work still to do.
+
 ### Phase 9: backend contract (4–6 days client side, plus backend)
 
 Goal: the server holds the truth about the interview.

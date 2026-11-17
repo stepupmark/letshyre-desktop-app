@@ -15,7 +15,11 @@ export const MEDIA_ACCESS = [
 export const mediaAccessSchema = z.strictObject({
   camera: z.enum(MEDIA_ACCESS),
   microphone: z.enum(MEDIA_ACCESS),
+  // macOS only: without it the recording captures the wallpaper.
+  screen: z.enum(MEDIA_ACCESS).optional(),
 });
+
+export const screenAccessSchema = z.strictObject({ required: z.boolean(), granted: z.boolean() });
 
 export type MediaAccess = z.infer<typeof mediaAccessSchema>;
 

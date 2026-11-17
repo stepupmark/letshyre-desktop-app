@@ -47,7 +47,9 @@ export const checkDoor = (to: SessionStep, e: SetupEvidence, now: number): DoorR
         : "preflightStale";
     case "identity":
       if (e.guard !== "clear") return "guardBlocked";
-      return e.media?.camera === "granted" && e.media.microphone === "granted"
+      return e.media?.camera === "granted" &&
+        e.media.microphone === "granted" &&
+        (e.media.screen ?? "granted") === "granted"
         ? null
         : "mediaDenied";
     case "role":

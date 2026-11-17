@@ -1,16 +1,25 @@
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useDeviceCheck } from "../hooks/useDeviceCheck";
+import { invoke } from "@/lib/ipc-client";
 import { DeviceRow } from "./DeviceRow";
+import { ScreenAccessRow } from "./ScreenAccessRow";
 
 export function PermissionsScreen() {
   const { t } = useTranslation();
   const camera = useDeviceCheck("camera");
   const microphone = useDeviceCheck("microphone");
   const { advance, refusalKey, isPending } = useAdvance("identity");
-  const isReady = camera.state.status === "allowed" && microphone.state.status === "allowed";
+  const screen = useQuery({
+    queryKey: ["permissions", "screen"],
+    queryFn: () => invoke("permissions.screen"),
+  });
+  const screenReady = screen.data ? !screen.data.required || screen.data.granted : false;
+  const isReady =
+    camera.state.status === "allowed" && microphone.state.status === "allowed" && screenReady;
 
   return (
     <div className="flex flex-col gap-6">
@@ -25,6 +34,7 @@ export function PermissionsScreen() {
           state={microphone.state}
           onRequest={() => void microphone.request()}
         />
+        <ScreenAccessRow access={screen} />
       </ul>
       {isReady && (
         <p role="status" className="text-sm text-primary">
