@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoginForm } from "./LoginForm";
+import { RemoveLocalData } from "./RemoveLocalData";
 
 export function LoginScreen() {
   const { t } = useTranslation();
@@ -24,6 +25,7 @@ export function LoginScreen() {
           <ShieldCheck aria-hidden className="size-4 text-primary" />
           {t("login.footSecured")}
         </p>
+        <RemoveLocalData />
       </div>
     </main>
   );

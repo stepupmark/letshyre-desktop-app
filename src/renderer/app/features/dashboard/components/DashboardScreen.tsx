@@ -8,6 +8,7 @@ import { UpdateBanner } from "@/features/update";
 import { Button } from "@/components/ui/button";
 import { profileQuery } from "../queries/profile.queries";
 import { ProfileCard } from "./ProfileCard";
+import { SupportFooter } from "./SupportFooter";
 
 export function DashboardScreen() {
   const { t } = useTranslation();
@@ -51,6 +52,7 @@ export function DashboardScreen() {
             {t("dashboard.securityNote")}
           </p>
         </div>
+        <SupportFooter />
       </main>
     </div>
   );

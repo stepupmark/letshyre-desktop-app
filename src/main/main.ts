@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { app, dialog, Menu, net, powerMonitor } from "electron";
+import { app, crashReporter, dialog, Menu, net, powerMonitor } from "electron";
 import { createAuthApi } from "./api/auth.api";
 import { createContractApi } from "./api/contract.api";
 import { createRulesSource } from "./config/rules-source";
@@ -37,7 +37,7 @@ import { createScreenRecorder } from "./recording/screen-recorder";
 import { startAppUpdater } from "./update/app-updater";
 import { registerAppScheme, serveApp } from "./security/app-protocol";
 import { startSentinel, stopSentinel } from "./sentinel/sentinel-client";
-import { restrictPermissions } from "./security/permissions";
+import { guardAllContents, restrictPermissions } from "./security/permissions";
 import { onSessionChange } from "./session/session-store";
 import { resetEvidence } from "./setup/setup-evidence";
 import { createSetupWindow } from "./windows/setup-window";
@@ -158,6 +158,14 @@ If it keeps happening, contact support: ${support}`
   }
 };
 
+// A second launch, or a letshyre:// link from the website, only brings the app forward;
+// links carry no actions.
+const focusApp = () => {
+  const [window] = [...windowsWithRole("interview"), ...windowsWithRole("setup")];
+  if (window?.isMinimized()) window.restore();
+  window?.focus();
+};
+
 // Quit, shutdown or sign-out mid-interview: submit, or at least save, the interview first.
 let quitting = false;
 const finishThenQuit = (event?: Electron.Event): void => {
@@ -174,15 +182,18 @@ const finishThenQuit = (event?: Electron.Event): void => {
 const DEBUG_SWITCHES = ["remote-debugging-port", "remote-debugging-pipe", "inspect", "inspect-brk"];
 if (app.isPackaged && DEBUG_SWITCHES.some((name) => app.commandLine.hasSwitch(name))) app.exit(1);
 
+// Dumps stay on this computer; "Copy diagnostics" counts them for support.
+crashReporter.start({ uploadToServer: false });
 registerAppScheme();
+guardAllContents();
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => {
-    const [window] = [...windowsWithRole("interview"), ...windowsWithRole("setup")];
-    if (window?.isMinimized()) window.restore();
-    window?.focus();
+  app.on("second-instance", focusApp);
+  app.on("open-url", (event) => {
+    event.preventDefault();
+    focusApp();
   });
   app.on("before-quit", finishThenQuit);
   app.on("window-all-closed", () => {

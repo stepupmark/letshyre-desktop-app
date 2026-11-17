@@ -24,7 +24,8 @@ export const startAppUpdater = (onChange: (state: UpdateState) => void) => {
   if (!app.isPackaged) return { get: (): UpdateState => idle, install: () => undefined };
   const { autoUpdater } = electronUpdater;
   autoUpdater.autoDownload = false;
-  autoUpdater.autoInstallOnAppQuit = true;
+  // Only through install() in a quiet step; a quit forced mid-interview must not install.
+  autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.logger = logger;
 
   let state: UpdateState = idle;

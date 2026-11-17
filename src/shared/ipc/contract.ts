@@ -76,6 +76,15 @@ export const contract = {
     roles: WINDOW_ROLES,
     states: SESSION_STEPS,
   },
+  "app.diagnostics": { input: z.void(), output: z.void(), roles: SETUP, states: SESSION_STEPS },
+  "app.keystore": { input: z.void(), output: z.boolean(), roles: SETUP, states: SESSION_STEPS },
+  "app.privacy": { input: z.void(), output: z.void(), roles: SETUP, states: SESSION_STEPS },
+  "app.removeLocalData": {
+    input: z.void(),
+    output: z.strictObject({ keptUploads: z.number().int().min(0) }),
+    roles: SETUP,
+    states: ["idle"],
+  },
   "session.get": {
     input: z.void(),
     output: sessionSnapshotSchema,

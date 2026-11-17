@@ -1,6 +1,10 @@
 // Kept free of zod so the sandboxed preload stays small.
 export const IPC_CHANNELS = [
   "app.info",
+  "app.diagnostics",
+  "app.keystore",
+  "app.privacy",
+  "app.removeLocalData",
   "session.get",
   "session.advance",
   "session.leave",

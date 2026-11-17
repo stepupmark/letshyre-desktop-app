@@ -1,4 +1,4 @@
-import { session } from "electron";
+import { app, session } from "electron";
 import { roleOf } from "@main/windows/window-registry";
 import { isTrustedUrl } from "./trusted-origin";
 
@@ -6,6 +6,18 @@ const ALLOWED_MEDIA = new Set(["audio", "video"]);
 
 // Camera and microphone for our own pages, and screen capture for the recorder window only;
 // every other permission is refused.
+// Every web contents, shields and any future window included: no webviews, no new windows,
+// no navigation off our own origin.
+export const guardAllContents = (): void => {
+  app.on("web-contents-created", (_event, contents) => {
+    contents.on("will-attach-webview", (event) => event.preventDefault());
+    contents.setWindowOpenHandler(() => ({ action: "deny" }));
+    contents.on("will-navigate", (event, url) => {
+      if (!isTrustedUrl(url)) event.preventDefault();
+    });
+  });
+};
+
 export const restrictPermissions = (): void => {
   session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => {
     const isMedia =

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import axios, { isAxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
 import { logger } from "@main/platform/logger";
 
@@ -13,7 +14,8 @@ export const describeFailure = (error: unknown): string | null => {
   const full = /^https?:/.test(url)
     ? url
     : `${baseURL.replace(/\/$/, "")}/${url.replace(/^\//, "")}`;
-  const target = `${method.toUpperCase()} ${full.split("?")[0]}`;
+  const id = error.config?.headers?.get?.("X-Request-Id");
+  const target = `${method.toUpperCase()} ${full.split("?")[0]}${id ? ` [${String(id)}]` : ""}`;
   if (error.response) return `${target} -> ${error.response.status}`;
   const cause = error.cause instanceof Error ? error.cause.message : "";
   return [`${target} ->`, error.code, cause || error.message].filter(Boolean).join(" ");
@@ -27,6 +29,11 @@ export const createHttp = (baseURL: string, fetch: FetchFn): AxiosInstance => {
     // No default Content-Type: axios sets JSON for objects, and a fixed JSON header would
     // make it serialise FormData uploads as JSON instead of multipart.
     timeout: REQUEST_TIMEOUT_MS,
+  });
+  // Matches a client log line to the backend's log for the same request.
+  http.interceptors.request.use((config) => {
+    config.headers.set("X-Request-Id", randomUUID());
+    return config;
   });
   http.interceptors.response.use(undefined, (error: unknown) => {
     const failure = describeFailure(error);

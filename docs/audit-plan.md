@@ -539,6 +539,8 @@ Status: client side in code, against proposed endpoints (the paths and fields ar
 
 Tests: none.
 
+Status: in code, not yet run on a device. R2 was settled by keeping the `letshyre://` registration, because the website still sends those links; a link now only brings the app to the front and carries no actions. The privacy link needs `MAIN_VITE_PRIVACY_URL` set at build time; without it the consent line shows with a link that does nothing. Removing local data keeps any recording or submission that has not been uploaded yet.
+
 ### Phase 11: candidate experience (5–6 days)
 
 1. U1: the status line. U2: the restored notice. U3: the emergency chord.

@@ -32,7 +32,11 @@
       "emailTooLong": "That email address is too long.",
       "passwordRequired": "Please enter your password.",
       "passwordRequirements": "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol."
-    }
+    },
+    "removeData": "Remove my data from this computer",
+    "removeDataConfirm": "This removes saved strike photos, earlier activity logs and your saved sign-in from this computer. Anything still waiting to upload is kept. Continue?",
+    "removeDataDone": "Removed.",
+    "removeDataKept": "Removed. {count, plural, one {# interview is} other {# interviews are}} still waiting to upload and was kept; open the app and sign in to finish sending it."
   },
   "dashboard": {
     "logout": "Log out",
@@ -51,7 +55,10 @@
     "startFailed": "Your interview couldn't start. Please try again, or contact support if it keeps happening.",
     "howItWorksLink": "How does the process work? →",
     "checkComputer": "Check my computer",
-    "updateRequired": "This version of the app is no longer supported. Restart it to install the update, then try again."
+    "updateRequired": "This version of the app is no longer supported. Restart it to install the update, then try again.",
+    "copyDiagnostics": "Copy diagnostics for support",
+    "diagnosticsCopied": "Copied. Paste it into your message to support.",
+    "keystoreUnavailable": "This computer cannot store your sign-in securely, so you'll need to sign in again next time you open the app."
   },
   "hiw": {
     "pageTitle": "How It Works — LetsHyre",
@@ -219,7 +226,9 @@
     "timerNote": "Your interview timer starts as soon as the interview opens.",
     "start": "Start Interview",
     "starting": "Starting…",
-    "startUnavailable": "Unable to start the interview. Please restart the app."
+    "startUnavailable": "Unable to start the interview. Please restart the app.",
+    "consent": "Your camera, microphone and screen are recorded during the interview for review by the hiring team.",
+    "privacyLink": "How we use and keep this data"
   },
   "identity": {
     "titleMain": "Identity",
