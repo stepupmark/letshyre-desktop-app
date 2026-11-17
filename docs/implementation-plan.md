@@ -537,6 +537,8 @@ Offered, not included, because each needs a decision from you:
 
 ## 10. Phases
 
+Work found after phase 6 by the code audit is planned in [audit-plan.md](audit-plan.md).
+
 | Phase                  | Scope                                                                                                                                                                                                                                                                                          | Done when                                                                                         |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | 0. Scaffold and spikes | Toolchain, configs, empty processes, CI skeleton. Four spikes: React Router 8 framework build inside electron-vite 6; bytecode + isolated entries; frame capture of a content-protected window; axios on `net.fetch` through a proxy. Also confirmed here: the whole toolchain on TypeScript 7 | `pnpm dev` opens a typed hello route; each spike has a pass or a chosen fallback                  |
