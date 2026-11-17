@@ -24,7 +24,9 @@ const GetCurrentThreadId = kernel32.func("uint32_t __stdcall GetCurrentThreadId(
 const GetModuleHandleW = kernel32.func("intptr_t __stdcall GetModuleHandleW(str16 name)");
 
 const VK_TAB = 0x09, VK_ESCAPE = 0x1b, VK_CONTROL = 0x11, VK_LWIN = 0x5b, VK_RWIN = 0x5c;
-const LLKHF_ALTDOWN = 0x20, WM_TIMER = 0x113;
+const VK_SNAPSHOT = 0x2c, WM_KEYDOWN = 0x100, WM_SYSKEYDOWN = 0x104;
+const LLKHF_INJECTED = 0x10, LLKHF_ALTDOWN = 0x20, WM_TIMER = 0x113;
+let injected = 0, printScreen = 0;
 
 // The Windows key alone opens every Win+ shortcut, so blocking it covers them all.
 const shouldBlock = (vk, alt, ctrl) =>
@@ -33,6 +35,12 @@ const shouldBlock = (vk, alt, ctrl) =>
 const onKey = (code, wParam, lParam) => {
   if (code === 0) {
     const info = koffi.decode(lParam, "KBDLLHOOKSTRUCT");
+    // Counted here, sent with the timer: a key sent by a program or remote tool, and PrintScreen.
+    const message = Number(wParam);
+    if (message === WM_KEYDOWN || message === WM_SYSKEYDOWN) {
+      if (info.flags & LLKHF_INJECTED) injected += 1;
+      if (info.vkCode === VK_SNAPSHOT) printScreen += 1;
+    }
     const ctrl = (GetAsyncKeyState(VK_CONTROL) & 0x8000) !== 0;
     if (shouldBlock(info.vkCode, (info.flags & LLKHF_ALTDOWN) !== 0, ctrl)) return 1;
   }
@@ -49,6 +57,9 @@ while (GetMessageW(msg, 0, 0, 0) > 0) {
   if (msg.message === WM_TIMER) {
     UnhookWindowsHookEx(hook);
     hook = install();
+    if (injected || printScreen) parentPort.postMessage({ injected, printScreen });
+    injected = 0;
+    printScreen = 0;
   }
 }
 UnhookWindowsHookEx(hook);
@@ -60,13 +71,18 @@ const SW_HIDE = 0;
 const SW_SHOWNA = 8;
 const TASKBAR_CLASSES = ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
 
+export type InputReport = { injected: number; printScreen: number };
+
 export type Lockdown = {
   start: () => Promise<boolean>;
   stop: () => void;
   isActive: () => boolean;
 };
 
-export const createWin32Lockdown = (restoreFile: string): Lockdown => {
+export const createWin32Lockdown = (
+  restoreFile: string,
+  onInput: (report: InputReport) => void,
+): Lockdown => {
   const user32 = load("user32.dll");
   const FindWindowExW = user32.func(
     "intptr_t __stdcall FindWindowExW(intptr_t parent, intptr_t after, str16 cls, str16 title)",
@@ -112,6 +128,7 @@ export const createWin32Lockdown = (restoreFile: string): Lockdown => {
       current.once("message", (message: { threadId: number; hooked: boolean }) => {
         threadId = message.threadId;
         resolve(message.hooked);
+        current.on("message", onInput);
       });
       current.once("error", () => resolve(false));
     });

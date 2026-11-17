@@ -51,6 +51,18 @@ export const VIOLATION_COPY = {
     title: "violations.systemSuspend.title",
     description: "violations.systemSuspend.description",
   },
+  screen_reader: {
+    title: "violations.screenReader.title",
+    description: "violations.screenReader.description",
+  },
+  injected_input: {
+    title: "violations.injectedInput.title",
+    description: "violations.injectedInput.description",
+  },
+  protection_stopped: {
+    title: "violations.protectionStopped.title",
+    description: "violations.protectionStopped.description",
+  },
 } as const satisfies Record<ViolationCode, ViolationCopy>;
 
 const termination = <K extends string>(key: K) =>

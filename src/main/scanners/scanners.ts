@@ -43,11 +43,14 @@ export const scanMachine = async (): Promise<MachineCheck> => {
   }
   const deep = isFakeClean() ? { ...scan.deep, threats: [], notices: [] } : scan.deep;
   threatPids = new Set(deep.threats.flatMap((threat) => threat.pid ?? []));
+  const found = isFakeClean() ? [] : matchRunning(scan.processes, ALL_BLOCKED);
+  const windowed = scan.windowed ? new Set(scan.windowed) : null;
   return {
     display,
     processes: {
       status: "clear",
-      found: isFakeClean() ? [] : matchRunning(scan.processes, ALL_BLOCKED),
+      found,
+      background: windowed ? found.filter((image) => !windowed.has(image)) : [],
     },
     deep: { status: "done", result: deep },
   };

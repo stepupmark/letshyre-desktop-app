@@ -235,6 +235,18 @@
     "systemSuspend": {
       "title": "Computer Went to Sleep",
       "description": "Your computer was locked or went to sleep during the interview. Keep it awake and unlocked until you finish."
+    },
+    "screenReader": {
+      "title": "Screen Reading Tool Detected",
+      "description": "A program started reading the interview screen. Close screen readers and similar tools. If you need one, ask for an accommodation before your interview."
+    },
+    "injectedInput": {
+      "title": "Automated Typing Detected",
+      "description": "Keystrokes were sent by a program rather than typed. Close any macro, remote control or typing tools."
+    },
+    "protectionStopped": {
+      "title": "Interview Protection Stopped",
+      "description": "The app's security monitor was stopped several times. Do not end its process during the interview."
     }
   },
   "termination": {

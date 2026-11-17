@@ -6,7 +6,7 @@ import { findAiTools } from "@shared/sentinel/deep-rules";
 import type { ThreatType } from "@shared/sentinel/threat.schema";
 import { record } from "@main/journal/event-journal";
 import { scanMachine } from "@main/scanners/scanners";
-import { onProcessStarted } from "@main/sentinel/sentinel-client";
+import { closeWithSentinel, onProcessStarted } from "@main/sentinel/sentinel-client";
 
 const TICK_MS = 5000;
 // Checks in a row that could not answer before that itself is a violation.
@@ -42,8 +42,12 @@ export const findingsOf = ({ display, processes, deep }: MachineCheck): Finding[
     add("external_display");
     for (const name of display.extra ?? []) add("external_display", name);
   }
-  if (processes.status === "clear")
-    for (const image of processes.found) add("blocked_app", displayName(image));
+  if (processes.status === "clear") {
+    const background = new Set(processes.background);
+    for (const image of processes.found) {
+      if (!background.has(image)) add("blocked_app", displayName(image));
+    }
+  }
   if (deep.status === "done")
     for (const threat of deep.result.threats) add(THREAT_CODES[threat.type], threat.name);
   return [...byCode].map(([code, apps]) => ({ code, apps: [...apps] }));
@@ -65,12 +69,24 @@ export const unverifiedTracker = () => {
 
 const BLOCKED = new Set(ALL_BLOCKED);
 
+const CLOSE_AGAIN_MS = 60_000;
+const lastClosed = new Map<string, number>();
+
+const closeQuietly = async (image: string) => {
+  const now = Date.now();
+  if (now - (lastClosed.get(image) ?? -Infinity) < CLOSE_AGAIN_MS) return;
+  lastClosed.set(image, now);
+  const outcome = await closeWithSentinel({ kind: "app", process: image });
+  record({ type: "detection.backgroundClosed", image, outcome });
+};
+
 // One tick at the start, then every five seconds, plus one straight away when a blocked
 // app starts or a display is plugged in.
 export const startDetection = (report: (finding: Finding) => void): (() => void) => {
   let stopped = false;
   let running = false;
   let silent = 0;
+  let flagged = new Set<string>();
   const unverified = unverifiedTracker();
 
   const tick = async () => {
@@ -86,6 +102,15 @@ export const startDetection = (report: (finding: Finding) => void): (() => void)
         silent = 0;
       }
       if (unverified(check)) report({ code: "check_unverified", apps: [] });
+      if (check.deep.status === "done") {
+        const flags = new Set(check.deep.result.flags);
+        for (const flag of flags) if (!flagged.has(flag)) record({ type: "detection.flag", flag });
+        flagged = flags;
+      }
+      // Started by the system or an updater, not the candidate: closed, never a strike.
+      if (check.processes.status === "clear") {
+        for (const image of check.processes.background ?? []) void closeQuietly(image);
+      }
       for (const finding of findingsOf(check)) report(finding);
     } finally {
       running = false;

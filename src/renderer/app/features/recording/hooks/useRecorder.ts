@@ -44,6 +44,10 @@ export function useRecorder() {
             .catch((error: unknown) => report(describe(error)));
         },
       });
+      const label = compositor.microphoneLabel;
+      if (label !== null) {
+        void invoke("media.opened", { kind: "microphone", label }).catch(() => undefined);
+      }
       if (stopping) await compositor.stop();
     };
     void begin().catch((error: unknown) => report(describe(error)));

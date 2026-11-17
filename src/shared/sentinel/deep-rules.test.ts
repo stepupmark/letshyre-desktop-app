@@ -5,6 +5,7 @@ import {
   findAutomation,
   findDisplayThreats,
   findRenamedApps,
+  findVirtualAudio,
   findVirtualCameras,
   findWindowThreats,
   keepPersistent,
@@ -56,7 +57,12 @@ test("overlays count only after staying up, and never from system pop-ups or thi
     win("c", 12, { captureExcluded: true }),
     win("d", 13, { captureExcluded: true }),
   ];
-  const context = { procs, ownPaths: new Set([own]), driverStore };
+  const context = {
+    procs,
+    ownPaths: new Set([own]),
+    systemDirs: ["c:\\windows", "c:\\program files"],
+    driverStore,
+  };
 
   const first = keepPersistent(new Map(), ["a", "b", "c", "d"], 0);
   expect(findWindowThreats(windows, { ...context, persistent: first.persistent })).toEqual([]);
@@ -126,4 +132,41 @@ test("a virtual display driver and a Miracast monitor each map to their own thre
       { name: "Wireless Display", id: "MONITOR\\MIRACAST\\1", adapter: "Remote Display" },
     ]).map((threat) => threat.type),
   ).toEqual(["virtualDisplay", "screenCast"]);
+});
+
+test("AI tools match whole words only", () => {
+  const procs = [
+    proc(50, "sensei.exe", "c:\\apps\\sensei.exe"),
+    proc(51, "adobesenseihelper.exe", "c:\\program files\\adobe\\adobesenseihelper.exe"),
+  ];
+  expect(findAiTools(procs).map((threat) => threat.pid)).toEqual([50]);
+});
+
+test("an allowed overlay name outside the system folders is still an overlay", () => {
+  const procs = [
+    proc(60, "explorer.exe", "c:\\windows\\explorer.exe"),
+    proc(61, "explorer.exe", "c:\\users\\a\\appdata\\explorer.exe"),
+  ];
+  const windows = [
+    win("a", 60, { exStyle: OVERLAY_STYLE }),
+    win("b", 61, { exStyle: OVERLAY_STYLE }),
+  ];
+  const context = {
+    procs,
+    ownPaths: new Set<string>(),
+    systemDirs: ["c:\\windows", "c:\\program files"],
+    driverStore,
+    persistent: new Set(["a", "b"]),
+  };
+  expect(findWindowThreats(windows, context).map((threat) => threat.pid)).toEqual([61]);
+});
+
+test("an idle virtual audio device is a notice; with its routing app running it blocks", () => {
+  expect(findVirtualAudio(["CABLE Input (VB-Audio Virtual Cable)"], [])).toEqual({
+    threats: [],
+    notices: ["CABLE Input (VB-Audio Virtual Cable)"],
+  });
+  expect(
+    findVirtualAudio(["VoiceMeeter Input"], [proc(70, "voicemeeter.exe")]).threats,
+  ).toHaveLength(1);
 });

@@ -47,6 +47,8 @@ let heartbeat: NodeJS.Timeout | null = null;
 let lockdownWanted = false;
 const pending = new Map<number, Pending>();
 const startListeners = new Set<(name: string, pid: number) => void>();
+const inputListeners = new Set<(injected: number, printScreen: number) => void>();
+const exitListeners = new Set<() => void>();
 
 const settleAll = (): void => {
   for (const [id, entry] of pending) {
@@ -70,6 +72,9 @@ const onMessage = (raw: unknown): void => {
       if (lockdownWanted) void ask({ op: "lockdown", input: { on: true } });
       return;
     case "pong":
+      return;
+    case "input":
+      for (const listener of inputListeners) listener(message.injected, message.printScreen);
       return;
     case "processStarted":
       for (const listener of startListeners) listener(message.name, message.pid);
@@ -102,6 +107,7 @@ const spawn = (): void => {
     settleAll();
     if (stopping) return;
     record({ type: "sentinel.exited", code });
+    for (const listener of exitListeners) listener();
     if (Date.now() - startedAt > STABLE_AFTER_MS) restarts = 0;
     const delay = RESTART_DELAYS_MS[Math.min(restarts, RESTART_DELAYS_MS.length - 1)];
     restarts += 1;
@@ -167,6 +173,18 @@ export const setLockdown = async (on: boolean): Promise<boolean> => {
 
 export const foregroundWithSentinel = async (): Promise<string | null> =>
   validated(foregroundResultSchema, await ask({ op: "foreground" }))?.name ?? null;
+
+export const onInputReport = (
+  listener: (injected: number, printScreen: number) => void,
+): (() => void) => {
+  inputListeners.add(listener);
+  return () => inputListeners.delete(listener);
+};
+
+export const onSentinelExit = (listener: () => void): (() => void) => {
+  exitListeners.add(listener);
+  return () => exitListeners.delete(listener);
+};
 
 export const onProcessStarted = (listener: (name: string, pid: number) => void): (() => void) => {
   startListeners.add(listener);

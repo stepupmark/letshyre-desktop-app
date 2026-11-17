@@ -143,6 +143,8 @@ export function useCameraVision(active: boolean) {
       streamRef.current = stream;
       attach(videoRef.current);
       report("live");
+      const label = stream.getVideoTracks()[0]?.label ?? "";
+      void invoke("media.opened", { kind: "camera", label }).catch(() => undefined);
       if (!watching) {
         watching = true;
         await runWatches();

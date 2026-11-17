@@ -35,7 +35,9 @@ const createPlatform = (): Platform =>
   process.platform === "win32" ? createWin32Platform() : createDarwinPlatform();
 
 const createLockdown = (): Lockdown =>
-  process.platform === "win32" && restoreFile ? createWin32Lockdown(restoreFile) : noLockdown;
+  process.platform === "win32" && restoreFile
+    ? createWin32Lockdown(restoreFile, (report) => send({ type: "input", ...report }))
+    : noLockdown;
 
 // Pushes newly started processes so main can check at once instead of on its next tick.
 const watchStarts = (platform: Platform): void => {

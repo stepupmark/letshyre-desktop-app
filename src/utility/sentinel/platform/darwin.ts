@@ -47,5 +47,9 @@ export const createDarwinPlatform = (): Platform => ({
     }
   },
   driverStore: "",
+  systemDirs: [],
   foregroundProcess: () => null,
+  vmHints: () => ({ biosVersion: "", disk: "", services: [] }),
+  inputDevices: () => null,
+  selfCheck: () => ({ debugged: false, foreign: [] }),
 });

@@ -19,6 +19,11 @@ const INVALID_HANDLE = -1;
 
 const TH32CS_SNAPPROCESS = 0x2;
 const PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+const PROCESS_QUERY_INFORMATION = 0x400;
+const PROCESS_VM_READ = 0x10;
+const LIST_MODULES_ALL = 0x3;
+const RIM_TYPEMOUSE = 0;
+const RIM_TYPEKEYBOARD = 1;
 const PROCESS_TERMINATE = 0x1;
 const SYNCHRONIZE = 0x100000;
 const GWL_EXSTYLE = -20;
@@ -120,6 +125,19 @@ export const createWin32Platform = (): Platform => {
     EnumWindows: user32.func("int32_t __stdcall EnumWindows(EnumWindowsProc *cb, intptr_t lParam)"),
     IsWindowVisible: user32.func("int32_t __stdcall IsWindowVisible(intptr_t hwnd)"),
     GetForegroundWindow: user32.func("intptr_t __stdcall GetForegroundWindow()"),
+    GetRawInputDeviceList: user32.func(
+      "uint32_t __stdcall GetRawInputDeviceList(void *list, _Inout_ uint32_t *count, uint32_t size)",
+    ),
+    GetCurrentProcess: kernel32.func("intptr_t __stdcall GetCurrentProcess()"),
+    CheckRemoteDebuggerPresent: kernel32.func(
+      "int32_t __stdcall CheckRemoteDebuggerPresent(intptr_t h, _Out_ int32_t *present)",
+    ),
+    K32EnumProcessModulesEx: kernel32.func(
+      "int32_t __stdcall K32EnumProcessModulesEx(intptr_t h, void *mods, uint32_t cb, _Out_ uint32_t *needed, uint32_t filter)",
+    ),
+    K32GetModuleFileNameExW: kernel32.func(
+      "uint32_t __stdcall K32GetModuleFileNameExW(intptr_t h, intptr_t mod, void *buf, uint32_t size)",
+    ),
     GetWindowLongPtrW: user32.func(
       "intptr_t __stdcall GetWindowLongPtrW(intptr_t hwnd, int32_t index)",
     ),
@@ -383,6 +401,62 @@ export const createWin32Platform = (): Platform => {
   };
 
   const systemRoot = process.env["SystemRoot"] ?? "C:\\Windows";
+  const systemDirs = [systemRoot, process.env["ProgramFiles"], process.env["ProgramFiles(x86)"]]
+    .filter((dir): dir is string => Boolean(dir))
+    .map((dir) => dir.replace(/[\\/]+$/, "").toLowerCase());
+
+  const SERVICES_KEY = "SYSTEM\\CurrentControlSet\\Services";
+  const vmHints = () => ({
+    biosVersion:
+      readString(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\BIOS", "BIOSVersion") ?? "",
+    disk: readString(HKEY_LOCAL_MACHINE, `${SERVICES_KEY}\\disk\\Enum`, "0") ?? "",
+    services: subkeys(HKEY_LOCAL_MACHINE, SERVICES_KEY),
+  });
+
+  // RAWINPUTDEVICELIST is a handle and a type, 16 bytes on x64.
+  const inputDevices = () => {
+    const ENTRY = 16;
+    const count = [0];
+    api.GetRawInputDeviceList(null, count, ENTRY);
+    const buffer = Buffer.alloc((count[0] ?? 0) * ENTRY);
+    const read = Number(api.GetRawInputDeviceList(buffer, count, ENTRY));
+    if (read === 0xffffffff) throw new Error("raw input list failed");
+    const types = Array.from({ length: read }, (_, i) => buffer.readUInt32LE(i * ENTRY + 8));
+    return {
+      mice: types.filter((type) => type === RIM_TYPEMOUSE).length,
+      keyboards: types.filter((type) => type === RIM_TYPEKEYBOARD).length,
+    };
+  };
+
+  const isDebugged = (handle: number): boolean => {
+    const present = [0];
+    return Boolean(api.CheckRemoteDebuggerPresent(handle, present)) && Boolean(present[0]);
+  };
+
+  const selfCheck = (mainPid: number, installDir: string) => {
+    const self = isDebugged(Number(api.GetCurrentProcess()));
+    const handle = Number(api.OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, 0, mainPid));
+    if (!handle) return { debugged: self, foreign: [] };
+    try {
+      const mods = Buffer.alloc(1024 * 8);
+      const needed = [0];
+      if (!api.K32EnumProcessModulesEx(handle, mods, mods.length, needed, LIST_MODULES_ALL)) {
+        return { debugged: self || isDebugged(handle), foreign: [] };
+      }
+      const name = Buffer.alloc(1024 * 2);
+      const allowed = [installDir, ...systemDirs].map((dir) => `${dir}\\`);
+      const foreign: string[] = [];
+      for (let i = 0; i < Math.min(needed[0] ?? 0, mods.length) / 8; i += 1) {
+        const mod = Number(mods.readBigUInt64LE(i * 8));
+        const length = Number(api.K32GetModuleFileNameExW(handle, mod, name, 1024));
+        const path = wide(name, length).toLowerCase();
+        if (path && !allowed.some((dir) => path.startsWith(dir))) foreign.push(path);
+      }
+      return { debugged: self || isDebugged(handle), foreign };
+    } finally {
+      api.CloseHandle(handle);
+    }
+  };
 
   const foregroundProcess = (): string | null => {
     const hwnd = Number(api.GetForegroundWindow());
@@ -421,5 +495,9 @@ export const createWin32Platform = (): Platform => {
     originalName,
     terminate,
     driverStore: join(systemRoot, "System32", "DriverStore", "FileRepository").toLowerCase(),
+    systemDirs,
+    vmHints,
+    inputDevices,
+    selfCheck,
   };
 };

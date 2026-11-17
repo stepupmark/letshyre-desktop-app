@@ -31,6 +31,7 @@ export const IPC_CHANNELS = [
   "interview.exitShown",
   "interview.finish",
   "media.devices",
+  "media.opened",
   "vision.frame",
   "vision.cameraState",
   "vision.config",

@@ -17,6 +17,7 @@ type InterviewChannel =
   | "interview.exitShown"
   | "interview.finish"
   | "media.devices"
+  | "media.opened"
   | "vision.frame"
   | "vision.cameraState"
   | "vision.config"
@@ -57,6 +58,8 @@ export const createInterviewHandlers = (
     "interview.exitShown": async () => flow.exitShown(),
 
     "media.devices": async () => getChosenDevices(),
+
+    "media.opened": async ({ kind, label }) => flow.mediaOpened(kind, label),
 
     "vision.frame": async ({ jpeg }) => {
       flow.frame(jpeg);

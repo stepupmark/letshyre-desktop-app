@@ -1,4 +1,4 @@
-import type { DisplayDevice, ProcessInfo, WindowInfo } from "@shared/sentinel/deep-rules";
+import type { DisplayDevice, ProcessInfo, VmHints, WindowInfo } from "@shared/sentinel/deep-rules";
 
 // What the sentinel needs from the OS. Every method throws when the OS call fails, so a
 // failure is never mistaken for "nothing found".
@@ -18,7 +18,15 @@ export type Platform = {
   originalName: (path: string) => string | null;
   // False when the process could not be opened or ended.
   terminate: (pid: number) => boolean;
+  vmHints: () => VmHints;
+  // Keyboards and mice as raw input sees them, or null where there is no such list.
+  inputDevices: () => { keyboards: number; mice: number } | null;
+  // Whether a debugger is attached to us or to main, and main's modules from outside the
+  // install folder and the system folders.
+  selfCheck: (mainPid: number, installDir: string) => { debugged: boolean; foreign: string[] };
   // Lowercased image name of the process that owns the focused window, or null.
   foregroundProcess: () => string | null;
   driverStore: string;
+  // Folders only an administrator can write to, lowercased: Windows and Program Files.
+  systemDirs: string[];
 };

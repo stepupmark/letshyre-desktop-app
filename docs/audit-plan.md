@@ -403,6 +403,13 @@ Goal: the scan catches more and never punishes an innocent program.
 Tests: `deep-rules` (word matching: `sensei.exe` matches, `adobesenseihelper.exe` does not; an allowlisted overlay name outside the system paths is flagged; an idle virtual audio device is a notice); `detection-engine` (a blocked process with no window is closed and not reported).
 Done when: a clean Windows install with Edge, Teams and Office running in the background finishes a 15-minute interview with no strike, and each tool in the lab matrix's scan rows is caught.
 
+Status: in code, not yet run on a device. What differs from the plan:
+
+- T4: Phone Link (`PhoneExperienceHost.exe`) was left off the list. It runs in the background on every Windows 11 machine and would hold up setup for everyone.
+- T6: an installed virtual audio device blocks only when its routing app runs, or when it is the microphone the interview opened. Reading the Windows default device is not done.
+- T8, T9, T12, T13: these flags are journaled on this computer only. Sending them to the server waits on B1.
+- T10, T11: a screen reader attaching, or more than 30 keys in a minute sent by a program, is a strike. Until accommodations (F4) exist, a candidate who needs a screen reader or the on-screen keyboard will be struck.
+
 ### Phase 4: camera, object and audio detection (5–6 days)
 
 Goal: the camera checks cannot be switched off, and they see more.

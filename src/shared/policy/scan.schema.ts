@@ -9,7 +9,10 @@ export type DisplayScan =
   | { status: "clear" | "violation"; count: number; extra?: string[]; duplicate?: boolean }
   | { status: "indeterminate" };
 
-export type ProcessScan = { status: "clear"; found: string[] } | { status: "indeterminate" };
+// `background` is the part of `found` with no visible window: helpers and updaters the
+// candidate did not open.
+export type ProcessScan =
+  { status: "clear"; found: string[]; background?: string[] } | { status: "indeterminate" };
 
 export type DeepScan = { status: "done"; result: DeepResult } | { status: "indeterminate" };
 

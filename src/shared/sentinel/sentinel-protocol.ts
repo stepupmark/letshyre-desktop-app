@@ -8,6 +8,8 @@ export const machineScanSchema = z.strictObject({
   // Physical panels, which counts both screens in Windows' Duplicate mode. Null when the
   // platform has no such count or the query failed.
   monitors: z.number().int().nonnegative().nullable(),
+  // Lowercased image names that own a visible window. Null when windows could not be listed.
+  windowed: z.array(z.string()).nullable(),
   deep: deepResultSchema,
 });
 
@@ -33,6 +35,11 @@ export const sentinelMessageSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("pong") }),
   z.strictObject({ type: z.literal("result"), id: z.number(), data: z.unknown() }),
   z.strictObject({ type: z.literal("failed"), id: z.number(), message: z.string() }),
+  z.strictObject({
+    type: z.literal("input"),
+    injected: z.number().int().nonnegative(),
+    printScreen: z.number().int().nonnegative(),
+  }),
   z.strictObject({
     type: z.literal("processStarted"),
     name: z.string(),

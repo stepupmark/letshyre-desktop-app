@@ -218,6 +218,15 @@ export const contract = {
     roles: ["interview", "recorder"],
     states: LOCKED,
   },
+  "media.opened": {
+    input: z.strictObject({
+      kind: z.enum(["camera", "microphone"]),
+      label: z.string().max(200),
+    }),
+    output: z.void(),
+    roles: ["interview", "recorder"],
+    states: ["interviewing"],
+  },
   "vision.cameraState": {
     input: z.enum(CAMERA_STATES),
     output: z.void(),

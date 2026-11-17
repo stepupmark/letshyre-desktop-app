@@ -25,6 +25,9 @@ export const VIOLATION_CODES = [
   "device",
   "camera_lost",
   "system_suspend",
+  "screen_reader",
+  "injected_input",
+  "protection_stopped",
 ] as const;
 
 export type ViolationCode = (typeof VIOLATION_CODES)[number];

@@ -33,6 +33,8 @@ export const deepResultSchema = z.strictObject({
   notices: z.array(z.string().max(200)),
   // Checks that errored. Any of them makes a threat-free result unverified.
   failed: z.array(z.string()),
+  // Facts for a reviewer that never block: elevated windows, VM hints, devices, self-checks.
+  flags: z.array(z.string().max(300)).optional(),
 });
 
 export type DeepResult = z.infer<typeof deepResultSchema>;

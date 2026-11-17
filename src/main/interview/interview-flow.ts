@@ -13,7 +13,13 @@ import type { ScreenRecorder } from "@main/recording/screen-recorder";
 import { DEFAULT_INTERVIEW_RULES, interviewDurationMs } from "@main/config/interview-rules";
 import { record } from "@main/journal/event-journal";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
-import { foregroundWithSentinel, setLockdown } from "@main/sentinel/sentinel-client";
+import { isCaptureCard, isVirtualAudio, isVirtualCamera } from "@shared/sentinel/deep-rules";
+import {
+  foregroundWithSentinel,
+  onInputReport,
+  onSentinelExit,
+  setLockdown,
+} from "@main/sentinel/sentinel-client";
 import { dispatchSession, getSession } from "@main/session/session-store";
 import { getReferencePhoto } from "@main/setup/reference-photo";
 import { getEvidence } from "@main/setup/setup-evidence";
@@ -34,6 +40,11 @@ const EXIT_ACK_MS = 2000;
 const CLIPBOARD_CLEAR_MS = 5000;
 const WATCHDOG_MS = 5000;
 const SHUTDOWN_WAIT_MS = 5000;
+// IME and on-screen keyboards inject a few keys; more than this in a minute is a program typing.
+const INJECTED_LIMIT = 30;
+const INJECTED_WINDOW_MS = 60_000;
+// Our own crashes are restarted quietly (F1); this many exits in one interview is not chance.
+const SENTINEL_EXIT_LIMIT = 3;
 
 type FlowOptions = {
   api: InterviewApi;
@@ -54,6 +65,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
   let faces: FaceMonitor | null = null;
   let camera: CameraMonitor | null = null;
   let liveTimers: NodeJS.Timeout[] = [];
+  let liveListeners: (() => void)[] = [];
   let exitAck: NodeJS.Timeout | null = null;
   let blocker: number | null = null;
   const watchdog = createFrameWatchdog(() => controller?.report("camera_lost", []));
@@ -80,6 +92,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
     camera = null;
     for (const timer of liveTimers) clearInterval(timer);
     liveTimers = [];
+    for (const off of liveListeners) off();
+    liveListeners = [];
     clipboard.clear();
     void recorder.stop();
     void setLockdown(false);
@@ -120,6 +134,38 @@ export const createInterviewFlow = (options: FlowOptions) => {
     }, EXIT_ACK_MS);
   };
 
+  // Signals from outside the page: a screen reader attaching, keys sent by a program, and the
+  // sentinel being stopped again and again.
+  const watchSignals = (current: InterviewController) => {
+    if (app.isAccessibilitySupportEnabled()) record({ type: "interview.readerAtStart" });
+    const onReader = (_event: Electron.Event, enabled: boolean) => {
+      if (enabled) current.report("screen_reader", []);
+    };
+    app.on("accessibility-support-changed", onReader);
+
+    let injected: { at: number; count: number }[] = [];
+    const offInput = onInputReport((count, printScreen) => {
+      if (printScreen > 0) record({ type: "interview.printScreen", count: printScreen });
+      if (count === 0) return;
+      const now = Date.now();
+      injected = [
+        ...injected.filter((entry) => now - entry.at < INJECTED_WINDOW_MS),
+        { at: now, count },
+      ];
+      const total = injected.reduce((sum, entry) => sum + entry.count, 0);
+      record({ type: "interview.injectedInput", count, total });
+      if (total >= INJECTED_LIMIT) current.report("injected_input", []);
+    });
+
+    let exits = 0;
+    const offExit = onSentinelExit(() => {
+      exits += 1;
+      if (exits >= SENTINEL_EXIT_LIMIT) current.report("protection_stopped", []);
+    });
+
+    liveListeners = [() => app.off("accessibility-support-changed", onReader), offInput, offExit];
+  };
+
   const startLive = (current: InterviewController) => {
     stopDetection ??= startDetection((found) => current.report(found.code, found.apps));
     camera ??= createCameraMonitor({
@@ -135,6 +181,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
       // Cloud clipboard sync could carry text off the machine.
       setInterval(() => clipboard.clear(), CLIPBOARD_CLEAR_MS),
     ];
+    watchSignals(current);
     const interviewId = current.interviewId();
     const userId = getSession().user?.id;
     if (interviewId && userId) void recorder.start(interviewId, userId);
@@ -217,6 +264,16 @@ export const createInterviewFlow = (options: FlowOptions) => {
     void camera?.frame(jpeg);
   };
 
+  // The camera and microphone the interview really opened, checked by name like installed ones.
+  const mediaOpened = (kind: "camera" | "microphone", label: string) => {
+    record({ type: "media.opened", kind, label });
+    const current = controller;
+    if (!current) return;
+    if (kind === "camera" && isVirtualCamera(label)) current.report("virtual_camera", [label]);
+    if (kind === "camera" && isCaptureCard(label)) record({ type: "media.captureCard", label });
+    if (kind === "microphone" && isVirtualAudio(label)) current.report("virtual_audio", [label]);
+  };
+
   const exitShown = () => {
     if (exitAck) clearTimeout(exitAck);
     exitAck = null;
@@ -237,6 +294,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     exitShown,
     frame,
     cameraState,
+    mediaOpened,
     shutdown,
     governor,
     controller: () => controller,
