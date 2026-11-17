@@ -383,6 +383,8 @@ Goal: extra screens are blocked, explained and recorded correctly.
 Tests: `deep-rules` (a virtual display name and a Miracast device id each map to their threat); the shield key helper (same displays, no rebuild).
 Done when: the display rows of the lab matrix pass on Windows.
 
+Status: in code, not yet run on a device. Virtual displays and wireless casting count as `external_display` strikes in the interview, with their own names and hints in setup. The Miracast and WiDi device ids still need confirming on hardware.
+
 ### Phase 3: deep scan precision and coverage on Windows (5–6 days)
 
 Goal: the scan catches more and never punishes an innocent program.

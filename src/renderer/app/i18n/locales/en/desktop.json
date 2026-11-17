@@ -380,7 +380,13 @@
     "contactSupport": "Contact support",
     "copyDiagnostics": "Copy diagnostics",
     "diagnosticsCopied": "Diagnostics copied. Paste them in your message to support.",
-    "diagnosticsCopyFailed": "Could not copy automatically. Select the text below and copy it."
+    "diagnosticsCopyFailed": "Could not copy automatically. Select the text below and copy it.",
+    "hdmiNamed": "Disconnect {names} so only one screen is in use.",
+    "hdmiDuplicate": "Your screen is duplicated to another display. Press Win+P and choose \"PC screen only\", then unplug the other display.",
+    "threatVirtualDisplay": "Virtual display",
+    "threatScreenCast": "Wireless screen casting",
+    "threatVirtualDisplayHint": "Uninstall or turn off this virtual display driver, then rescan.",
+    "threatScreenCastHint": "Disconnect the wireless display (Win+K, then Disconnect), then rescan."
   },
   "securityGuard": {
     "titleClose": "Close these to continue",

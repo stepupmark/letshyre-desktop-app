@@ -54,9 +54,13 @@ export const createScreenRecorder = (api: RecordingApi) => {
       return interview ? { video: interview.webContents.mainFrame } : {};
     }
     if (next !== "screen") return {};
+    // The display showing the interview, which is not always the primary one.
     const sources = await desktopCapturer.getSources({ types: ["screen"] });
-    const primary = String(screen.getPrimaryDisplay().id);
-    const source = sources.find((each) => each.display_id === primary) ?? sources[0];
+    const [interview] = windowsWithRole("interview");
+    const shown = interview
+      ? screen.getDisplayMatching(interview.getBounds())
+      : screen.getPrimaryDisplay();
+    const source = sources.find((each) => each.display_id === String(shown.id)) ?? sources[0];
     return source ? { video: source } : {};
   };
 

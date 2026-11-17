@@ -3,8 +3,11 @@ import { PROCESS_CATEGORIES } from "@shared/blocklist/blocklist";
 import { threatSchema, type DeepResult } from "@shared/sentinel/threat.schema";
 
 // "indeterminate" means the probe could not answer. It is never read as clean.
+// `extra` names the screens to disconnect; `duplicate` is Windows' Duplicate mode, where two
+// panels show one picture and the candidate sees only one screen.
 export type DisplayScan =
-  { status: "clear" | "violation"; count: number } | { status: "indeterminate" };
+  | { status: "clear" | "violation"; count: number; extra?: string[]; duplicate?: boolean }
+  | { status: "indeterminate" };
 
 export type ProcessScan = { status: "clear"; found: string[] } | { status: "indeterminate" };
 
@@ -25,6 +28,8 @@ export const verdictSchema = z.strictObject({
   status: z.enum(["pass", "fail", "unverified"]),
   apps: z.array(blockedAppSchema),
   displayCount: z.number().optional(),
+  displayNames: z.array(z.string().max(100)).optional(),
+  duplicate: z.boolean().optional(),
   threats: z.array(threatSchema).optional(),
   notices: z.array(z.string()).optional(),
 });

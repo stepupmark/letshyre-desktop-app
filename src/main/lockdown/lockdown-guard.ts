@@ -17,6 +17,19 @@ type GuardOptions = {
   foregroundOwner: () => Promise<string | null>;
 };
 
+type ShieldSpot = { id: number; bounds: Electron.Rectangle };
+
+// Where shields go: every display but the interview's own. Equal keys mean nothing moved.
+export const shieldSpots = (
+  displays: readonly ShieldSpot[],
+  home: number,
+): { spots: ShieldSpot[]; key: string } => {
+  const spots = displays
+    .filter((display) => display.id !== home)
+    .map(({ id, bounds }) => ({ id, bounds: { ...bounds } }));
+  return { spots, key: JSON.stringify([home, spots]) };
+};
+
 // Black windows over every display the interview is not on.
 const createShield = (bounds: Electron.Rectangle): BrowserWindow => {
   const shield = new BrowserWindow({
@@ -40,16 +53,46 @@ const createShield = (bounds: Electron.Rectangle): BrowserWindow => {
 // Keeps the interview window locked: re-applies kiosk, fullscreen and focus on drift, and
 // reports each drift as a violation.
 export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions) => {
-  let shields: BrowserWindow[] = [];
+  let shields = new Map<number, BrowserWindow>();
+  let shieldKey = "";
 
+  // Metrics change often (scaling, a taskbar moving); shields are only touched when the
+  // displays themselves did, and existing ones are moved rather than recreated.
   const rebuildShields = () => {
-    for (const shield of shields) if (!shield.isDestroyed()) shield.destroy();
     if (window.isDestroyed()) return;
     const home = screen.getDisplayMatching(window.getBounds()).id;
-    shields = screen
-      .getAllDisplays()
-      .filter((display) => display.id !== home)
-      .map((display) => createShield(display.bounds));
+    const { spots, key } = shieldSpots(screen.getAllDisplays(), home);
+    if (key === shieldKey) return;
+    shieldKey = key;
+    const next = new Map<number, BrowserWindow>();
+    for (const { id, bounds } of spots) {
+      const existing = shields.get(id);
+      if (existing && !existing.isDestroyed()) existing.setBounds(bounds);
+      next.set(id, existing && !existing.isDestroyed() ? existing : createShield(bounds));
+    }
+    for (const [id, shield] of shields)
+      if (!next.has(id) && !shield.isDestroyed()) shield.destroy();
+    shields = next;
+  };
+
+  // Unplugging the interview's display leaves the window nowhere; it moves to the primary.
+  // Kiosk is dropped and restored in the same tick, so the watchdog never sees it off.
+  const onDisplayRemoved = (_event: Electron.Event, removed: Electron.Display) => {
+    if (!window.isDestroyed()) {
+      const { x, y, width, height } = window.getBounds();
+      const [cx, cy] = [x + width / 2, y + height / 2];
+      const area = removed.bounds;
+      const wasHome =
+        cx >= area.x && cx < area.x + area.width && cy >= area.y && cy < area.y + area.height;
+      if (wasHome) {
+        record({ type: "lockdown.rehomed" });
+        window.setKiosk(false);
+        window.setBounds(screen.getPrimaryDisplay().bounds);
+        window.setKiosk(true);
+        window.focus();
+      }
+    }
+    rebuildShields();
   };
 
   // While a blur is in its grace period the watchdog does not pull focus back, so a focus
@@ -78,7 +121,7 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
   window.on("blur", onBlur);
   window.on("close", onClose);
   screen.on("display-added", rebuildShields);
-  screen.on("display-removed", rebuildShields);
+  screen.on("display-removed", onDisplayRemoved);
   screen.on("display-metrics-changed", rebuildShields);
   rebuildShields();
 
@@ -108,13 +151,13 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
     clearInterval(watchdog);
     globalShortcut.unregister(EMERGENCY_CHORD);
     screen.off("display-added", rebuildShields);
-    screen.off("display-removed", rebuildShields);
+    screen.off("display-removed", onDisplayRemoved);
     screen.off("display-metrics-changed", rebuildShields);
     if (!window.isDestroyed()) {
       window.off("blur", onBlur);
       window.off("close", onClose);
     }
-    for (const shield of shields) if (!shield.isDestroyed()) shield.destroy();
-    shields = [];
+    for (const shield of shields.values()) if (!shield.isDestroyed()) shield.destroy();
+    shields = new Map();
   };
 };

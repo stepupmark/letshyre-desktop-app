@@ -36,7 +36,7 @@ export const createDarwinPlatform = (): Platform => ({
     ).SPCameraDataType,
   obsVirtualCamLive: () => null,
   audioDeviceNames: () => [],
-  monitors: () => null,
+  displays: () => null,
   originalName: () => null,
   terminate: (pid) => {
     try {

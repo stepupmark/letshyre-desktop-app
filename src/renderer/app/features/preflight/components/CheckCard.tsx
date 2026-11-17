@@ -25,6 +25,10 @@ export function CheckCard({ verdict, onClosed }: CheckCardProps) {
             : "preflightResults.checkUnverified";
       return t(key, { rescan: t("preflight.rescan") });
     }
+    if (verdict.duplicate) return t("preflightResults.hdmiDuplicate");
+    if (verdict.displayNames?.length) {
+      return t("preflightResults.hdmiNamed", { names: verdict.displayNames.join(", ") });
+    }
     return t(copy.failing, {
       count: verdict.displayCount ?? 0,
       n: verdict.threats?.length ?? 0,

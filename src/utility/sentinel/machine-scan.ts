@@ -2,6 +2,7 @@ import { statSync } from "node:fs";
 import {
   findAiTools,
   findAutomation,
+  findDisplayThreats,
   findRenamedApps,
   findVirtualAudio,
   findVirtualCameras,
@@ -100,11 +101,11 @@ export const createMachineScan = (platform: Platform, ownPaths: ReadonlySet<stri
     check("virtualAudio", () => threats.push(...findVirtualAudio(audio(now))));
 
     let monitors: number | null = null;
-    try {
-      monitors = platform.monitors();
-    } catch {
-      monitors = null;
-    }
+    check("displays", () => {
+      const devices = platform.displays();
+      monitors = devices?.length ?? null;
+      if (devices) threats.push(...findDisplayThreats(devices));
+    });
 
     return {
       processes: [...new Set(procs.map((proc) => proc.name.toLowerCase()))],

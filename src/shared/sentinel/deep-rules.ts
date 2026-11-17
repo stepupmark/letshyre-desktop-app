@@ -5,6 +5,9 @@ import type { Threat } from "./threat.schema";
 
 export type ProcessInfo = { pid: number; ppid: number; name: string; path: string | null };
 
+// One active monitor as Windows lists it: its own name and id, and its adapter's name.
+export type DisplayDevice = { name: string; id: string; adapter: string };
+
 export type WindowInfo = {
   id: string;
   pid: number;
@@ -375,6 +378,31 @@ export const findVirtualCameras = (
   }
   return { threats, notices };
 };
+
+// Indirect-display drivers that turn a tablet, a phone or another PC into a second screen.
+const VIRTUAL_DISPLAY_KEYWORDS = [
+  "spacedesk",
+  "parsec",
+  "iddsampledriver",
+  "idd sample",
+  "usbmmidd",
+  "duet display",
+  "virtual display",
+  "splashtop",
+  "luna display",
+];
+
+// Miracast and Intel WiDi monitors carry these in their device ids.
+const SCREEN_CAST_MARKERS = ["miracast", "widi"];
+
+export const findDisplayThreats = (devices: readonly DisplayDevice[]): Threat[] =>
+  devices.flatMap((device): Threat[] => {
+    const text = lower(`${device.name} ${device.adapter}`);
+    const name = device.name.trim() || device.adapter.trim();
+    if (includesAny(lower(device.id), SCREEN_CAST_MARKERS)) return [{ type: "screenCast", name }];
+    if (includesAny(text, VIRTUAL_DISPLAY_KEYWORDS)) return [{ type: "virtualDisplay", name }];
+    return [];
+  });
 
 export const findVirtualAudio = (deviceNames: readonly string[]): Threat[] =>
   [...new Set(deviceNames.map((name) => name.trim()))]

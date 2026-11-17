@@ -3,6 +3,7 @@ import { array, decode, load, proto, sizeof, struct } from "koffi";
 import {
   biosIsVm,
   hasVmGuestTools,
+  type DisplayDevice,
   type ProcessInfo,
   type WindowInfo,
 } from "@shared/sentinel/deep-rules";
@@ -313,8 +314,8 @@ export const createWin32Platform = (): Platform => {
     return names;
   };
 
-  const monitors = (): number => {
-    let count = 0;
+  const displays = (): DisplayDevice[] => {
+    const found: DisplayDevice[] = [];
     for (let i = 0; ; i += 1) {
       const adapter = displayDevice();
       if (!api.EnumDisplayDevicesW(null, i, adapter, 0)) break;
@@ -323,10 +324,16 @@ export const createWin32Platform = (): Platform => {
         const monitor = displayDevice();
         if (!api.EnumDisplayDevicesW(String(adapter["DeviceName"]), j, monitor, 0)) break;
         const flags = Number(monitor["StateFlags"]);
-        if (flags & DISPLAY_DEVICE_ACTIVE && !(flags & DISPLAY_DEVICE_MIRRORING_DRIVER)) count += 1;
+        if (flags & DISPLAY_DEVICE_ACTIVE && !(flags & DISPLAY_DEVICE_MIRRORING_DRIVER)) {
+          found.push({
+            name: String(monitor["DeviceString"]),
+            id: String(monitor["DeviceID"]),
+            adapter: String(adapter["DeviceString"]),
+          });
+        }
       }
     }
-    return count;
+    return found;
   };
 
   const originalName = (path: string): string | null => {
@@ -410,7 +417,7 @@ export const createWin32Platform = (): Platform => {
       return Boolean(handle);
     },
     audioDeviceNames: () => devicesOfClass(AUDIO_ENDPOINT_CLASS),
-    monitors,
+    displays,
     originalName,
     terminate,
     driverStore: join(systemRoot, "System32", "DriverStore", "FileRepository").toLowerCase(),

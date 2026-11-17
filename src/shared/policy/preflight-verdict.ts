@@ -15,6 +15,8 @@ export const mapDisplay = (scan: DisplayScan): Verdict => {
     status: scan.status === "violation" ? "fail" : "pass",
     apps: [],
     displayCount: scan.count,
+    ...(scan.extra?.length ? { displayNames: scan.extra } : {}),
+    ...(scan.duplicate ? { duplicate: true } : {}),
   };
 };
 

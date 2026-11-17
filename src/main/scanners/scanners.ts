@@ -16,15 +16,22 @@ export const isThreatPid = (pid: number): boolean => threatPids.has(pid);
 // Windows' Duplicate mode shows one logical display for two panels, so the sentinel's
 // physical count is required there; elsewhere the logical count is all there is.
 const scanDisplays = (scan: MachineScan | null): DisplayScan => {
-  let logical: number;
+  let displays: Electron.Display[];
+  let primary: number;
   try {
-    logical = screen.getAllDisplays().length;
+    displays = screen.getAllDisplays();
+    primary = screen.getPrimaryDisplay().id;
   } catch {
     return { status: "indeterminate" };
   }
   if (process.platform === "win32" && scan?.monitors == null) return { status: "indeterminate" };
+  const logical = displays.length;
   const count = Math.max(logical, scan?.monitors ?? 0);
-  return { status: count > 1 ? "violation" : "clear", count };
+  if (count <= 1) return { status: "clear", count };
+  const extra = displays
+    .filter((display) => display.id !== primary && display.label)
+    .map((display) => display.label);
+  return { status: "violation", count, extra, duplicate: logical === 1 };
 };
 
 export const scanMachine = async (): Promise<MachineCheck> => {

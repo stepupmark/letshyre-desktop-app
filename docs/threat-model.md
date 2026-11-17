@@ -71,3 +71,9 @@ emergency key chord always opens the exit dialog.
   and on macOS it has no window, overlay or audio checks (decision 0004).
 - Until signing is set up, builds are unsigned and some machines block parts of them (decision
   0001).
+- HDMI splitters, capture cards and hardware KVM switches show up as one ordinary monitor, so
+  no software check can see them. A second person watching a split signal is caught, if at
+  all, by the camera checks and by a reviewer watching the recording.
+- Wireless casting (Miracast, WiDi) is matched by the monitor's device id. The ids still need
+  confirming on real hardware, so a cast that shows under another id is counted only as an
+  extra display.

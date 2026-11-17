@@ -24,6 +24,8 @@ const THREAT_CODES: Record<ThreatType, ViolationCode> = {
   virtualMachine: "virtual_machine",
   virtualCamera: "virtual_camera",
   virtualAudio: "virtual_audio",
+  virtualDisplay: "external_display",
+  screenCast: "external_display",
 };
 
 export type Finding = { code: ViolationCode; apps: string[] };
@@ -36,7 +38,10 @@ export const findingsOf = ({ display, processes, deep }: MachineCheck): Finding[
     if (app) apps.add(app);
     byCode.set(code, apps);
   };
-  if (display.status === "violation") add("external_display");
+  if (display.status === "violation") {
+    add("external_display");
+    for (const name of display.extra ?? []) add("external_display", name);
+  }
   if (processes.status === "clear")
     for (const image of processes.found) add("blocked_app", displayName(image));
   if (deep.status === "done")

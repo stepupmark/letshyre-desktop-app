@@ -12,6 +12,8 @@ export const THREAT_TYPES = [
   "virtualMachine",
   "virtualCamera",
   "virtualAudio",
+  "virtualDisplay",
+  "screenCast",
 ] as const;
 
 export type ThreatType = (typeof THREAT_TYPES)[number];

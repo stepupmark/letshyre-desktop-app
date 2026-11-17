@@ -3,6 +3,7 @@ import {
   biosIsVm,
   findAiTools,
   findAutomation,
+  findDisplayThreats,
   findRenamedApps,
   findVirtualCameras,
   findWindowThreats,
@@ -114,4 +115,15 @@ test("automation is matched on the executable, not the folder it runs from", () 
     proc(2, "chromedriver.exe", "C:\\tools\\chromedriver.exe"),
   ];
   expect(findAutomation(procs).map((threat) => threat.pid)).toEqual([2]);
+});
+
+test("a virtual display driver and a Miracast monitor each map to their own threat", () => {
+  const monitor = { name: "Generic PnP Monitor", id: "MONITOR\\DEL4321", adapter: "NVIDIA RTX" };
+  expect(
+    findDisplayThreats([
+      monitor,
+      { name: "spacedesk Graphics Adapter", id: "MONITOR\\SPD0001", adapter: "spacedesk" },
+      { name: "Wireless Display", id: "MONITOR\\MIRACAST\\1", adapter: "Remote Display" },
+    ]).map((threat) => threat.type),
+  ).toEqual(["virtualDisplay", "screenCast"]);
 });
