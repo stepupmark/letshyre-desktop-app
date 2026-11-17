@@ -16,7 +16,7 @@ import { dispatchSession, getSession } from "@main/session/session-store";
 import { readMediaAccess, requestMediaAccess } from "@main/setup/media-access";
 import { runPreflight } from "@main/setup/preflight";
 import { setReferencePhoto } from "@main/setup/reference-photo";
-import { getEvidence, updateEvidence } from "@main/setup/setup-evidence";
+import { chooseDevice, getEvidence, updateEvidence } from "@main/setup/setup-evidence";
 
 type SetupChannel =
   | "session.advance"
@@ -98,15 +98,17 @@ export const createSetupHandlers = (
     return media;
   },
 
-  "identity.submitVoice": async (input) => {
+  "identity.submitVoice": async ({ deviceId, ...input }) => {
     await orIpcError(identity.submitVoice({ ...input, locale: getLanguage() }));
     updateEvidence({ voiceSubmitted: true });
+    chooseDevice({ microphoneId: deviceId });
     record({ type: "identity.voiceSubmitted", bytes: input.audio.byteLength });
   },
 
-  "identity.submitPhoto": async ({ jpeg }) => {
+  "identity.submitPhoto": async ({ jpeg, deviceId }) => {
     const match = await orIpcError(identity.submitPhoto(jpeg));
     updateEvidence({ faceMatched: match });
+    if (match) chooseDevice({ cameraId: deviceId });
     setReferencePhoto(match ? jpeg : null);
     record({ type: "identity.photoChecked", match });
     return { match };

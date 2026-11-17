@@ -6,11 +6,21 @@ export const TERMINATION_REASONS = [
   "time_expired",
   "electron_security",
   "candidate_exit",
+  "renderer_crash",
+  "system_shutdown",
+  "question_unavailable",
 ] as const;
 
 export type TerminationReason = (typeof TERMINATION_REASONS)[number];
 
-export const END_REASONS = ["completed", "auto-submitted", "terminated", "expired"] as const;
+// "pending": saved on this computer because the server did not take it yet.
+export const END_REASONS = [
+  "completed",
+  "auto-submitted",
+  "terminated",
+  "expired",
+  "pending",
+] as const;
 
 export type EndReason = (typeof END_REASONS)[number];
 

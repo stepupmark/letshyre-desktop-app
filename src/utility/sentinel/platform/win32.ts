@@ -118,6 +118,7 @@ export const createWin32Platform = (): Platform => {
     ),
     EnumWindows: user32.func("int32_t __stdcall EnumWindows(EnumWindowsProc *cb, intptr_t lParam)"),
     IsWindowVisible: user32.func("int32_t __stdcall IsWindowVisible(intptr_t hwnd)"),
+    GetForegroundWindow: user32.func("intptr_t __stdcall GetForegroundWindow()"),
     GetWindowLongPtrW: user32.func(
       "intptr_t __stdcall GetWindowLongPtrW(intptr_t hwnd, int32_t index)",
     ),
@@ -376,9 +377,19 @@ export const createWin32Platform = (): Platform => {
 
   const systemRoot = process.env["SystemRoot"] ?? "C:\\Windows";
 
+  const foregroundProcess = (): string | null => {
+    const hwnd = Number(api.GetForegroundWindow());
+    if (!hwnd) return null;
+    const pid = [0];
+    api.GetWindowThreadProcessId(hwnd, pid);
+    const path = pid[0] ? imagePath(pid[0]) : null;
+    return path ? (path.split("\\").pop() ?? "").toLowerCase() || null : null;
+  };
+
   return {
     processes,
     windows,
+    foregroundProcess,
     remoteSession: () =>
       Boolean(api.GetSystemMetrics(SM_REMOTESESSION)) ||
       Boolean(api.GetSystemMetrics(SM_REMOTECONTROL)),

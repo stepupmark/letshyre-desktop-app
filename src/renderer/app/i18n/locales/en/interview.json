@@ -45,6 +45,10 @@
       "autoSubmitted": {
         "title": "Interview submitted",
         "subtitle": "Your interview was submitted automatically with the answers you gave."
+      },
+      "pending": {
+        "title": "Interview saved",
+        "subtitle": "We could not reach the server, so your interview is saved on this computer and will be sent automatically the next time you open the app and sign in."
       }
     }
   },
@@ -223,6 +227,14 @@
     "faceUnclear": {
       "title": "Face the Camera",
       "description": "We can't see your face clearly enough to confirm it's you. Face the screen and make sure your face is well lit."
+    },
+    "cameraLost": {
+      "title": "Camera Not Available",
+      "description": "Your camera stopped sending video. Keep it connected and uncovered for the rest of the interview."
+    },
+    "systemSuspend": {
+      "title": "Computer Went to Sleep",
+      "description": "Your computer was locked or went to sleep during the interview. Keep it awake and unlocked until you finish."
     }
   },
   "termination": {
@@ -260,6 +272,21 @@
       "title": "Interview Ended",
       "pill": "Auto-submitted",
       "description": "Your interview has been submitted with the answers you completed."
+    },
+    "rendererCrash": {
+      "title": "Interview Ended",
+      "pill": "App problem",
+      "description": "The interview page stopped working several times, so your interview was submitted with the answers you completed. This was not your fault."
+    },
+    "systemShutdown": {
+      "title": "Interview Ended",
+      "pill": "Computer shut down",
+      "description": "Your computer was shutting down or signing out, so your interview was submitted with the answers you completed."
+    },
+    "questionUnavailable": {
+      "title": "Interview Ended",
+      "pill": "Question unavailable",
+      "description": "We could not load your next question, so your interview was submitted with the answers you completed. This was not your fault."
     }
   },
   "desktopUpdate": {

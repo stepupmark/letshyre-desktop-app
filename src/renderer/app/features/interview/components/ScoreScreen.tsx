@@ -13,6 +13,7 @@ const ENDINGS = {
   expired: "expired",
   terminated: "terminated",
   "auto-submitted": "autoSubmitted",
+  pending: "pending",
 } as const satisfies Record<EndReason, string>;
 
 const METRICS = [

@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { loginInputSchema, loginResultSchema } from "@shared/auth/auth.schema";
 import { LANGUAGE_CODES } from "@shared/i18n/languages";
-import { answerInputSchema, draftInputSchema } from "@shared/interview/interview.schema";
+import {
+  answerInputSchema,
+  draftInputSchema,
+  voiceDraftInputSchema,
+} from "@shared/interview/interview.schema";
 import { interviewViewSchema } from "@shared/interview/interview-machine";
 import { guardStateSchema } from "@shared/policy/guard-machine";
 import { preflightResultSchema } from "@shared/policy/scan.schema";
@@ -9,6 +13,7 @@ import { candidateProfileSchema } from "@shared/profile/profile.schema";
 import { closeOutcomeSchema, closeTargetSchema } from "@shared/sentinel/close-plan";
 import {
   advanceInputSchema,
+  chosenDevicesSchema,
   advanceResultSchema,
   interviewRulesSchema,
   mediaAccessSchema,
@@ -25,7 +30,7 @@ import {
   sessionSnapshotSchema,
   type SessionStep,
 } from "@shared/session/session-machine";
-import { CAMERA_HINTS } from "@shared/vision/camera-incidents";
+import { CAMERA_HINTS, CAMERA_STATES } from "@shared/vision/camera-incidents";
 import { updateStateSchema } from "@shared/update/update.schema";
 import { tierSettingsSchema } from "@shared/vision/device-tier";
 import type { IpcChannel, IpcEvent } from "./channels";
@@ -173,6 +178,12 @@ export const contract = {
     roles: INTERVIEW,
     states: ["interviewing"],
   },
+  "interview.saveVoice": {
+    input: voiceDraftInputSchema,
+    output: z.void(),
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
   "interview.dismissWarning": {
     input: z.void(),
     output: z.void(),
@@ -189,13 +200,26 @@ export const contract = {
     input: z.void(),
     output: z.void(),
     roles: INTERVIEW,
-    states: ["locked", "interviewing"],
+    states: LOCKED,
   },
+  "interview.exitShown": { input: z.void(), output: z.void(), roles: INTERVIEW, states: LOCKED },
   "interview.finish": { input: z.void(), output: z.void(), roles: INTERVIEW, states: ["done"] },
   "vision.frame": {
     input: z.strictObject({
       jpeg: z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= 2 * 1024 * 1024),
     }),
+    output: z.void(),
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
+  "media.devices": {
+    input: z.void(),
+    output: chosenDevicesSchema,
+    roles: ["interview", "recorder"],
+    states: LOCKED,
+  },
+  "vision.cameraState": {
+    input: z.enum(CAMERA_STATES),
     output: z.void(),
     roles: INTERVIEW,
     states: ["interviewing"],

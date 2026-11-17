@@ -43,6 +43,14 @@ export const VIOLATION_COPY = {
     title: "violations.prohibitedObject.title",
     description: "violations.prohibitedObject.description",
   },
+  camera_lost: {
+    title: "violations.cameraLost.title",
+    description: "violations.cameraLost.description",
+  },
+  system_suspend: {
+    title: "violations.systemSuspend.title",
+    description: "violations.systemSuspend.description",
+  },
 } as const satisfies Record<ViolationCode, ViolationCopy>;
 
 const termination = <K extends string>(key: K) =>
@@ -66,4 +74,7 @@ export const TERMINATION_COPY = {
   time_expired: termination("timeExpired"),
   electron_security: termination("electronSecurity"),
   candidate_exit: termination("generic"),
+  renderer_crash: termination("rendererCrash"),
+  system_shutdown: termination("systemShutdown"),
+  question_unavailable: termination("questionUnavailable"),
 } as const satisfies Record<TerminationReason, ViolationCopy>;

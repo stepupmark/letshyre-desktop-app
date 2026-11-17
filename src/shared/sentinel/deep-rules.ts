@@ -230,9 +230,13 @@ export const findAiTools = (procs: readonly ProcessInfo[]): Threat[] =>
     )
     .map((proc) => threatFor("aiTool", proc));
 
+// Only the executable's own name: a developer's "selenium" project folder is not automation.
+const imageName = (proc: ProcessInfo): string =>
+  lower(proc.path).split(/[\\/]/).pop() || lower(proc.name);
+
 export const findAutomation = (procs: readonly ProcessInfo[]): Threat[] =>
   procs
-    .filter((proc) => includesAny(lower(proc.path) || lower(proc.name), AUTOMATION_MARKERS))
+    .filter((proc) => includesAny(imageName(proc), AUTOMATION_MARKERS))
     .map((proc) => threatFor("automation", proc));
 
 const WS_EX_CLICK_THROUGH_OVERLAY = 0x80000 | 0x20 | 0x8;

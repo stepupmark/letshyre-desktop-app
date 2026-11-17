@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { CODE_ANSWER_MAX } from "@shared/interview/interview.schema";
 import {
   backspace,
   caretPosition,
@@ -10,12 +11,15 @@ import {
   type Edit,
 } from "../lib/code-editing";
 
-const MAX_CODE_CHARS = 10_000;
-
-type CodeEditorProps = { value: string; onChange: (value: string) => void; questionNumber: number };
+type CodeEditorProps = {
+  value: string;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+  questionNumber: number;
+};
 
 // Pasting, cutting and dropping are off: the answer has to be typed here.
-export function CodeEditor({ value, onChange, questionNumber }: CodeEditorProps) {
+export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEditorProps) {
   const { t } = useTranslation("questions");
   const [caret, setCaret] = useState(0);
   const [pasteBlocked, setPasteBlocked] = useState(false);
@@ -24,6 +28,7 @@ export function CodeEditor({ value, onChange, questionNumber }: CodeEditorProps)
   const statusId = useId();
 
   const apply = (edit: Edit) => {
+    if (edit.text.length > CODE_ANSWER_MAX) return;
     onChange(edit.text);
     setCaret(edit.start);
     requestAnimationFrame(() => {
@@ -78,6 +83,8 @@ export function CodeEditor({ value, onChange, questionNumber }: CodeEditorProps)
             setCaret(event.target.selectionStart);
           }}
           onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
+          onBlur={onBlur}
+          maxLength={CODE_ANSWER_MAX}
           onKeyDown={onKeyDown}
           onScroll={(event) => {
             if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop;
@@ -103,7 +110,7 @@ export function CodeEditor({ value, onChange, questionNumber }: CodeEditorProps)
       <p id={statusId} className="flex justify-between text-xs text-muted-foreground">
         <span>
           {t("code.position", { line, column })} ·{" "}
-          {t("code.characters", { count: value.length, max: MAX_CODE_CHARS })}
+          {t("code.characters", { count: value.length, max: CODE_ANSWER_MAX })}
         </span>
         {pasteBlocked && <span role="status">{t("code.pasteDisabled")}</span>}
       </p>

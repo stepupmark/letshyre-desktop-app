@@ -14,7 +14,12 @@ export const machineScanSchema = z.strictObject({
 export type MachineScan = z.infer<typeof machineScanSchema>;
 
 export type SentinelCommand =
-  { op: "scan" } | { op: "close"; input: CloseTarget } | { op: "lockdown"; input: { on: boolean } };
+  | { op: "scan" }
+  | { op: "close"; input: CloseTarget }
+  | { op: "lockdown"; input: { on: boolean } }
+  | { op: "foreground" };
+
+export const foregroundResultSchema = z.strictObject({ name: z.string().nullable() });
 
 // Whether the keyboard hook is in place. Platforms without one report false.
 export const lockdownResultSchema = z.strictObject({ keysBlocked: z.boolean() });

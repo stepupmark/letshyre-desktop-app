@@ -22,6 +22,16 @@ test("a blocked app ends the interview at once; a display is a strike", () => {
   expect(play([["external_display", 0]])).toEqual(["strike"]);
 });
 
+test("a lost camera and a sleeping computer are strikes, not endings", () => {
+  expect(
+    play([
+      ["camera_lost", 0],
+      ["camera_lost", VIOLATION_COOLDOWN_MS],
+    ]),
+  ).toEqual(["strike", "strike"]);
+  expect(play([["system_suspend", 0]])).toEqual(["strike"]);
+});
+
 test("an overlay warns first and ends the interview the second time", () => {
   expect(
     play([

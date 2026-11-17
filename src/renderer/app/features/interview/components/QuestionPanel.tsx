@@ -1,18 +1,24 @@
 import { useMutation } from "@tanstack/react-query";
 import { ArrowRight, LoaderCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { AnswerInput, Question } from "@shared/interview/interview.schema";
+import {
+  TEXT_ANSWER_MAX,
+  type AnswerInput,
+  type Question,
+} from "@shared/interview/interview.schema";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { saveDraft, sendAnswer } from "../api/interview.api";
+import { saveDraft, saveVoice, sendAnswer } from "../api/interview.api";
 import { CodeBlock, QuestionContent } from "./QuestionContent";
 import { CodeEditor } from "./CodeEditor";
 import { OptionList } from "./OptionList";
 import { VoiceRecorder, type Recording } from "./VoiceRecorder";
 
 const DRAFT_DELAY_MS = 400;
+// The draft is saved once more as the last minute starts, whatever the candidate is doing.
+const FINAL_MINUTE_MS = 60_000;
 
 type QuestionPanelProps = {
   question: Question;
@@ -20,6 +26,7 @@ type QuestionPanelProps = {
   isLast: boolean;
   isSending: boolean;
   initialDraft: string;
+  remainingMs: number;
 };
 
 const useBadge = (question: Question): string => {
@@ -39,6 +46,7 @@ export function QuestionPanel({
   isLast,
   isSending,
   initialDraft,
+  remainingMs,
 }: QuestionPanelProps) {
   const { t } = useTranslation("questions");
   const badge = useBadge(question);
@@ -49,10 +57,31 @@ export function QuestionPanel({
   const send = useMutation({ mutationKey: ["interview", "answer"], mutationFn: sendAnswer });
   const hasOptions = question.options.length > 0;
 
+  const latest = useRef(answer);
+
+  const flushDraft = useCallback(() => {
+    void saveDraft({ questionNumber, text: latest.current }).catch(() => undefined);
+  }, [questionNumber]);
+
   useEffect(() => {
-    const timer = setTimeout(() => void saveDraft(answer).catch(() => undefined), DRAFT_DELAY_MS);
+    latest.current = answer;
+    const timer = setTimeout(flushDraft, DRAFT_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [answer]);
+  }, [answer, flushDraft]);
+
+  const finalMinuteIn = remainingMs - FINAL_MINUTE_MS;
+  useEffect(() => {
+    if (finalMinuteIn <= 0) return undefined;
+    const timer = setTimeout(flushDraft, finalMinuteIn);
+    return () => clearTimeout(timer);
+  }, [finalMinuteIn, flushDraft]);
+
+  // Main keeps the take too, so time running out before "Next" still sends it.
+  const onRecorded = (take: Recording | null) => {
+    setRecording(take);
+    const kept = take ? { audio: take.audio, mimeType: take.mimeType } : null;
+    void saveVoice({ questionNumber, take: kept }).catch(() => undefined);
+  };
 
   const payload = (): AnswerInput | null => {
     if (question.kind === "voice") {
@@ -112,14 +141,21 @@ export function QuestionPanel({
           label={badge}
         />
       ) : question.kind === "code" ? (
-        <CodeEditor value={answer} onChange={setAnswer} questionNumber={questionNumber} />
+        <CodeEditor
+          value={answer}
+          onChange={setAnswer}
+          onBlur={flushDraft}
+          questionNumber={questionNumber}
+        />
       ) : question.kind === "voice" ? (
-        <VoiceRecorder recording={recording} onRecorded={setRecording} />
+        <VoiceRecorder recording={recording} onRecorded={onRecorded} />
       ) : (
         <div className="flex flex-col gap-2">
           <textarea
             value={answer}
             onChange={(event) => setAnswer(event.target.value)}
+            onBlur={flushDraft}
+            maxLength={TEXT_ANSWER_MAX}
             onPaste={(event) => event.preventDefault()}
             onCopy={(event) => event.preventDefault()}
             onCut={(event) => event.preventDefault()}
@@ -128,7 +164,7 @@ export function QuestionPanel({
             className="min-h-60 resize-none rounded-lg border bg-card px-4 py-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />
           <p className="flex justify-between text-sm text-muted-foreground">
-            <span>{t("typing.characters", { count: answer.length })}</span>
+            <span>{t("typing.characters", { count: answer.length, max: TEXT_ANSWER_MAX })}</span>
             <span>{t("typing.answerTip")}</span>
           </p>
         </div>

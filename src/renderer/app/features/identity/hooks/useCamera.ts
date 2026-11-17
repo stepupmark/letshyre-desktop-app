@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const JPEG_QUALITY = 0.85;
+// Wide enough for face matching and well under the upload limit, whatever the camera.
+const MAX_WIDTH = 1280;
 
 const show = (video: HTMLVideoElement, stream: MediaStream): void => {
   video.srcObject = stream;
@@ -43,15 +45,19 @@ export function useCamera(cameraId: string | null) {
 
   useEffect(() => stop, [stop]);
 
-  // Mirrored, to match the mirrored preview the candidate lined up against.
+  // Not mirrored: it becomes the reference for the interview's frames, which are not either.
+  // Only the preview is mirrored.
   const capture = useCallback(async (): Promise<Blob | null> => {
     const video = videoRef.current;
     if (!video?.videoWidth) return null;
-    const canvas = new OffscreenCanvas(video.videoWidth, video.videoHeight);
+    const scale = Math.min(1, MAX_WIDTH / video.videoWidth);
+    const canvas = new OffscreenCanvas(
+      Math.round(video.videoWidth * scale),
+      Math.round(video.videoHeight * scale),
+    );
     const context = canvas.getContext("2d");
     if (!context) return null;
-    context.scale(-1, 1);
-    context.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
     const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: JPEG_QUALITY });
     stop();
     return blob;

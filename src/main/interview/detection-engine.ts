@@ -4,6 +4,7 @@ import type { ViolationCode } from "@shared/interview/violation-policy";
 import type { MachineCheck } from "@shared/policy/scan.schema";
 import { findAiTools } from "@shared/sentinel/deep-rules";
 import type { ThreatType } from "@shared/sentinel/threat.schema";
+import { record } from "@main/journal/event-journal";
 import { scanMachine } from "@main/scanners/scanners";
 import { onProcessStarted } from "@main/sentinel/sentinel-client";
 
@@ -43,11 +44,19 @@ export const findingsOf = ({ display, processes, deep }: MachineCheck): Finding[
   return [...byCode].map(([code, apps]) => ({ code, apps: [...apps] }));
 };
 
-const isUnverified = ({ display, processes, deep }: MachineCheck): boolean =>
-  display.status === "indeterminate" ||
-  processes.status === "indeterminate" ||
-  deep.status === "indeterminate" ||
-  (deep.result.failed.length > 0 && deep.result.threats.length === 0);
+// A sentinel that is down, restarting or slow is our fault and never counts against the
+// candidate. One that answers while its checks keep failing looks like tampering.
+export const unverifiedTracker = () => {
+  let unanswered = 0;
+  return ({ display, deep }: MachineCheck): boolean => {
+    if (deep.status === "indeterminate") return false;
+    const failing =
+      display.status === "indeterminate" ||
+      (deep.result.failed.length > 0 && deep.result.threats.length === 0);
+    unanswered = failing ? unanswered + 1 : 0;
+    return unanswered >= UNVERIFIED_LIMIT;
+  };
+};
 
 const BLOCKED = new Set(ALL_BLOCKED);
 
@@ -56,7 +65,8 @@ const BLOCKED = new Set(ALL_BLOCKED);
 export const startDetection = (report: (finding: Finding) => void): (() => void) => {
   let stopped = false;
   let running = false;
-  let unanswered = 0;
+  let silent = 0;
+  const unverified = unverifiedTracker();
 
   const tick = async () => {
     if (stopped || running) return;
@@ -64,8 +74,13 @@ export const startDetection = (report: (finding: Finding) => void): (() => void)
     try {
       const check = await scanMachine();
       if (stopped) return;
-      unanswered = isUnverified(check) ? unanswered + 1 : 0;
-      if (unanswered >= UNVERIFIED_LIMIT) report({ code: "check_unverified", apps: [] });
+      if (check.deep.status === "indeterminate") {
+        if (silent++ === 0) record({ type: "detection.sentinelSilent" });
+      } else if (silent > 0) {
+        record({ type: "detection.sentinelBack", missed: silent });
+        silent = 0;
+      }
+      if (unverified(check)) report({ code: "check_unverified", apps: [] });
       for (const finding of findingsOf(check)) report(finding);
     } finally {
       running = false;

@@ -1,7 +1,12 @@
 import { join } from "node:path";
-import { app, BrowserWindow, net } from "electron";
+import { app, dialog, Menu, net, powerMonitor } from "electron";
 import { createAuthApi } from "./api/auth.api";
-import { createBackendClient, createHttp, type FetchFn } from "./api/backend-client";
+import {
+  createBackendClient,
+  createHttp,
+  createReachability,
+  type FetchFn,
+} from "./api/backend-client";
 import { createIdentityApi } from "./api/identity.api";
 import { createInterviewApi } from "./api/interview.api";
 import { createVisionApi } from "./api/vision.api";
@@ -23,7 +28,8 @@ import { flushJournal, openJournal, record } from "./journal/event-journal";
 import { getLanguage, loadLanguage } from "./platform/locale";
 import { logger, setLogDirectory } from "./platform/logger";
 import { GUARDED_STEPS, startGuard, stopGuard } from "./guard/flow-guard";
-import { createInterviewFlow } from "./interview/interview-flow";
+import { createInterviewFlow, type InterviewFlow } from "./interview/interview-flow";
+import { sendPendingSubmission } from "./interview/pending-submission";
 import { createScreenRecorder } from "./recording/screen-recorder";
 import { startAppUpdater } from "./update/app-updater";
 import { registerAppScheme, serveApp } from "./security/app-protocol";
@@ -32,9 +38,26 @@ import { restrictPermissions } from "./security/permissions";
 import { onSessionChange } from "./session/session-store";
 import { resetEvidence } from "./setup/setup-evidence";
 import { createSetupWindow } from "./windows/setup-window";
-import { broadcast, registerWindow } from "./windows/window-registry";
+import { broadcast, registerWindow, windowsWithRole } from "./windows/window-registry";
 
 const usesDevServer = !app.isPackaged && Boolean(process.env["ELECTRON_RENDERER_URL"]);
+const isMac = process.platform === "darwin";
+
+// Set once the flow exists, so quitting mid-interview can submit or save it first.
+let flow: InterviewFlow | null = null;
+
+// No menu, so none of Electron's default shortcuts (reload, zoom, close, full screen) reach a
+// window. macOS keeps an Edit menu, without which copy and paste stop working in its fields.
+const removeDefaultMenu = (): void => {
+  Menu.setApplicationMenu(
+    isMac
+      ? Menu.buildFromTemplate([
+          { role: "appMenu", submenu: [{ role: "about" }] },
+          { role: "editMenu" },
+        ])
+      : null,
+  );
+};
 
 // Chromium's network stack: system proxy and OS certificate store.
 const fetch: FetchFn = (input, init) => net.fetch(input instanceof URL ? input.href : input, init);
@@ -56,14 +79,17 @@ const start = async (): Promise<void> => {
       refreshTokens: auth.refresh,
     });
     const profile = createProfileApi(backend, fetch, !app.isPackaged);
+    const interviewApi = createInterviewApi(backend);
     const recorder = createScreenRecorder(createRecordingApi(backend));
     const updater = startAppUpdater((state) => broadcast("update.changed", state));
     const interview = createInterviewFlow({
-      api: createInterviewApi(backend),
+      api: interviewApi,
       vision: createVisionApi(createHttp(config.aiDetectionUrl, fetch)),
       recorder,
+      isReachable: createReachability(config.apiBaseUrl, fetch),
       openSetupWindow: () => registerWindow(createSetupWindow(), "setup"),
     });
+    flow = interview;
 
     registerIpcRouter({
       ...appHandlers,
@@ -76,11 +102,16 @@ const start = async (): Promise<void> => {
       ...createUpdateHandlers(updater),
     });
     restrictPermissions();
-    onSessionChange(({ step }) => {
+    removeDefaultMenu();
+    powerMonitor.on("shutdown", () => finishThenQuit());
+    onSessionChange(({ step, user }) => {
       if (GUARDED_STEPS.includes(step)) startGuard();
       else stopGuard();
       if (step === "locked") interview.enter();
-      if (step === "authenticated") void recorder.resumeLeftovers();
+      if (step === "authenticated" && user) {
+        void recorder.resumeLeftovers(user.id);
+        void sendPendingSubmission(interviewApi, user.id);
+      }
       if (step === "idle" || step === "authenticated") {
         interview.leave();
         resetEvidence(step === "authenticated");
@@ -93,8 +124,31 @@ const start = async (): Promise<void> => {
     registerWindow(createSetupWindow(), "setup");
   } catch (error) {
     logger.error("startup failed", error);
+    const support = import.meta.env.MAIN_VITE_SUPPORT_URL;
+    dialog.showErrorBox(
+      "LetsHyre could not start",
+      `Something went wrong while starting the app. Restart your computer and try again.${
+        support
+          ? `
+
+If it keeps happening, contact support: ${support}`
+          : ""
+      }`,
+    );
     app.exit(1);
   }
+};
+
+// Quit, shutdown or sign-out mid-interview: submit, or at least save, the interview first.
+let quitting = false;
+const finishThenQuit = (event?: Electron.Event): void => {
+  if (quitting || !flow?.controller()) return;
+  event?.preventDefault();
+  quitting = true;
+  record({ type: "app.quitDuringInterview" });
+  void (flow?.shutdown() ?? Promise.resolve())
+    .catch((error: unknown) => logger.warn("shutdown submit failed", error))
+    .finally(() => void flushJournal().finally(() => app.exit(0)));
 };
 
 // A packaged build never runs with a debugger attached to its pages.
@@ -107,10 +161,11 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", () => {
-    const [window] = BrowserWindow.getAllWindows();
+    const [window] = [...windowsWithRole("interview"), ...windowsWithRole("setup")];
     if (window?.isMinimized()) window.restore();
     window?.focus();
   });
+  app.on("before-quit", finishThenQuit);
   app.on("window-all-closed", () => {
     stopSentinel();
     void flushJournal().finally(() => app.quit());

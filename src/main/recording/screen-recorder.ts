@@ -60,8 +60,6 @@ export const createScreenRecorder = (api: RecordingApi) => {
     return source ? { video: source } : {};
   };
 
-  // The page asks twice: the screen first, then the interview window's own frame, which the
-  // screen capture shows black because of content protection.
   session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
     const reply = async () => callback(await answer(request.frame).catch(() => ({})));
     void reply();
@@ -73,12 +71,13 @@ export const createScreenRecorder = (api: RecordingApi) => {
   };
 
   return {
-    start: async (interviewId: string): Promise<void> => {
+    start: async (interviewId: string, userId: string): Promise<void> => {
       if (window) return;
       const spill = await ready();
       const manifest = {
         id: `${interviewId}-${Date.now()}`,
         interviewId,
+        userId,
         uploadId: null,
         nextIndex: 0,
         finished: false,
@@ -99,10 +98,17 @@ export const createScreenRecorder = (api: RecordingApi) => {
       });
       queued.add(manifest.id);
       captures = ["screen", "interview"];
-      window = createRecorderWindow();
-      registerWindow(window, "recorder");
-      window.webContents.on("render-process-gone", (_event, details) => {
-        record({ type: "recording.failed", reason: details.reason });
+      const opened = createRecorderWindow();
+      window = opened;
+      registerWindow(opened, "recorder");
+      // One restart: a page that keeps crashing would only take the machine down with it.
+      let restarted = false;
+      opened.webContents.on("render-process-gone", (_event, details) => {
+        record({ type: "recording.failed", reason: details.reason, restarting: !restarted });
+        if (restarted || opened.isDestroyed()) return;
+        restarted = true;
+        captures = ["screen", "interview"];
+        opened.webContents.reload();
       });
       record({ type: "recording.started" });
     },
@@ -133,11 +139,11 @@ export const createScreenRecorder = (api: RecordingApi) => {
       queue = null;
     },
 
-    // Uploads an earlier run left behind, picked up once someone is signed in again.
-    resumeLeftovers: async (): Promise<void> => {
+    // Uploads an earlier run left behind, picked up when the same user signs in again.
+    resumeLeftovers: async (userId: string): Promise<void> => {
       const spill = await ready();
       for (const manifest of await spill.leftovers(Date.now())) {
-        if (queued.has(manifest.id)) continue;
+        if (queued.has(manifest.id) || manifest.userId !== userId) continue;
         queued.add(manifest.id);
         manifest.finished = true;
         const waiting = await spill.waiting(manifest.id);

@@ -1,14 +1,20 @@
 import { app, BrowserWindow, globalShortcut, screen } from "electron";
 import type { ViolationCode } from "@shared/interview/violation-policy";
+import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 
 const WATCHDOG_MS = 1000;
 // Held together, these always reach the exit dialog; the keyboard hook leaves them alone.
 const EMERGENCY_CHORD = "Control+Alt+Shift+E";
+// A blur that comes back on its own within this is a toast or a flicker, not the candidate.
+const BLUR_GRACE_MS = 1000;
+// Windows prompts that take focus without the candidate doing anything.
+const SYSTEM_OWNERS = new Set(["consent.exe", "lockapp.exe", "shellexperiencehost.exe"]);
 
 type GuardOptions = {
   onViolation: (code: ViolationCode) => void;
   onEmergency: () => void;
+  foregroundOwner: () => Promise<string | null>;
 };
 
 // Black windows over every display the interview is not on.
@@ -46,7 +52,25 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
       .map((display) => createShield(display.bounds));
   };
 
-  const onBlur = () => options.onViolation("focus_lost");
+  // While a blur is in its grace period the watchdog does not pull focus back, so a focus
+  // that returns was not taken by the candidate.
+  let blurred = false;
+  const onBlur = () => {
+    if (blurred) return;
+    blurred = true;
+    const owner = options.foregroundOwner().catch(() => null);
+    const settle = async () => {
+      const name = await owner;
+      blurred = false;
+      if (window.isDestroyed() || window.isFocused()) return;
+      if (name && SYSTEM_OWNERS.has(name)) {
+        record({ type: "lockdown.systemFocus", owner: name });
+        return;
+      }
+      options.onViolation("focus_lost");
+    };
+    setTimeout(() => void settle(), BLUR_GRACE_MS);
+  };
   const onClose = (event: Electron.Event) => {
     event.preventDefault();
     options.onViolation("close_attempt");
@@ -73,7 +97,7 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
       window.setFullScreen(true);
       options.onViolation("fullscreen_exit");
     }
-    if (!window.isFocused()) {
+    if (!window.isFocused() && !blurred) {
       app.focus({ steal: true });
       window.moveTop();
       window.focus();

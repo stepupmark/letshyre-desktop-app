@@ -15,6 +15,8 @@ const FALLBACKS = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video
 type CompositorOptions = {
   fps: number;
   bitsPerSecond: number;
+  // The microphone that passed the identity step; null opens the default.
+  microphoneId: string | null;
   onChunk: (chunk: Uint8Array) => void;
   onError: (message: string) => void;
 };
@@ -62,6 +64,7 @@ const drawInto = (context: CanvasRenderingContext2D, video: HTMLVideoElement, le
 export const startCompositor = async ({
   fps,
   bitsPerSecond,
+  microphoneId,
   onChunk,
   onError,
 }: CompositorOptions) => {
@@ -69,7 +72,14 @@ export const startCompositor = async ({
   const windowStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
   // No microphone still records the screen.
   const micStream = await navigator.mediaDevices
-    .getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false }, video: false })
+    .getUserMedia({
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        ...(microphoneId ? { deviceId: { exact: microphoneId } } : {}),
+      },
+      video: false,
+    })
     .catch(() => null);
   const sources = [screenStream, windowStream, micStream];
 

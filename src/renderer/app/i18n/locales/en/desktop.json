@@ -175,7 +175,9 @@
     "startTimedOut": "That took too long. Please try again.",
     "noSkillsListed": "No specific skills listed — the interview will adapt in real-time.",
     "roleRequired": "Please enter a role.",
-    "sessionExpired": "Your session has expired. Please restart the app and sign in again."
+    "sessionExpired": "Your session has expired. Please restart the app and sign in again.",
+    "profileFailed": "We could not load your assigned role. Check your connection and try again.",
+    "retry": "Try again"
   },
   "rules": {
     "title": "Before you begin",
@@ -476,6 +478,10 @@
     "exitTitle": "Leave the interview?",
     "exitBody": "Your interview will be submitted now with the answers you have given. This is recorded, and you cannot come back to it.",
     "exitConfirm": "Submit and leave",
-    "exitCancel": "Stay"
+    "exitCancel": "Stay",
+    "errorTitle": "Something went wrong",
+    "errorBody": "The interview page hit a problem. Your answers and time are kept by the app. Reload the page to carry on, or leave the interview.",
+    "reload": "Reload page",
+    "exit": "Leave the interview"
   }
 }

@@ -26,13 +26,24 @@ export const STATEMENT_MAX_LENGTH = 500;
 const bytes = (max: number) =>
   z.instanceof(Uint8Array).refine((value) => value.byteLength > 0 && value.byteLength <= max);
 
+// The device that made the sample, so the interview opens that one and not the OS default.
+const deviceId = z.string().max(256).nullable();
+
 export const voiceInputSchema = z.strictObject({
   audio: bytes(VOICE_MAX_BYTES),
   mimeType: z.string().regex(/^audio\/(webm|ogg|mp4|wav)(;.*)?$/),
   statement: z.string().max(STATEMENT_MAX_LENGTH),
+  deviceId,
 });
 
-export const photoInputSchema = z.strictObject({ jpeg: bytes(PHOTO_MAX_BYTES) });
+export const photoInputSchema = z.strictObject({ jpeg: bytes(PHOTO_MAX_BYTES), deviceId });
+
+export const chosenDevicesSchema = z.strictObject({
+  cameraId: z.string().nullable(),
+  microphoneId: z.string().nullable(),
+});
+
+export type ChosenDevices = z.infer<typeof chosenDevicesSchema>;
 
 export const photoResultSchema = z.strictObject({ match: z.boolean() });
 

@@ -18,5 +18,7 @@ export type Platform = {
   originalName: (path: string) => string | null;
   // False when the process could not be opened or ended.
   terminate: (pid: number) => boolean;
+  // Lowercased image name of the process that owns the focused window, or null.
+  foregroundProcess: () => string | null;
   driverStore: string;
 };

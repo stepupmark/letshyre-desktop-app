@@ -20,7 +20,8 @@ export function PhotoStep({ onChecked }: PhotoStepProps) {
   const [photo, setPhoto] = useState<CapturedPhoto | null>(null);
   const submit = useMutation({
     mutationKey: ["identity", "photo"],
-    mutationFn: async (blob: Blob) => submitPhoto(new Uint8Array(await blob.arrayBuffer())),
+    mutationFn: async (blob: Blob) =>
+      submitPhoto(new Uint8Array(await blob.arrayBuffer()), cameraId),
   });
 
   useEffect(() => {
@@ -52,7 +53,11 @@ export function PhotoStep({ onChecked }: PhotoStepProps) {
 
       <div className="relative mx-auto aspect-4/3 w-full max-w-md overflow-hidden rounded-xl bg-foreground/90">
         {photo ? (
-          <img src={photo.url} alt={t("identity.altCaptured")} className="size-full object-cover" />
+          <img
+            src={photo.url}
+            alt={t("identity.altCaptured")}
+            className="size-full -scale-x-100 object-cover"
+          />
         ) : (
           <video ref={videoRef} muted playsInline className="size-full -scale-x-100 object-cover" />
         )}

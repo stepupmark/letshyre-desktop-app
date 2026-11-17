@@ -68,7 +68,8 @@ export type InterviewEvent =
   | { type: "timeUp" }
   | { type: "autoSubmitted"; scorecard: Scorecard | null; serverTerminated: boolean }
   | { type: "autoSubmitFailed" }
-  | { type: "autoSubmitRetried" };
+  | { type: "autoSubmitRetried" }
+  | { type: "autoSubmitDeferred" };
 
 export const initialInterview: InterviewState = {
   phase: "ready",
@@ -181,6 +182,10 @@ export const reduceInterview = (
       return state.phase === "autoSubmitting" ? { ...state, phase: "autoSubmitFailed" } : state;
     case "autoSubmitRetried":
       return state.phase === "autoSubmitFailed" ? { ...state, phase: "autoSubmitting" } : state;
+    case "autoSubmitDeferred":
+      return state.phase === "autoSubmitting" || state.phase === "autoSubmitFailed"
+        ? { ...state, phase: "ended", question: null, warning: null, endReason: "pending" }
+        : state;
     default:
       return state;
   }

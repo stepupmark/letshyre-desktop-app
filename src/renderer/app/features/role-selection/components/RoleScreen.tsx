@@ -45,6 +45,19 @@ export function RoleScreen() {
   });
 
   if (profile.isPending) return null;
+  // Without the profile there is no telling whether a role was assigned, so the custom-role
+  // form must not stand in for it.
+  if (profile.isError) {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <Alert>{t("role.profileFailed")}</Alert>
+        <Button disabled={profile.isFetching} onClick={() => void profile.refetch()}>
+          {profile.isFetching && <LoaderCircle aria-hidden className="animate-spin" />}
+          {t("role.retry")}
+        </Button>
+      </div>
+    );
+  }
   const current: Stage = stage ?? (assignedRole ? { name: "confirm" } : { name: "input" });
   const errorKey = lookup.isError
     ? roleErrorKey(lookup.error)

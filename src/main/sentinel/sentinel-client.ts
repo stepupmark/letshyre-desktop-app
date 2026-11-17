@@ -7,6 +7,7 @@ import {
   type CloseTarget,
 } from "@shared/sentinel/close-plan";
 import {
+  foregroundResultSchema,
   lockdownResultSchema,
   machineScanSchema,
   sentinelMessageSchema,
@@ -19,7 +20,12 @@ import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { startUtility } from "@main/platform/utility-host";
 
-const TIMEOUT_MS: Record<SentinelOp, number> = { scan: 4000, close: 8000, lockdown: 5000 };
+const TIMEOUT_MS: Record<SentinelOp, number> = {
+  scan: 8000,
+  close: 8000,
+  lockdown: 5000,
+  foreground: 1000,
+};
 const PING_INTERVAL_MS = 2000;
 // Silence this long means the sentinel is hung; it is killed and restarted.
 const SILENCE_LIMIT_MS = 10_000;
@@ -158,6 +164,9 @@ export const setLockdown = async (on: boolean): Promise<boolean> => {
   const result = validated(lockdownResultSchema, await ask({ op: "lockdown", input: { on } }));
   return result?.keysBlocked ?? false;
 };
+
+export const foregroundWithSentinel = async (): Promise<string | null> =>
+  validated(foregroundResultSchema, await ask({ op: "foreground" }))?.name ?? null;
 
 export const onProcessStarted = (listener: (name: string, pid: number) => void): (() => void) => {
   startListeners.add(listener);

@@ -10,7 +10,9 @@ export const REQUEST_TIMEOUT_MS = 15_000;
 export const describeFailure = (error: unknown): string | null => {
   if (!isAxiosError(error) || error.response?.status === 401) return null;
   const { method = "get", baseURL = "", url = "" } = error.config ?? {};
-  const full = /^https?:/.test(url) ? url : `${baseURL.replace(/\/$/, "")}/${url.replace(/^\//, "")}`;
+  const full = /^https?:/.test(url)
+    ? url
+    : `${baseURL.replace(/\/$/, "")}/${url.replace(/^\//, "")}`;
   const target = `${method.toUpperCase()} ${full.split("?")[0]}`;
   if (error.response) return `${target} -> ${error.response.status}`;
   const cause = error.cause instanceof Error ? error.cause.message : "";
@@ -33,6 +35,18 @@ export const createHttp = (baseURL: string, fetch: FetchFn): AxiosInstance => {
   });
   return http;
 };
+
+// Any HTTP answer means the backend is reachable; only no answer at all is offline.
+export const createReachability =
+  (baseURL: string, fetch: FetchFn, timeoutMs = 4000) =>
+  async (): Promise<boolean> => {
+    try {
+      await fetch(baseURL, { method: "HEAD", signal: AbortSignal.timeout(timeoutMs) });
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
 type BackendClientOptions = {
   baseURL: string;

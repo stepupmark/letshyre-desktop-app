@@ -13,6 +13,11 @@ export const CAMERA_HINTS = ["noFace", "notLooking", "eyesClosed"] as const;
 
 export type CameraHint = (typeof CAMERA_HINTS)[number];
 
+// What the interview window says about its camera stream.
+export const CAMERA_STATES = ["live", "muted", "ended", "denied"] as const;
+
+export type CameraState = (typeof CAMERA_STATES)[number];
+
 export type CameraStrike = { key: IncidentKey; code: ViolationCode; labels: ObjectLabel[] };
 
 const WINDOW = 3;

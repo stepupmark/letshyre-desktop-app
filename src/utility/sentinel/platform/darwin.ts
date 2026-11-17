@@ -47,4 +47,5 @@ export const createDarwinPlatform = (): Platform => ({
     }
   },
   driverStore: "",
+  foregroundProcess: () => null,
 });

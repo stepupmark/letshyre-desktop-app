@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import {
   biosIsVm,
   findAiTools,
+  findAutomation,
   findRenamedApps,
   findVirtualCameras,
   findWindowThreats,
@@ -105,4 +106,12 @@ test("a virtual camera blocks only while something feeds it", () => {
 
 test("an app named with blank-looking characters shows its install folder", () => {
   expect(readableName("\u2800.exe", "c:\\users\\a\\parakeet ai\\\u2800.exe")).toBe("parakeet ai");
+});
+
+test("automation is matched on the executable, not the folder it runs from", () => {
+  const procs = [
+    proc(1, "code.exe", "C:\\dev\\selenium-tests\\code.exe"),
+    proc(2, "chromedriver.exe", "C:\\tools\\chromedriver.exe"),
+  ];
+  expect(findAutomation(procs).map((threat) => threat.pid)).toEqual([2]);
 });

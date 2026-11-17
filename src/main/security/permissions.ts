@@ -23,4 +23,6 @@ export const restrictPermissions = (): void => {
           roleOf(contents) === "recorder")) &&
       isTrustedUrl(requestingOrigin),
   );
+  // A media player's download item would open a file browser inside the kiosk.
+  session.defaultSession.on("will-download", (event) => event.preventDefault());
 };

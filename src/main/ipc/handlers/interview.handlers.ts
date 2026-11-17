@@ -2,18 +2,23 @@ import { IpcError } from "@shared/ipc/result";
 import { toIpcError } from "@main/api/api-error";
 import type { InterviewFlow } from "@main/interview/interview-flow";
 import type { IpcHandlers } from "@main/ipc/ipc-router";
-import { dispatchSession, getSession } from "@main/session/session-store";
+import { dispatchSession } from "@main/session/session-store";
+import { getChosenDevices } from "@main/setup/setup-evidence";
 
 type InterviewChannel =
   | "interview.get"
   | "interview.begin"
   | "interview.answer"
   | "interview.saveDraft"
+  | "interview.saveVoice"
   | "interview.dismissWarning"
   | "interview.retrySubmit"
   | "interview.exit"
+  | "interview.exitShown"
   | "interview.finish"
+  | "media.devices"
   | "vision.frame"
+  | "vision.cameraState"
   | "vision.config"
   | "vision.degrade";
 
@@ -39,24 +44,25 @@ export const createInterviewHandlers = (
       }
     },
 
-    "interview.saveDraft": async (text) => controller().saveDraft(text),
+    "interview.saveDraft": async (input) => controller().saveDraft(input),
+
+    "interview.saveVoice": async (input) => controller().saveVoice(input),
 
     "interview.dismissWarning": async () => controller().dismissWarning(),
 
     "interview.retrySubmit": async () => controller().retrySubmit(),
 
-    // Before the first question nothing has been used up, so leaving just unlocks.
-    "interview.exit": async () => {
-      if (getSession().step === "locked" && !controller().isStarted()) {
-        dispatchSession({ type: "lockReleased" });
-        return;
-      }
-      controller().exit();
-    },
+    "interview.exit": async () => flow.exit(),
+
+    "interview.exitShown": async () => flow.exitShown(),
+
+    "media.devices": async () => getChosenDevices(),
 
     "vision.frame": async ({ jpeg }) => {
       flow.frame(jpeg);
     },
+
+    "vision.cameraState": async (state) => flow.cameraState(state),
 
     "vision.config": async () => flow.governor.settings(),
 

@@ -110,16 +110,39 @@ export const scorecardSchema = z.looseObject({
 
 export type Scorecard = z.infer<typeof scorecardSchema>;
 
+export const TEXT_ANSWER_MAX = 20_000;
+export const CODE_ANSWER_MAX = 10_000;
+
+const voiceTakeSchema = z.strictObject({
+  audio: z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= 25 * 1024 * 1024),
+  mimeType: z.string().regex(/^audio\/[\w.+-]+(;\s*codecs=[\w.,-]+)?$/),
+});
+
+export type VoiceTake = z.infer<typeof voiceTakeSchema>;
+
 // Answers as the renderer sends them. Voice answers carry the recording itself.
 export const answerInputSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("text"), answer: z.string().trim().min(1).max(20_000) }),
   z.strictObject({
-    kind: z.literal("audio"),
-    audio: z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= 25 * 1024 * 1024),
-    mimeType: z.string().regex(/^audio\/[\w.+-]+(;\s*codecs=[\w.,-]+)?$/),
+    kind: z.literal("text"),
+    answer: z.string().trim().min(1).max(TEXT_ANSWER_MAX),
   }),
+  voiceTakeSchema.extend({ kind: z.literal("audio") }),
 ]);
 
 export type AnswerInput = z.infer<typeof answerInputSchema>;
 
-export const draftInputSchema = z.string().max(20_000);
+// Tagged with the question, so a late save never lands on the next one.
+export const draftInputSchema = z.strictObject({
+  questionNumber: z.number().int().min(1),
+  text: z.string().max(TEXT_ANSWER_MAX),
+});
+
+export type DraftInput = z.infer<typeof draftInputSchema>;
+
+// A finished take that has not been sent yet; null when the candidate starts a new one.
+export const voiceDraftInputSchema = z.strictObject({
+  questionNumber: z.number().int().min(1),
+  take: voiceTakeSchema.nullable(),
+});
+
+export type VoiceDraftInput = z.infer<typeof voiceDraftInputSchema>;

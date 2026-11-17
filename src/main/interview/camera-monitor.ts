@@ -62,3 +62,21 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
 };
 
 export type CameraMonitor = ReturnType<typeof createCameraMonitor>;
+
+// No frame for this long while live means the camera is gone or covered with a dead feed.
+export const FRAME_GAP_MS = 20_000;
+
+// Raises one `camera_lost` per silent gap; a frame resets it.
+export const createFrameWatchdog = (onLost: () => void, now: () => number = Date.now) => {
+  let last = now();
+  return {
+    frame: () => {
+      last = now();
+    },
+    check: () => {
+      if (now() - last < FRAME_GAP_MS) return;
+      last = now();
+      onLost();
+    },
+  };
+};

@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   apiQuestionSchema,
   scorecardSchema,
+  type AnswerInput,
   type Question,
   type Scorecard,
 } from "@shared/interview/interview.schema";
@@ -11,6 +12,10 @@ import type { RoleChoice } from "@shared/setup/setup.schema";
 const BASE = "/user/v1/candidate/interview/ai";
 // Generating the questions is slow, so the start request gets longer than usual.
 const START_TIMEOUT_MS = 60_000;
+// The server grades an answer before replying. A voice answer also needs time to upload,
+// assumed here at no less than 64 KB/s.
+const ANSWER_TIMEOUT_MS = 45_000;
+const UPLOAD_BYTES_PER_MS = 64;
 
 const id = z.union([z.string(), z.number()]).transform(String);
 
@@ -76,8 +81,6 @@ export type AnswerReply = {
   scorecard: Scorecard | null;
 };
 
-export type AnswerBody = { answer: string } | { audioDataUrl: string };
-
 const startPayload = (choice: RoleChoice | null) => {
   if (!choice || !choice.custom) return { is_custom_role: false };
   return {
@@ -102,12 +105,19 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
     };
   },
 
-  answer: async (ids: InterviewIds, body: AnswerBody): Promise<AnswerReply> => {
-    const response = await backend.post<unknown>(`${BASE}/answer/`, {
-      interview_id: ids.interviewId,
-      session_id: ids.sessionId,
-      ...("answer" in body ? { answer: body.answer } : { audio_file: body.audioDataUrl }),
-    });
+  answer: async (ids: InterviewIds, input: AnswerInput): Promise<AnswerReply> => {
+    const body =
+      input.kind === "text"
+        ? { answer: input.answer }
+        : {
+            audio_file: `data:${input.mimeType};base64,${Buffer.from(input.audio).toString("base64")}`,
+          };
+    const uploadMs = input.kind === "audio" ? input.audio.byteLength / UPLOAD_BYTES_PER_MS : 0;
+    const response = await backend.post<unknown>(
+      `${BASE}/answer/`,
+      { interview_id: ids.interviewId, session_id: ids.sessionId, ...body },
+      { timeout: ANSWER_TIMEOUT_MS + Math.round(uploadMs) },
+    );
     const { data } = replySchema.parse(response.data);
     return {
       next: data.ai.next_question,
@@ -123,12 +133,16 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
     reason: string,
     draft: string,
   ): Promise<{ scorecard: Scorecard | null; terminated: boolean }> => {
-    const response = await backend.post<unknown>(`${BASE}/auto_submit/force/`, {
-      interview_id: ids.interviewId,
-      session_id: ids.sessionId,
-      reason,
-      ...(draft.trim() ? { answer: draft } : {}),
-    });
+    const response = await backend.post<unknown>(
+      `${BASE}/auto_submit/force/`,
+      {
+        interview_id: ids.interviewId,
+        session_id: ids.sessionId,
+        reason,
+        ...(draft.trim() ? { answer: draft } : {}),
+      },
+      { timeout: ANSWER_TIMEOUT_MS },
+    );
     const { data } = replySchema.parse(response.data);
     return {
       scorecard: data.ai.scorecard ?? data.scorecard,

@@ -21,7 +21,7 @@ export function VoiceStep({ onSubmitted }: VoiceStepProps) {
   const submit = useMutation({
     mutationKey: ["identity", "voice"],
     mutationFn: async (blob: Blob) =>
-      submitVoice(new Uint8Array(await blob.arrayBuffer()), blob.type, statement),
+      submitVoice(new Uint8Array(await blob.arrayBuffer()), blob.type, statement, microphoneId),
   });
 
   const submitError = submit.isError
@@ -64,6 +64,7 @@ export function VoiceStep({ onSubmitted }: VoiceStepProps) {
         {recorder.recording && (
           <audio
             controls
+            controlsList="nodownload noplaybackrate"
             src={recorder.recording.url}
             aria-label={t("identity.listenBack")}
             className="h-10"

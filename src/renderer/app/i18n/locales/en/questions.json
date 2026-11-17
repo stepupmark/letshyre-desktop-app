@@ -7,7 +7,7 @@
     "provideAnswer": "Please provide an answer to proceed.",
     "badge": "Typing",
     "placeholder": "Type here your answer...",
-    "characters": "{count} characters",
+    "characters": "{count} / {max} characters",
     "answerTip": "Answer clearly and concisely"
   },
   "code": {
@@ -59,8 +59,11 @@
       "playbackBlocked": "Your browser blocked playback. Press Listen again.",
       "virtualMic": "Virtual or loopback audio devices aren't allowed. Choose your real microphone and record again.",
       "micDisconnected": "Your microphone was disconnected. Reconnect it or choose another one, then record again.",
-      "micSwitched": "Your selected microphone isn't available anymore, so we switched to another one."
-    }
+      "micSwitched": "Your selected microphone isn't available anymore, so we switched to another one.",
+      "micLost": "The microphone stopped. Check it is connected, then record again."
+    },
+    "timeLeft": "{time} left",
+    "starting": "Starting…"
   },
   "shell": {
     "submittingFinal": "Submitting your final answer...",

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { subscribe } from "@/lib/ipc-client";
-import { exitInterview } from "../api/interview.api";
+import { exitInterview, exitShown } from "../api/interview.api";
 
 // Opened by the emergency key chord, so a candidate is never trapped in the lockdown.
 export function ExitDialog() {
@@ -12,7 +12,15 @@ export function ExitDialog() {
   const [isOpen, setIsOpen] = useState(false);
   const exit = useMutation({ mutationKey: ["interview", "exit"], mutationFn: exitInterview });
 
-  useEffect(() => subscribe("interview.exitRequested", () => setIsOpen(true)), []);
+  // Main shows its own dialog unless told this one opened.
+  useEffect(
+    () =>
+      subscribe("interview.exitRequested", () => {
+        setIsOpen(true);
+        void exitShown().catch(() => undefined);
+      }),
+    [],
+  );
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>

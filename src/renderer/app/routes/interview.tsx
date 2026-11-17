@@ -1,4 +1,4 @@
-import { InterviewScreen } from "@/features/interview";
+import { InterviewError, InterviewScreen } from "@/features/interview";
 import { requireStep } from "@/features/session";
 
 export async function clientLoader() {
@@ -8,4 +8,8 @@ export async function clientLoader() {
 
 export default function InterviewRoute() {
   return <InterviewScreen />;
+}
+
+export function ErrorBoundary() {
+  return <InterviewError />;
 }

@@ -1,13 +1,14 @@
 import { join } from "node:path";
+import { isAxiosError } from "axios";
 import { app } from "electron";
 import { z } from "zod";
 import type { LoginInput, LoginResult } from "@shared/auth/auth.schema";
-import { authUserSchema, type AuthUser } from "@shared/session/session-machine";
+import { authUserSchema, type AuthUser, type SessionStep } from "@shared/session/session-machine";
 import type { AuthApi, Tokens } from "@main/api/auth.api";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { protectedFile } from "@main/platform/protected-file";
-import { dispatchSession } from "@main/session/session-store";
+import { dispatchSession, getSession, onSessionChange } from "@main/session/session-store";
 
 const storedSessionSchema = z.strictObject({
   accessToken: z.string().min(1),
@@ -17,9 +18,31 @@ const storedSessionSchema = z.strictObject({
 
 type StoredSession = z.infer<typeof storedSessionSchema>;
 
+const LIVE_STEPS: readonly SessionStep[] = ["locked", "interviewing", "submitting"];
+
+export type RefreshFailure = "retry" | "signOut" | "signOutAfterInterview";
+
+// Only a server that answered "no" ends the session, and never in the middle of an interview.
+export const refreshFailureAction = (error: unknown, step: SessionStep): RefreshFailure => {
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  const rejected = error === null || status === 400 || status === 401 || status === 403;
+  if (!rejected) return "retry";
+  return LIVE_STEPS.includes(step) ? "signOutAfterInterview" : "signOut";
+};
+
+const parseStored = (text: string): StoredSession | null => {
+  try {
+    const parsed = storedSessionSchema.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+};
+
 export const createAuthManager = (api: AuthApi) => {
   const vault = protectedFile(join(app.getPath("userData"), "session.enc"));
   let current: StoredSession | null = null;
+  let signOutPending = false;
 
   const persist = async (): Promise<void> => {
     if (!current) return vault.remove();
@@ -36,9 +59,14 @@ export const createAuthManager = (api: AuthApi) => {
 
   const clear = async (): Promise<void> => {
     current = null;
+    signOutPending = false;
     await persist();
     dispatchSession({ type: "loggedOut" });
   };
+
+  onSessionChange(({ step }) => {
+    if (signOutPending && !LIVE_STEPS.includes(step)) setImmediate(() => void clear());
+  });
 
   return {
     getAccessToken: (): string | null => current?.accessToken ?? null,
@@ -47,12 +75,12 @@ export const createAuthManager = (api: AuthApi) => {
     restore: async (): Promise<void> => {
       const text = await vault.read();
       if (!text) return;
-      const parsed = storedSessionSchema.safeParse(JSON.parse(text));
-      if (!parsed.success) {
+      const stored = parseStored(text);
+      if (!stored) {
         await vault.remove();
         return;
       }
-      await start(parsed.data.user, parsed.data);
+      await start(stored.user, stored);
       record({ type: "auth.restored" });
     },
 
@@ -78,17 +106,31 @@ export const createAuthManager = (api: AuthApi) => {
       }
     },
 
+    // Resolves to the new access token or null when the session is over; throws when the
+    // server could not be reached, so the caller sees a network error and retries.
     refresh: async (): Promise<string | null> => {
       const refreshToken = current?.refreshToken;
-      const tokens = refreshToken ? await api.refresh(refreshToken).catch(() => null) : null;
-      if (!tokens || !current) {
-        record({ type: "auth.refreshFailed" });
-        await clear();
-        return null;
+      let tokens: Tokens | null = null;
+      let failure: unknown = null;
+      if (refreshToken) {
+        try {
+          tokens = await api.refresh(refreshToken);
+        } catch (error) {
+          failure = error;
+        }
       }
-      current = { ...current, ...tokens };
-      await persist();
-      return tokens.accessToken;
+      if (tokens && current) {
+        current = { ...current, ...tokens };
+        await persist();
+        return tokens.accessToken;
+      }
+
+      const action = refreshFailureAction(failure, getSession().step);
+      record({ type: "auth.refreshFailed", action });
+      if (action === "retry") throw failure;
+      if (action === "signOut") await clear();
+      else signOutPending = true;
+      return null;
     },
   };
 };

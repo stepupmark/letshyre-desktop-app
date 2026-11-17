@@ -23,6 +23,8 @@ export const VIOLATION_CODES = [
   "multiple_faces",
   "phone",
   "device",
+  "camera_lost",
+  "system_suspend",
 ] as const;
 
 export type ViolationCode = (typeof VIOLATION_CODES)[number];

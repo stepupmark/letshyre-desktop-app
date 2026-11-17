@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Mic, RotateCcw, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,6 +6,7 @@ import { hasSpeech } from "@shared/voice/speech";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LevelMeter, listenForSpeech } from "@/features/voice";
+import { devicesQuery } from "../api/interview.api";
 
 export type Recording = { audio: Uint8Array<ArrayBuffer>; mimeType: string; url: string };
 
@@ -13,18 +15,29 @@ type VoiceRecorderProps = {
   onRecorded: (recording: Recording | null) => void;
 };
 
+type RecorderError =
+  "voice.errors.micUnavailable" | "voice.errors.noSound" | "voice.errors.micLost";
+
 const MIME_TYPE = "audio/webm;codecs=opus";
+// Long enough for any answer, and well under the upload limit.
+const MAX_TAKE_MS = 3 * 60 * 1000;
+
+const clock = (ms: number) => {
+  const total = Math.ceil(ms / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+};
 
 // Records one answer at a time. The stream is opened per recording and always closed again.
 // A take with no speech in it is refused here, before it costs an upload.
 export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
   const { t } = useTranslation("questions");
+  const devices = useQuery(devicesQuery());
   const recorderRef = useRef<MediaRecorder | null>(null);
-  const [isRecording, setIsRecording] = useState(false);
+  const [status, setStatus] = useState<"idle" | "starting" | "recording">("idle");
+  const [startedAt, setStartedAt] = useState(0);
+  const [now, setNow] = useState(0);
   const [level, setLevel] = useState(0);
-  const [error, setError] = useState<"voice.errors.micUnavailable" | "voice.errors.noSound" | null>(
-    null,
-  );
+  const [error, setError] = useState<RecorderError | null>(null);
 
   useEffect(
     () => () => {
@@ -41,25 +54,52 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
     [recording],
   );
 
+  useEffect(() => {
+    if (status !== "recording") return undefined;
+    const timer = setInterval(() => {
+      const at = performance.now();
+      setNow(at);
+      if (at - startedAt >= MAX_TAKE_MS) recorderRef.current?.stop();
+    }, 250);
+    return () => clearInterval(timer);
+  }, [status, startedAt]);
+
   const start = async () => {
+    if (status !== "idle") return;
+    setStatus("starting");
     setError(null);
     onRecorded(null);
+    const microphoneId = devices.data?.microphoneId;
     let stream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: microphoneId ? { deviceId: { exact: microphoneId } } : true,
+      });
     } catch {
       setError("voice.errors.micUnavailable");
+      setStatus("idle");
       return;
     }
     const listener = await listenForSpeech(stream, setLevel).catch(() => null);
     const chunks: Blob[] = [];
+    let lost = false;
     const recorder = new MediaRecorder(stream, { mimeType: MIME_TYPE });
     recorder.ondataavailable = (event) => chunks.push(event.data);
+    const onLost = () => {
+      lost = true;
+      if (recorder.state === "recording") recorder.stop();
+    };
+    recorder.addEventListener("error", onLost);
+    for (const track of stream.getAudioTracks()) track.addEventListener("ended", onLost);
     recorder.onstop = async () => {
       stream.getTracks().forEach((track) => track.stop());
-      setIsRecording(false);
+      setStatus("idle");
       setLevel(0);
       const speech = (await listener?.finish()) ?? null;
+      if (lost) {
+        setError("voice.errors.micLost");
+        return;
+      }
       const blob = new Blob(chunks, { type: MIME_TYPE });
       if (blob.size === 0 || (speech && !hasSpeech(speech))) {
         setError("voice.errors.noSound");
@@ -73,8 +113,13 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
     };
     recorderRef.current = recorder;
     recorder.start();
-    setIsRecording(true);
+    const at = performance.now();
+    setStartedAt(at);
+    setNow(at);
+    setStatus("recording");
   };
+
+  const isRecording = status === "recording";
 
   return (
     <div className="flex flex-col gap-4">
@@ -85,17 +130,22 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
             {t("voice.stopRecording")}
           </Button>
         ) : recording ? (
-          <Button variant="outline" onClick={() => void start()}>
+          <Button variant="outline" disabled={status !== "idle"} onClick={() => void start()}>
             <RotateCcw aria-hidden />
             {t("voice.reRecord")}
           </Button>
         ) : (
-          <Button onClick={() => void start()}>
+          <Button disabled={status !== "idle"} onClick={() => void start()}>
             <Mic aria-hidden />
-            {t("voice.startRecording")}
+            {status === "starting" ? t("voice.starting") : t("voice.startRecording")}
           </Button>
         )}
         {isRecording && <LevelMeter level={level} />}
+        {isRecording && (
+          <span className="font-mono text-sm tabular-nums" role="timer">
+            {t("voice.timeLeft", { time: clock(Math.max(0, MAX_TAKE_MS - (now - startedAt))) })}
+          </span>
+        )}
         <p className="text-sm text-muted-foreground" role="status">
           {isRecording
             ? t("voice.recordingStatus")
@@ -104,7 +154,14 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
               : t("voice.readyStatus")}
         </p>
       </div>
-      {recording && !isRecording && <audio controls src={recording.url} className="w-full" />}
+      {recording && !isRecording && (
+        <audio
+          controls
+          controlsList="nodownload noplaybackrate"
+          src={recording.url}
+          className="w-full"
+        />
+      )}
       {error && <Alert>{t(error)}</Alert>}
     </div>
   );

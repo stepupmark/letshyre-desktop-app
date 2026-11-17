@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import type { CameraState } from "@shared/vision/camera-incidents";
 import { invoke, subscribe } from "@/lib/ipc-client";
 import { createLocalWatch } from "../lib/local-watch";
 import { createVisionClient } from "../lib/vision-client";
@@ -105,16 +106,49 @@ export function useCameraVision(active: boolean) {
       void step();
     };
 
+    const report = (state: CameraState) =>
+      void invoke("vision.cameraState", state).catch(() => undefined);
+
+    // The camera that passed the identity step, never a fallback: a missing one is reported
+    // and main's frame watchdog counts it. A stream that ends is reopened once.
+    let reopened = false;
     const open = async () => {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      const { cameraId } = await invoke("media.devices");
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: cameraId ? { deviceId: { exact: cameraId } } : true,
+        });
+      } catch (error) {
+        report(
+          error instanceof DOMException && error.name === "NotAllowedError" ? "denied" : "ended",
+        );
+        return;
+      }
       if (stopped) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
+      for (const track of stream.getVideoTracks()) {
+        track.addEventListener("mute", () => report("muted"));
+        track.addEventListener("unmute", () => report("live"));
+        track.addEventListener("ended", () => {
+          report("ended");
+          if (stopped || reopened) return;
+          reopened = true;
+          void open().catch(() => undefined);
+        });
+      }
+      streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = stream;
       attach(videoRef.current);
-      await runWatches();
+      report("live");
+      if (!watching) {
+        watching = true;
+        await runWatches();
+      }
     };
+    let watching = false;
     void open().catch(() => undefined);
 
     return () => {

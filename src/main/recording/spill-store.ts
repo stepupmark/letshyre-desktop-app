@@ -12,6 +12,8 @@ import { join } from "node:path";
 export type Manifest = {
   id: string;
   interviewId: string;
+  // Whose recording it is; a leftover is only ever sent with that user's sign-in.
+  userId: string | null;
   uploadId: string | null;
   nextIndex: number;
   finished: boolean;

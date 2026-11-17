@@ -1,40 +1,73 @@
-import { app, type BrowserWindow } from "electron";
+import {
+  app,
+  clipboard,
+  dialog,
+  powerMonitor,
+  powerSaveBlocker,
+  type BrowserWindow,
+} from "electron";
+import type { CameraState } from "@shared/vision/camera-incidents";
 import type { InterviewApi } from "@main/api/interview.api";
 import type { VisionApi } from "@main/api/vision.api";
 import type { ScreenRecorder } from "@main/recording/screen-recorder";
 import { DEFAULT_INTERVIEW_RULES, interviewDurationMs } from "@main/config/interview-rules";
 import { record } from "@main/journal/event-journal";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
-import { setLockdown } from "@main/sentinel/sentinel-client";
+import { foregroundWithSentinel, setLockdown } from "@main/sentinel/sentinel-client";
+import { dispatchSession, getSession } from "@main/session/session-store";
 import { getReferencePhoto } from "@main/setup/reference-photo";
 import { getEvidence } from "@main/setup/setup-evidence";
 import { createInterviewWindow } from "@main/windows/interview-window";
 import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window-registry";
 import { createDeviceGovernor } from "@main/vision/device-governor";
-import { createCameraMonitor, type CameraMonitor } from "./camera-monitor";
+import { createCameraMonitor, createFrameWatchdog, type CameraMonitor } from "./camera-monitor";
 import { startDetection } from "./detection-engine";
 import { createFaceMonitor, type FaceMonitor } from "./face-monitor";
 import { createInterviewController, type InterviewController } from "./interview-controller";
 
 const requestFrame = (delayMs: number) => broadcast("vision.frameRequested", { delayMs });
 
+const cameraState = (state: CameraState) => record({ type: "camera.state", state });
+
+// The page shows its own exit dialog; if it has not said so by then, it is broken.
+const EXIT_ACK_MS = 2000;
+const CLIPBOARD_CLEAR_MS = 5000;
+const WATCHDOG_MS = 5000;
+const SHUTDOWN_WAIT_MS = 5000;
+
 type FlowOptions = {
   api: InterviewApi;
   vision: VisionApi;
   recorder: ScreenRecorder;
+  isReachable: () => Promise<boolean>;
   openSetupWindow: () => void;
 };
 
 // Swaps the setup window for the locked interview window and back, and owns everything
 // that lives only while the machine is locked.
-export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: FlowOptions) => {
+export const createInterviewFlow = (options: FlowOptions) => {
+  const { api, vision, recorder, openSetupWindow } = options;
   let controller: InterviewController | null = null;
   let window: BrowserWindow | null = null;
   let stopGuard: (() => void) | null = null;
   let stopDetection: (() => void) | null = null;
   let faces: FaceMonitor | null = null;
   let camera: CameraMonitor | null = null;
+  let liveTimers: NodeJS.Timeout[] = [];
+  let exitAck: NodeJS.Timeout | null = null;
+  let blocker: number | null = null;
+  const watchdog = createFrameWatchdog(() => controller?.report("camera_lost", []));
   const governor = createDeviceGovernor();
+
+  const onSuspend = () => controller?.suspend();
+  const onResume = () => controller?.resume();
+  const watchPower = (on: boolean) => {
+    const method = on ? "on" : "off";
+    powerMonitor[method]("suspend", onSuspend);
+    powerMonitor[method]("lock-screen", onSuspend);
+    powerMonitor[method]("resume", onResume);
+    powerMonitor[method]("unlock-screen", onResume);
+  };
 
   // The OS-level lockdown ends with the interview; the window stays locked until the
   // candidate leaves the score page.
@@ -45,13 +78,87 @@ export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: 
     faces = null;
     camera?.stop();
     camera = null;
+    for (const timer of liveTimers) clearInterval(timer);
+    liveTimers = [];
+    clipboard.clear();
     void recorder.stop();
     void setLockdown(false);
+  };
+
+  // Every way out of the window ends up here: the page's dialog, the native fallback.
+  const exit = () => {
+    const current = controller;
+    if (!current) return;
+    const { step } = getSession();
+    if (step === "locked" && !current.isStarted()) dispatchSession({ type: "lockReleased" });
+    else if (step === "submitting") current.deferSubmit();
+    else if (step === "done") dispatchSession({ type: "restarted" });
+    else current.exit();
+  };
+
+  const showNativeExit = async () => {
+    if (!window || window.isDestroyed()) return;
+    record({ type: "interview.nativeExitShown" });
+    const { response } = await dialog.showMessageBox(window, {
+      type: "warning",
+      buttons: ["Stay", "Leave the interview"],
+      defaultId: 0,
+      cancelId: 0,
+      title: "Leave the interview?",
+      message: "Leave the interview?",
+      detail: "If your interview has started, it is submitted with the answers you gave.",
+    });
+    if (response === 1) exit();
+  };
+
+  const onEmergency = () => {
+    broadcast("interview.exitRequested", {});
+    if (exitAck) clearTimeout(exitAck);
+    exitAck = setTimeout(() => {
+      exitAck = null;
+      void showNativeExit();
+    }, EXIT_ACK_MS);
+  };
+
+  const startLive = (current: InterviewController) => {
+    stopDetection ??= startDetection((found) => current.report(found.code, found.apps));
+    camera ??= createCameraMonitor({
+      api: vision,
+      heldMs: DEFAULT_INTERVIEW_RULES.heldSeconds * 1000,
+      report: current.report,
+      requestFrame,
+      hint: (hint) => broadcast("interview.hint", { hint }),
+    });
+    watchdog.frame();
+    liveTimers = [
+      setInterval(() => watchdog.check(), WATCHDOG_MS),
+      // Cloud clipboard sync could carry text off the machine.
+      setInterval(() => clipboard.clear(), CLIPBOARD_CLEAR_MS),
+    ];
+    const interviewId = current.interviewId();
+    const userId = getSession().user?.id;
+    if (interviewId && userId) void recorder.start(interviewId, userId);
+    const sessionId = current.sessionId();
+    if (sessionId) {
+      faces ??= createFaceMonitor({
+        api: vision,
+        sessionId,
+        reference: getReferencePhoto(),
+        limits: {
+          inARow: DEFAULT_INTERVIEW_RULES.faceInARow,
+          total: DEFAULT_INTERVIEW_RULES.faceTotal,
+        },
+        onMismatchLimit: () => current.endFor("face_mismatch"),
+        onCounted: current.flagIdentity,
+        requestFrame,
+      });
+    }
   };
 
   const enter = () => {
     if (window) return;
     governor.reset();
+    clipboard.clear();
     const current = createInterviewController({
       api,
       limits: {
@@ -60,48 +167,24 @@ export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: 
       },
       durationMs: interviewDurationMs(app.isPackaged),
       getRoleChoice: () => getEvidence().roleChoice,
+      isReachable: options.isReachable,
       onChange: (view) => broadcast("interview.changed", view),
-      onLiveChange: (live) => {
-        if (!live) {
-          release();
-          return;
-        }
-        stopDetection ??= startDetection((found) => current.report(found.code, found.apps));
-        camera ??= createCameraMonitor({
-          api: vision,
-          heldMs: DEFAULT_INTERVIEW_RULES.heldSeconds * 1000,
-          report: current.report,
-          requestFrame,
-          hint: (hint) => broadcast("interview.hint", { hint }),
-        });
-        const interviewId = current.interviewId();
-        if (interviewId) void recorder.start(interviewId);
-        const sessionId = current.sessionId();
-        if (sessionId) {
-          faces ??= createFaceMonitor({
-            api: vision,
-            sessionId,
-            reference: getReferencePhoto(),
-            limits: {
-              inARow: DEFAULT_INTERVIEW_RULES.faceInARow,
-              total: DEFAULT_INTERVIEW_RULES.faceTotal,
-            },
-            onMismatchLimit: () => current.endFor("face_mismatch"),
-            onCounted: current.flagIdentity,
-            requestFrame,
-          });
-        }
-      },
+      onLiveChange: (live) => (live ? startLive(current) : release()),
     });
     controller = current;
 
-    const opened = createInterviewWindow();
+    const opened = createInterviewWindow(() => current.endFor("renderer_crash"));
     window = opened;
     registerWindow(opened, "interview");
     stopGuard = startLockdownGuard(opened, {
       onViolation: (code) => current.report(code, []),
-      onEmergency: () => broadcast("interview.exitRequested", {}),
+      onEmergency,
+      foregroundOwner: foregroundWithSentinel,
     });
+    watchPower(true);
+    blocker = powerSaveBlocker.start("prevent-display-sleep");
+    // Windows only: log-off or shutdown asks the window first.
+    opened.on("session-end", () => void shutdown());
     void setLockdown(true).then((keysBlocked) => record({ type: "lockdown.on", keysBlocked }));
     opened.once("ready-to-show", () => {
       for (const setup of windowsWithRole("setup")) setup.destroy();
@@ -113,6 +196,11 @@ export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: 
     release();
     stopGuard?.();
     stopGuard = null;
+    watchPower(false);
+    if (blocker !== null) powerSaveBlocker.stop(blocker);
+    blocker = null;
+    if (exitAck) clearTimeout(exitAck);
+    exitAck = null;
     controller?.dispose();
     controller = null;
     openSetupWindow();
@@ -124,11 +212,35 @@ export const createInterviewFlow = ({ api, vision, recorder, openSetupWindow }: 
 
   // Every camera frame goes to both checks.
   const frame = (jpeg: Uint8Array) => {
+    watchdog.frame();
     void faces?.frame(jpeg);
     void camera?.frame(jpeg);
   };
 
-  return { enter, leave, frame, governor, controller: () => controller };
+  const exitShown = () => {
+    if (exitAck) clearTimeout(exitAck);
+    exitAck = null;
+  };
+
+  // Shutdown, sign-out or quit mid-interview: submit, or at least save, what there is.
+  const shutdown = async (): Promise<void> => {
+    const current = controller;
+    if (!current) return;
+    current.endFor("system_shutdown");
+    await current.settle(SHUTDOWN_WAIT_MS);
+  };
+
+  return {
+    enter,
+    leave,
+    exit,
+    exitShown,
+    frame,
+    cameraState,
+    shutdown,
+    governor,
+    controller: () => controller,
+  };
 };
 
 export type InterviewFlow = ReturnType<typeof createInterviewFlow>;

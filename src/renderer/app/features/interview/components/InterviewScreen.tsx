@@ -5,6 +5,7 @@ import { useInterviewView } from "../hooks/useInterviewView";
 import { CameraHint } from "./CameraHint";
 import { Countdown } from "./Countdown";
 import { ExitDialog } from "./ExitDialog";
+import { InterviewError } from "./InterviewError";
 import { PreStartScreen } from "./PreStartScreen";
 import { QuestionPanel } from "./QuestionPanel";
 import { ScoreScreen } from "./ScoreScreen";
@@ -14,8 +15,9 @@ import { ViolationWarning } from "./ViolationWarning";
 function Body() {
   const { t } = useTranslation("interview");
   const { t: tDesktop } = useTranslation();
-  const { view, receivedAt } = useInterviewView();
+  const { view, isError, receivedAt } = useInterviewView();
   const cameraRef = useCameraVision(view?.phase === "active" || view?.phase === "answering");
+  if (isError) return <InterviewError />;
   if (!view) return null;
 
   switch (view.phase) {
@@ -66,7 +68,11 @@ function Body() {
               ? t("header.complianceFlags", { violations: view.strikes, max: view.maxStrikes })
               : t("header.complianceSecure")}
           </span>
-          <Countdown remainingMs={view.remainingMs} receivedAt={receivedAt} running />
+          <Countdown
+            remainingMs={view.remainingMs}
+            receivedAt={receivedAt}
+            running={view.phase === "active"}
+          />
         </div>
       </header>
 
@@ -79,6 +85,7 @@ function Body() {
           isLast={isLast}
           isSending={view.phase === "answering"}
           initialDraft={view.draft}
+          remainingMs={view.remainingMs}
         />
       )}
       {view.warning && <ViolationWarning warning={view.warning} />}

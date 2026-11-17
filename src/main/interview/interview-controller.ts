@@ -1,7 +1,11 @@
 import { performance } from "node:perf_hooks";
 import { isAxiosError } from "axios";
-import { net } from "electron";
-import type { AnswerInput } from "@shared/interview/interview.schema";
+import type {
+  AnswerInput,
+  DraftInput,
+  VoiceDraftInput,
+  VoiceTake,
+} from "@shared/interview/interview.schema";
 import {
   initialInterview,
   isLive,
@@ -25,16 +29,25 @@ import type { InterviewApi, InterviewIds } from "@main/api/interview.api";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { dispatchSession, getSession } from "@main/session/session-store";
+import { clearPendingSubmission, savePendingSubmission } from "./pending-submission";
 
-const NETWORK_POLL_MS = 2000;
+const NETWORK_PROBE_MS = 5000;
+// Probes in a row that fail before it counts as one disconnect.
+const PROBE_MISSES = 2;
 const AUTO_SUBMIT_RETRY_MS = 10_000;
+// After this many failed sends, or this long, the submission is saved and the candidate let out.
+const AUTO_SUBMIT_ATTEMPTS = 3;
+const AUTO_SUBMIT_GIVE_UP_MS = 120_000;
 const START_RETRY_DELAY_MS = 3000;
+const DRAFT_SAVE_MS = 2000;
+const SETTLE_POLL_MS = 100;
 
 type ControllerOptions = {
   api: InterviewApi;
   limits: InterviewLimits;
   durationMs: number;
   getRoleChoice: () => RoleChoice | null;
+  isReachable: () => Promise<boolean>;
   onChange: (view: InterviewView) => void;
   // Live from the first question until the interview is submitted.
   onLiveChange: (live: boolean) => void;
@@ -47,6 +60,11 @@ const startFailureOf = (error: unknown): StartFailure => {
 };
 
 const isRetryable = (failure: StartFailure): boolean => failure !== "unavailable";
+
+const isRefused = (error: unknown): boolean => {
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  return status !== undefined && status >= 400 && status < 500;
+};
 
 const LOCKED_STEPS = ["locked", "interviewing", "submitting", "done"] as const;
 
@@ -65,15 +83,30 @@ export const createInterviewController = (options: ControllerOptions) => {
   let state: InterviewState = initialInterview;
   let ledger: ViolationLedger = emptyLedger;
   let ids: InterviewIds | null = null;
-  let deadline: number | null = null;
-  let draft = "";
+  let draft: DraftInput | null = null;
+  let voice: (VoiceTake & { questionNumber: number }) | null = null;
+  // Monotonic, so changing the system clock cannot buy more time. Paused while the server
+  // works on an answer, so a slow server does not cost the candidate.
+  let usedMs = 0;
+  let runningSince: number | null = null;
+  let suspendedAt: { wall: number; mono: number } | null = null;
   let clock: NodeJS.Timeout | null = null;
   let network: NodeJS.Timeout | null = null;
   let retry: NodeJS.Timeout | null = null;
-  let wasOnline = true;
+  let draftTimer: NodeJS.Timeout | null = null;
+  let misses = 0;
+  let submitFailures = 0;
+  let firstFailureAt: number | null = null;
+  // Saving and clearing the pending submission run in order, never interleaved.
+  let storage: Promise<void> = Promise.resolve();
 
-  const remainingMs = (): number =>
-    deadline === null ? durationMs : Math.max(0, Math.round(deadline - performance.now()));
+  const elapsedMs = (): number =>
+    usedMs + (runningSince === null ? 0 : performance.now() - runningSince);
+
+  const remainingMs = (): number => Math.max(0, Math.round(durationMs - elapsedMs()));
+
+  const draftText = (): string =>
+    draft && draft.questionNumber === state.questionNumber ? draft.text : "";
 
   const view = (): InterviewView => ({
     phase: state.phase,
@@ -90,32 +123,85 @@ export const createInterviewController = (options: ControllerOptions) => {
     endReason: state.endReason,
     scorecard: state.scorecard,
     startFailure: state.startFailure,
-    draft,
+    draft: draftText(),
   });
 
-  const stopTimers = () => {
-    for (const timer of [clock, network, retry]) if (timer) clearTimeout(timer);
-    clock = network = retry = null;
+  const store = (task: () => Promise<void>) => {
+    storage = storage.then(task).catch((error: unknown) => {
+      logger.warn("pending submission storage failed", error);
+    });
   };
 
-  const startTimers = () => {
-    // Monotonic, so changing the system clock cannot buy more time.
-    deadline = performance.now() + durationMs;
-    clock = setTimeout(() => dispatch({ type: "timeUp" }), durationMs);
-    wasOnline = net.isOnline();
+  // Written while live too, so a killed app still sends the draft at the next sign-in.
+  const savePending = (reason: TerminationReason) => {
+    const user = getSession().user;
+    if (!ids || !user) return;
+    const entry = { userId: user.id, ...ids, reason, draft: draftText() };
+    store(() => savePendingSubmission(entry));
+  };
+
+  const runClock = () => {
+    if (runningSince !== null) return;
+    runningSince = performance.now();
+    clock = setTimeout(() => dispatch({ type: "timeUp" }), remainingMs());
+  };
+
+  const pauseClock = () => {
+    if (runningSince === null) return;
+    usedMs += performance.now() - runningSince;
+    runningSince = null;
+    if (clock) clearTimeout(clock);
+    clock = null;
+  };
+
+  const stopTimers = () => {
+    pauseClock();
+    for (const timer of [network, retry, draftTimer]) if (timer) clearTimeout(timer);
+    network = retry = draftTimer = null;
+  };
+
+  const probeNetwork = async () => {
+    const reachable = await options.isReachable().catch(() => false);
+    if (!reachable) {
+      misses += 1;
+      if (misses === PROBE_MISSES) dispatch({ type: "disconnected" });
+      return;
+    }
+    if (misses >= PROBE_MISSES && state.phase === "autoSubmitFailed")
+      dispatch({ type: "autoSubmitRetried" });
+    misses = 0;
+  };
+
+  const startNetworkProbe = () => {
+    let probing = false;
     network = setInterval(() => {
-      const online = net.isOnline();
-      if (wasOnline && !online) dispatch({ type: "disconnected" });
-      if (!wasOnline && online && state.phase === "autoSubmitFailed")
-        dispatch({ type: "autoSubmitRetried" });
-      wasOnline = online;
-    }, NETWORK_POLL_MS);
+      if (probing) return;
+      probing = true;
+      void probeNetwork().finally(() => {
+        probing = false;
+      });
+    }, NETWORK_PROBE_MS);
+  };
+
+  // A recorded voice answer the candidate had not sent yet still counts.
+  const sendUnsentVoice = async () => {
+    const take = voice;
+    voice = null;
+    if (!ids || !take || take.questionNumber !== state.questionNumber) return;
+    try {
+      await api.answer(ids, { kind: "audio", audio: take.audio, mimeType: take.mimeType });
+      record({ type: "interview.voiceSentOnSubmit" });
+    } catch (error) {
+      logger.warn("unsent voice answer failed", error);
+    }
   };
 
   const sendAutoSubmit = async () => {
     if (!ids || !state.reason) return;
+    await sendUnsentVoice();
     try {
-      const result = await api.autoSubmit(ids, state.reason, draft);
+      const result = await api.autoSubmit(ids, state.reason, draftText());
+      store(clearPendingSubmission);
       dispatch({
         type: "autoSubmitted",
         scorecard: result.scorecard,
@@ -123,7 +209,13 @@ export const createInterviewController = (options: ControllerOptions) => {
       });
     } catch (error) {
       logger.warn("auto-submit failed", error);
-      dispatch({ type: "autoSubmitFailed" });
+      submitFailures += 1;
+      firstFailureAt ??= Date.now();
+      const giveUp =
+        isRefused(error) ||
+        submitFailures >= AUTO_SUBMIT_ATTEMPTS ||
+        Date.now() - firstFailureAt >= AUTO_SUBMIT_GIVE_UP_MS;
+      dispatch({ type: giveUp ? "autoSubmitDeferred" : "autoSubmitFailed" });
     }
   };
 
@@ -132,16 +224,24 @@ export const createInterviewController = (options: ControllerOptions) => {
     record({ type: "interview.phase", phase: state.phase, reason: state.reason });
     switch (state.phase) {
       case "active":
+        runClock();
         if (previous.phase === "starting") {
-          startTimers();
+          startNetworkProbe();
           advanceTo("interviewing");
           options.onLiveChange(true);
+          savePending("system_shutdown");
         }
         return;
+      case "answering":
+        pauseClock();
+        return;
       case "autoSubmitting":
-        advanceTo("submitting");
-        options.onLiveChange(false);
-        if (clock) clearTimeout(clock);
+        pauseClock();
+        if (previous.phase !== "autoSubmitFailed") {
+          advanceTo("submitting");
+          options.onLiveChange(false);
+          if (state.reason) savePending(state.reason);
+        }
         void sendAutoSubmit();
         return;
       case "autoSubmitFailed":
@@ -149,6 +249,8 @@ export const createInterviewController = (options: ControllerOptions) => {
         return;
       case "ended":
         stopTimers();
+        if (state.endReason !== "pending") store(clearPendingSubmission);
+        else record({ type: "interview.submissionSaved", failures: submitFailures });
         options.onLiveChange(false);
         advanceTo("done");
         return;
@@ -161,7 +263,10 @@ export const createInterviewController = (options: ControllerOptions) => {
     const previous = state;
     state = reduceInterview(state, event, limits);
     if (state === previous) return;
-    if (event.type === "answerAccepted") draft = "";
+    if (event.type === "answerAccepted") {
+      draft = null;
+      voice = null;
+    }
     onEnter(previous);
     options.onChange(view());
   }
@@ -174,6 +279,25 @@ export const createInterviewController = (options: ControllerOptions) => {
       await new Promise((resolve) => setTimeout(resolve, START_RETRY_DELAY_MS));
       return api.start(options.getRoleChoice());
     }
+  };
+
+  // The server took the answer but sent no next question: nothing can be shown, and it is
+  // not the candidate's fault.
+  const endIfNoQuestion = () => {
+    if (!isLive(state.phase) || state.question) return;
+    record({ type: "interview.questionMissing", questionNumber: state.questionNumber });
+    dispatch({ type: "terminate", reason: "question_unavailable" });
+  };
+
+  const report = (code: ViolationCode, apps: string[]): ViolationDecision | null => {
+    if (!isLive(state.phase)) return null;
+    const admitted = admitViolation(ledger, code, Date.now());
+    ledger = admitted.ledger;
+    record({ type: "interview.violation", code, decision: admitted.decision, apps });
+    if (admitted.decision === "terminate")
+      dispatch({ type: "terminate", reason: "electron_security" });
+    if (admitted.decision === "strike") dispatch({ type: "strike", code, apps });
+    return admitted.decision;
   };
 
   return {
@@ -192,6 +316,7 @@ export const createInterviewController = (options: ControllerOptions) => {
           questionNumber: started.questionNumber,
           total: started.total,
         });
+        endIfNoQuestion();
       } catch (error) {
         logger.warn("interview start failed", error);
         dispatch({ type: "startFailed", failure: startFailureOf(error) });
@@ -203,13 +328,7 @@ export const createInterviewController = (options: ControllerOptions) => {
       if (!ids || state.phase !== "active") return;
       dispatch({ type: "answerSent" });
       try {
-        const body =
-          input.kind === "text"
-            ? { answer: input.answer }
-            : {
-                audioDataUrl: `data:${input.mimeType};base64,${Buffer.from(input.audio).toString("base64")}`,
-              };
-        const reply = await api.answer(ids, body);
+        const reply = await api.answer(ids, input);
         dispatch({
           type: "answerAccepted",
           next: reply.next,
@@ -217,25 +336,47 @@ export const createInterviewController = (options: ControllerOptions) => {
           completed: reply.completed,
           scorecard: reply.scorecard,
         });
+        endIfNoQuestion();
       } catch (error) {
         dispatch({ type: "answerRejected" });
         throw error;
       }
     },
 
-    saveDraft: (text: string): void => {
-      if (isLive(state.phase)) draft = text;
+    saveDraft: (input: DraftInput): void => {
+      if (!isLive(state.phase) || input.questionNumber !== state.questionNumber) return;
+      draft = input;
+      draftTimer ??= setTimeout(() => {
+        draftTimer = null;
+        if (isLive(state.phase)) savePending("system_shutdown");
+      }, DRAFT_SAVE_MS);
     },
 
-    report: (code: ViolationCode, apps: string[]): ViolationDecision | null => {
-      if (!isLive(state.phase)) return null;
-      const admitted = admitViolation(ledger, code, Date.now());
-      ledger = admitted.ledger;
-      record({ type: "interview.violation", code, decision: admitted.decision, apps });
-      if (admitted.decision === "terminate")
-        dispatch({ type: "terminate", reason: "electron_security" });
-      if (admitted.decision === "strike") dispatch({ type: "strike", code, apps });
-      return admitted.decision;
+    saveVoice: ({ questionNumber, take }: VoiceDraftInput): void => {
+      if (!isLive(state.phase) || questionNumber !== state.questionNumber) return;
+      voice = take ? { ...take, questionNumber } : null;
+    },
+
+    report,
+
+    // Sleep or a locked screen is a strike. Whether the clock moved while the machine slept
+    // differs by platform, so the wall-clock gap is charged on resume.
+    suspend: (): void => {
+      if (!isLive(state.phase)) return;
+      suspendedAt ??= { wall: Date.now(), mono: performance.now() };
+      report("system_suspend", []);
+    },
+
+    resume: (): void => {
+      const since = suspendedAt;
+      suspendedAt = null;
+      if (!since || runningSince === null) return;
+      const missed = Date.now() - since.wall - (performance.now() - since.mono);
+      record({ type: "interview.resumed", missedMs: Math.round(missed) });
+      if (missed <= 1000) return;
+      pauseClock();
+      usedMs += missed;
+      runClock();
     },
 
     flagIdentity: (count: number, of: number): void =>
@@ -247,6 +388,9 @@ export const createInterviewController = (options: ControllerOptions) => {
 
     exit: (): void => dispatch({ type: "terminate", reason: "candidate_exit" }),
 
+    // Leaves the submission saved for the next sign-in and lets the candidate out.
+    deferSubmit: (): void => dispatch({ type: "autoSubmitDeferred" }),
+
     sessionId: (): string | null => ids?.sessionId ?? null,
 
     interviewId: (): string | null => ids?.interviewId ?? null,
@@ -254,6 +398,15 @@ export const createInterviewController = (options: ControllerOptions) => {
     endFor: (reason: TerminationReason): void => dispatch({ type: "terminate", reason }),
 
     isStarted: (): boolean => state.phase !== "ready" && state.phase !== "startFailed",
+
+    // Waits up to `limitMs` for a submission in flight, then for the saved copy to be written.
+    settle: async (limitMs: number): Promise<void> => {
+      const until = Date.now() + limitMs;
+      while (state.phase === "autoSubmitting" && Date.now() < until) {
+        await new Promise((resolve) => setTimeout(resolve, SETTLE_POLL_MS));
+      }
+      await storage;
+    },
 
     dispose: (): void => stopTimers(),
   };

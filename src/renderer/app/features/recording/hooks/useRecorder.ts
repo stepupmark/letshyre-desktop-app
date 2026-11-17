@@ -28,13 +28,15 @@ export function useRecorder() {
     );
 
     const begin = async () => {
-      const [{ bitsPerSecond }, { recordingFps: fps }] = await Promise.all([
+      const [{ bitsPerSecond }, { recordingFps: fps }, { microphoneId }] = await Promise.all([
         invoke("recording.config"),
         invoke("vision.config"),
+        invoke("media.devices"),
       ]);
       compositor = await startCompositor({
         fps,
         bitsPerSecond,
+        microphoneId,
         onError: report,
         onChunk: (bytes) => {
           sends = sends
