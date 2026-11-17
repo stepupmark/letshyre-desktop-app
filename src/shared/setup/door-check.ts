@@ -12,6 +12,7 @@ export const DOOR_REFUSALS = [
   "roleMissing",
   "guardBlocked",
   "notAvailable",
+  "updateRequired",
 ] as const;
 
 export type DoorRefusal = (typeof DOOR_REFUSALS)[number];

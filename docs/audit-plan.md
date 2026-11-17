@@ -525,6 +525,8 @@ Goal: the server holds the truth about the interview.
 Tests: `interview-controller` (two missed heartbeats count one disconnect; an earlier server deadline wins); `violation-policy` (a rule in `flag` mode never strikes).
 Done when: killing the app mid-interview closes the interview on the server within 60 s, with its strikes and their evidence.
 
+Status: client side in code, against proposed endpoints (the paths and fields are in `main/api/contract.api.ts`). Each endpoint that answers 404 is switched off for the run, so the app works the same until the backend ships it. The heartbeat replaces the probe when it exists. Events are forwarded from the journal as they happen. The journal and strike frames are uploaded after submit, and uploaded journals are pruned at the next launch, as are any older than 30 days. Not done: a signed blocklist from the server, the combined vision endpoint (A4), and closing silent interviews on the server, which is backend work.
+
 ### Phase 10: resilience and support (2 days)
 
 1. R3: the app-wide `web-contents-created` guard.

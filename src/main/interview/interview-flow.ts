@@ -10,7 +10,10 @@ import type { CameraState } from "@shared/vision/camera-incidents";
 import type { InterviewApi } from "@main/api/interview.api";
 import type { VisionApi } from "@main/api/vision.api";
 import type { ScreenRecorder } from "@main/recording/screen-recorder";
-import { DEFAULT_INTERVIEW_RULES, interviewDurationMs } from "@main/config/interview-rules";
+import { UNSUPPORTED, type ContractApi } from "@main/api/contract.api";
+import type { EffectiveRules, RulesSource } from "@main/config/rules-source";
+import { markJournalUploaded, readJournal } from "@main/journal/event-journal";
+import { logger } from "@main/platform/logger";
 import { record } from "@main/journal/event-journal";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
 import { isCaptureCard, isVirtualAudio, isVirtualCamera } from "@shared/sentinel/deep-rules";
@@ -28,7 +31,8 @@ import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window
 import { createDeviceGovernor } from "@main/vision/device-governor";
 import { createCameraMonitor, createFrameWatchdog, type CameraMonitor } from "./camera-monitor";
 import { startDetection } from "./detection-engine";
-import { saveEvidence } from "./evidence-store";
+import { listEvidence, saveEvidence } from "./evidence-store";
+import { createServerEvents } from "./server-events";
 import { createFaceMonitor, type FaceMonitor } from "./face-monitor";
 import { createInterviewController, type InterviewController } from "./interview-controller";
 
@@ -50,7 +54,28 @@ type FlowOptions = {
   vision: VisionApi;
   recorder: ScreenRecorder;
   isReachable: () => Promise<boolean>;
+  contract: ContractApi;
+  rules: RulesSource;
   openSetupWindow: () => void;
+};
+
+// After submit the server gets this run's journal and the strike frames; the local copies
+// go once it has them.
+const uploadAfterSubmit = async (contract: ContractApi, sessionId: string, interviewId: string) => {
+  try {
+    const ids = { sessionId, interviewId };
+    const journal = await contract.uploadJournal(ids, await readJournal());
+    if (journal !== UNSUPPORTED) await markJournalUploaded();
+    for (const frame of await listEvidence(sessionId)) {
+      const jpeg = await frame.read();
+      if (!jpeg) continue;
+      if ((await contract.uploadEvidence(sessionId, frame.name, jpeg)) === UNSUPPORTED) break;
+      await frame.remove();
+    }
+    record({ type: "interview.reviewUploaded" });
+  } catch (error) {
+    logger.warn("post-submit upload failed; kept on this computer", error);
+  }
 };
 
 // Swaps the setup window for the locked interview window and back, and owns everything
@@ -69,6 +94,9 @@ export const createInterviewFlow = (options: FlowOptions) => {
   let blocker: number | null = null;
   const watchdog = createFrameWatchdog(() => controller?.report("camera_lost", []));
   const governor = createDeviceGovernor();
+  const events = createServerEvents(options.contract);
+  // The rules in force for this interview, fixed when the window locks.
+  let rules: EffectiveRules = options.rules.current();
 
   const onSuspend = () => controller?.suspend();
   const onResume = () => controller?.resume();
@@ -95,6 +123,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     liveListeners = [];
     clipboard.clear();
     void recorder.stop();
+    void events.stop();
     void setLockdown(false);
   };
 
@@ -171,7 +200,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     stopDetection ??= startDetection((found) => current.report(found.code, found.apps));
     camera ??= createCameraMonitor({
       api: vision,
-      heldMs: DEFAULT_INTERVIEW_RULES.heldSeconds * 1000,
+      heldMs: rules.rules.heldSeconds * 1000,
       report: current.report,
       requestFrame,
       hint: (hint) => broadcast("interview.hint", { hint }),
@@ -190,18 +219,19 @@ export const createInterviewFlow = (options: FlowOptions) => {
       setInterval(() => clipboard.clear(), CLIPBOARD_CLEAR_MS),
     ];
     watchSignals(current);
+    const sessionId = current.sessionId();
     const interviewId = current.interviewId();
+    if (sessionId && interviewId) events.start({ sessionId, interviewId });
     const userId = getSession().user?.id;
     if (interviewId && userId) void recorder.start(interviewId, userId);
-    const sessionId = current.sessionId();
     if (sessionId) {
       faces ??= createFaceMonitor({
         api: vision,
         sessionId,
         reference: getReferencePhoto(),
         limits: {
-          inARow: DEFAULT_INTERVIEW_RULES.faceInARow,
-          total: DEFAULT_INTERVIEW_RULES.faceTotal,
+          inARow: rules.rules.faceInARow,
+          total: rules.rules.faceTotal,
         },
         onMismatchLimit: () => current.endFor("face_mismatch"),
         onCounted: current.flagIdentity,
@@ -214,16 +244,26 @@ export const createInterviewFlow = (options: FlowOptions) => {
     if (window) return;
     governor.reset();
     clipboard.clear();
+    rules = options.rules.current();
+    let reviewUploaded = false;
     const current = createInterviewController({
       api,
-      limits: {
-        strikes: DEFAULT_INTERVIEW_RULES.strikes,
-        disconnects: DEFAULT_INTERVIEW_RULES.disconnects,
-      },
-      durationMs: interviewDurationMs(app.isPackaged),
+      limits: { strikes: rules.rules.strikes, disconnects: rules.rules.disconnects },
+      durationMs: rules.durationMs,
       getRoleChoice: () => getEvidence().roleChoice,
       isReachable: options.isReachable,
-      onChange: (view) => broadcast("interview.changed", view),
+      heartbeat: options.contract.heartbeat,
+      modeOf: (code) => rules.modes[code],
+      onVisionToken: vision.setToken,
+      onChange: (view) => {
+        broadcast("interview.changed", view);
+        const sessionId = current.sessionId();
+        const interviewId = current.interviewId();
+        if (view.phase === "ended" && !reviewUploaded && sessionId && interviewId) {
+          reviewUploaded = true;
+          void uploadAfterSubmit(options.contract, sessionId, interviewId);
+        }
+      },
       onLiveChange: (live) => (live ? startLive(current) : release()),
     });
     controller = current;

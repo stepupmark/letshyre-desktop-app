@@ -62,8 +62,10 @@ emergency key chord always opens the exit dialog.
 
 ## Known gaps
 
-- A candidate with administrator rights can stop the app. The server sees the heartbeat stop and
-  records it; we do not try to prevent it.
+- A candidate with administrator rights can stop the app; we do not try to prevent it. The
+  client sends a heartbeat every 10 s and saves the open interview to submit at the next launch,
+  but the server only notices the silence once it closes interviews whose heartbeat stopped
+  (audit plan B1, backend work).
 - Ctrl+Alt+Del, Win+L, UAC prompts and the power button cannot be blocked on Windows.
 - Content protection on macOS 15 and later may not hide our window from other apps. It needs
   testing on a Mac (plan section 11).

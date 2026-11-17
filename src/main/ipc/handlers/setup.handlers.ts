@@ -5,7 +5,8 @@ import { reduceSession, type SessionStep } from "@shared/session/session-machine
 import { toIpcError } from "@main/api/api-error";
 import type { IdentityApi } from "@main/api/identity.api";
 import type { RoleApi } from "@main/api/role.api";
-import { DEFAULT_INTERVIEW_RULES } from "@main/config/interview-rules";
+import type { RulesSource } from "@main/config/rules-source";
+import { isUpdateRequired } from "@main/update/version-gate";
 import { doorCheck, getGuard } from "@main/guard/flow-guard";
 import type { IpcHandlers } from "@main/ipc/ipc-router";
 import { record } from "@main/journal/event-journal";
@@ -66,12 +67,15 @@ export const createSetupHandlers = (
   identity: IdentityApi,
   role: RoleApi,
   assignedRole: () => Promise<string | null>,
+  rules: RulesSource,
 ): Pick<IpcHandlers, SetupChannel> => ({
   "session.advance": async ({ to }) => {
     const current = getSession();
     if (reduceSession(current, { type: "advanced", to }) === current) {
       return { ok: false, refusal: "outOfOrder" };
     }
+    // An app older than the server allows may not start setup at all.
+    if (to === "security" && isUpdateRequired()) return { ok: false, refusal: "updateRequired" };
     if (GUARDED_DOORS.includes(to)) await doorCheck();
     if (to === "identity") updateEvidence({ media: readMediaAccess() });
 
@@ -171,5 +175,8 @@ export const createSetupHandlers = (
     record({ type: "role.chosen", custom: choice.custom });
   },
 
-  "rules.get": async () => DEFAULT_INTERVIEW_RULES,
+  "rules.get": async () => {
+    await rules.refresh();
+    return rules.current().rules;
+  },
 });

@@ -50,7 +50,8 @@
     "startTimedOut": "That took too long. Please try again.",
     "startFailed": "Your interview couldn't start. Please try again, or contact support if it keeps happening.",
     "howItWorksLink": "How does the process work? →",
-    "checkComputer": "Check my computer"
+    "checkComputer": "Check my computer",
+    "updateRequired": "This version of the app is no longer supported. Restart it to install the update, then try again."
   },
   "hiw": {
     "pageTitle": "How It Works — LetsHyre",

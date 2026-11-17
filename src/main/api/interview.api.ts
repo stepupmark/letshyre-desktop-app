@@ -62,7 +62,16 @@ const aiSchema = z
 const envelope = <T extends z.ZodType>(data: T) =>
   z.looseObject({ success: z.literal(true), data });
 
-const startSchema = envelope(z.looseObject({ interview_id: id, session_id: id, ai: aiSchema }));
+// `remaining_seconds` and `vision_token` are phase 9 additions; older servers omit them.
+const startSchema = envelope(
+  z.looseObject({
+    interview_id: id,
+    session_id: id,
+    ai: aiSchema,
+    remaining_seconds: z.number().nonnegative().optional().catch(undefined),
+    vision_token: z.string().min(1).optional().catch(undefined),
+  }),
+);
 
 const replySchema = envelope(z.looseObject({ ai: aiSchema, scorecard: optionalScorecard }));
 
@@ -72,7 +81,14 @@ export type StartedInterview = InterviewIds & {
   question: Question | null;
   questionNumber: number;
   total: number | null;
+  remainingMs: number | null;
+  visionToken: string | null;
 };
+
+export type ViolationDetail = { code: string; apps: string[] } | null;
+
+// A repeated request with the same key gets the first one's answer from the server.
+const idempotent = (key: string) => ({ headers: { "Idempotency-Key": key } });
 
 export type AnswerReply = {
   next: Question | null;
@@ -91,9 +107,10 @@ const startPayload = (choice: RoleChoice | null) => {
 };
 
 export const createInterviewApi = (backend: AxiosInstance) => ({
-  start: async (choice: RoleChoice | null): Promise<StartedInterview> => {
+  start: async (choice: RoleChoice | null, key: string): Promise<StartedInterview> => {
     const response = await backend.post<unknown>(`${BASE}/start/`, startPayload(choice), {
       timeout: START_TIMEOUT_MS,
+      ...idempotent(key),
     });
     const { data } = startSchema.parse(response.data);
     return {
@@ -102,10 +119,16 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
       question: data.ai.question,
       questionNumber: data.ai.current_index ?? 1,
       total: data.ai.total_questions,
+      remainingMs: data.remaining_seconds === undefined ? null : data.remaining_seconds * 1000,
+      visionToken: data.vision_token ?? null,
     };
   },
 
-  answer: async (ids: InterviewIds, input: AnswerInput): Promise<AnswerReply> => {
+  answer: async (
+    ids: InterviewIds,
+    input: AnswerInput,
+    questionNumber: number,
+  ): Promise<AnswerReply> => {
     const body =
       input.kind === "text"
         ? { answer: input.answer }
@@ -116,7 +139,10 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
     const response = await backend.post<unknown>(
       `${BASE}/answer/`,
       { interview_id: ids.interviewId, session_id: ids.sessionId, ...body },
-      { timeout: ANSWER_TIMEOUT_MS + Math.round(uploadMs) },
+      {
+        timeout: ANSWER_TIMEOUT_MS + Math.round(uploadMs),
+        ...idempotent(`${ids.interviewId}:${questionNumber}`),
+      },
     );
     const { data } = replySchema.parse(response.data);
     return {
@@ -132,6 +158,7 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
     ids: InterviewIds,
     reason: string,
     draft: string,
+    violation: ViolationDetail = null,
   ): Promise<{ scorecard: Scorecard | null; terminated: boolean }> => {
     const response = await backend.post<unknown>(
       `${BASE}/auto_submit/force/`,
@@ -140,6 +167,7 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
         session_id: ids.sessionId,
         reason,
         ...(draft.trim() ? { answer: draft } : {}),
+        ...(violation ? { violation_code: violation.code, violation_apps: violation.apps } : {}),
       },
       { timeout: ANSWER_TIMEOUT_MS },
     );

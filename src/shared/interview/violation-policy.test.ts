@@ -83,3 +83,8 @@ test("a HIGH finding seen once and gone on the recheck does not end the intervie
     ]),
   ).toEqual(["confirm", "confirm"]);
 });
+
+test("a rule in flag mode never strikes, and a mode overrides the built-in severity", () => {
+  expect(admitViolation(emptyLedger, "blocked_app", 0, "flag").decision).toBe("flag");
+  expect(admitViolation(emptyLedger, "ai_tool", 0, "strike").decision).toBe("strike");
+});

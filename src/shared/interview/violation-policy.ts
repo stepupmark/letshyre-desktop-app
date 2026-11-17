@@ -62,7 +62,11 @@ export const CONFIRM_WINDOW_MS = 15_000;
 export const REACTION_WINDOW_MS = 10_000;
 
 // "confirm": a HIGH finding seen once, waiting for a second scan before it can end anything.
-export type ViolationDecision = "terminate" | "strike" | "cooldown" | "confirm";
+// "flag": a rule the server runs in flag mode; recorded, never counted.
+export type ViolationDecision = "terminate" | "strike" | "cooldown" | "confirm" | "flag";
+
+// How the server wants a rule enforced; without one, the built-in severity decides.
+export type RuleMode = "terminate" | "strike" | "flag";
 
 export type ViolationLedger = {
   lastSeen: ReadonlyMap<ViolationCode, number>;
@@ -82,8 +86,12 @@ export const admitViolation = (
   ledger: ViolationLedger,
   code: ViolationCode,
   now: number,
+  mode?: RuleMode,
 ): { decision: ViolationDecision; ledger: ViolationLedger } => {
-  if (HIGH.has(code)) {
+  if (mode === "flag") return { decision: "flag", ledger };
+  const high = mode ? mode === "terminate" : HIGH.has(code);
+  const medium = !mode && MEDIUM.has(code);
+  if (high) {
     const first = ledger.unconfirmed.get(code);
     if (first === undefined || now - first > CONFIRM_WINDOW_MS) {
       return {
@@ -104,7 +112,7 @@ export const admitViolation = (
     lastStrikeAt,
     unconfirmed: ledger.unconfirmed,
   });
-  if (HIGH.has(code) || (MEDIUM.has(code) && count >= 2)) {
+  if (high || (medium && count >= 2)) {
     return { decision: "terminate", ledger: recorded(ledger.lastStrikeAt) };
   }
   // Held back, not counted: a condition that persists is seen again on the next check.

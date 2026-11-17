@@ -10,6 +10,7 @@ export const REFUSAL_KEYS = {
   identityIncomplete: "identity.recordVoiceFirst",
   roleMissing: "role.roleRequired",
   notAvailable: "rules.startUnavailable",
+  updateRequired: "dashboard.updateRequired",
   outOfOrder: "dashboard.startUnavailable",
   guardBlocked: null,
 } as const satisfies Record<Refusal, string | null>;

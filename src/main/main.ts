@@ -1,6 +1,9 @@
 import { join } from "node:path";
 import { app, dialog, Menu, net, powerMonitor } from "electron";
 import { createAuthApi } from "./api/auth.api";
+import { createContractApi } from "./api/contract.api";
+import { createRulesSource } from "./config/rules-source";
+import { checkAllowedVersion } from "./update/version-gate";
 import {
   createBackendClient,
   createHttp,
@@ -85,8 +88,13 @@ const start = async (): Promise<void> => {
       () => auth.getUser() !== null,
     );
     const updater = startAppUpdater((state) => broadcast("update.changed", state));
+    const contract = createContractApi(backend);
+    const rules = createRulesSource(contract, app.isPackaged);
+    void checkAllowedVersion(contract);
     const interview = createInterviewFlow({
       api: interviewApi,
+      contract,
+      rules,
       vision: createVisionApi(createHttp(config.aiDetectionUrl, fetch)),
       recorder,
       isReachable: createReachability(config.apiBaseUrl, fetch),
@@ -99,10 +107,15 @@ const start = async (): Promise<void> => {
       ...createAuthHandlers(auth),
       ...createProfileHandlers(profile, auth),
       ...localeHandlers,
-      ...createSetupHandlers(createIdentityApi(backend), createRoleApi(backend), async () => {
-        const user = auth.getUser();
-        return user ? (await profile.get(user.name)).role : null;
-      }),
+      ...createSetupHandlers(
+        createIdentityApi(backend),
+        createRoleApi(backend),
+        async () => {
+          const user = auth.getUser();
+          return user ? (await profile.get(user.name)).role : null;
+        },
+        rules,
+      ),
       ...createInterviewHandlers(interview),
       ...createRecordingHandlers(recorder, interview.speech),
       ...createUpdateHandlers(updater),
