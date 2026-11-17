@@ -431,6 +431,7 @@
         "ok": "Hold still for a moment…"
       },
       "stillFailing": "Still not passing? You can start anyway, but a poorly framed camera may count as violations."
-    }
+    },
+    "lowDisk": "Your computer is almost out of storage. Free up at least 500 MB before you start, or part of your recording may be lost."
   }
 }

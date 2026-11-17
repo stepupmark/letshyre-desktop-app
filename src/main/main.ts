@@ -80,7 +80,10 @@ const start = async (): Promise<void> => {
     });
     const profile = createProfileApi(backend, fetch, !app.isPackaged);
     const interviewApi = createInterviewApi(backend);
-    const recorder = createScreenRecorder(createRecordingApi(backend));
+    const recorder = createScreenRecorder(
+      createRecordingApi(backend),
+      () => auth.getUser() !== null,
+    );
     const updater = startAppUpdater((state) => broadcast("update.changed", state));
     const interview = createInterviewFlow({
       api: interviewApi,

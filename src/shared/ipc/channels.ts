@@ -44,6 +44,8 @@ export const IPC_CHANNELS = [
   "recording.failed",
   "recording.stopped",
   "recording.speech",
+  "recording.recapture",
+  "recording.diskSpace",
 ] as const;
 
 export type IpcChannel = (typeof IPC_CHANNELS)[number];

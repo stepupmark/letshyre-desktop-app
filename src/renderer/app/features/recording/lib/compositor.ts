@@ -2,13 +2,16 @@ import { createWebmChunker } from "@shared/recording/webm-chunker";
 
 const WIDTH = 1920;
 const HEIGHT = 540;
-const HALF = WIDTH / 2;
+// The interview window and the camera get the space; in kiosk mode the screen capture is
+// mostly the protected window shown black, so it is a strip.
+const WINDOW_TILE = { left: 0, width: 960 };
+const CAMERA_TILE = { left: 960, width: 480 };
+const SCREEN_TILE = { left: 1440, width: 480 };
+const RECAPTURE_ATTEMPTS = 3;
+const RECAPTURE_GAP_MS = 2000;
 const CHUNK_MS = 15_000;
 const TIMESLICE_MS = 1000;
 const AUDIO_BITS_PER_SECOND = 64_000;
-// The camera sits in the corner of the window half, so a strike has a picture behind it.
-const CAMERA_WIDTH = 256;
-const CAMERA_MARGIN = 12;
 // Chromium starts a Cluster at each keyframe, so every chunk cut starts on one and decodes
 // on its own. Without it only the first chunk does.
 const KEYFRAME_MS = 5000;
@@ -21,6 +24,8 @@ type CompositorOptions = {
   // The microphone that passed the identity step; null opens the default.
   microphoneId: string | null;
   cameraId: string | null;
+  // Asks main to hand out a lost capture again before the page asks for it.
+  recapture: (source: "screen" | "interview") => Promise<void>;
   onChunk: (chunk: Uint8Array) => void;
   onError: (message: string) => void;
 };
@@ -53,30 +58,31 @@ const playing = async (stream: MediaStream): Promise<HTMLVideoElement> => {
   return video;
 };
 
-// Fits a video into its half of the canvas, letterboxed.
-const drawInto = (context: CanvasRenderingContext2D, video: HTMLVideoElement, left: number) => {
-  if (!video.videoWidth) return;
-  const scale = Math.min(HALF / video.videoWidth, HEIGHT / video.videoHeight);
+type Tile = { left: number; width: number };
+
+// Fits a video into its tile of the canvas, letterboxed.
+const drawInto = (
+  context: CanvasRenderingContext2D,
+  video: HTMLVideoElement | null,
+  tile: Tile,
+) => {
+  if (!video?.videoWidth) return;
+  const scale = Math.min(tile.width / video.videoWidth, HEIGHT / video.videoHeight);
   const width = video.videoWidth * scale;
   const height = video.videoHeight * scale;
-  context.drawImage(video, left + (HALF - width) / 2, (HEIGHT - height) / 2, width, height);
+  context.drawImage(
+    video,
+    tile.left + (tile.width - width) / 2,
+    (HEIGHT - height) / 2,
+    width,
+    height,
+  );
 };
 
-// The screen and the interview window side by side on one canvas, with the microphone,
-// recorded as standalone WebM chunks. A bitrate change starts a new MediaRecorder, since
-// one cannot be retuned while running.
-export const startCompositor = async ({
-  fps,
-  bitsPerSecond,
-  microphoneId,
-  cameraId,
-  onChunk,
-  onError,
-}: CompositorOptions) => {
-  const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-  const windowStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-  // No microphone still records the screen.
-  const micStream = await navigator.mediaDevices
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const openMicrophone = (microphoneId: string | null) =>
+  navigator.mediaDevices
     .getUserMedia({
       audio: {
         echoCancellation: false,
@@ -86,13 +92,31 @@ export const startCompositor = async ({
       video: false,
     })
     .catch(() => null);
+
+// The screen and the interview window side by side on one canvas, with the microphone,
+// recorded as standalone WebM chunks. A bitrate change starts a new MediaRecorder, since
+// one cannot be retuned while running.
+export const startCompositor = async ({
+  fps,
+  bitsPerSecond,
+  microphoneId,
+  cameraId,
+  recapture,
+  onChunk,
+  onError,
+}: CompositorOptions) => {
+  const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+  const windowStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+  // No microphone still records the screen; it is reported and picked up when it returns.
+  let micStream = await openMicrophone(microphoneId);
+  if (!micStream) onError("microphone unavailable");
   // No camera still records the rest; main's watchdog reports a camera that is gone.
   const cameraStream = await navigator.mediaDevices
     .getUserMedia({ video: cameraId ? { deviceId: { exact: cameraId } } : true, audio: false })
     .catch(() => null);
-  const sources = [screenStream, windowStream, micStream, cameraStream];
+  const sources: (MediaStream | null)[] = [screenStream, windowStream, micStream, cameraStream];
 
-  const [screen, window, camera] = await Promise.all([
+  let [screen, window, camera] = await Promise.all([
     playing(screenStream),
     playing(windowStream),
     cameraStream ? playing(cameraStream) : null,
@@ -105,21 +129,15 @@ export const startCompositor = async ({
   const draw = () => {
     context.fillStyle = "#000";
     context.fillRect(0, 0, WIDTH, HEIGHT);
-    drawInto(context, screen, 0);
-    drawInto(context, window, HALF);
-    if (camera?.videoWidth) {
-      const height = (CAMERA_WIDTH * camera.videoHeight) / camera.videoWidth;
-      const left = WIDTH - CAMERA_WIDTH - CAMERA_MARGIN;
-      context.drawImage(camera, left, HEIGHT - height - CAMERA_MARGIN, CAMERA_WIDTH, height);
-    }
+    drawInto(context, window, WINDOW_TILE);
+    drawInto(context, camera, CAMERA_TILE);
+    drawInto(context, screen, SCREEN_TILE);
   };
   draw();
   const timer = setInterval(draw, 1000 / fps);
 
-  const recorded = new MediaStream([
-    ...canvas.captureStream(fps).getVideoTracks(),
-    ...(micStream?.getAudioTracks() ?? []),
-  ]);
+  const videoTracks = canvas.captureStream(fps).getVideoTracks();
+  let recorded = new MediaStream([...videoTracks, ...(micStream?.getAudioTracks() ?? [])]);
   const mimeType = await pickMime(fps, bitsPerSecond);
   // Segments flush one after another so chunks reach main in recording order.
   let flushes = Promise.resolve();
@@ -157,19 +175,80 @@ export const startCompositor = async ({
     };
   };
 
-  let segment = startSegment(bitsPerSecond);
+  let currentBitrate = bitsPerSecond;
+  let segment = startSegment(currentBitrate);
+  let stopped = false;
+
+  // The next segment starts before this one stops, so no frames fall between them.
+  const nextSegment = () => {
+    const previous = segment;
+    segment = startSegment(currentBitrate);
+    void previous.finish();
+  };
+
+  // A display change or a page reload ends a capture; it is asked for again a few times.
+  const restore = async (source: "screen" | "interview") => {
+    for (let attempt = 0; attempt < RECAPTURE_ATTEMPTS; attempt++) {
+      if (stopped) return;
+      try {
+        await recapture(source);
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        sources.push(stream);
+        const video = await playing(stream);
+        if (source === "screen") screen = video;
+        else window = video;
+        watchTile(stream, source);
+        return;
+      } catch {
+        await sleep(RECAPTURE_GAP_MS);
+      }
+    }
+    onError(`${source} capture lost`);
+  };
+
+  function watchTile(stream: MediaStream, source: "screen" | "interview") {
+    stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+      if (stopped) return;
+      onError(`${source} capture ended`);
+      void restore(source);
+    });
+  }
+  watchTile(screenStream, "screen");
+  watchTile(windowStream, "interview");
+
+  // A microphone that is missing or unplugged comes back when a device appears.
+  const watchMicrophone = () => {
+    micStream?.getAudioTracks()[0]?.addEventListener("ended", () => {
+      if (stopped) return;
+      onError("microphone ended");
+      micStream = null;
+    });
+  };
+  watchMicrophone();
+  const onDeviceChange = async () => {
+    if (stopped || micStream) return;
+    const reopened = await openMicrophone(microphoneId);
+    if (!reopened) return;
+    micStream = reopened;
+    sources.push(reopened);
+    recorded = new MediaStream([...videoTracks, ...reopened.getAudioTracks()]);
+    watchMicrophone();
+    onError("microphone restored");
+    nextSegment();
+  };
+  navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
 
   return {
     mimeType,
     microphoneLabel: micStream?.getAudioTracks()[0]?.label ?? null,
     microphone: micStream,
     setBitrate: (next: number) => {
-      // The next segment starts before this one stops, so no frames fall between them.
-      const previous = segment;
-      segment = startSegment(next);
-      void previous.finish();
+      currentBitrate = next;
+      nextSegment();
     },
     stop: async (): Promise<void> => {
+      stopped = true;
+      navigator.mediaDevices.removeEventListener("devicechange", onDeviceChange);
       clearInterval(timer);
       await segment.finish();
       for (const stream of sources) stream?.getTracks().forEach((track) => track.stop());

@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { statfs } from "node:fs/promises";
 import { join } from "node:path";
 import { app, desktopCapturer, screen, session, type BrowserWindow } from "electron";
 import { createBitrateController } from "@shared/recording/bitrate";
@@ -13,6 +14,8 @@ import { createUploadQueue, type UploadQueue } from "./upload-queue";
 
 // The page gets this long to flush its last chunk before the window goes.
 const STOP_GRACE_MS = 10_000;
+// About 15 minutes of recording with room to spare.
+const MIN_FREE_BYTES = 500 * 1024 ** 2;
 
 const loadKey = async (dir: string): Promise<Buffer> => {
   const file = protectedFile(join(dir, "recording.key"));
@@ -27,12 +30,13 @@ const loadKey = async (dir: string): Promise<Buffer> => {
 
 // Records the screen and the interview window side by side for the whole interview.
 // Recording trouble is logged and never blocks the interview.
-export const createScreenRecorder = (api: RecordingApi) => {
+export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolean) => {
   let store: SpillStore | null = null;
   let window: BrowserWindow | null = null;
   let queue: UploadQueue | null = null;
   let captures: ("screen" | "interview")[] = [];
   let stopped: (() => void) | null = null;
+  let stopping: Promise<void> | null = null;
   // Uploads with a queue in this run, so a leftover scan never starts a second one.
   const queued = new Set<string>();
   const bitrate = createBitrateController();
@@ -74,9 +78,44 @@ export const createScreenRecorder = (api: RecordingApi) => {
     window = null;
   };
 
+  // Open from the lock, so the first seconds are not lost; chunks are kept from `start` on.
+  const open = () => {
+    if (window) return;
+    captures = ["screen", "interview"];
+    const opened = createRecorderWindow();
+    window = opened;
+    registerWindow(opened, "recorder");
+    // One restart: a page that keeps crashing would only take the machine down with it.
+    let restarted = false;
+    opened.webContents.on("render-process-gone", (_event, details) => {
+      record({ type: "recording.failed", reason: details.reason, restarting: !restarted });
+      if (restarted || opened.isDestroyed()) return;
+      restarted = true;
+      captures = ["screen", "interview"];
+      opened.webContents.reload();
+    });
+  };
+
+  const stop = async (): Promise<void> => {
+    if (!window) return;
+    const done = new Promise<void>((resolve) => {
+      stopped = resolve;
+      setTimeout(resolve, STOP_GRACE_MS);
+    });
+    broadcast("recording.stop", {});
+    await done;
+    stopped = null;
+    closeWindow();
+    await queue?.finish();
+    queue = null;
+  };
+
   return {
+    prepare: open,
+
     start: async (interviewId: string, userId: string): Promise<void> => {
-      if (window) return;
+      await stopping;
+      if (queue) return;
       const spill = await ready();
       const manifest = {
         id: `${interviewId}-${Date.now()}`,
@@ -92,6 +131,7 @@ export const createScreenRecorder = (api: RecordingApi) => {
         api,
         store: spill,
         manifest,
+        isSignedIn,
         onBacklog: (backlog) => {
           const changed = bitrate.observe(backlog, performance.now());
           if (changed) {
@@ -101,26 +141,30 @@ export const createScreenRecorder = (api: RecordingApi) => {
         },
       });
       queued.add(manifest.id);
-      captures = ["screen", "interview"];
-      const opened = createRecorderWindow();
-      window = opened;
-      registerWindow(opened, "recorder");
-      // One restart: a page that keeps crashing would only take the machine down with it.
-      let restarted = false;
-      opened.webContents.on("render-process-gone", (_event, details) => {
-        record({ type: "recording.failed", reason: details.reason, restarting: !restarted });
-        if (restarted || opened.isDestroyed()) return;
-        restarted = true;
-        captures = ["screen", "interview"];
-        opened.webContents.reload();
-      });
+      open();
       record({ type: "recording.started" });
     },
 
     config: () => ({ bitsPerSecond: bitrate.current() }),
 
     chunk: async (bytes: Uint8Array): Promise<void> => {
-      await queue?.add(bytes);
+      if (!queue) {
+        // Before the interview is live there is nothing to keep; after it, it is lost.
+        if (!window) record({ type: "recording.chunkDropped", bytes: bytes.byteLength });
+        return;
+      }
+      try {
+        await queue.add(bytes);
+      } catch (error) {
+        logger.warn("recording chunk could not be written", error);
+        record({ type: "recording.diskError", bytes: bytes.byteLength });
+      }
+    },
+
+    // A capture the page lost (a display change, a reload) is asked for again.
+    recapture: (source: "screen" | "interview"): void => {
+      captures.push(source);
+      record({ type: "recording.recapture", source });
     },
 
     failed: (message: string): void => {
@@ -130,29 +174,39 @@ export const createScreenRecorder = (api: RecordingApi) => {
     stopped: (): void => stopped?.(),
 
     stop: async (): Promise<void> => {
-      if (!window) return;
-      const done = new Promise<void>((resolve) => {
-        stopped = resolve;
-        setTimeout(resolve, STOP_GRACE_MS);
-      });
-      broadcast("recording.stop", {});
-      await done;
-      stopped = null;
-      closeWindow();
-      await queue?.finish();
-      queue = null;
+      const current = stop();
+      stopping = current;
+      await current;
+      if (stopping === current) stopping = null;
+    },
+
+    // Below this, a full disk would lose chunks partway through the interview.
+    hasSpace: async (): Promise<boolean> => {
+      try {
+        const stats = await statfs(app.getPath("userData"));
+        const free = stats.bavail * stats.bsize;
+        record({ type: "recording.freeSpace", megabytes: Math.round(free / 1024 ** 2) });
+        return free >= MIN_FREE_BYTES;
+      } catch {
+        return true;
+      }
     },
 
     // Uploads an earlier run left behind, picked up when the same user signs in again.
     resumeLeftovers: async (userId: string): Promise<void> => {
       const spill = await ready();
-      for (const manifest of await spill.leftovers(Date.now())) {
+      const { found, expired } = await spill.leftovers(Date.now());
+      for (const manifest of expired) {
+        record({ type: "recording.expired", interviewId: manifest.interviewId });
+      }
+      for (const manifest of found) {
         if (queued.has(manifest.id) || manifest.userId !== userId) continue;
         queued.add(manifest.id);
         manifest.finished = true;
-        const waiting = await spill.waiting(manifest.id);
+        const sent = new Set(manifest.sent ?? []);
+        const waiting = (await spill.waiting(manifest.id)).filter((index) => !sent.has(index));
         record({ type: "recording.resumed", chunks: waiting.length });
-        createUploadQueue({ api, store: spill, manifest, waiting }).resume();
+        createUploadQueue({ api, store: spill, manifest, waiting, isSignedIn }).resume();
       }
     },
   };

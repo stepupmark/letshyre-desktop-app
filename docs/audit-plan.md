@@ -461,6 +461,8 @@ Goal: a recording is complete, belongs to the right person, and its failures are
 Tests: `upload-queue` (a 4xx on a chunk is not retried; chunks stay on disk until `complete` succeeds; nothing is sent while signed out); `webm-chunker` (Cluster id bytes inside a frame do not cut a chunk).
 Done when: the recording rows of the lab matrix pass.
 
+Status: in code, not yet run on a device. A recording the 7-day expiry deletes is journaled; telling the server waits on B1. A lost upload session is recognised by a 404 or 410 from the server, which still needs confirming against the backend. The recording now keeps up to about 110 MB on disk until the upload completes, and a missing microphone is picked up again when a device appears.
+
 ### Phase 7: identity, role and answer inputs (5–6 days)
 
 Goal: no dead ends in setup, and inputs that behave.

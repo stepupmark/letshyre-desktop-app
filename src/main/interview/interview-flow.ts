@@ -236,6 +236,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     });
     watchPower(true);
     blocker = powerSaveBlocker.start("prevent-display-sleep");
+    recorder.prepare();
     // Windows only: log-off or shutdown asks the window first.
     opened.on("session-end", () => void shutdown());
     void setLockdown(true).then((keysBlocked) => record({ type: "lockdown.on", keysBlocked }));

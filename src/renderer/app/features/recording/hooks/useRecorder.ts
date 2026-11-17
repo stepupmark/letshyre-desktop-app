@@ -56,6 +56,7 @@ export function useRecorder() {
         bitsPerSecond,
         microphoneId,
         cameraId,
+        recapture: (source) => invoke("recording.recapture", { source }),
         onError: report,
         onChunk: (bytes) => {
           sends = sends

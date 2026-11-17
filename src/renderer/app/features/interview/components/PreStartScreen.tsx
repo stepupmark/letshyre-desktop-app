@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,7 +6,7 @@ import type { InterviewView } from "@shared/interview/interview-machine";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useFramingCheck } from "@/features/vision";
-import { beginInterview, exitInterview } from "../api/interview.api";
+import { beginInterview, diskSpaceQuery, exitInterview } from "../api/interview.api";
 
 const FAILURE_COPY = {
   network: { title: "startFailed.network.title", description: "startFailed.network.description" },
@@ -36,6 +36,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
     const timer = setTimeout(() => setCanSkip(true), SKIP_AFTER_MS);
     return () => clearTimeout(timer);
   }, []);
+  const disk = useQuery(diskSpaceQuery());
   const framed = framing === "ready" || framing === "unavailable";
   const statusText =
     framing === "checking"
@@ -99,6 +100,8 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
           )}
         </div>
       </section>
+
+      {disk.data?.enough === false && <Alert>{t("preStart.lowDisk")}</Alert>}
 
       {failure && (
         <Alert>

@@ -16,6 +16,8 @@ export type Manifest = {
   userId: string | null;
   uploadId: string | null;
   nextIndex: number;
+  // Chunks the server has taken; they stay on disk until the upload is complete.
+  sent?: number[];
   finished: boolean;
   createdAt: number;
 };
@@ -90,20 +92,23 @@ export const createSpillStore = (root: string, key: Buffer) => {
 
     remove: (id: string): Promise<void> => rm(dirOf(id), { recursive: true, force: true }),
 
-    // Uploads left by an earlier run; expired ones are deleted.
-    leftovers: async (now: number): Promise<Manifest[]> => {
+    // Uploads left by an earlier run. Expired and unreadable ones are deleted and counted,
+    // so the caller can say a recording was lost.
+    leftovers: async (now: number): Promise<{ found: Manifest[]; expired: Manifest[] }> => {
       const dirs = await readdir(root).catch(() => []);
       const found: Manifest[] = [];
+      const expired: Manifest[] = [];
       for (const dir of dirs) {
         const raw = await readFile(join(root, dir, "manifest.json"), "utf8").catch(() => null);
         const manifest = raw === null ? null : parseJson(raw);
         if (!isManifest(manifest) || now - manifest.createdAt > MAX_AGE_MS) {
+          if (isManifest(manifest)) expired.push(manifest);
           await rm(join(root, dir), { recursive: true, force: true });
           continue;
         }
         found.push(manifest);
       }
-      return found;
+      return { found, expired };
     },
   };
 };

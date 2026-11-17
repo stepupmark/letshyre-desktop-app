@@ -19,6 +19,12 @@ export const devicesQuery = () =>
     staleTime: "static",
   });
 
+export const diskSpaceQuery = () =>
+  queryOptions({
+    queryKey: ["recording", "diskSpace"],
+    queryFn: () => invoke("recording.diskSpace"),
+  });
+
 export const beginInterview = () => invoke("interview.begin");
 
 export const sendAnswer = (input: AnswerInput) => invoke("interview.answer", input);

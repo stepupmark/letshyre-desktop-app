@@ -17,12 +17,13 @@ const startSchema = z
 // Start, chunks, complete, as v1 and the site do. The backend merges the chunks with ffmpeg
 // after complete.
 export const createRecordingApi = (backend: AxiosInstance) => ({
-  start: async (interviewId: string): Promise<string> => {
+  // `recordingId` keeps a restarted recorder's upload apart from the first one.
+  start: async (interviewId: string, recordingId: string): Promise<string> => {
     const response = await backend.post<unknown>(
       `${BASE}/start/`,
       {
         interview_id: interviewId,
-        file_name: `interview_${interviewId}.webm`,
+        file_name: `interview_${recordingId.replaceAll(/[^\w-]/g, "_")}.webm`,
         content_type: "video/webm",
       },
       { timeout: CALL_TIMEOUT_MS },

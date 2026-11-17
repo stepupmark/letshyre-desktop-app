@@ -6,7 +6,9 @@ type RecordingChannels =
   | "recording.chunk"
   | "recording.failed"
   | "recording.stopped"
-  | "recording.speech";
+  | "recording.speech"
+  | "recording.recapture"
+  | "recording.diskSpace";
 
 export const createRecordingHandlers = (
   recorder: ScreenRecorder,
@@ -17,4 +19,6 @@ export const createRecordingHandlers = (
   "recording.failed": async ({ message }) => recorder.failed(message),
   "recording.stopped": async () => recorder.stopped(),
   "recording.speech": async ({ speechMs }) => onSpeech(speechMs),
+  "recording.recapture": async ({ source }) => recorder.recapture(source),
+  "recording.diskSpace": async () => ({ enough: await recorder.hasSpace() }),
 });
