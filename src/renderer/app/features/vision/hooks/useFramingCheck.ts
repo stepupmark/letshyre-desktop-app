@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FRAMING_STEADY_MS, framingOf, type Framing } from "@shared/vision/framing";
+import { FRAMING_STEADY_MS, type Framing } from "@shared/vision/framing";
 import { invoke } from "@/lib/ipc-client";
-import { createVisionClient } from "../lib/vision-client";
-
-const SAMPLE_MS = 300;
-const WIDTH = 320;
+import { useFaceWatch } from "./useFaceWatch";
 
 // "unavailable": the camera or the on-device model could not start, which never blocks.
 export type FramingStatus = "checking" | "unavailable" | "ready" | Framing;
@@ -14,7 +11,9 @@ export type FramingStatus = "checking" | "unavailable" | "ready" | Framing;
 export function useFramingCheck(enabled: boolean) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const [status, setStatus] = useState<FramingStatus>("checking");
+  const [streaming, setStreaming] = useState(false);
+  const [cameraFailed, setCameraFailed] = useState(false);
+  const { sample, unavailable } = useFaceWatch(videoRef, enabled && streaming);
 
   const attach = useCallback((video: HTMLVideoElement | null) => {
     videoRef.current = video;
@@ -27,10 +26,7 @@ export function useFramingCheck(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return undefined;
     let stopped = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const vision = createVisionClient();
-
-    const run = async () => {
+    const open = async () => {
       const { cameraId } = await invoke("media.devices");
       const stream = await navigator.mediaDevices.getUserMedia({
         video: cameraId ? { deviceId: { exact: cameraId } } : true,
@@ -41,43 +37,27 @@ export function useFramingCheck(enabled: boolean) {
       }
       streamRef.current = stream;
       attach(videoRef.current);
-      if ((await vision.load(false)) === null) throw new Error("model unavailable");
-
-      let okSince: number | null = null;
-      let at = 0;
-      const sample = async () => {
-        const video = videoRef.current;
-        if (stopped) return;
-        if (video?.videoWidth) {
-          const frame = await createImageBitmap(video, {
-            resizeWidth: WIDTH,
-            resizeHeight: Math.round((WIDTH * video.videoHeight) / video.videoWidth),
-          });
-          const now = performance.now();
-          at = Math.max(now, at + 1);
-          const result = await vision.watch(frame, at, false);
-          if (result && !stopped) {
-            const framing = framingOf(result);
-            okSince = framing === "ok" ? (okSince ?? now) : null;
-            setStatus(okSince !== null && now - okSince >= FRAMING_STEADY_MS ? "ready" : framing);
-          }
-        }
-        timer = setTimeout(() => void sample(), SAMPLE_MS);
-      };
-      await sample();
+      setStreaming(true);
     };
-    run().catch(() => {
-      if (!stopped) setStatus("unavailable");
+    open().catch(() => {
+      if (!stopped) setCameraFailed(true);
     });
-
     return () => {
       stopped = true;
-      if (timer) clearTimeout(timer);
-      vision.close();
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
+      setStreaming(false);
     };
   }, [enabled, attach]);
+
+  const status: FramingStatus =
+    cameraFailed || unavailable
+      ? "unavailable"
+      : !sample
+        ? "checking"
+        : sample.okSince !== null && sample.at - sample.okSince >= FRAMING_STEADY_MS
+          ? "ready"
+          : sample.framing;
 
   return { videoRef: attach, status };
 }

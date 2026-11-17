@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { saveDraft, saveVoice, sendAnswer } from "../api/interview.api";
 import { CodeBlock, QuestionContent } from "./QuestionContent";
 import { CodeEditor } from "./CodeEditor";
+import { guardedInputProps } from "../lib/guarded-input";
 import { OptionList } from "./OptionList";
 import { VoiceRecorder, type Recording } from "./VoiceRecorder";
 
@@ -167,10 +168,7 @@ export function QuestionPanel({
             onChange={(event) => edit(event.target.value)}
             onBlur={flushDraft}
             maxLength={TEXT_ANSWER_MAX}
-            onPaste={(event) => event.preventDefault()}
-            onCopy={(event) => event.preventDefault()}
-            onCut={(event) => event.preventDefault()}
-            onContextMenu={(event) => event.preventDefault()}
+            {...guardedInputProps}
             placeholder={t("typing.placeholder")}
             className="min-h-60 resize-none rounded-lg border bg-card px-4 py-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           />

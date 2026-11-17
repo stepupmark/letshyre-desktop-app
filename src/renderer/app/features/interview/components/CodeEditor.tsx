@@ -10,6 +10,9 @@ import {
   typeChar,
   type Edit,
 } from "../lib/code-editing";
+import { guardedInputProps } from "../lib/guarded-input";
+
+const HISTORY_LIMIT = 200;
 
 type CodeEditorProps = {
   value: string;
@@ -18,7 +21,8 @@ type CodeEditorProps = {
   questionNumber: number;
 };
 
-// Pasting, cutting and dropping are off: the answer has to be typed here.
+// Pasting, cutting and dropping are off: the answer has to be typed here. The editor makes
+// most edits itself, so it keeps its own undo history; Esc then Tab leaves it.
 export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEditorProps) {
   const { t } = useTranslation("questions");
   const [caret, setCaret] = useState(0);
@@ -26,10 +30,27 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEdit
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
   const statusId = useId();
+  const past = useRef<string[]>([]);
+  const future = useRef<string[]>([]);
+  const escaped = useRef(false);
+
+  const change = (next: string) => {
+    past.current = [...past.current, value].slice(-HISTORY_LIMIT);
+    future.current = [];
+    onChange(next);
+  };
+
+  const travel = (from: typeof past, to: typeof past) => {
+    const previous = from.current.at(-1);
+    if (previous === undefined) return;
+    from.current = from.current.slice(0, -1);
+    to.current = [...to.current, value];
+    onChange(previous);
+  };
 
   const apply = (edit: Edit) => {
     if (edit.text.length > CODE_ANSWER_MAX) return;
-    onChange(edit.text);
+    change(edit.text);
     setCaret(edit.start);
     requestAnimationFrame(() => {
       if (!textareaRef.current) return;
@@ -39,7 +60,21 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEdit
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.nativeEvent.isComposing) return;
+    const wasEscaped = escaped.current;
+    escaped.current = event.key === "Escape";
+    if (event.key === "Tab" && wasEscaped) return;
+    if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+      const key = event.key.toLowerCase();
+      const redo = key === "y" || (key === "z" && event.shiftKey);
+      if (key === "z" || key === "y") {
+        event.preventDefault();
+        if (redo) travel(future, past);
+        else travel(past, future);
+      }
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     const { selectionStart: start, selectionEnd: end } = event.currentTarget;
     let edit: Edit | null = null;
     if (event.key === "Tab") {
@@ -79,7 +114,7 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEdit
           ref={textareaRef}
           value={value}
           onChange={(event) => {
-            onChange(event.target.value);
+            change(event.target.value);
             setCaret(event.target.selectionStart);
           }}
           onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
@@ -89,21 +124,14 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEdit
           onScroll={(event) => {
             if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop;
           }}
+          {...guardedInputProps}
           onPaste={(event) => {
             event.preventDefault();
             setPasteBlocked(true);
           }}
-          onCopy={(event) => event.preventDefault()}
-          onCut={(event) => event.preventDefault()}
-          onDrop={(event) => event.preventDefault()}
-          onContextMenu={(event) => event.preventDefault()}
           placeholder={t("code.placeholder")}
           aria-label={t("code.editorLabel", { number: questionNumber })}
           aria-describedby={statusId}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
           className="flex-1 resize-none overflow-auto bg-transparent px-4 py-3 font-mono text-sm leading-6 whitespace-pre [tab-size:2] focus:outline-none"
         />
       </div>
@@ -112,6 +140,7 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEdit
           {t("code.position", { line, column })} ·{" "}
           {t("code.characters", { count: value.length, max: CODE_ANSWER_MAX })}
         </span>
+        <span className="sr-only">{t("code.leaveHint")}</span>
         {pasteBlocked && <span role="status">{t("code.pasteDisabled")}</span>}
       </p>
     </div>

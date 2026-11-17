@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { chooseRole, lookupRole } from "../api/role.api";
 import { roleErrorKey } from "../lib/role-errors";
+import { SkillsStage } from "./SkillsStage";
 
 type Stage =
   | { name: "confirm" }
@@ -25,18 +26,24 @@ export function RoleScreen() {
   const assignedRole = profile.data?.role ?? null;
   const [stage, setStage] = useState<Stage | null>(null);
   const [draft, setDraft] = useState("");
-  const [inputError, setInputError] = useState(false);
+  const [inputError, setInputError] = useState<"role.roleRequired" | "role.invalidRole" | null>(
+    null,
+  );
   const { advance, refusalKey, isPending: isAdvancing } = useAdvance("rules");
 
   const lookup = useMutation({
     mutationKey: ["role", "lookup"],
     mutationFn: lookupRole,
-    onSuccess: (result, asked) =>
-      setStage(
-        result.kind === "clarify"
-          ? { name: "clarify", asked, suggestions: result.suggestions }
-          : { name: "skills", role: result.role, skills: result.skills },
-      ),
+    onSuccess: (result, asked) => {
+      if (result.kind === "invalid") {
+        setInputError("role.invalidRole");
+        setStage({ name: "input" });
+      } else if (result.kind === "clarify") {
+        setStage({ name: "clarify", asked, suggestions: result.suggestions });
+      } else {
+        setStage({ name: "skills", role: result.role, skills: result.skills });
+      }
+    },
   });
   const choose = useMutation({
     mutationKey: ["role", "choose"],
@@ -44,7 +51,14 @@ export function RoleScreen() {
     onSuccess: () => advance(),
   });
 
-  if (profile.isPending) return null;
+  if (profile.isPending) {
+    return (
+      <p className="flex items-center gap-2 text-muted-foreground" role="status">
+        <LoaderCircle aria-hidden className="size-4 animate-spin" />
+        {t("role.loading")}
+      </p>
+    );
+  }
   // Without the profile there is no telling whether a role was assigned, so the custom-role
   // form must not stand in for it.
   if (profile.isError) {
@@ -58,7 +72,17 @@ export function RoleScreen() {
       </div>
     );
   }
-  const current: Stage = stage ?? (assignedRole ? { name: "confirm" } : { name: "input" });
+
+  const first: Stage = assignedRole ? { name: "confirm" } : { name: "input" };
+  const current: Stage = stage ?? first;
+  // An old error belongs to the stage it happened on.
+  const go = (next: Stage) => {
+    lookup.reset();
+    choose.reset();
+    setInputError(null);
+    setStage(next);
+  };
+  const back = () => go(current.name === "input" ? first : { name: "input" });
   const errorKey = lookup.isError
     ? roleErrorKey(lookup.error)
     : choose.isError
@@ -76,7 +100,7 @@ export function RoleScreen() {
         <div className="flex flex-col gap-5">
           <p className="text-lg">{t("role.confirmQuestion", { role: assignedRole })}</p>
           <div className="flex justify-end gap-3">
-            <Button variant="outline" disabled={isBusy} onClick={() => setStage({ name: "input" })}>
+            <Button variant="outline" disabled={isBusy} onClick={() => go({ name: "input" })}>
               {t("role.no")}
             </Button>
             <Button disabled={isBusy} onClick={() => choose.mutate({ custom: false })}>
@@ -94,7 +118,7 @@ export function RoleScreen() {
           onSubmit={(event) => {
             event.preventDefault();
             const role = draft.trim();
-            setInputError(!role);
+            setInputError(role ? null : "role.roleRequired");
             if (role) lookup.mutate(role);
           }}
         >
@@ -109,12 +133,19 @@ export function RoleScreen() {
               value={draft}
               maxLength={120}
               placeholder={t("role.inputPlaceholder")}
-              aria-invalid={inputError}
+              aria-invalid={inputError !== null}
               onChange={(event) => setDraft(event.target.value)}
             />
-            {inputError && <p className="text-sm text-destructive">{t("role.roleRequired")}</p>}
+            {inputError && <p className="text-sm text-destructive">{t(inputError)}</p>}
           </div>
-          <div className="flex justify-end">
+          <div className="flex justify-between gap-3">
+            {assignedRole ? (
+              <Button type="button" variant="outline" disabled={isBusy} onClick={back}>
+                {t("role.back")}
+              </Button>
+            ) : (
+              <span />
+            )}
             <Button type="submit" disabled={isBusy}>
               {lookup.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
               {lookup.isPending ? t("role.checkingRole") : t("role.continueToInterview")}
@@ -145,42 +176,21 @@ export function RoleScreen() {
               </li>
             ))}
           </ul>
+          <Button variant="outline" className="self-start" disabled={isBusy} onClick={back}>
+            {t("role.back")}
+          </Button>
         </div>
       )}
 
       {current.name === "skills" && (
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-semibold">
-              {t("role.skillsTitle", { role: current.role })}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t("role.skillsSub")}</p>
-          </div>
-          {current.skills.length > 0 ? (
-            <ul className="flex flex-wrap gap-2">
-              {current.skills.map((skill) => (
-                <li
-                  key={skill}
-                  className="rounded-md bg-accent px-3 py-1 text-sm text-accent-foreground"
-                >
-                  {skill}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">{t("role.noSkillsListed")}</p>
-          )}
-          <div className="flex justify-end">
-            <Button
-              disabled={isBusy}
-              onClick={() =>
-                choose.mutate({ custom: true, role: current.role, skills: current.skills })
-              }
-            >
-              {t("languageSelection.continue")}
-            </Button>
-          </div>
-        </div>
+        <SkillsStage
+          key={current.role}
+          role={current.role}
+          skills={current.skills}
+          isBusy={isBusy}
+          onBack={back}
+          onConfirm={(skills) => choose.mutate({ custom: true, role: current.role, skills })}
+        />
       )}
 
       {errorKey && <Alert>{t(errorKey)}</Alert>}

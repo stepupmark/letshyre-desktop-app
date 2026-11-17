@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { hasSpeech } from "@shared/voice/speech";
+import { mediaErrorKey, type MediaErrorKey } from "@/features/permissions";
 import { listenForSpeech } from "@/features/voice";
 
 export const MIN_RECORDING_MS = 3000;
@@ -10,8 +11,9 @@ const TICK_MS = 250;
 
 export type Recording = { blob: Blob; url: string };
 
-type RecorderState = "idle" | "recording" | "recorded";
-type RecorderError = "identity.micAccessDenied" | "identity.noAudioCaptured";
+// "processing": stopped, and the speech check is still deciding.
+type RecorderState = "idle" | "starting" | "recording" | "processing" | "recorded";
+type RecorderError = MediaErrorKey | "identity.noAudioCaptured" | "identity.micLost";
 
 export function useVoiceRecorder(microphoneId: string | null) {
   const [state, setState] = useState<RecorderState>("idle");
@@ -47,6 +49,8 @@ export function useVoiceRecorder(microphoneId: string | null) {
   );
 
   const start = useCallback(async () => {
+    if (recorderRef.current?.state === "recording") return;
+    setState("starting");
     setError(null);
     setRecording(null);
     let stream: MediaStream;
@@ -54,10 +58,12 @@ export function useVoiceRecorder(microphoneId: string | null) {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: microphoneId ? { deviceId: { exact: microphoneId } } : true,
       });
-    } catch {
-      setError("identity.micAccessDenied");
+    } catch (failure) {
+      setError(mediaErrorKey(failure));
+      setState("idle");
       return;
     }
+    let lost = false;
 
     const listener = await listenForSpeech(stream, setLevel).catch(() => null);
     const mimeType = PREFERRED_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
@@ -66,10 +72,20 @@ export function useVoiceRecorder(microphoneId: string | null) {
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) chunks.push(event.data);
     };
+    stream.getAudioTracks()[0]?.addEventListener("ended", () => {
+      lost = true;
+      stop();
+    });
     recorder.onstop = async () => {
       stream.getTracks().forEach((track) => track.stop());
       setLevel(0);
+      setState("processing");
       const speech = (await listener?.finish()) ?? null;
+      if (lost) {
+        setError("identity.micLost");
+        setState("idle");
+        return;
+      }
       // The recorder's real type, so the blob describes its own bytes.
       const blob = new Blob(chunks, { type: recorder.mimeType });
       // A silent sample would only fail enrolment on the server.

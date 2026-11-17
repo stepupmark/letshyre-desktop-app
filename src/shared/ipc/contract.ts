@@ -14,6 +14,7 @@ import { closeOutcomeSchema, closeTargetSchema } from "@shared/sentinel/close-pl
 import {
   advanceInputSchema,
   chosenDevicesSchema,
+  identityProgressSchema,
   advanceResultSchema,
   interviewRulesSchema,
   mediaAccessSchema,
@@ -148,6 +149,12 @@ export const contract = {
   "identity.submitPhoto": {
     input: photoInputSchema,
     output: photoResultSchema,
+    roles: SETUP,
+    states: ["identity"],
+  },
+  "identity.progress": {
+    input: z.void(),
+    output: identityProgressSchema,
     roles: SETUP,
     states: ["identity"],
   },

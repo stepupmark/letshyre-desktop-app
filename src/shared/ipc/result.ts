@@ -8,6 +8,8 @@ export const IPC_ERROR_CODES = [
   "NETWORK",
   "TIMEOUT",
   "SERVER",
+  "REJECTED",
+  "RATE_LIMITED",
   "INTERNAL",
 ] as const;
 

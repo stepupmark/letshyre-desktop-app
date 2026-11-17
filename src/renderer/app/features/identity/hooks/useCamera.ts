@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { mediaErrorKey, type MediaErrorKey } from "@/features/permissions";
 
 const JPEG_QUALITY = 0.85;
 // Wide enough for face matching and well under the upload limit, whatever the camera.
@@ -14,7 +15,7 @@ export function useCamera(cameraId: string | null) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [isLive, setIsLive] = useState(false);
-  const [error, setError] = useState<"identity.cameraAccessDenied" | null>(null);
+  const [error, setError] = useState<MediaErrorKey | "identity.cameraLost" | null>(null);
 
   // A callback ref, so a <video> that mounts after the stream started still gets it.
   const attachVideo = useCallback((video: HTMLVideoElement | null) => {
@@ -37,9 +38,15 @@ export function useCamera(cameraId: string | null) {
       });
       streamRef.current = stream;
       if (videoRef.current) show(videoRef.current, stream);
+      // An unplugged camera leaves a frozen picture that must not be captured.
+      stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+        if (streamRef.current !== stream) return;
+        setIsLive(false);
+        setError("identity.cameraLost");
+      });
       setIsLive(true);
-    } catch {
-      setError("identity.cameraAccessDenied");
+    } catch (failure) {
+      setError(mediaErrorKey(failure));
     }
   }, [cameraId, stop]);
 
@@ -63,5 +70,5 @@ export function useCamera(cameraId: string | null) {
     return blob;
   }, [stop]);
 
-  return { videoRef: attachVideo, isLive, error, start, stop, capture };
+  return { videoRef: attachVideo, video: videoRef, isLive, error, start, stop, capture };
 }

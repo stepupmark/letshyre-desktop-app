@@ -99,7 +99,10 @@ const start = async (): Promise<void> => {
       ...createAuthHandlers(auth),
       ...createProfileHandlers(profile, auth),
       ...localeHandlers,
-      ...createSetupHandlers(createIdentityApi(backend), createRoleApi(backend)),
+      ...createSetupHandlers(createIdentityApi(backend), createRoleApi(backend), async () => {
+        const user = auth.getUser();
+        return user ? (await profile.get(user.name)).role : null;
+      }),
       ...createInterviewHandlers(interview),
       ...createRecordingHandlers(recorder, interview.speech),
       ...createUpdateHandlers(updater),

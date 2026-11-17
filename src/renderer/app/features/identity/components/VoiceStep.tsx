@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { submitVoice } from "../api/identity.api";
 import { MAX_RECORDING_MS, useVoiceRecorder } from "../hooks/useVoiceRecorder";
 import { submitErrorKey } from "../lib/identity-errors";
+import { DeviceRecovery } from "./DeviceRecovery";
 
 const clock = (ms: number) => `0:${String(Math.floor(ms / 1000)).padStart(2, "0")}`;
 
@@ -48,11 +49,17 @@ export function VoiceStep({ onSubmitted }: VoiceStepProps) {
         ) : (
           <Button
             variant={recorder.recording ? "outline" : "default"}
-            disabled={submit.isPending}
+            disabled={
+              submit.isPending || recorder.state === "starting" || recorder.state === "processing"
+            }
             onClick={() => void recorder.start()}
           >
             <Mic aria-hidden />
-            {recorder.recording ? t("identity.retake") : t("identity.startRecording")}
+            {recorder.state === "starting"
+              ? t("identity.starting")
+              : recorder.recording
+                ? t("identity.retake")
+                : t("identity.startRecording")}
           </Button>
         )}
         {recorder.state === "recording" && (
@@ -61,6 +68,12 @@ export function VoiceStep({ onSubmitted }: VoiceStepProps) {
           </span>
         )}
         {recorder.state === "recording" && <LevelMeter level={recorder.level} />}
+        {recorder.state === "processing" && (
+          <span className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+            <LoaderCircle aria-hidden className="size-4 animate-spin" />
+            {t("identity.processing")}
+          </span>
+        )}
         {recorder.recording && (
           <audio
             controls
@@ -73,6 +86,7 @@ export function VoiceStep({ onSubmitted }: VoiceStepProps) {
       </div>
 
       {errorKey && <Alert>{t(errorKey)}</Alert>}
+      <DeviceRecovery errorKey={errorKey} />
 
       <div className="flex justify-end">
         <Button

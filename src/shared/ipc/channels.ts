@@ -17,6 +17,7 @@ export const IPC_CHANNELS = [
   "permissions.request",
   "identity.submitVoice",
   "identity.submitPhoto",
+  "identity.progress",
   "role.lookup",
   "role.choose",
   "rules.get",

@@ -103,8 +103,10 @@ export const createInterviewFlow = (options: FlowOptions) => {
     const current = controller;
     if (!current) return;
     const { step } = getSession();
-    if (step === "locked" && !current.isStarted()) dispatchSession({ type: "lockReleased" });
-    else if (step === "submitting") current.deferSubmit();
+    if (step === "locked") {
+      current.cancelStart();
+      dispatchSession({ type: "lockReleased" });
+    } else if (step === "submitting") current.deferSubmit();
     else if (step === "done") dispatchSession({ type: "restarted" });
     else current.exit();
   };

@@ -45,13 +45,34 @@ export const chosenDevicesSchema = z.strictObject({
 
 export type ChosenDevices = z.infer<typeof chosenDevicesSchema>;
 
-export const photoResultSchema = z.strictObject({ match: z.boolean() });
+// Why a photo did not match, when the server says; null is a plain mismatch.
+export const PHOTO_REASONS = ["noProfilePhoto", "noFace", "multipleFaces", "poorQuality"] as const;
+
+export type PhotoReason = (typeof PHOTO_REASONS)[number];
+
+export const photoResultSchema = z.strictObject({
+  match: z.boolean(),
+  reason: z.enum(PHOTO_REASONS).nullable(),
+  attemptsLeft: z.number().int().min(0),
+});
+
+export type PhotoResult = z.infer<typeof photoResultSchema>;
+
+export const identityProgressSchema = z.strictObject({
+  voiceSubmitted: z.boolean(),
+  faceMatched: z.boolean(),
+});
+
+// Skills a candidate may keep from the list; fewer would make too thin an interview.
+export const MIN_SKILLS = 3;
 
 export const ROLE_MAX_LENGTH = 120;
 
 export const roleLookupResultSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("clarify"), suggestions: z.array(z.string()) }),
   z.strictObject({ kind: z.literal("skills"), role: z.string(), skills: z.array(z.string()) }),
+  // The server did not recognise it as a job role.
+  z.strictObject({ kind: z.literal("invalid") }),
 ]);
 
 export type RoleLookupResult = z.infer<typeof roleLookupResultSchema>;

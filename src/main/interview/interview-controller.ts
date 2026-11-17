@@ -102,6 +102,7 @@ export const createInterviewController = (options: ControllerOptions) => {
   const seenAt = new Map<ViolationCode, number>();
   const heldLoggedAt = new Map<ViolationCode, number>();
   let shownStill: boolean | null = null;
+  let cancelled = false;
   let misses = 0;
   let submitFailures = 0;
   let firstFailureAt: number | null = null;
@@ -345,9 +346,16 @@ export const createInterviewController = (options: ControllerOptions) => {
 
     begin: async (): Promise<void> => {
       if (state.phase !== "ready" && state.phase !== "startFailed") return;
+      cancelled = false;
       dispatch({ type: "startRequested" });
       try {
         const started = await requestStart();
+        // The candidate left while the questions were being prepared. The server may have
+        // counted it; a reviewer can see that here.
+        if (cancelled) {
+          record({ type: "interview.startCancelledLate", sessionId: started.sessionId });
+          return;
+        }
         ids = { interviewId: started.interviewId, sessionId: started.sessionId };
         record({ type: "interview.started", sessionId: started.sessionId });
         dispatch({
@@ -359,8 +367,14 @@ export const createInterviewController = (options: ControllerOptions) => {
         endIfNoQuestion();
       } catch (error) {
         logger.warn("interview start failed", error);
-        dispatch({ type: "startFailed", failure: startFailureOf(error) });
+        if (!cancelled) dispatch({ type: "startFailed", failure: startFailureOf(error) });
       }
+    },
+
+    cancelStart: (): void => {
+      if (state.phase !== "starting") return;
+      cancelled = true;
+      record({ type: "interview.startCancelled" });
     },
 
     // Throws when the server did not take the answer, so the page can offer a retry.
@@ -441,8 +455,6 @@ export const createInterviewController = (options: ControllerOptions) => {
     interviewId: (): string | null => ids?.interviewId ?? null,
 
     endFor: (reason: TerminationReason): void => dispatch({ type: "terminate", reason }),
-
-    isStarted: (): boolean => state.phase !== "ready" && state.phase !== "startFailed",
 
     // Whether the backend answered its last probe.
     isOnline: (): boolean => misses === 0,

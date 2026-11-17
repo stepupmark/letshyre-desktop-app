@@ -20,7 +20,8 @@
     "position": "Ln {line}, Col {column}",
     "characters": "{count} / {max} characters",
     "pasteDisabled": "Pasting is turned off for this question. Please type your answer.",
-    "draftSaved": "Draft saved"
+    "draftSaved": "Draft saved",
+    "leaveHint": "Tab indents. Press Escape, then Tab, to leave the editor."
   },
   "voice": {
     "badge": "Voice Question",

@@ -32,6 +32,8 @@ export type VisionReply =
       faces: number;
       // Largest face as a share of the frame, 0 with none.
       faceArea: number;
+      // Head turn of the largest face: nose offset from between the eyes, in eye widths.
+      yaw: number | null;
       phone: number | null;
       // Mean luminance, and mean change from the last frame, both 0 to 1.
       brightness: number;
@@ -117,6 +119,14 @@ const watch = (frame: ImageBitmap, at: number, phone: boolean) => {
         ((box?.width ?? 0) * (box?.height ?? 0)) / (frame.width * frame.height),
     ),
   );
+  const largest = detections.toSorted(
+    (a, b) =>
+      (b.boundingBox?.width ?? 0) * (b.boundingBox?.height ?? 0) -
+      (a.boundingBox?.width ?? 0) * (a.boundingBox?.height ?? 0),
+  )[0];
+  const [eyeA, eyeB, nose] = largest?.keypoints ?? [];
+  const eyes = eyeA && eyeB ? Math.abs(eyeA.x - eyeB.x) : 0;
+  const yaw = eyeA && eyeB && nose && eyes > 0 ? (nose.x - (eyeA.x + eyeB.x) / 2) / eyes : null;
   const feed = feedOf(frame);
   const best =
     phone && phones
@@ -127,7 +137,7 @@ const watch = (frame: ImageBitmap, at: number, phone: boolean) => {
             .detections.map((d) => d.categories[0]?.score ?? 0),
         )
       : null;
-  return { faces: found, faceArea, phone: best, ...feed, ms: performance.now() - started };
+  return { faces: found, faceArea, yaw, phone: best, ...feed, ms: performance.now() - started };
 };
 
 const encode = async (frame: ImageBitmap, quality: number) => {

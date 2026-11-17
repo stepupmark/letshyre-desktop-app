@@ -1,5 +1,6 @@
 import { IpcError } from "@shared/ipc/result";
 import { checkDoor } from "@shared/setup/door-check";
+import { MIN_SKILLS, type RoleLookupResult } from "@shared/setup/setup.schema";
 import { reduceSession, type SessionStep } from "@shared/session/session-machine";
 import { toIpcError } from "@main/api/api-error";
 import type { IdentityApi } from "@main/api/identity.api";
@@ -28,6 +29,7 @@ type SetupChannel =
   | "permissions.request"
   | "identity.submitVoice"
   | "identity.submitPhoto"
+  | "identity.progress"
   | "role.lookup"
   | "role.choose"
   | "rules.get";
@@ -44,9 +46,19 @@ const orIpcError = async <T>(work: Promise<T>): Promise<T> => {
   }
 };
 
+// Photo attempts per setup, then a pause: a held-up photo should not get endless tries.
+const PHOTO_ATTEMPTS = 5;
+const PHOTO_COOLDOWN_MS = 10 * 60 * 1000;
+
+let photoAttempts = 0;
+let photoLockedUntil = 0;
+// The last lookup main made itself; a chosen role and skills must come from it.
+let lastLookup: Extract<RoleLookupResult, { kind: "skills" }> | null = null;
+
 export const createSetupHandlers = (
   identity: IdentityApi,
   role: RoleApi,
+  assignedRole: () => Promise<string | null>,
 ): Pick<IpcHandlers, SetupChannel> => ({
   "session.advance": async ({ to }) => {
     const current = getSession();
@@ -106,17 +118,44 @@ export const createSetupHandlers = (
   },
 
   "identity.submitPhoto": async ({ jpeg, deviceId }) => {
-    const match = await orIpcError(identity.submitPhoto(jpeg));
+    const now = Date.now();
+    if (now < photoLockedUntil) throw new IpcError("RATE_LIMITED");
+    if (photoAttempts >= PHOTO_ATTEMPTS) photoAttempts = 0;
+    photoAttempts += 1;
+    const { match, reason } = await orIpcError(identity.submitPhoto(jpeg));
     updateEvidence({ faceMatched: match });
     if (match) chooseDevice({ cameraId: deviceId });
     setReferencePhoto(match ? jpeg : null);
-    record({ type: "identity.photoChecked", match });
-    return { match };
+    record({ type: "identity.photoChecked", match, reason, attempt: photoAttempts });
+    if (match) photoAttempts = 0;
+    else if (photoAttempts >= PHOTO_ATTEMPTS) photoLockedUntil = now + PHOTO_COOLDOWN_MS;
+    return { match, reason, attemptsLeft: match ? PHOTO_ATTEMPTS : PHOTO_ATTEMPTS - photoAttempts };
   },
 
-  "role.lookup": (name) => orIpcError(role.lookup(name)),
+  "identity.progress": async () => {
+    const { voiceSubmitted, faceMatched } = getEvidence();
+    return { voiceSubmitted, faceMatched };
+  },
 
+  "role.lookup": async (name) => {
+    const result = await orIpcError(role.lookup(name));
+    lastLookup = result.kind === "skills" ? result : null;
+    return result;
+  },
+
+  // Nothing here is the renderer's word: an assigned role must exist, and a custom role
+  // and its skills must come from main's own last lookup.
   "role.choose": async (choice) => {
+    if (!choice.custom) {
+      if (!(await orIpcError(assignedRole()))) throw new IpcError("REJECTED");
+    } else {
+      const known = new Set(lastLookup?.skills ?? []);
+      const valid =
+        lastLookup?.role === choice.role &&
+        choice.skills.length >= Math.min(MIN_SKILLS, known.size) &&
+        choice.skills.every((skill) => known.has(skill));
+      if (!valid) throw new IpcError("BAD_INPUT");
+    }
     updateEvidence({ roleChoice: choice });
     record({ type: "role.chosen", custom: choice.custom });
   },

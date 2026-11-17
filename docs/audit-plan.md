@@ -481,6 +481,16 @@ Goal: no dead ends in setup, and inputs that behave.
 Tests: `role.api` (a role with no skills and no validity flag is refused); `api-error` (a 422 maps to `REJECTED`, a 429 to `RATE_LIMITED`).
 Done when: the identity and role rows of the lab matrix pass.
 
+Status: in code, not yet run on a device. What differs from the plan:
+
+- The photo reason is read by keyword from whatever text the server sends, until it sends stable reason codes.
+- Five photo attempts lead to a 10-minute pause, kept by main for the app's run.
+- Liveness is an on-device head turn; if the model cannot load, the photo step does not block.
+- "Check devices again" restarts setup from its beginning, because the session cannot step back.
+- Waiting on decisions or the backend: the voice verdict (Y7); N14, which reads a `show_correct_answers` flag and shows correct answers when the flag is absent; and L4, under which a candidate with an assigned role may still switch.
+- Main now checks that an assigned role exists before accepting it.
+- Cancelling a start that is already in flight cannot stop the server from creating the interview; when that happens it is journaled.
+
 ### Phase 8: macOS parity (6–8 days, needs a Mac)
 
 Goal: a Mac candidate gets the same protection as a Windows one.

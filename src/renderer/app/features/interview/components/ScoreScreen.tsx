@@ -153,14 +153,16 @@ export function ScoreScreen({ scorecard, endReason }: ScoreScreenProps) {
                       </p>
                     </div>
                   )}
-                  {q.correct_answer && !q.is_correct && (
-                    <div className="flex flex-col gap-1 text-sm">
-                      <span className="text-xs font-semibold text-muted-foreground">
-                        {t("scoreCard.correctAnswer")}
-                      </span>
-                      <p className="whitespace-pre-wrap">{q.correct_answer}</p>
-                    </div>
-                  )}
+                  {q.correct_answer &&
+                    !q.is_correct &&
+                    scorecard.show_correct_answers !== false && (
+                      <div className="flex flex-col gap-1 text-sm">
+                        <span className="text-xs font-semibold text-muted-foreground">
+                          {t("scoreCard.correctAnswer")}
+                        </span>
+                        <p className="whitespace-pre-wrap">{q.correct_answer}</p>
+                      </div>
+                    )}
                 </article>
               ))}
             </section>

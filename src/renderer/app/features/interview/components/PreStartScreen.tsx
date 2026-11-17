@@ -55,7 +55,10 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
       >
         <LoaderCircle aria-hidden className="size-8 animate-spin text-primary" />
         <h1 className="text-2xl font-semibold">{tCommon("initialLoading.heading")}</h1>
-        <p className="text-muted-foreground">{tCommon("initialLoading.description")}</p>
+        <p className="text-muted-foreground">{t("preStart.preparing")}</p>
+        <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
+          {t("preStart.cancel")}
+        </Button>
       </div>
     );
   }

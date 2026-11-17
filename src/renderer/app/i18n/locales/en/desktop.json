@@ -177,7 +177,14 @@
     "roleRequired": "Please enter a role.",
     "sessionExpired": "Your session has expired. Please restart the app and sign in again.",
     "profileFailed": "We could not load your assigned role. Check your connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "back": "Back",
+    "invalidRole": "We don't recognise that as a job role. Check the spelling or try a more common title.",
+    "skillsEditable": "You can remove any you don't want, keeping at least {min}.",
+    "removeSkill": "Remove {skill}",
+    "resetSkills": "Restore all skills",
+    "assignedOnly": "Your account has no assigned role to confirm. Enter your role instead.",
+    "tooManyRequests": "Too many tries. Wait a minute and try again."
   },
   "rules": {
     "title": "Before you begin",
@@ -268,7 +275,35 @@
     "startUnavailable": "Unable to continue. Please restart the app.",
     "startTimedOut": "That took too long. Please try again.",
     "photoStoreFailed": "We couldn't save your photo. Please try again.",
-    "sessionExpired": "Your session has expired. Please restart the app and sign in again."
+    "sessionExpired": "Your session has expired. Please restart the app and sign in again.",
+    "checkDevicesAgain": "Check my camera and microphone again",
+    "cameraLost": "Your camera disconnected. Plug it back in, or check your devices again.",
+    "micLost": "Your microphone disconnected. Plug it back in and record again, or check your devices again.",
+    "processing": "Checking your recording…",
+    "starting": "Starting…",
+    "tooManyAttempts": "Too many photo attempts. Wait ten minutes and try again. If this keeps happening, contact support.",
+    "rejected": "The server could not accept that. Try again in a moment.",
+    "attemptsLeft": "{count, plural, one {# attempt left} other {# attempts left}}",
+    "reason": {
+      "noProfilePhoto": "Your account has no profile photo to compare with. Add one to your account on the website first, then try again.",
+      "noFace": "No face was found in the photo. Face the camera with your whole face in view.",
+      "multipleFaces": "More than one face is in the photo. Make sure you are alone in the frame.",
+      "poorQuality": "The photo was too dark or blurry. Turn on a light in front of you and hold still."
+    },
+    "liveness": {
+      "prompt": "Slowly turn your head a little to one side, then the other.",
+      "half": "Good. Now turn the other way."
+    },
+    "framing": {
+      "noFace": "Face the camera with your whole face in view.",
+      "multipleFaces": "Only you should be in view.",
+      "tooFar": "Move closer to the camera.",
+      "tooDark": "It's too dark. Turn on a light in front of you.",
+      "ok": "Looks good. Take the photo."
+    },
+    "profilePhotoLoading": "Loading your profile photo…",
+    "profilePhotoFailed": "Your profile photo could not be loaded.",
+    "alreadyVerified": "Your identity is already verified for this session."
   },
   "preflightResults": {
     "scanning": "Checking",
