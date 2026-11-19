@@ -19,7 +19,7 @@ const launch = () =>
       "--use-fake-ui-for-media-stream",
       `--use-file-for-fake-audio-capture=${join(ROOT, "tests/fixtures/speech.wav")}`,
     ],
-    env: { ...process.env, PROCTOR_FAKE_SCAN: "clean" },
+    env: { ...process.env, PROCTOR_FAKE_SCAN: "clean", PROCTOR_FAKE_VISION: "off" },
   });
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
@@ -33,10 +33,13 @@ const recordFor = async (page: Page, ms: number) => {
 // Sign-in and every setup step, up to the interview window opening.
 const throughSetup = async (app: ElectronApplication, practice: boolean): Promise<Page> => {
   const setup = await app.firstWindow();
-  // An earlier run may have left a session that the app restores.
+  // An earlier run may have left a session that the app restores, or drops a moment later
+  // when the mock no longer knows it.
   const email = setup.getByLabel("Email", { exact: true });
-  await expect(email.or(button(setup, "Log out"))).toBeVisible();
-  if (!(await email.isVisible())) await button(setup, "Log out").click();
+  await expect(async () => {
+    if (!(await email.isVisible())) await button(setup, "Log out").click({ timeout: 2000 });
+    await expect(email).toBeVisible({ timeout: 2000 });
+  }).toPass();
   await email.fill("candidate@example.test");
   await setup.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
   await button(setup, "Sign in").click();
@@ -113,8 +116,8 @@ test("a practice run goes through setup and a two-question mock interview", asyn
   const app = await launch();
   try {
     const interview = await throughSetup(app, true);
-    await expect(interview.getByText("Practice", { exact: true })).toBeVisible();
     await button(interview, "Start interview").click();
+    await expect(interview.getByText("Practice", { exact: true })).toBeVisible();
     await interview.getByText("A. Green").click();
     await button(interview, "Next Question").click();
     await interview.getByRole("textbox").fill("A small app that helps my family plan meals.");

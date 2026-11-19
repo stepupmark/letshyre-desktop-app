@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
-import { protocol } from "electron";
+import { app, protocol } from "electron";
 import { isRoutePath, resolveAssetPath } from "./asset-path";
 
 const APP_SCHEME = "app";
@@ -56,6 +56,11 @@ export const registerAppScheme = (): void => {
   ]);
 };
 
+// The e2e camera is a test pattern that cannot turn its head, so the tests run without the
+// on-device models, as a machine that cannot load them would. A packaged build ignores this.
+const withoutLocalVision = (): boolean =>
+  !app.isPackaged && process.env["PROCTOR_FAKE_VISION"] === "off";
+
 export const serveApp = async (clientDir: string): Promise<void> => {
   const shell = await readFile(join(clientDir, "index.html"));
   const shellHeaders = {
@@ -73,6 +78,9 @@ export const serveApp = async (clientDir: string): Promise<void> => {
       return new Response(shell, { headers: shellHeaders });
     }
 
+    if (withoutLocalVision() && url.pathname.endsWith(".tflite")) {
+      return new Response(null, { status: 404 });
+    }
     const filePath = resolveAssetPath(clientDir, url.pathname);
     if (!filePath) return new Response(null, { status: 403 });
 
