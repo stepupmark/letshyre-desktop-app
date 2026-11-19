@@ -38,8 +38,9 @@ publish:
     releaseType: draft
 win:
   target:
+    # arm64 runs the sentinel natively on ARM laptops instead of under emulation.
     - target: nsis
-      arch: [x64]
+      arch: [x64, arm64]
   # Signed when CSC_LINK and CSC_KEY_PASSWORD (or a cloud signing service) are set in CI.
 nsis:
   oneClick: true

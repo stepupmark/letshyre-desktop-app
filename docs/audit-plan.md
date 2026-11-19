@@ -572,6 +572,13 @@ Status: Q1 is `isSuspiciousStart` in `deep-rules.ts`, used by the flow guard and
 5. The full lab matrix on signed builds.
 6. A staged rollout through the GitHub feed, with a rollback build ready.
 
+Status: blocked on certificates, which do not exist yet. Done without them:
+
+- Q5: the Windows installer now carries x64 and arm64. pnpm installs koffi's native package for both CPUs (`supportedArchitectures`), which also fixes the macOS x64 build that previously got only the runner's koffi. A local unsigned `--dir` build for arm64 bundled the arm64 `koffi.node`; it has not run on an ARM device.
+- A **Test build** workflow, started by hand, packages unsigned Windows and ad-hoc-signed macOS installers as run artifacts, for the soak, update and lab tests before signing. It has not run on GitHub yet.
+- `docs/testing-unsigned-builds.md` tells testers how to install those builds, run the soak and in-place update tests, and report back.
+- Release and test builds now pass `MAIN_VITE_SUPPORT_URL` and `MAIN_VITE_PRIVACY_URL` from repository variables, which need setting.
+
 ## 3. Lab matrix
 
 Run by hand on real hardware. Each cell is the expected result; P is the phase that makes it

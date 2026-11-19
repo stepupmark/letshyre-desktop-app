@@ -1,0 +1,48 @@
+name: Test build
+
+# Unsigned installers for testers until the signing certificates exist (docs/testing-unsigned-builds.md).
+# Started by hand, kept as run artifacts and never published to the update feed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm lint && pnpm test
+      - run: pnpm build
+        env:
+          # A staging backend when one is set, so testers' runs stay out of real results.
+          MAIN_VITE_API_BASE_URL: ${{ vars.TEST_API_BASE_URL || vars.API_BASE_URL }}
+          MAIN_VITE_AI_DETECTION_URL: ${{ vars.TEST_AI_DETECTION_URL || vars.AI_DETECTION_URL }}
+          MAIN_VITE_SUPPORT_URL: ${{ vars.SUPPORT_URL }}
+          MAIN_VITE_PRIVACY_URL: ${{ vars.PRIVACY_URL }}
+
+      # No certificate: Windows is left unsigned, macOS is signed ad hoc so it launches on
+      # Apple silicon. Nothing is notarized.
+      - name: Package unsigned
+        run: pnpm exec electron-builder --publish never ${{ runner.os == 'macOS' && '-c.mac.identity=-' || '' }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-build-${{ runner.os }}
+          retention-days: 14
+          path: |
+            dist/*.exe
+            dist/*.dmg

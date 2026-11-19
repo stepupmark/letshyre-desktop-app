@@ -30,6 +30,8 @@ jobs:
         env:
           MAIN_VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
           MAIN_VITE_AI_DETECTION_URL: ${{ vars.AI_DETECTION_URL }}
+          MAIN_VITE_SUPPORT_URL: ${{ vars.SUPPORT_URL }}
+          MAIN_VITE_PRIVACY_URL: ${{ vars.PRIVACY_URL }}
 
       # The API key file for notarization exists only for this job.
       - name: Write the App Store Connect key
