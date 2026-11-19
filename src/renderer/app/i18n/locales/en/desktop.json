@@ -197,7 +197,8 @@
     "removeSkill": "Remove {skill}",
     "resetSkills": "Restore all skills",
     "assignedOnly": "Your account has no assigned role to confirm. Enter your role instead.",
-    "tooManyRequests": "Too many tries. Wait a minute and try again."
+    "tooManyRequests": "Too many tries. Wait a minute and try again.",
+    "lockedNote": "The hiring team chose this role for your interview, so it can't be changed here."
   },
   "rules": {
     "title": "Before you begin",

@@ -65,6 +65,8 @@ const rulesSchema = z
       held_seconds: positive,
       duration_minutes: positive,
       rule_modes: z.record(z.string(), z.enum(RULE_MODES)).optional().catch(undefined),
+      // Whether a candidate with an assigned role may pick another; locked when absent.
+      allow_role_change: z.boolean().optional().catch(undefined),
       accommodations: z
         .looseObject({
           assistive_technology: z.boolean().optional().catch(undefined),

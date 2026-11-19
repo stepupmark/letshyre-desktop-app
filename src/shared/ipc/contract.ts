@@ -203,6 +203,12 @@ export const contract = {
     states: ["role"],
   },
   "role.choose": { input: roleChoiceSchema, output: z.void(), roles: SETUP, states: ["role"] },
+  "role.policy": {
+    input: z.void(),
+    output: z.strictObject({ canChange: z.boolean() }),
+    roles: SETUP,
+    states: ["role"],
+  },
   "rules.get": { input: z.void(), output: interviewRulesSchema, roles: SETUP, states: ["rules"] },
   "interview.get": {
     input: z.void(),

@@ -13,6 +13,7 @@ export type EffectiveRules = {
   rules: InterviewRules;
   durationMs: number;
   modes: Partial<Record<ViolationCode, RuleMode>>;
+  roleChangeAllowed: boolean;
 };
 
 // Signals that assistive technology sets off; an accommodation turns them into flags.
@@ -40,7 +41,12 @@ export const mergeRules = (server: ServerRules | null, isPackaged: boolean): Eff
   for (const [code, mode] of Object.entries(server?.rule_modes ?? {})) {
     if (isCode(code)) modes[code] = mode;
   }
-  return { rules, durationMs: Math.round(base * multiplier), modes };
+  return {
+    rules,
+    durationMs: Math.round(base * multiplier),
+    modes,
+    roleChangeAllowed: server?.allow_role_change === true,
+  };
 };
 
 // The server's thresholds when it has them, the built-in ones when it does not. Read on

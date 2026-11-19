@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { chooseRole, lookupRole } from "../api/role.api";
+import { chooseRole, lookupRole, rolePolicyQuery } from "../api/role.api";
 import { roleErrorKey } from "../lib/role-errors";
 import { SkillsStage } from "./SkillsStage";
 
@@ -24,6 +24,8 @@ export function RoleScreen() {
   const inputId = useId();
   const profile = useQuery(profileQuery());
   const assignedRole = profile.data?.role ?? null;
+  // Locked until the server says otherwise; main refuses a change either way.
+  const canChange = useQuery(rolePolicyQuery()).data?.canChange === true;
   const [stage, setStage] = useState<Stage | null>(null);
   const [draft, setDraft] = useState("");
   const [inputError, setInputError] = useState<"role.roleRequired" | "role.invalidRole" | null>(
@@ -99,10 +101,13 @@ export function RoleScreen() {
       {current.name === "confirm" && assignedRole && (
         <div className="flex flex-col gap-5">
           <p className="text-lg">{t("role.confirmQuestion", { role: assignedRole })}</p>
+          {!canChange && <p className="text-sm text-muted-foreground">{t("role.lockedNote")}</p>}
           <div className="flex justify-end gap-3">
-            <Button variant="outline" disabled={isBusy} onClick={() => go({ name: "input" })}>
-              {t("role.no")}
-            </Button>
+            {canChange && (
+              <Button variant="outline" disabled={isBusy} onClick={() => go({ name: "input" })}>
+                {t("role.no")}
+              </Button>
+            )}
             <Button disabled={isBusy} onClick={() => choose.mutate({ custom: false })}>
               {isBusy && <LoaderCircle aria-hidden className="animate-spin" />}
               {isBusy ? t("role.loading") : t("role.yes")}

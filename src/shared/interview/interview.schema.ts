@@ -68,7 +68,7 @@ const score = z
 
 export const scorecardSchema = z.looseObject({
   overall_score: score,
-  // The server's say on showing correct answers; false while attempts remain.
+  // Correct answers show only when the server says so, so retries cannot collect the bank.
   show_correct_answers: z.boolean().optional().catch(undefined),
   comm_metrics: z
     .looseObject({

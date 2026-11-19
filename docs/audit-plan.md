@@ -487,7 +487,8 @@ Status: in code, not yet run on a device. What differs from the plan:
 - Five photo attempts lead to a 10-minute pause, kept by main for the app's run.
 - Liveness is an on-device head turn; if the model cannot load, the photo step does not block.
 - "Check devices again" restarts setup from its beginning, because the session cannot step back.
-- Waiting on decisions or the backend: the voice verdict (Y7); N14, which reads a `show_correct_answers` flag and shows correct answers when the flag is absent; and L4, under which a candidate with an assigned role may still switch.
+- Waiting on the backend: the voice verdict (Y7).
+- Decided 2026-11-19. N14: correct answers show only when the scorecard has `show_correct_answers: true`. L4: an assigned role is locked unless the rules endpoint sends `allow_role_change: true`; main refuses a custom role otherwise, and the role screen hides "No, change role".
 - Main now checks that an assigned role exists before accepting it.
 - Cancelling a start that is already in flight cannot stop the server from creating the interview; when that happens it is journaled.
 
