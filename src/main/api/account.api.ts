@@ -1,21 +1,20 @@
 import { isAxiosError, type AxiosInstance } from "axios";
 import type { FetchFn } from "./backend-client";
 import { z } from "zod";
+import { list, names, num, payload, record, str, strings } from "./loose";
 import {
   METRIC_KEYS,
   SECTION_KEYS,
-  type FullProfile,
   type ResetError,
   type Scorecard,
   type ScorecardItem,
 } from "@shared/account/account.schema";
 
-// The same endpoints the website's candidate pages and reset flow use.
+// The same endpoints the website's score card pages and reset flow use.
 const PATHS = {
   sendCode: "/commonapp/v1/send_otp/",
   verifyCode: "/commonapp/v1/verify_otp/",
   reset: "/user/v1/forgot_password/",
-  profile: "/user/v1/candidate_profile/",
   scorecards: "/user/v1/candidate_scorecard/",
 };
 const RESET_PURPOSE = "Forgot Password";
@@ -24,110 +23,6 @@ const TIMEOUT_MS = 15_000;
 const AUDIO_MAX_BYTES = 25 * 1024 ** 2;
 const AUDIO_TIMEOUT_MS = 30_000;
 const AUDIO_TYPES = /^(audio\/[\w.+-]+|video\/webm)$/;
-
-const str = (value: unknown): string | null =>
-  typeof value === "string" && value.trim() !== "" ? value.trim() : null;
-
-const num = (value: unknown): number | null => {
-  if (value === null || value === undefined || value === "") return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-};
-
-const record = (value: unknown): Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? { ...value } : {};
-
-// Older profiles store their lists as JSON strings.
-const list = (value: unknown): unknown[] => {
-  if (typeof value === "string") {
-    try {
-      const parsed: unknown = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-  return Array.isArray(value) ? value : [];
-};
-
-const nameOf = (item: unknown): string | null =>
-  typeof item === "string" ? str(item) : (str(record(item)["name"]) ?? str(record(item)["title"]));
-
-const names = (value: unknown): string[] => [
-  ...new Set(
-    list(value)
-      .map(nameOf)
-      .filter((name): name is string => name !== null),
-  ),
-];
-
-// The API wraps most replies in { success, data }.
-const payload = (body: unknown): unknown => {
-  const wrapped = record(body);
-  return "data" in wrapped ? wrapped["data"] : body;
-};
-
-// Address parts often repeat the city.
-const addressOf = (raw: unknown): string | null => {
-  if (typeof raw === "string") return str(raw);
-  const parts = Object.values(record(raw))
-    .map(str)
-    .filter((part): part is string => part !== null);
-  return parts.length > 0 ? [...new Set(parts)].join(", ") : null;
-};
-
-export const toFullProfile = (body: unknown, fallbackName: string): FullProfile => {
-  const data = record(payload(body));
-  const used = num(data["interview_attempts_used"]);
-  const max = num(data["max_interviews_allowed"]);
-  const phone = str(String(data["phone_number"] ?? ""));
-  return {
-    name: str(data["name"]) ?? fallbackName,
-    headline: str(data["role"]),
-    email: str(data["email"]),
-    phone: phone && !phone.startsWith("+") ? `+91 ${phone}` : phone,
-    location: str(data["location"]),
-    address: addressOf(data["address"]),
-    verified: data["is_verified"] === true,
-    years: num(data["total_experience_years"]),
-    company: str(data["present_or_last_working_company"]),
-    lastDay: str(data["last_day_of_working"]),
-    pay: {
-      current: num(data["current_ctc"]),
-      expected: num(data["expected_ctc"]),
-      desired: num(data["desired_ctc"]),
-    },
-    industry: str(data["preferred_industry"]),
-    places: names(data["preferred_locations"]),
-    skills: names(data["skills"]),
-    experience: list(data["experience"]).map((item) => {
-      const job = record(item);
-      return {
-        role: str(job["role"]),
-        company: str(job["company"]),
-        duration: str(job["duration"]),
-        description: str(job["description"]),
-      };
-    }),
-    education: list(data["education"]).map((item) => {
-      const school = record(item);
-      return {
-        institution: str(school["institution"]),
-        degree: str(school["degree"]),
-        duration: str(school["duration"]),
-      };
-    }),
-    projects: list(data["projects"]).map((item) => {
-      const project = record(item);
-      return {
-        title: str(project["title"]) ?? str(project["name"]),
-        description: str(project["description"]),
-      };
-    }),
-    certifications: names(data["certifications"]),
-    attempts: used !== null && max !== null && max > 0 ? { used: Math.min(used, max), max } : null,
-  };
-};
 
 const scoreOf = (value: unknown): number | null => {
   const n = num(value);
@@ -170,11 +65,6 @@ const KINDS: Record<string, Scorecard["questions"][number]["kind"]> = {
   TYPING: "typing",
   AUDIO: "audio",
 };
-
-const strings = (value: unknown): string[] =>
-  list(value)
-    .map(str)
-    .filter((item): item is string => item !== null);
 
 const isMetric = (key: string): key is (typeof METRIC_KEYS)[number] =>
   (METRIC_KEYS as readonly string[]).includes(key);
@@ -361,11 +251,6 @@ export const createAccountApi = (
         new_password: password,
         confirm_password: password,
       });
-    },
-
-    profile: async (fallbackName: string): Promise<FullProfile> => {
-      const response = await backend.get<unknown>(PATHS.profile);
-      return toFullProfile(response.data, fallbackName);
     },
 
     // No interviews yet comes back as a 404.

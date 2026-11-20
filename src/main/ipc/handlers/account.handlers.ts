@@ -11,7 +11,6 @@ type AccountChannel =
   | "password.sendCode"
   | "password.verifyCode"
   | "password.reset"
-  | "account.profile"
   | "scorecards.list"
   | "scorecards.get"
   | "scorecards.audio";
@@ -115,8 +114,6 @@ export const createAccountHandlers = (
           : result;
       }
     },
-
-    "account.profile": async () => orIpcError(api.profile(signedIn().name)),
 
     "scorecards.list": async () => {
       signedIn();

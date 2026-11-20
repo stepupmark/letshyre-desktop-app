@@ -6,7 +6,7 @@ import { useSessionStore } from "@/features/session";
 import { UpdateBanner } from "@/features/update";
 import { Button } from "@/components/ui/button";
 import { invoke } from "@/lib/ipc-client";
-import { profileQuery } from "../queries/profile.queries";
+import { profileQuery } from "@/features/profile";
 import { CheckupCard } from "./CheckupCard";
 import { ProfileCard } from "./ProfileCard";
 import { SupportFooter } from "./SupportFooter";

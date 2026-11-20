@@ -17,7 +17,6 @@ export const IPC_CHANNELS = [
   "password.sendCode",
   "password.verifyCode",
   "password.reset",
-  "account.profile",
   "scorecards.list",
   "scorecards.get",
   "scorecards.audio",

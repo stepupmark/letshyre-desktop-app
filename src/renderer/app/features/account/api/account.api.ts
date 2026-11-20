@@ -1,13 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { invoke } from "@/lib/ipc-client";
 
-export const fullProfileQuery = () =>
-  queryOptions({
-    queryKey: ["account", "profile"],
-    queryFn: () => invoke("account.profile"),
-    staleTime: 60_000,
-  });
-
 export const scorecardsQuery = () =>
   queryOptions({
     queryKey: ["account", "scorecards"],

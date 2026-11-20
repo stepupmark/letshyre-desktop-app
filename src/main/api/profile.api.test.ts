@@ -4,12 +4,13 @@ import { toProfile } from "./profile.api";
 const attempts = (data: Record<string, unknown>) => toProfile({ data }, "A").attempts;
 
 test("missing fields fall back instead of failing the dashboard", () => {
-  expect(toProfile({}, "Asha")).toEqual({
+  expect(toProfile({}, "Asha")).toMatchObject({
     name: "Asha",
     email: null,
     phone: null,
     role: null,
     photoUrl: null,
+    skills: [],
     attempts: null,
   });
   expect(toProfile({ data: { name: "  ", max_interviews_allowed: "" } }, "Asha").name).toBe("Asha");

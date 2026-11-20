@@ -11,7 +11,6 @@ import { guardStateSchema } from "@shared/policy/guard-machine";
 import { preflightResultSchema } from "@shared/policy/scan.schema";
 import { candidateProfileSchema } from "@shared/profile/profile.schema";
 import {
-  fullProfileSchema,
   resetResultSchema,
   scorecardItemSchema,
   scorecardSchema,
@@ -148,12 +147,6 @@ export const contract = {
     output: resetResultSchema,
     roles: SETUP,
     states: ["idle"],
-  },
-  "account.profile": {
-    input: z.void(),
-    output: fullProfileSchema,
-    roles: SETUP,
-    states: ["authenticated"],
   },
   "scorecards.list": {
     input: z.void(),

@@ -4,7 +4,7 @@ import type { AuthUser } from "@shared/session/session-machine";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { initials } from "../lib/initials";
-import { profilePhotoQuery, profileQuery } from "../queries/profile.queries";
+import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { AttemptTracker } from "./AttemptTracker";
 
 type ProfileCardProps = { user: AuthUser };

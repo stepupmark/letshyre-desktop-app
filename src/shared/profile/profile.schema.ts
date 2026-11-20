@@ -1,11 +1,35 @@
 import { z } from "zod";
 
+const text = z.string().nullable();
+
+// The candidate's profile as main cleans it up from the API's loose shapes.
 export const candidateProfileSchema = z.strictObject({
   name: z.string(),
-  email: z.string().nullable(),
-  phone: z.string().nullable(),
-  role: z.string().nullable(),
-  photoUrl: z.string().nullable(),
+  role: text,
+  email: text,
+  phone: text,
+  photoUrl: text,
+  location: text,
+  address: text,
+  verified: z.boolean(),
+  years: z.number().nullable(),
+  company: text,
+  lastDay: text,
+  // Lakhs per annum, as the API stores them.
+  pay: z.strictObject({
+    current: z.number().nullable(),
+    expected: z.number().nullable(),
+    desired: z.number().nullable(),
+  }),
+  industry: text,
+  places: z.array(z.string()),
+  skills: z.array(z.string()),
+  experience: z.array(
+    z.strictObject({ role: text, company: text, duration: text, description: text }),
+  ),
+  education: z.array(z.strictObject({ institution: text, degree: text, duration: text })),
+  projects: z.array(z.strictObject({ title: text, description: text })),
+  certifications: z.array(z.string()),
   attempts: z.strictObject({ used: z.number(), max: z.number(), remaining: z.number() }).nullable(),
 });
 

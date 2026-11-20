@@ -2,10 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, BriefcaseBusiness, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { FullProfile } from "@shared/account/account.schema";
+import type { CandidateProfile } from "@shared/profile/profile.schema";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { profilePhotoQuery, profileQuery } from "@/features/dashboard";
-import { fullProfileQuery } from "../api/account.api";
+import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { dateOf, durationOf, lakhsOf } from "../lib/format";
 import { Block, LoadFailed } from "./PageState";
 
@@ -65,13 +64,12 @@ function Chips({ items }: { items: string[] }) {
   );
 }
 
-function Header({ profile }: { profile: FullProfile }) {
+function Header({ profile }: { profile: CandidateProfile }) {
   const { t } = useTranslation();
-  const summary = useQuery(profileQuery());
-  const photo = useQuery({ ...profilePhotoQuery(), enabled: Boolean(summary.data?.photoUrl) });
+  const photo = useQuery({ ...profilePhotoQuery(), enabled: Boolean(profile.photoUrl) });
   const latest = profile.experience[0];
   const headline =
-    profile.headline ?? ([latest?.role, latest?.company].filter(Boolean).join(", ") || null);
+    profile.role ?? ([latest?.role, latest?.company].filter(Boolean).join(", ") || null);
   const years =
     profile.years === null
       ? null
@@ -136,7 +134,7 @@ function Header({ profile }: { profile: FullProfile }) {
             <span className="text-muted-foreground">
               {", "}
               {t("profilePage.left", {
-                count: Math.max(0, profile.attempts.max - profile.attempts.used),
+                count: profile.attempts.remaining,
               })}
             </span>
           </p>
@@ -146,7 +144,7 @@ function Header({ profile }: { profile: FullProfile }) {
   );
 }
 
-function Background({ profile }: { profile: FullProfile }) {
+function Background({ profile }: { profile: CandidateProfile }) {
   const { t } = useTranslation();
   const empty =
     profile.experience.length +
@@ -234,7 +232,7 @@ function Background({ profile }: { profile: FullProfile }) {
   );
 }
 
-function Loaded({ profile }: { profile: FullProfile }) {
+function Loaded({ profile }: { profile: CandidateProfile }) {
   const { t } = useTranslation();
   const pay = (n: number | null) =>
     n === null ? null : t("profilePage.lpa", { value: lakhsOf(n) });
@@ -279,7 +277,7 @@ function Loaded({ profile }: { profile: FullProfile }) {
 }
 
 export function ProfileScreen() {
-  const query = useQuery(fullProfileQuery());
+  const query = useQuery(profileQuery());
   if (query.data) return <Loaded profile={query.data} />;
   if (query.isError) {
     return <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />;

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, CircleX, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
-import { profilePhotoQuery } from "@/features/dashboard";
+import { profilePhotoQuery } from "@/features/profile";
 import { useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { bandOf, type ScorecardItem } from "@shared/account/account.schema";
-import { profileQuery } from "@/features/dashboard";
+import { profileQuery } from "@/features/profile";
 import { cn } from "@/lib/cn";
 import { scorecardQuery, scorecardsQuery } from "../api/account.api";
 import { dateOf, shortDateOf } from "../lib/format";

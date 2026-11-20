@@ -3,7 +3,7 @@ import { LoaderCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RoleChoice } from "@shared/setup/setup.schema";
-import { profileQuery } from "@/features/dashboard";
+import { profileQuery } from "@/features/profile";
 import { useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
