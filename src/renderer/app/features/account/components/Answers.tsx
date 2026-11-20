@@ -1,15 +1,68 @@
-import { Check, ChevronDown, X } from "lucide-react";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Check, ChevronDown, LoaderCircle, Play, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Scorecard } from "@shared/account/account.schema";
 import { CodeBlock, QuestionContent } from "@/features/interview";
 import { cn } from "@/lib/cn";
+import { spokenAnswerQuery } from "../api/account.api";
 
 type Question = Scorecard["questions"][number];
 
 const isWrong = (q: Question) => q.kind === "mcq" && q.isCorrect === false;
 
-function Response({ q }: { q: Question }) {
+function SpokenAnswer({ id, index }: { id: string; index: number }) {
+  const { t } = useTranslation();
+  const [wanted, setWanted] = useState(false);
+  const audio = useQuery({ ...spokenAnswerQuery(id, index), enabled: wanted });
+  const src = useMemo(
+    () =>
+      audio.data
+        ? URL.createObjectURL(new Blob([audio.data.bytes], { type: audio.data.type }))
+        : null,
+    [audio.data],
+  );
+  useEffect(
+    () => () => {
+      if (src) URL.revokeObjectURL(src);
+    },
+    [src],
+  );
+
+  if (src) {
+    return (
+      <audio controls autoPlay src={src} className="w-full max-w-md">
+        {t("scorecard.audioUnsupported")}
+      </audio>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        disabled={audio.isFetching}
+        onClick={() => (audio.isError ? void audio.refetch() : setWanted(true))}
+        className="inline-flex h-9 items-center gap-2 rounded-full border bg-card ps-2 pe-4 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+      >
+        <span className="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
+          {audio.isFetching ? (
+            <LoaderCircle aria-hidden className="size-3.5 animate-spin" />
+          ) : (
+            <Play aria-hidden className="size-3 translate-x-px fill-current" />
+          )}
+        </span>
+        {audio.isFetching ? t("scorecard.audioLoading") : t("scorecard.play")}
+      </button>
+      {audio.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {t("scorecard.audioFailed")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Response({ q, id, index }: { q: Question; id: string; index: number }) {
   const { t } = useTranslation();
 
   if (q.kind === "mcq") {
@@ -46,14 +99,18 @@ function Response({ q }: { q: Question }) {
     );
   }
   if (q.kind === "audio") {
-    return <p className="text-sm text-muted-foreground">{t("scorecard.spoken")}</p>;
+    return q.hasAudio ? (
+      <SpokenAnswer id={id} index={index} />
+    ) : (
+      <p className="text-sm text-muted-foreground">{t("scorecard.noAudio")}</p>
+    );
   }
   if (!q.answer) return <p className="text-sm text-muted-foreground">{t("scorecard.noAnswer")}</p>;
   if (q.kind === "coding") return <CodeBlock code={q.answer} />;
   return <p className="max-w-prose text-sm text-pretty whitespace-pre-line">{q.answer}</p>;
 }
 
-export function Answers({ questions }: { questions: Scorecard["questions"] }) {
+export function Answers({ id, questions }: { id: string; questions: Scorecard["questions"] }) {
   const { t } = useTranslation();
   const [onlyWrong, setOnlyWrong] = useState(false);
   const numbered = questions.map((q, i) => ({ q, number: i + 1 }));
@@ -136,7 +193,7 @@ export function Answers({ questions }: { questions: Scorecard["questions"] }) {
                         {t("scorecard.yourAnswer")}
                       </h3>
                     )}
-                    <Response q={q} />
+                    <Response q={q} id={id} index={number - 1} />
                   </div>
                   {q.feedback && (
                     <div className="flex flex-col gap-1.5">

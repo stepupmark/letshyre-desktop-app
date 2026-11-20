@@ -1,6 +1,7 @@
 // Local stand-in for the LetsHyre API, shaped like the real responses v1 handles.
 // Run: pnpm mock:backend. Test accounts below are fake and exist only here.
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
 const PORT = Number(process.env["MOCK_BACKEND_PORT"] ?? 4010);
@@ -187,7 +188,7 @@ const pastScorecard = (item: (typeof PAST_SCORECARDS)[number]) => ({
         question_text: "Tell us about a project you are proud of.",
         answer_provided: "",
         is_dummy_audio: false,
-        candidate_audio_file_url: `http://127.0.0.1:${PORT}/media/answer.webm`,
+        candidate_audio_file_url: `http://127.0.0.1:${PORT}/media/answer.wav`,
         feedback: "Good structure; could say more about your own role.",
       },
     ],
@@ -663,6 +664,13 @@ const server = createServer((request, response) => {
           ? { success: true, same_person: true, confidence: 0.92 }
           : { success: false, violation: "FACE_MISMATCH", confidence: 0.08 },
       );
+    }
+
+    // The same recorded voice the e2e tests speak with.
+    if (request.method === "GET" && path === "/media/answer.wav") {
+      const wav = await readFile(new URL("../tests/fixtures/speech.wav", import.meta.url));
+      response.writeHead(200, { "content-type": "audio/wav", "content-length": wav.byteLength });
+      return response.end(wav);
     }
 
     if (request.method === "GET" && path === "/media/photo.png") {

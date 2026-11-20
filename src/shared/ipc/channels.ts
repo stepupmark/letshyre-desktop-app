@@ -20,6 +20,7 @@ export const IPC_CHANNELS = [
   "account.profile",
   "scorecards.list",
   "scorecards.get",
+  "scorecards.audio",
   "locale.get",
   "locale.set",
   "preflight.run",

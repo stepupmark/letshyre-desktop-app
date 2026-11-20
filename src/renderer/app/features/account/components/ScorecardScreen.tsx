@@ -88,7 +88,7 @@ function Summary({ report }: { report: Scorecard }) {
   );
 }
 
-function Report({ report }: { report: Scorecard }) {
+function Report({ id, report }: { id: string; report: Scorecard }) {
   const { t } = useTranslation();
   const date = dateOf(report.takenAt);
   const hasMetrics = METRIC_KEYS.some((key) => report.metrics[key] != null);
@@ -192,7 +192,7 @@ function Report({ report }: { report: Scorecard }) {
         </Chapter>
       )}
 
-      <Answers questions={report.questions} />
+      <Answers id={id} questions={report.questions} />
     </article>
   );
 }
@@ -211,7 +211,7 @@ export function ScorecardScreen({ id }: { id: string }) {
         {t("scorecard.back")}
       </Link>
       {query.data ? (
-        <Report report={query.data} />
+        <Report id={id} report={query.data} />
       ) : query.isError ? (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">

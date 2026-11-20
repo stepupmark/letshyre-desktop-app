@@ -138,7 +138,7 @@ const start = async (): Promise<void> => {
       ...appHandlers,
       ...createAuthHandlers(auth),
       ...createProfileHandlers(profile, auth),
-      ...createAccountHandlers(createAccountApi(http, backend), auth),
+      ...createAccountHandlers(createAccountApi(http, backend, fetch, !app.isPackaged), auth),
       ...localeHandlers,
       ...createSetupHandlers(
         createIdentityApi(backend),

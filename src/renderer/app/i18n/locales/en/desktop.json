@@ -731,10 +731,14 @@
     "correctAnswer": "Correct answer",
     "assessment": "Assessment",
     "noAnswer": "No answer given.",
-    "spoken": "Your spoken answer was recorded. Listen to it on letshyre.ai.",
     "noneWrong": "No incorrect answers in this interview.",
     "none": "This interview has no answered questions.",
     "missingTitle": "This score card isn't available",
-    "missingBody": "It may have been removed. Go back to your score cards and pick another."
+    "missingBody": "It may have been removed. Go back to your score cards and pick another.",
+    "play": "Play your answer",
+    "audioLoading": "Loading recording…",
+    "audioFailed": "The recording didn't load. Press play to try again.",
+    "audioUnsupported": "This recording can't be played here.",
+    "noAudio": "No recording was saved for this answer."
   }
 }

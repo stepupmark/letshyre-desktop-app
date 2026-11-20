@@ -167,6 +167,15 @@ export const contract = {
     roles: SETUP,
     states: ["authenticated"],
   },
+  "scorecards.audio": {
+    input: z.strictObject({
+      id: z.string().regex(/^[\w-]{1,64}$/),
+      index: z.number().int().min(0).max(200),
+    }),
+    output: z.strictObject({ type: z.string().max(100), bytes: z.instanceof(Uint8Array) }),
+    roles: SETUP,
+    states: ["authenticated"],
+  },
   "profile.photo": {
     input: z.void(),
     output: z.string().nullable(),

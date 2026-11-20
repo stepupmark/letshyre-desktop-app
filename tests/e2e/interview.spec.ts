@@ -169,6 +169,11 @@ test("a candidate resets their password, then reads their score cards and profil
     // The scorecard does not allow correct answers, so none is marked.
     await page.getByText("Question 2").click();
     await expect(page.getByText("Correct answer")).toBeHidden();
+    // A spoken answer loads through main and plays from memory.
+    await button(page, "All").click();
+    await page.getByText("Question 5").click();
+    await button(page, "Play your answer").click();
+    await expect(page.locator("audio")).toHaveAttribute("src", /^blob:/);
 
     await page.getByRole("link", { name: "Profile" }).click();
     await expect(page.getByRole("heading", { name: "Asha Rao" })).toBeVisible();

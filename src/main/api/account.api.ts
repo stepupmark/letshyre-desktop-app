@@ -1,4 +1,5 @@
 import { isAxiosError, type AxiosInstance } from "axios";
+import type { FetchFn } from "./backend-client";
 import { z } from "zod";
 import {
   METRIC_KEYS,
@@ -19,6 +20,10 @@ const PATHS = {
 };
 const RESET_PURPOSE = "Forgot Password";
 const TIMEOUT_MS = 15_000;
+// A spoken answer runs a few minutes at most.
+const AUDIO_MAX_BYTES = 25 * 1024 ** 2;
+const AUDIO_TIMEOUT_MS = 30_000;
+const AUDIO_TYPES = /^(audio\/[\w.+-]+|video\/webm)$/;
 
 const str = (value: unknown): string | null =>
   typeof value === "string" && value.trim() !== "" ? value.trim() : null;
@@ -174,7 +179,8 @@ const strings = (value: unknown): string[] =>
 const isMetric = (key: string): key is (typeof METRIC_KEYS)[number] =>
   (METRIC_KEYS as readonly string[]).includes(key);
 
-export const toScorecard = (body: unknown): Scorecard => {
+// The report for the page, and each question's recording URL, which stays in main.
+export const parseScorecard = (body: unknown): { report: Scorecard; audio: (string | null)[] } => {
   const data = record(payload(body));
   const scores = record(data["category_scores"]);
   const showCorrect =
@@ -202,12 +208,15 @@ export const toScorecard = (body: unknown): Scorecard => {
   // An interview that ended early stops at the first unanswered question, so it doesn't read
   // as a row of zeros.
   const questions: Scorecard["questions"] = [];
+  const audio: (string | null)[] = [];
   for (const raw of list(scores["question_breakdown"])) {
     const q = record(raw);
     const type = String(q["type"] ?? "").toUpperCase();
     const answer = typeof q["answer_provided"] === "string" ? q["answer_provided"] : "";
     if (type === "AUDIO" ? q["is_dummy_audio"] === true : answer === "") break;
     const kind = KINDS[type] ?? "other";
+    const recording = kind === "audio" ? str(q["candidate_audio_file_url"]) : null;
+    audio.push(recording);
     questions.push({
       kind,
       text: str(q["question_text"]) ?? "",
@@ -216,11 +225,11 @@ export const toScorecard = (body: unknown): Scorecard => {
       isCorrect: typeof q["is_correct"] === "boolean" ? q["is_correct"] : null,
       correctAnswer: showCorrect ? str(q["correct_answer"]) : null,
       feedback: str(q["feedback"]),
-      hasAudio: str(q["candidate_audio_file_url"]) !== null,
+      hasAudio: recording !== null,
     });
   }
 
-  return {
+  const report: Scorecard = {
     role: roleOf(data),
     score: scoreOf(data["overall_score"]),
     takenAt: str(data["created_at"]),
@@ -230,7 +239,10 @@ export const toScorecard = (body: unknown): Scorecard => {
     improve: strings(scores["areas_for_improvement"]),
     questions,
   };
+  return { report, audio };
 };
+
+export const toScorecard = (body: unknown): Scorecard => parseScorecard(body).report;
 
 // Exact backend messages, lower-cased without punctuation, then keyword fallbacks.
 const MESSAGES: Record<string, ResetError | "noAccount"> = {
@@ -282,7 +294,12 @@ const sessionKeySchema = z.union([
   z.looseObject({ session_key: z.string().min(1) }).transform((d) => d.session_key),
 ]);
 
-export const createAccountApi = (http: AxiosInstance, backend: AxiosInstance) => {
+export const createAccountApi = (
+  http: AxiosInstance,
+  backend: AxiosInstance,
+  fetch: FetchFn,
+  allowHttp: boolean,
+) => {
   const post = async (path: string, body: Record<string, unknown>): Promise<unknown> => {
     const response = await http.post<unknown>(path, body, { timeout: TIMEOUT_MS });
     if (record(response.data)["success"] === false) throw new Refused(response.data);
@@ -329,9 +346,24 @@ export const createAccountApi = (http: AxiosInstance, backend: AxiosInstance) =>
       }
     },
 
-    scorecard: async (id: string): Promise<Scorecard> => {
+    scorecard: async (id: string) => {
       const response = await backend.get<unknown>(`${PATHS.scorecards}${encodeURIComponent(id)}/`);
-      return toScorecard(response.data);
+      return parseScorecard(response.data);
+    },
+
+    // Fetched here, like the profile photo, so the page's CSP never allows the storage host.
+    audio: async (
+      url: string,
+    ): Promise<{ type: string; bytes: Uint8Array<ArrayBuffer> } | null> => {
+      const parsed = URL.parse(url);
+      if (!parsed || !(parsed.protocol === "https:" || (allowHttp && parsed.protocol === "http:")))
+        return null;
+      const response = await fetch(parsed.href, { signal: AbortSignal.timeout(AUDIO_TIMEOUT_MS) });
+      const type = (response.headers.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
+      const size = Number(response.headers.get("content-length") ?? 0);
+      if (!response.ok || !AUDIO_TYPES.test(type) || size > AUDIO_MAX_BYTES) return null;
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      return bytes.byteLength > AUDIO_MAX_BYTES ? null : { type, bytes };
     },
   };
 };

@@ -13,7 +13,8 @@ type AccountChannel =
   | "password.reset"
   | "account.profile"
   | "scorecards.list"
-  | "scorecards.get";
+  | "scorecards.get"
+  | "scorecards.audio";
 
 // Wrong codes before the page must ask for a new one.
 const MAX_TRIES = 5;
@@ -41,6 +42,8 @@ export const createAccountHandlers = (
   // The code's session key never leaves main. An unknown email gets a session with no key,
   // so the reset page cannot be used to check who has an account.
   let reset: ResetSession | null = null;
+  // Recording URLs for the score card last opened; the page asks by question number only.
+  let recordings: { id: string; audio: (string | null)[] } | null = null;
 
   const signedIn = () => {
     const user = auth.getUser();
@@ -98,7 +101,21 @@ export const createAccountHandlers = (
 
     "scorecards.get": async ({ id }) => {
       signedIn();
-      return orIpcError(api.scorecard(id));
+      const { report, audio } = await orIpcError(api.scorecard(id));
+      recordings = { id, audio };
+      return report;
+    },
+
+    "scorecards.audio": async ({ id, index }) => {
+      signedIn();
+      const url = recordings?.id === id ? recordings.audio[index] : null;
+      if (!url) throw new IpcError("BAD_INPUT");
+      const audio = await api.audio(url).catch((error: unknown) => {
+        logger.warn("spoken answer failed to load", error);
+        return null;
+      });
+      if (!audio) throw new IpcError("SERVER");
+      return audio;
     },
   };
 };
