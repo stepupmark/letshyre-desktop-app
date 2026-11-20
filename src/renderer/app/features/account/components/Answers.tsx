@@ -1,0 +1,157 @@
+import { Check, ChevronDown, X } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { Scorecard } from "@shared/account/account.schema";
+import { CodeBlock, QuestionContent } from "@/features/interview";
+import { cn } from "@/lib/cn";
+
+type Question = Scorecard["questions"][number];
+
+const isWrong = (q: Question) => q.kind === "mcq" && q.isCorrect === false;
+
+function Response({ q }: { q: Question }) {
+  const { t } = useTranslation();
+
+  if (q.kind === "mcq") {
+    return (
+      <ul className="flex flex-col gap-1.5">
+        {q.options.map((option) => {
+          const chosen = option === q.answer;
+          const correct = q.correctAnswer !== null && option === q.correctAnswer;
+          return (
+            <li
+              key={option}
+              className={cn(
+                "flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm",
+                chosen && q.isCorrect && "border-band-strong/35 bg-band-strong-soft",
+                chosen && q.isCorrect === false && "border-band-low/35 bg-band-low-soft",
+                correct && !chosen && "border-band-strong/35",
+              )}
+            >
+              <span className="flex items-center gap-2">
+                {chosen && q.isCorrect && <Check aria-hidden className="size-4 text-band-strong" />}
+                {chosen && q.isCorrect === false && (
+                  <X aria-hidden className="size-4 text-band-low" />
+                )}
+                {correct && !chosen && <Check aria-hidden className="size-4 text-band-strong" />}
+                {option}
+              </span>
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {chosen ? t("scorecard.yourAnswer") : correct ? t("scorecard.correctAnswer") : null}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+  if (q.kind === "audio") {
+    return <p className="text-sm text-muted-foreground">{t("scorecard.spoken")}</p>;
+  }
+  if (!q.answer) return <p className="text-sm text-muted-foreground">{t("scorecard.noAnswer")}</p>;
+  if (q.kind === "coding") return <CodeBlock code={q.answer} />;
+  return <p className="max-w-prose text-sm text-pretty whitespace-pre-line">{q.answer}</p>;
+}
+
+export function Answers({ questions }: { questions: Scorecard["questions"] }) {
+  const { t } = useTranslation();
+  const [onlyWrong, setOnlyWrong] = useState(false);
+  const numbered = questions.map((q, i) => ({ q, number: i + 1 }));
+  const shown = numbered.filter(({ q }) => !onlyWrong || isWrong(q));
+  const anyWrong = questions.some(isWrong);
+
+  return (
+    <section aria-labelledby="answers" className="flex flex-col gap-5 border-t pt-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 id="answers" className="text-lg font-semibold tracking-tight">
+            {t("scorecard.answers")}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t("scorecard.answersHint")}</p>
+        </div>
+        {anyWrong && (
+          <div
+            role="group"
+            aria-label={t("scorecard.filter.label")}
+            className="flex rounded-lg border bg-card p-0.5 text-sm"
+          >
+            {[false, true].map((wrong) => (
+              <button
+                key={String(wrong)}
+                type="button"
+                aria-pressed={onlyWrong === wrong}
+                onClick={() => setOnlyWrong(wrong)}
+                className="rounded-md px-3 py-1 text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring aria-pressed:bg-muted aria-pressed:font-medium aria-pressed:text-foreground"
+              >
+                {wrong ? t("scorecard.filter.wrong") : t("scorecard.filter.all")}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {questions.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("scorecard.none")}</p>
+      ) : (
+        <ol className="divide-y overflow-hidden rounded-xl border bg-card">
+          {shown.map(({ q, number }) => (
+            <li key={number}>
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 outline-none hover:bg-muted/40 focus-visible:bg-muted/60 [&::-webkit-details-marker]:hidden">
+                  <span className="w-24 shrink-0 text-sm font-medium tabular-nums">
+                    {t("scorecard.question", { number })}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                    {q.text.replaceAll(/[`#*_]/g, "")}
+                  </span>
+                  <span className="shrink-0 rounded-md border px-2 py-0.5 text-xs text-muted-foreground">
+                    {t(`scorecard.kind.${q.kind}`)}
+                  </span>
+                  {q.kind === "mcq" && q.isCorrect !== null && (
+                    <span
+                      className={cn(
+                        "flex w-20 shrink-0 items-center gap-1 text-xs font-medium",
+                        q.isCorrect ? "text-band-strong" : "text-band-low",
+                      )}
+                    >
+                      {q.isCorrect ? (
+                        <Check aria-hidden className="size-3.5" />
+                      ) : (
+                        <X aria-hidden className="size-3.5" />
+                      )}
+                      {q.isCorrect ? t("scorecard.isCorrect") : t("scorecard.isWrong")}
+                    </span>
+                  )}
+                  <ChevronDown
+                    aria-hidden
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <div className="flex flex-col gap-5 border-t bg-background/60 px-5 py-5">
+                  <QuestionContent source={q.text} className="text-sm" />
+                  <div className="flex flex-col gap-2">
+                    {/* Options mark the chosen one themselves. */}
+                    {q.kind !== "mcq" && (
+                      <h3 className="text-xs font-medium text-muted-foreground">
+                        {t("scorecard.yourAnswer")}
+                      </h3>
+                    )}
+                    <Response q={q} />
+                  </div>
+                  {q.feedback && (
+                    <div className="flex flex-col gap-1.5">
+                      <h3 className="text-xs font-medium text-muted-foreground">
+                        {t("scorecard.assessment")}
+                      </h3>
+                      <p className="max-w-prose text-sm text-pretty">{q.feedback}</p>
+                    </div>
+                  )}
+                </div>
+              </details>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}

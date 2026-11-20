@@ -1,0 +1,231 @@
+import { useQuery } from "@tanstack/react-query";
+import { ChevronLeft } from "lucide-react";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import { bandOf, METRIC_KEYS, type Scorecard } from "@shared/account/account.schema";
+import { cn } from "@/lib/cn";
+import { scorecardQuery } from "../api/account.api";
+import { dateOf } from "../lib/format";
+import { Answers } from "./Answers";
+import { Block, LoadFailed } from "./PageState";
+import { ScoreScale } from "./ScoreScale";
+
+function Chapter({
+  id,
+  title,
+  hint,
+  children,
+}: {
+  id: string;
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="grid gap-6 border-t pt-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id={id} className="text-lg font-semibold tracking-tight">
+          {title}
+        </h2>
+        {hint && <p className="text-sm text-pretty text-muted-foreground">{hint}</p>}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+function Meter({ label, value }: { label: string; value: number | null }) {
+  return (
+    <li className="grid grid-cols-[10rem_minmax(0,1fr)_2.5rem] items-center gap-4 text-sm">
+      <span>{label}</span>
+      <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
+        <span
+          className="block h-full rounded-full bg-primary"
+          style={{ width: `${value ?? 0}%` }}
+        />
+      </span>
+      <span className="text-end font-medium tabular-nums">{value ?? "—"}</span>
+    </li>
+  );
+}
+
+function Summary({ report }: { report: Scorecard }) {
+  const { t } = useTranslation();
+  const band = report.score === null ? null : bandOf(report.score);
+  const strength = report.strengths[0] ?? null;
+  const gap = report.improve[0] ?? null;
+
+  return (
+    <section className="rounded-xl border bg-card">
+      <div className="flex flex-col gap-6 p-8">
+        {report.score === null || !band ? (
+          <p className="text-muted-foreground">{t("scorecard.notScored")}</p>
+        ) : (
+          <ScoreScale score={report.score} />
+        )}
+      </div>
+      {(strength ?? gap) && (
+        <dl className="grid border-t sm:grid-cols-2 sm:divide-x">
+          {strength && (
+            <div className="flex flex-col gap-1.5 p-6">
+              <dt className="text-xs font-medium text-band-strong">{t("scorecard.strength")}</dt>
+              <dd className="text-sm text-pretty">{strength}</dd>
+            </div>
+          )}
+          {gap && (
+            <div className="flex flex-col gap-1.5 border-t p-6 sm:border-t-0">
+              <dt className="text-xs font-medium text-band-partial">{t("scorecard.workOn")}</dt>
+              <dd className="text-sm text-pretty">{gap}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+    </section>
+  );
+}
+
+function Report({ report }: { report: Scorecard }) {
+  const { t } = useTranslation();
+  const date = dateOf(report.takenAt);
+  const hasMetrics = METRIC_KEYS.some((key) => report.metrics[key] != null);
+
+  return (
+    <article className="flex flex-col gap-10">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] first-letter:uppercase">
+          {report.role ?? t("scorecards.interview")}
+        </h1>
+        <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+          {date && <span>{t("scorecard.taken", { date })}</span>}
+          <span>{t("scorecard.answered", { count: report.questions.length })}</span>
+        </p>
+      </header>
+
+      <Summary report={report} />
+
+      {hasMetrics && (
+        <Chapter
+          id="communication"
+          title={t("scorecard.communication")}
+          hint={t("scorecard.communicationHint")}
+        >
+          <ul className="flex max-w-2xl flex-col gap-4">
+            {METRIC_KEYS.map((key) => (
+              <Meter
+                key={key}
+                label={t(`scorecard.metrics.${key}`)}
+                value={report.metrics[key] ?? null}
+              />
+            ))}
+          </ul>
+        </Chapter>
+      )}
+
+      {report.sections.length > 0 && (
+        <Chapter id="types" title={t("scorecard.types")} hint={t("scorecard.typesHint")}>
+          <table className="w-full max-w-2xl text-sm">
+            <thead>
+              <tr className="border-b text-start text-xs text-muted-foreground">
+                <th scope="col" className="pb-2 text-start font-medium">
+                  {t("scorecard.type")}
+                </th>
+                <th scope="col" className="pb-2 text-end font-medium">
+                  {t("scorecard.score")}
+                </th>
+                <th scope="col" className="pb-2 text-end font-medium">
+                  {t("scorecard.correct")}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {report.sections.map((section) => (
+                <tr key={section.key}>
+                  <th scope="row" className="py-3 text-start font-normal">
+                    {t(`scorecard.section.${section.key}`)}
+                  </th>
+                  <td className="py-3 text-end font-medium tabular-nums">{section.score}</td>
+                  <td className="py-3 text-end text-muted-foreground tabular-nums">
+                    {/* Spoken and written answers are scored, not marked right or wrong. */}
+                    {section.key === "audio" || section.key === "typing"
+                      ? "—"
+                      : t("scorecard.correctOf", {
+                          correct: section.correct,
+                          count: section.count,
+                        })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Chapter>
+      )}
+
+      {(report.strengths.length > 0 || report.improve.length > 0) && (
+        <Chapter id="insights" title={t("scorecard.insights")}>
+          <div className="grid gap-8 md:grid-cols-2">
+            {[
+              { title: t("scorecard.strengths"), items: report.strengths, mark: "bg-band-strong" },
+              { title: t("scorecard.improve"), items: report.improve, mark: "bg-band-partial" },
+            ]
+              .filter((group) => group.items.length > 0)
+              .map((group) => (
+                <div key={group.title} className="flex flex-col gap-3">
+                  <h3 className="text-sm font-medium">{group.title}</h3>
+                  <ul className="flex flex-col gap-2.5 text-sm">
+                    {group.items.map((item) => (
+                      <li key={item} className="flex gap-3 text-pretty">
+                        <span
+                          aria-hidden
+                          className={cn("mt-2 size-1.5 shrink-0 rounded-full", group.mark)}
+                        />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+          </div>
+        </Chapter>
+      )}
+
+      <Answers questions={report.questions} />
+    </article>
+  );
+}
+
+export function ScorecardScreen({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const query = useQuery(scorecardQuery(id));
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Link
+        to="/scorecards"
+        className="-ms-1 inline-flex items-center gap-1 self-start rounded-md px-1 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        <ChevronLeft aria-hidden className="size-4" />
+        {t("scorecard.back")}
+      </Link>
+      {query.data ? (
+        <Report report={query.data} />
+      ) : query.isError ? (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-xl font-semibold tracking-tight">{t("scorecard.missingTitle")}</h1>
+            <p className="text-sm text-muted-foreground">{t("scorecard.missingBody")}</p>
+          </div>
+          <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-6">
+          <Block className="h-10 w-72" />
+          <Block className="h-72" />
+        </div>
+      )}
+    </div>
+  );
+}

@@ -23,6 +23,8 @@ import { createAuthHandlers } from "./ipc/handlers/auth.handlers";
 import { createInterviewHandlers } from "./ipc/handlers/interview.handlers";
 import { localeHandlers } from "./ipc/handlers/locale.handlers";
 import { createProfileHandlers } from "./ipc/handlers/profile.handlers";
+import { createAccountHandlers } from "./ipc/handlers/account.handlers";
+import { createAccountApi } from "./api/account.api";
 import { createRecordingHandlers } from "./ipc/handlers/recording.handlers";
 import { createUpdateHandlers } from "./ipc/handlers/update.handlers";
 import { createCheckupHandlers } from "./ipc/handlers/checkup.handlers";
@@ -74,7 +76,8 @@ const start = async (): Promise<void> => {
     await Promise.all([openJournal(), loadLanguage()]);
     record({ type: "app.started", version: app.getVersion() });
 
-    const auth = createAuthManager(createAuthApi(createHttp(config.apiBaseUrl, fetch)));
+    const http = createHttp(config.apiBaseUrl, fetch);
+    const auth = createAuthManager(createAuthApi(http));
     const backend = createBackendClient({
       baseURL: config.apiBaseUrl,
       fetch,
@@ -135,6 +138,7 @@ const start = async (): Promise<void> => {
       ...appHandlers,
       ...createAuthHandlers(auth),
       ...createProfileHandlers(profile, auth),
+      ...createAccountHandlers(createAccountApi(http, backend), auth),
       ...localeHandlers,
       ...createSetupHandlers(
         createIdentityApi(backend),

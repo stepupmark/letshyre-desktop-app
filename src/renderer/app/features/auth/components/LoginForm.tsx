@@ -1,6 +1,7 @@
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,9 +10,9 @@ import { useCountdown } from "../hooks/useCountdown";
 import { useLoginForm } from "../hooks/useLoginForm";
 import { FIELD_ERROR_KEYS, LOGIN_ERROR_KEYS } from "../lib/login-messages";
 
-type LoginFormProps = { onSuccess: () => void };
+type LoginFormProps = { onSuccess: () => void; defaultEmail?: string | undefined };
 
-export function LoginForm({ onSuccess }: LoginFormProps) {
+export function LoginForm({ onSuccess, defaultEmail }: LoginFormProps) {
   const { t } = useTranslation();
   const id = useId();
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -40,7 +41,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           name="email"
           type="email"
           autoComplete="username"
-          autoFocus
+          defaultValue={defaultEmail}
+          autoFocus={!defaultEmail}
           aria-invalid={Boolean(emailError)}
           aria-describedby={emailError ? `${id}-email-error` : undefined}
         />
@@ -52,7 +54,15 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${id}-password`}>{t("login.passwordLabel")}</Label>
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor={`${id}-password`}>{t("login.passwordLabel")}</Label>
+          <Link
+            to="/forgot-password"
+            className="text-sm text-primary underline-offset-4 hover:underline"
+          >
+            {t("login.forgot")}
+          </Link>
+        </div>
         <div className="relative">
           <Input
             id={`${id}-password`}
@@ -60,6 +70,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             type={isPasswordVisible ? "text" : "password"}
             autoComplete="current-password"
             className="pe-11"
+            autoFocus={Boolean(defaultEmail)}
             aria-invalid={Boolean(passwordError)}
             aria-describedby={passwordError ? `${id}-password-error` : undefined}
           />

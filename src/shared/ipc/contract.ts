@@ -10,6 +10,12 @@ import { interviewViewSchema } from "@shared/interview/interview-machine";
 import { guardStateSchema } from "@shared/policy/guard-machine";
 import { preflightResultSchema } from "@shared/policy/scan.schema";
 import { candidateProfileSchema } from "@shared/profile/profile.schema";
+import {
+  fullProfileSchema,
+  resetResultSchema,
+  scorecardItemSchema,
+  scorecardSchema,
+} from "@shared/account/account.schema";
 import { closeOutcomeSchema, closeTargetSchema } from "@shared/sentinel/close-plan";
 import {
   advanceInputSchema,
@@ -124,6 +130,42 @@ export const contract = {
     output: candidateProfileSchema,
     roles: ["setup"],
     states: SETUP_STEPS,
+  },
+  "password.sendCode": {
+    input: z.strictObject({ email: z.email().max(254) }),
+    output: resetResultSchema,
+    roles: SETUP,
+    states: ["idle"],
+  },
+  "password.verifyCode": {
+    input: z.strictObject({ code: z.string().regex(/^\d{6}$/) }),
+    output: resetResultSchema,
+    roles: SETUP,
+    states: ["idle"],
+  },
+  "password.reset": {
+    input: z.strictObject({ password: z.string().min(8).max(128) }),
+    output: resetResultSchema,
+    roles: SETUP,
+    states: ["idle"],
+  },
+  "account.profile": {
+    input: z.void(),
+    output: fullProfileSchema,
+    roles: SETUP,
+    states: ["authenticated"],
+  },
+  "scorecards.list": {
+    input: z.void(),
+    output: z.array(scorecardItemSchema),
+    roles: SETUP,
+    states: ["authenticated"],
+  },
+  "scorecards.get": {
+    input: z.strictObject({ id: z.string().regex(/^[\w-]{1,64}$/) }),
+    output: scorecardSchema,
+    roles: SETUP,
+    states: ["authenticated"],
   },
   "profile.photo": {
     input: z.void(),

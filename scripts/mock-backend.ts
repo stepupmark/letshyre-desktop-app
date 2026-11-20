@@ -94,6 +94,106 @@ const scorecard = (interview: Interview) => ({
   }),
 });
 
+// Earlier interviews for the score card pages, newest first. The reset code is always this.
+const RESET_CODE = "123456";
+const resetSessions = new Map<string, string>();
+
+const PAST_SCORECARDS = [
+  {
+    id: 3,
+    created_at: "2026-11-12T10:30:00Z",
+    overall_score: 74,
+    candidate_role: "Frontend Engineer",
+    skills: ["React", "TypeScript", "CSS", "Testing", "Accessibility"],
+  },
+  {
+    id: 2,
+    created_at: "2026-10-28T09:00:00Z",
+    overall_score: 58,
+    candidate_role: "Frontend Engineer",
+    skills: ["React", "JavaScript"],
+  },
+  {
+    id: 1,
+    created_at: "2026-10-03T15:45:00Z",
+    overall_score: 36,
+    candidate_role: "Web Developer",
+    skills: ["HTML", "JavaScript"],
+  },
+];
+
+const pastScorecard = (item: (typeof PAST_SCORECARDS)[number]) => ({
+  id: item.id,
+  created_at: item.created_at,
+  overall_score: item.overall_score,
+  candidate_skills: item.skills,
+  category_scores: {
+    candidate_role: item.candidate_role,
+    comm_metrics: {
+      clarity: 78,
+      relevance: 82,
+      confidence: 64,
+      depth_of_thought: 59,
+      key_concept_coverage: 71,
+    },
+    section_summary: {
+      mcq: { count: 2, correct: 1, section_score: 50 },
+      coding: { count: 1, correct: 1, section_score: 68 },
+      typing: { count: 1, correct: 0, section_score: 80 },
+      audio: { count: 1, correct: 0, section_score: 70 },
+    },
+    strengths: [
+      "Explains component state and effects with concrete examples.",
+      "Writes readable code with clear names.",
+    ],
+    areas_for_improvement: [
+      "Handle empty and very long inputs in coding answers.",
+      "Give more depth on performance trade-offs.",
+    ],
+    recommendations: ["Practise timed coding questions"],
+    question_breakdown: [
+      {
+        type: "MCQ",
+        question_text: "Which hook runs a side effect after React renders?",
+        options: ["useMemo", "useEffect", "useRef", "useId"],
+        answer_provided: "useEffect",
+        correct_answer: "useEffect",
+        is_correct: true,
+      },
+      {
+        type: "MCQ",
+        question_text: "What does `Array.prototype.flat()` return for `[1, [2, [3]]]`?",
+        options: ["[1, 2, 3]", "[1, 2, [3]]", "[[1, 2], 3]", "An error"],
+        answer_provided: "[1, 2, 3]",
+        correct_answer: "[1, 2, [3]]",
+        is_correct: false,
+        feedback: "flat() goes one level deep unless you pass a depth.",
+      },
+      {
+        type: "TYPING",
+        question_text: "Explain the difference between `let` and `const` in JavaScript.",
+        answer_provided:
+          "Both are block scoped. A const binding can't be reassigned, but an object it points to can still change.",
+        feedback: "Accurate and concise.",
+      },
+      {
+        type: "CODING",
+        question_text: "Write a function `reverse(text)` that returns the text reversed.",
+        answer_provided: "const reverse = (text) => [...text].reverse().join('');",
+        feedback: "Correct, and handles surrogate pairs by spreading the string.",
+      },
+      {
+        type: "AUDIO",
+        question_text: "Tell us about a project you are proud of.",
+        answer_provided: "",
+        is_dummy_audio: false,
+        candidate_audio_file_url: `http://127.0.0.1:${PORT}/media/answer.webm`,
+        feedback: "Good structure; could say more about your own role.",
+      },
+    ],
+  },
+});
+
 // Flipped with GET /mock/face-match/false to test the mismatch limit mid-interview.
 let facesMatch = process.env["MOCK_FACE_MATCH"] !== "false";
 const registeredFaces = new Set<string>();
@@ -243,6 +343,62 @@ const server = createServer((request, response) => {
       return send(response, 200, { success: true });
     }
 
+    if (request.method === "POST" && path === "/commonapp/v1/send_otp/") {
+      const body = await readJson(request);
+      const account = ACCOUNTS.find((a) => a.email === body["email"]);
+      if (!account)
+        return send(response, 404, {
+          success: false,
+          message: "No account found with this email address.",
+        });
+      const key = randomUUID();
+      resetSessions.set(key, account.email);
+      console.log(`  reset code for ${account.email}: ${RESET_CODE}`);
+      return send(response, 200, { success: true, data: { otp_session_key: key } });
+    }
+
+    if (request.method === "POST" && path === "/commonapp/v1/verify_otp/") {
+      const body = await readJson(request);
+      if (resetSessions.get(String(body["otp_session_key"])) !== body["email"])
+        return send(response, 400, {
+          success: false,
+          message: "Invalid or unverified OTP for email.",
+        });
+      if (body["otp"] !== RESET_CODE)
+        return send(response, 400, {
+          success: false,
+          message: "The entered OTP is incorrect. Please try again.",
+        });
+      return send(response, 200, { success: true });
+    }
+
+    if (request.method === "POST" && path === "/user/v1/forgot_password/") {
+      const body = await readJson(request);
+      const email = resetSessions.get(String(body["otp_session_key"]));
+      const account = ACCOUNTS.find((a) => a.email === email && a.email === body["email"]);
+      if (!account || typeof body["new_password"] !== "string")
+        return send(response, 400, {
+          success: false,
+          message: "Invalid or unverified OTP for email.",
+        });
+      account.password = body["new_password"];
+      resetSessions.delete(String(body["otp_session_key"]));
+      return send(response, 200, { success: true, message: "Password changed." });
+    }
+
+    if (request.method === "GET" && path === "/user/v1/candidate_scorecard/") {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      return send(response, 200, { success: true, data: PAST_SCORECARDS.map(pastScorecard) });
+    }
+
+    const scorecardId = /^\/user\/v1\/candidate_scorecard\/(\d+)\/$/.exec(path)?.[1];
+    if (request.method === "GET" && scorecardId) {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const item = PAST_SCORECARDS.find((each) => String(each.id) === scorecardId);
+      if (!item) return send(response, 404, { success: false });
+      return send(response, 200, { success: true, data: pastScorecard(item) });
+    }
+
     if (request.method === "GET" && path === "/user/v1/candidate_profile/") {
       const account = accountFor(request);
       if (!account) return send(response, 401, { success: false });
@@ -257,6 +413,46 @@ const server = createServer((request, response) => {
           interview_attempts_used: 1,
           max_interviews_allowed: 3,
           interview_attempts_remaining: 2,
+          is_verified: true,
+          location: "Bengaluru, Karnataka",
+          address: { city: "Bengaluru", state: "Karnataka" },
+          total_experience_years: 3.5,
+          present_or_last_working_company: "Northwind Labs",
+          last_day_of_working: "2026-12-31",
+          current_ctc: 12,
+          expected_ctc: 18,
+          desired_ctc: 20,
+          preferred_industry: "Software products",
+          preferred_locations: ["Bengaluru", "Hyderabad", "Remote"],
+          skills: ["React", "TypeScript", "Node.js", "CSS", "Testing", "Figma"],
+          experience: [
+            {
+              role: "Frontend Engineer",
+              company: "Northwind Labs",
+              duration: "2.5 years",
+              description: "Built the customer dashboard and its design system.",
+            },
+            {
+              role: "Web Developer",
+              company: "Brightside Studio",
+              duration: "1 year",
+              description: "Shipped marketing sites for retail clients.",
+            },
+          ],
+          education: [
+            {
+              institution: "Visvesvaraya Technological University",
+              degree: "B.E. Computer Science",
+              duration: "2017 - 2021",
+            },
+          ],
+          projects: [
+            {
+              title: "Offline-first notes app",
+              description: "A PWA that syncs notes once the connection is back.",
+            },
+          ],
+          certifications: [{ name: "AWS Cloud Practitioner" }],
         },
       });
     }
