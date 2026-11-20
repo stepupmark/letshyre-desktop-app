@@ -1,5 +1,7 @@
 # Account pages audit: forgot password, profile, score cards
 
+Status: all four phases are done (af31439, bb1abb3, 0505921 and the tidy commit after them). In phase 3 the band colours went to `renderer/app/lib/bands.ts` rather than the account feature, since the strength meter in the auth feature uses them too.
+
 Scope: everything added in 7475437, 24fc987 and 0ca87ad.
 - Main: `main/api/account.api.ts`, `main/ipc/handlers/account.handlers.ts`, `shared/account/account.schema.ts`, the contract entries.
 - Pages: `features/auth/components/ForgotScreen.tsx`, `features/account/*`, the `_account.*` and `forgot-password` routes.

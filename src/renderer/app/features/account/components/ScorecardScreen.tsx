@@ -3,7 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { bandOf, METRIC_KEYS, type Scorecard } from "@shared/scorecard/scorecard.schema";
+import { METRIC_KEYS, type Scorecard } from "@shared/scorecard/scorecard.schema";
 import { cn } from "@/lib/cn";
 import { AppError } from "@/lib/ipc-client";
 import { scorecardQuery } from "../api/account.api";
@@ -60,14 +60,13 @@ function Meter({ label, value }: { label: string; value: number | null }) {
 
 function Summary({ report }: { report: Scorecard }) {
   const { t } = useTranslation();
-  const band = report.score === null ? null : bandOf(report.score);
   const strength = report.strengths[0] ?? null;
   const gap = report.improve[0] ?? null;
 
   return (
     <section className="rounded-xl border bg-card">
       <div className="flex flex-col gap-6 p-8">
-        {report.score === null || !band ? (
+        {report.score === null ? (
           <p className="text-muted-foreground">{t("scorecard.notScored")}</p>
         ) : (
           <ScoreScale score={report.score} />
@@ -169,12 +168,21 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
         </Chapter>
       )}
 
-      {(report.strengths.length > 0 || report.improve.length > 0) && (
+      {/* The summary already leads with the first of each. */}
+      {(report.strengths.length > 1 || report.improve.length > 1) && (
         <Chapter id="insights" title={t("scorecard.insights")}>
           <div className="grid gap-8 md:grid-cols-2">
             {[
-              { title: t("scorecard.strengths"), items: report.strengths, mark: "bg-band-strong" },
-              { title: t("scorecard.improve"), items: report.improve, mark: "bg-band-partial" },
+              {
+                title: t("scorecard.strengths"),
+                items: report.strengths.slice(1),
+                mark: "bg-band-strong",
+              },
+              {
+                title: t("scorecard.improve"),
+                items: report.improve.slice(1),
+                mark: "bg-band-partial",
+              },
             ]
               .filter((group) => group.items.length > 0)
               .map((group) => (

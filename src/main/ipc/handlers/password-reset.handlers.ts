@@ -3,6 +3,7 @@ import { resetErrorOf, type PasswordResetApi } from "@main/api/password-reset.ap
 import type { IpcHandlers } from "@main/ipc/ipc-router";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
+import { onSessionChange } from "@main/session/session-store";
 
 type ResetChannel = "password.sendCode" | "password.verifyCode" | "password.reset";
 
@@ -23,6 +24,10 @@ export const createPasswordResetHandlers = (
   // The code's session key never leaves main. An unknown email gets a session with no key,
   // so the reset page cannot be used to check who has an account.
   let reset: ResetSession | null = null;
+  // Signing in ends any reset in progress, so its key doesn't linger in memory.
+  onSessionChange(({ step }) => {
+    if (step !== "idle") reset = null;
+  });
 
   return {
     "password.sendCode": async ({ email }) => {
