@@ -99,7 +99,10 @@ export const RESET_ERRORS = [
   "incorrect",
   "expired",
   "sessionLost",
-  "tooMany",
+  "tooManyCodes",
+  "rateLimited",
+  "sendFailed",
+  "saveFailed",
   "network",
   "server",
 ] as const;

@@ -9,6 +9,9 @@ import { fullProfileQuery } from "../api/account.api";
 import { dateOf, durationOf, lakhsOf } from "../lib/format";
 import { Block, LoadFailed } from "./PageState";
 
+// Above this the meter turns into noise; the sentence alone says it.
+const MAX_SEGMENTS = 10;
+
 const initialsOf = (name: string) =>
   name
     .split(/\s+/)
@@ -114,18 +117,20 @@ function Header({ profile }: { profile: FullProfile }) {
       </div>
       {profile.attempts && (
         <div className="flex flex-col gap-2">
-          <div aria-hidden className="flex gap-1">
-            {Array.from({ length: profile.attempts.max }, (_, i) => (
-              <span
-                key={i}
-                className={
-                  i < (profile.attempts?.used ?? 0)
-                    ? "h-1.5 w-8 rounded-full bg-primary"
-                    : "h-1.5 w-8 rounded-full bg-muted"
-                }
-              />
-            ))}
-          </div>
+          {profile.attempts.max <= MAX_SEGMENTS && (
+            <div aria-hidden className="flex gap-1">
+              {Array.from({ length: profile.attempts.max }, (_, i) => (
+                <span
+                  key={i}
+                  className={
+                    i < (profile.attempts?.used ?? 0)
+                      ? "h-1.5 w-8 rounded-full bg-primary"
+                      : "h-1.5 w-8 rounded-full bg-muted"
+                  }
+                />
+              ))}
+            </div>
+          )}
           <p className="text-sm tabular-nums">
             {t("account.attempts", { used: profile.attempts.used, max: profile.attempts.max })}
             <span className="text-muted-foreground">

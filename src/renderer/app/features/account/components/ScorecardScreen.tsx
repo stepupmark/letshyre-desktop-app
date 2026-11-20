@@ -5,11 +5,16 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { bandOf, METRIC_KEYS, type Scorecard } from "@shared/account/account.schema";
 import { cn } from "@/lib/cn";
+import { AppError } from "@/lib/ipc-client";
 import { scorecardQuery } from "../api/account.api";
 import { dateOf } from "../lib/format";
 import { Answers } from "./Answers";
 import { Block, LoadFailed } from "./PageState";
 import { ScoreScale } from "./ScoreScale";
+
+// The server said no, or the link was never a card: trying again won't help.
+const isMissing = (error: Error | null) =>
+  error instanceof AppError && (error.code === "REJECTED" || error.code === "BAD_INPUT");
 
 function Chapter({
   id,
@@ -212,14 +217,13 @@ export function ScorecardScreen({ id }: { id: string }) {
       </Link>
       {query.data ? (
         <Report id={id} report={query.data} />
-      ) : query.isError ? (
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-xl font-semibold tracking-tight">{t("scorecard.missingTitle")}</h1>
-            <p className="text-sm text-muted-foreground">{t("scorecard.missingBody")}</p>
-          </div>
-          <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />
+      ) : isMissing(query.error) ? (
+        <div className="flex flex-col gap-1">
+          <h1 className="text-xl font-semibold tracking-tight">{t("scorecard.missingTitle")}</h1>
+          <p className="text-sm text-muted-foreground">{t("scorecard.missingBody")}</p>
         </div>
+      ) : query.isError ? (
+        <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />
       ) : (
         <div className="flex flex-col gap-6">
           <Block className="h-10 w-72" />

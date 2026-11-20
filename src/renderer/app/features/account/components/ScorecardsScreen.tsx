@@ -106,14 +106,16 @@ function History({ items }: { items: ScorecardItem[] }) {
               >
                 {score}
               </span>
-              <span
-                className={cn(
-                  "w-full rounded-t-[3px]",
-                  BAR[bandOf(score)],
-                  !newest && "opacity-45",
-                )}
-                style={{ height: `${Math.max(4, score)}%` }}
-              />
+              <span className="flex min-h-0 w-full flex-1 items-end">
+                <span
+                  className={cn(
+                    "w-full rounded-t-[3px]",
+                    BAR[bandOf(score)],
+                    !newest && "opacity-45",
+                  )}
+                  style={{ height: `${Math.max(4, score)}%` }}
+                />
+              </span>
               <span className="sr-only">{dateOf(item.takenAt) ?? t("scorecards.noDate")}</span>
             </li>
           );

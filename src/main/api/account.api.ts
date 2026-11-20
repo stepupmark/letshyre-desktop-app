@@ -270,7 +270,11 @@ class Refused extends Error {
   }
 }
 
-const fromMessage = (body: unknown, status: number): ResetError | "noAccount" => {
+const fromMessage = (
+  body: unknown,
+  status: number,
+  fallback: ResetError,
+): ResetError | "noAccount" => {
   const message = messageOf(body);
   const known = MESSAGES[message];
   if (known) return known;
@@ -278,21 +282,50 @@ const fromMessage = (body: unknown, status: number): ResetError | "noAccount" =>
   if (message.includes("otp") && (message.includes("incorrect") || message.includes("invalid")))
     return "incorrect";
   if (message.includes("no account") && message.includes("email")) return "noAccount";
-  return status >= 500 ? "server" : "incorrect";
+  return status >= 500 ? "server" : fallback;
 };
 
-export const resetErrorOf = (error: unknown): ResetError | "noAccount" => {
-  if (error instanceof Refused) return fromMessage(error.body, 400);
+// The fallback belongs to the step: a refusal we can't read is not a wrong code.
+export const resetErrorOf = (error: unknown, fallback: ResetError): ResetError | "noAccount" => {
+  if (error instanceof Refused) return fromMessage(error.body, 400, fallback);
   if (!isAxiosError(error)) return "server";
   if (!error.response) return "network";
-  if (error.response.status === 429) return "tooMany";
-  return fromMessage(error.response.data, error.response.status);
+  if (error.response.status === 429) return "rateLimited";
+  return fromMessage(error.response.data, error.response.status, fallback);
 };
 
 const sessionKeySchema = z.union([
   z.looseObject({ otp_session_key: z.string().min(1) }).transform((d) => d.otp_session_key),
   z.looseObject({ session_key: z.string().min(1) }).transform((d) => d.session_key),
 ]);
+
+// Stops at the cap, since a chunked reply has no length to check up front.
+const readCapped = async (
+  response: Response,
+  max: number,
+): Promise<Uint8Array<ArrayBuffer> | null> => {
+  const reader = response.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+};
 
 export const createAccountApi = (
   http: AxiosInstance,
@@ -362,8 +395,8 @@ export const createAccountApi = (
       const type = (response.headers.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
       const size = Number(response.headers.get("content-length") ?? 0);
       if (!response.ok || !AUDIO_TYPES.test(type) || size > AUDIO_MAX_BYTES) return null;
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      return bytes.byteLength > AUDIO_MAX_BYTES ? null : { type, bytes };
+      const bytes = await readCapped(response, AUDIO_MAX_BYTES);
+      return bytes ? { type, bytes } : null;
     },
   };
 };

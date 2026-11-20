@@ -587,6 +587,7 @@
     "newPassword": "New password",
     "confirmPassword": "Confirm password",
     "passwordMin": "Use at least 8 characters",
+    "passwordMax": "Use 128 characters or fewer",
     "passwordsDiffer": "The passwords don't match",
     "save": "Save password",
     "saving": "Saving…",
@@ -603,7 +604,10 @@
       "incorrect": "That code isn't right. Check it and try again.",
       "expired": "That code has expired. Ask for a new one.",
       "sessionLost": "Your verification expired. Enter your email to start again.",
-      "tooMany": "Too many wrong codes. Ask for a new one.",
+      "tooManyCodes": "Too many wrong codes. Ask for a new one.",
+      "rateLimited": "Too many attempts. Wait a minute and try again.",
+      "sendFailed": "We couldn't send a code to that email. Check it, or contact support if it keeps happening.",
+      "saveFailed": "That password wasn't accepted. Try a longer one that's harder to guess.",
       "network": "Can't reach the server. Check your internet connection and try again.",
       "server": "Something went wrong on our end. Try again in a moment."
     }

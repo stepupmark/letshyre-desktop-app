@@ -19,6 +19,8 @@ type Step = "email" | "code" | "password";
 const STEPS: Step[] = ["email", "code", "password"];
 const RESEND_AFTER_MS = 30_000;
 const CODE_LENGTH = 6;
+const PASSWORD_MIN = 8;
+const PASSWORD_MAX = 128;
 
 const emailSchema = z.email().max(254);
 
@@ -148,7 +150,7 @@ function CodeStep({
   const wait = useCountdown(resendAt);
   const verify = useMutation({ mutationKey: ["password", "verify"], mutationFn: verifyResetCode });
   const resend = useMutation({ mutationKey: ["password", "resend"], mutationFn: sendResetCode });
-  const locked = error === "tooMany";
+  const locked = error === "tooManyCodes";
 
   const submit = (value: string) => {
     if (value.length !== CODE_LENGTH || verify.isPending || locked) return;
@@ -294,7 +296,9 @@ function PasswordStep({
   const id = useId();
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
-  const [problem, setProblem] = useState<"passwordMin" | "passwordsDiffer" | null>(null);
+  const [problem, setProblem] = useState<"passwordMin" | "passwordMax" | "passwordsDiffer" | null>(
+    null,
+  );
   const save = useMutation({ mutationKey: ["password", "save"], mutationFn: saveNewPassword });
   const failure = save.data && !save.data.ok ? save.data.error : save.isError ? "network" : null;
 
@@ -306,7 +310,13 @@ function PasswordStep({
         event.preventDefault();
         const confirm = String(new FormData(event.currentTarget).get("confirm") ?? "");
         const next =
-          password.length < 8 ? "passwordMin" : password !== confirm ? "passwordsDiffer" : null;
+          password.length < PASSWORD_MIN
+            ? "passwordMin"
+            : password.length > PASSWORD_MAX
+              ? "passwordMax"
+              : password !== confirm
+                ? "passwordsDiffer"
+                : null;
         setProblem(next);
         if (next) return;
         save.mutate(password, {
@@ -329,7 +339,7 @@ function PasswordStep({
             autoFocus
             value={password}
             className="pe-11"
-            aria-invalid={problem === "passwordMin"}
+            aria-invalid={problem === "passwordMin" || problem === "passwordMax"}
             onChange={(event) => setPassword(event.target.value)}
           />
           <Button
