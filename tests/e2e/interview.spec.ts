@@ -30,16 +30,21 @@ const recordFor = async (page: Page, ms: number) => {
   await button(page, "Stop Recording").click();
 };
 
+// An earlier run may have left a session that the app restores, or drops a moment later
+// when the mock no longer knows it.
+const signedOut = async (page: Page) => {
+  const email = page.getByLabel("Email", { exact: true });
+  await expect(async () => {
+    if (!(await email.isVisible())) await button(page, "Log out").click({ timeout: 2000 });
+    await expect(email).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  return email;
+};
+
 // Sign-in and every setup step, up to the interview window opening.
 const throughSetup = async (app: ElectronApplication, practice: boolean): Promise<Page> => {
   const setup = await app.firstWindow();
-  // An earlier run may have left a session that the app restores, or drops a moment later
-  // when the mock no longer knows it.
-  const email = setup.getByLabel("Email", { exact: true });
-  await expect(async () => {
-    if (!(await email.isVisible())) await button(setup, "Log out").click({ timeout: 2000 });
-    await expect(email).toBeVisible({ timeout: 2000 });
-  }).toPass();
+  const email = await signedOut(setup);
   await email.fill("candidate@example.test");
   await setup.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
   await button(setup, "Sign in").click();
@@ -127,6 +132,47 @@ test("a practice run goes through setup and a two-question mock interview", asyn
     await expect(interview.getByText("Practice complete")).toBeVisible({ timeout: 30_000 });
     await button(interview, "Back to dashboard").click();
     await expect(button(await app.firstWindow(), "Take interview")).toBeVisible();
+  } finally {
+    await closeApp(app);
+  }
+});
+
+// The mock's reset code is always 123456; the password is set back to the one the other
+// tests sign in with.
+test("a candidate resets their password, then reads their score cards and profile", async () => {
+  const app = await launch();
+  try {
+    const page = await app.firstWindow();
+    await signedOut(page);
+    await page.getByRole("link", { name: "Forgot password?" }).click();
+    await page.getByLabel("Email", { exact: true }).fill("candidate@example.test");
+    await button(page, "Send code").click();
+    await page.getByLabel("6-digit code").fill("111111");
+    await expect(page.getByText("That code isn't right.")).toBeVisible();
+    await page.getByLabel("6-digit code").fill("123456");
+    await page.getByLabel("New password").fill("Mock-Pass-101");
+    await page.getByLabel("Confirm password").fill("Mock-Pass-101");
+    await button(page, "Save password").click();
+
+    await expect(page.getByText("Password changed.")).toBeVisible();
+    await expect(page.getByLabel("Email", { exact: true })).toHaveValue("candidate@example.test");
+    await page.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
+    await button(page, "Sign in").click();
+
+    await page.getByRole("link", { name: "Score cards" }).click();
+    await expect(page.getByText("Earlier interviews")).toBeVisible();
+    await page.getByRole("link", { name: "Open score card" }).click();
+    await expect(page.getByRole("img", { name: /Overall score 74 out of 100/ })).toBeVisible();
+    await button(page, "Incorrect").click();
+    await expect(page.getByText("Question 2")).toBeVisible();
+    await expect(page.getByText("Question 1")).toBeHidden();
+    // The scorecard does not allow correct answers, so none is marked.
+    await page.getByText("Question 2").click();
+    await expect(page.getByText("Correct answer")).toBeHidden();
+
+    await page.getByRole("link", { name: "Profile" }).click();
+    await expect(page.getByRole("heading", { name: "Asha Rao" })).toBeVisible();
+    await expect(page.getByText("Northwind Labs").first()).toBeVisible();
   } finally {
     await closeApp(app);
   }
