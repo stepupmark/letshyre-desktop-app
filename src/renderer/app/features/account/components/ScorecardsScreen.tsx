@@ -2,22 +2,17 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { bandOf, type ScorecardItem } from "@shared/account/account.schema";
+import { bandOf, type ScorecardItem } from "@shared/scorecard/scorecard.schema";
 import { profileQuery } from "@/features/profile";
+import { BAND_SOLID, BAND_TEXT } from "@/lib/bands";
 import { cn } from "@/lib/cn";
 import { scorecardQuery, scorecardsQuery } from "../api/account.api";
 import { dateOf, shortDateOf } from "../lib/format";
 import { Block, LoadFailed, PageTitle } from "./PageState";
-import { BAND_TEXT, MiniScale, ScoreScale } from "./ScoreScale";
+import { MiniScale, ScoreScale } from "./ScoreScale";
 
 const SKILLS = 5;
 const HISTORY = 12;
-
-const BAR: Record<string, string> = {
-  low: "bg-band-low",
-  partial: "bg-band-partial",
-  strong: "bg-band-strong",
-};
 
 const pathOf = (item: ScorecardItem) => `/scorecards/${encodeURIComponent(item.id)}`;
 
@@ -110,7 +105,7 @@ function History({ items }: { items: ScorecardItem[] }) {
                 <span
                   className={cn(
                     "w-full rounded-t-[3px]",
-                    BAR[bandOf(score)],
+                    BAND_SOLID[bandOf(score)],
                     !newest && "opacity-45",
                   )}
                   style={{ height: `${Math.max(4, score)}%` }}

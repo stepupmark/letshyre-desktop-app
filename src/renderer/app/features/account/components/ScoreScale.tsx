@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { bandOf, type ScoreBand } from "@shared/account/account.schema";
+import { bandOf, type ScoreBand } from "@shared/scorecard/scorecard.schema";
+import { BAND_SOFT, BAND_SOLID, BAND_TEXT } from "@/lib/bands";
 import { cn } from "@/lib/cn";
 
 const ZONES: { band: ScoreBand; width: string }[] = [
@@ -7,24 +8,6 @@ const ZONES: { band: ScoreBand; width: string }[] = [
   { band: "partial", width: "30%" },
   { band: "strong", width: "30%" },
 ];
-
-const SOFT: Record<ScoreBand, string> = {
-  low: "bg-band-low-soft",
-  partial: "bg-band-partial-soft",
-  strong: "bg-band-strong-soft",
-};
-
-const SOLID: Record<ScoreBand, string> = {
-  low: "bg-band-low",
-  partial: "bg-band-partial",
-  strong: "bg-band-strong",
-};
-
-export const BAND_TEXT: Record<ScoreBand, string> = {
-  low: "text-band-low",
-  partial: "text-band-partial",
-  strong: "text-band-strong",
-};
 
 const TICKS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const LABELLED = new Set([0, 40, 70, 100]);
@@ -75,7 +58,7 @@ export function ScoreScale({ score }: { score: number }) {
           <span
             key={zone.band}
             style={{ width: zone.width }}
-            className={zone.band === band ? SOLID[zone.band] : SOFT[zone.band]}
+            className={zone.band === band ? BAND_SOLID[zone.band] : BAND_SOFT[zone.band]}
           />
         ))}
       </div>
@@ -118,7 +101,7 @@ export function MiniScale({ score }: { score: number | null }) {
         <span
           key={zone.band}
           style={{ width: zone.width }}
-          className={zone.band === band ? SOLID[zone.band] : SOFT[zone.band]}
+          className={zone.band === band ? BAND_SOLID[zone.band] : BAND_SOFT[zone.band]}
         />
       ))}
       {score !== null && (

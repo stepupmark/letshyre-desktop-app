@@ -3,7 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { bandOf, METRIC_KEYS, type Scorecard } from "@shared/account/account.schema";
+import { bandOf, METRIC_KEYS, type Scorecard } from "@shared/scorecard/scorecard.schema";
 import { cn } from "@/lib/cn";
 import { AppError } from "@/lib/ipc-client";
 import { scorecardQuery } from "../api/account.api";

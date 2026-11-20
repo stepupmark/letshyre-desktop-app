@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// What main sends the account pages, already cleaned up from the API's loose shapes.
+// What main sends the score card pages, already cleaned up from the API's loose shapes.
 
 const text = z.string().nullable();
 
@@ -63,24 +63,3 @@ export type ScoreBand = "strong" | "partial" | "low";
 // The cut-offs the website and employers use.
 export const bandOf = (score: number): ScoreBand =>
   score >= 70 ? "strong" : score >= 40 ? "partial" : "low";
-
-export const RESET_ERRORS = [
-  "incorrect",
-  "expired",
-  "sessionLost",
-  "tooManyCodes",
-  "rateLimited",
-  "sendFailed",
-  "saveFailed",
-  "network",
-  "server",
-] as const;
-
-export type ResetError = (typeof RESET_ERRORS)[number];
-
-export const resetResultSchema = z.discriminatedUnion("ok", [
-  z.strictObject({ ok: z.literal(true) }),
-  z.strictObject({ ok: z.literal(false), error: z.enum(RESET_ERRORS) }),
-]);
-
-export type ResetResult = z.infer<typeof resetResultSchema>;

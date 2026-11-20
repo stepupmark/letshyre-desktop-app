@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronDown, LoaderCircle, Play, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Scorecard } from "@shared/account/account.schema";
+import type { Scorecard } from "@shared/scorecard/scorecard.schema";
 import { CodeBlock, QuestionContent } from "@/features/interview";
 import { cn } from "@/lib/cn";
 import { spokenAnswerQuery } from "../api/account.api";

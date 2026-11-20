@@ -10,11 +10,8 @@ import { interviewViewSchema } from "@shared/interview/interview-machine";
 import { guardStateSchema } from "@shared/policy/guard-machine";
 import { preflightResultSchema } from "@shared/policy/scan.schema";
 import { candidateProfileSchema } from "@shared/profile/profile.schema";
-import {
-  resetResultSchema,
-  scorecardItemSchema,
-  scorecardSchema,
-} from "@shared/account/account.schema";
+import { resetResultSchema } from "@shared/auth/password-reset.schema";
+import { scorecardItemSchema, scorecardSchema } from "@shared/scorecard/scorecard.schema";
 import { closeOutcomeSchema, closeTargetSchema } from "@shared/sentinel/close-plan";
 import {
   advanceInputSchema,

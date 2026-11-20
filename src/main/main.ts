@@ -23,8 +23,10 @@ import { createAuthHandlers } from "./ipc/handlers/auth.handlers";
 import { createInterviewHandlers } from "./ipc/handlers/interview.handlers";
 import { localeHandlers } from "./ipc/handlers/locale.handlers";
 import { createProfileHandlers } from "./ipc/handlers/profile.handlers";
-import { createAccountHandlers } from "./ipc/handlers/account.handlers";
-import { createAccountApi } from "./api/account.api";
+import { createPasswordResetHandlers } from "./ipc/handlers/password-reset.handlers";
+import { createScorecardHandlers } from "./ipc/handlers/scorecard.handlers";
+import { createPasswordResetApi } from "./api/password-reset.api";
+import { createScorecardApi } from "./api/scorecard.api";
 import { createRecordingHandlers } from "./ipc/handlers/recording.handlers";
 import { createUpdateHandlers } from "./ipc/handlers/update.handlers";
 import { createCheckupHandlers } from "./ipc/handlers/checkup.handlers";
@@ -138,7 +140,8 @@ const start = async (): Promise<void> => {
       ...appHandlers,
       ...createAuthHandlers(auth),
       ...createProfileHandlers(profile, auth),
-      ...createAccountHandlers(createAccountApi(http, backend, fetch, !app.isPackaged), auth),
+      ...createPasswordResetHandlers(createPasswordResetApi(http)),
+      ...createScorecardHandlers(createScorecardApi(backend, fetch, !app.isPackaged), auth),
       ...localeHandlers,
       ...createSetupHandlers(
         createIdentityApi(backend),
