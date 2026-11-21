@@ -7,6 +7,7 @@ import { useDeviceCheck } from "../hooks/useDeviceCheck";
 import { invoke } from "@/lib/ipc-client";
 import { DeviceRow } from "./DeviceRow";
 import { ScreenAccessRow } from "./ScreenAccessRow";
+import { PageTitle } from "@/components/ui/page-title";
 
 export function PermissionsScreen() {
   const { t } = useTranslation();
@@ -24,7 +25,7 @@ export function PermissionsScreen() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t("perm.title")}</h1>
+        <PageTitle>{t("perm.title")}</PageTitle>
         <p className="text-muted-foreground">{t("perm.sub")}</p>
       </div>
       <ul className="flex flex-col gap-3">

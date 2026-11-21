@@ -7,6 +7,7 @@ import { identityProgressQuery } from "../api/identity.api";
 import { PhotoStep, type CapturedPhoto } from "./PhotoStep";
 import { ResultStep } from "./ResultStep";
 import { VoiceStep } from "./VoiceStep";
+import { PageTitle } from "@/components/ui/page-title";
 
 type Stage =
   | { name: "voice" }
@@ -47,9 +48,9 @@ export function IdentityScreen() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">
+      <PageTitle>
         {t("identity.titleMain")} {t("identity.titleAccent")}
-      </h1>
+      </PageTitle>
       <ol className="flex gap-4 text-sm">
         {STAGES.map((item) => (
           <li

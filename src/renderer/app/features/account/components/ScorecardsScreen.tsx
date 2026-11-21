@@ -8,7 +8,7 @@ import { BAND_SOLID, BAND_TEXT } from "@/lib/bands";
 import { cn } from "@/lib/cn";
 import { scorecardQuery, scorecardsQuery } from "../api/account.api";
 import { dateOf, shortDateOf } from "../lib/format";
-import { Block, LoadFailed, PageTitle } from "./PageState";
+import { Block, LoadFailed, PageHeader } from "./PageState";
 import { MiniScale, ScoreScale } from "./ScoreScale";
 
 const SKILLS = 5;
@@ -228,7 +228,7 @@ export function ScorecardsScreen() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle
+      <PageHeader
         title={t("scorecards.title")}
         lead={t("scorecards.lead")}
         aside={

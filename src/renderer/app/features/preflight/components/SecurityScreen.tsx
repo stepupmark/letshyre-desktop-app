@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { runPreflight } from "../api/preflight.api";
 import { CheckCard } from "./CheckCard";
+import { PageTitle } from "@/components/ui/page-title";
 
 export function SecurityScreen() {
   const { t } = useTranslation();
@@ -23,7 +24,7 @@ export function SecurityScreen() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t("preflight.title")}</h1>
+        <PageTitle>{t("preflight.title")}</PageTitle>
         <p className="text-muted-foreground">{t("preflight.sub")}</p>
       </div>
 

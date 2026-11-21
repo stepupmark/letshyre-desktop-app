@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { chooseRole, lookupRole, rolePolicyQuery } from "../api/role.api";
 import { roleErrorKey } from "../lib/role-errors";
 import { SkillsStage } from "./SkillsStage";
+import { PageTitle } from "@/components/ui/page-title";
 
 type Stage =
   | { name: "confirm" }
@@ -94,9 +95,9 @@ export function RoleScreen() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">
+      <PageTitle>
         {t("role.titleMain")} {t("role.titleAccent")}
-      </h1>
+      </PageTitle>
 
       {current.name === "confirm" && assignedRole && (
         <div className="flex flex-col gap-5">

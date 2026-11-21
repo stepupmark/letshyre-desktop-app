@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { PageTitle } from "@/components/ui/page-title";
 
 export function LoadFailed({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ export function Block({ className }: { className?: string }) {
   return <div aria-hidden className={cn("animate-pulse rounded-xl bg-muted", className)} />;
 }
 
-export function PageTitle({
+export function PageHeader({
   title,
   lead,
   aside,
@@ -33,7 +34,7 @@ export function PageTitle({
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
       <div className="flex max-w-[60ch] flex-col gap-2">
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]">{title}</h1>
+        <PageTitle size="page">{title}</PageTitle>
         {lead && <p className="text-pretty text-muted-foreground">{lead}</p>}
       </div>
       {aside}

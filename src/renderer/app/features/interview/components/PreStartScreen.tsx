@@ -13,6 +13,7 @@ import {
   exitInterview,
   visionTierQuery,
 } from "../api/interview.api";
+import { PageTitle } from "@/components/ui/page-title";
 
 const FAILURE_COPY = {
   network: { title: "startFailed.network.title", description: "startFailed.network.description" },
@@ -57,11 +58,11 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
   if (starting) {
     return (
       <div
-        className="mx-auto flex max-w-xl flex-col items-center gap-4 py-24 text-center"
+        className="mx-auto flex max-w-md flex-col items-center gap-4 py-24 text-center"
         role="status"
       >
         <LoaderCircle aria-hidden className="size-8 animate-spin text-primary" />
-        <h1 className="text-2xl font-semibold">{tCommon("initialLoading.heading")}</h1>
+        <PageTitle>{tCommon("initialLoading.heading")}</PageTitle>
         <p className="text-muted-foreground">{t("preStart.preparing")}</p>
         <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
           {t("preStart.cancel")}
@@ -73,7 +74,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 py-12">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t("preStart.rules.title")}</h1>
+        <PageTitle>{t("preStart.rules.title")}</PageTitle>
         <p className="text-muted-foreground">{t("preStart.rules.intro")}</p>
       </div>
       <section className="flex flex-col gap-2">

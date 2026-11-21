@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 import { FORGOT_STEPS, type ForgotStep } from "../../lib/forgot";
+import { PageTitle } from "@/components/ui/page-title";
 
 export function Frame({ step, children }: { step: ForgotStep; children: ReactNode }) {
   const { t } = useTranslation();
@@ -37,7 +38,7 @@ export function Frame({ step, children }: { step: ForgotStep; children: ReactNod
 export function Heading({ title, lead }: { title: string; lead?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+      <PageTitle size="notice">{title}</PageTitle>
       {lead && <p className="text-sm text-pretty text-muted-foreground">{lead}</p>}
     </div>
   );

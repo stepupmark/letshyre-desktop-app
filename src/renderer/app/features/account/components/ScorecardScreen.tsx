@@ -11,6 +11,7 @@ import { dateOf } from "../lib/format";
 import { Answers } from "./Answers";
 import { Block, LoadFailed } from "./PageState";
 import { ScoreScale } from "./ScoreScale";
+import { PageTitle } from "@/components/ui/page-title";
 
 // The server said no, or the link was never a card: trying again won't help.
 const isMissing = (error: Error | null) =>
@@ -100,9 +101,9 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
   return (
     <article className="flex flex-col gap-10">
       <header className="flex flex-col gap-2">
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] first-letter:uppercase">
+        <PageTitle size="page" className="first-letter:uppercase">
           {report.role ?? t("scorecards.interview")}
-        </h1>
+        </PageTitle>
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
           {date && <span>{t("scorecard.taken", { date })}</span>}
           <span>{t("scorecard.answered", { count: report.questions.length })}</span>
@@ -227,7 +228,7 @@ export function ScorecardScreen({ id }: { id: string }) {
         <Report id={id} report={query.data} />
       ) : isMissing(query.error) ? (
         <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold tracking-tight">{t("scorecard.missingTitle")}</h1>
+          <PageTitle size="notice">{t("scorecard.missingTitle")}</PageTitle>
           <p className="text-sm text-muted-foreground">{t("scorecard.missingBody")}</p>
         </div>
       ) : query.isError ? (

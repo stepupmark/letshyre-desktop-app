@@ -8,6 +8,7 @@ import { emergencyKeys } from "@/lib/emergency-keys";
 import { invoke } from "@/lib/ipc-client";
 import { Label } from "@/components/ui/label";
 import { rulesQuery } from "../api/rules.api";
+import { PageTitle } from "@/components/ui/page-title";
 
 const STRIKES = ["window", "people", "devices", "apps"] as const;
 const WARNINGS = ["faceFrame", "lighting", "cameraPause"] as const;
@@ -22,7 +23,7 @@ export function RulesScreen() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t("rules.title")}</h1>
+        <PageTitle>{t("rules.title")}</PageTitle>
         <p className="text-muted-foreground">{t("rules.intro")}</p>
       </div>
 

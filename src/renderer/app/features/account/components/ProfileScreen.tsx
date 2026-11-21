@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { dateOf, durationOf, lakhsOf } from "../lib/format";
 import { Block, LoadFailed } from "./PageState";
+import { PageTitle } from "@/components/ui/page-title";
 
 // Above this the meter turns into noise; the sentence alone says it.
 const MAX_SEGMENTS = 10;
@@ -86,9 +87,7 @@ function Header({ profile }: { profile: CandidateProfile }) {
         </Avatar>
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]">
-              {profile.name}
-            </h1>
+            <PageTitle size="page">{profile.name}</PageTitle>
             {profile.verified && (
               <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
                 <BadgeCheck aria-hidden className="size-4" />

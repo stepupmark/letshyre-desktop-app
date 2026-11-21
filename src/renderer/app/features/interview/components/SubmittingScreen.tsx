@@ -5,6 +5,7 @@ import type { InterviewView } from "@shared/interview/interview-machine";
 import { Button } from "@/components/ui/button";
 import { retrySubmit } from "../api/interview.api";
 import { TERMINATION_COPY } from "../lib/interview-copy";
+import { PageTitle } from "@/components/ui/page-title";
 
 type SubmittingScreenProps = { view: InterviewView };
 
@@ -16,10 +17,10 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
   const copy = view.reason ? TERMINATION_COPY[view.reason] : null;
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-6 py-24 text-center">
+    <div className="mx-auto flex max-w-md flex-col items-center gap-6 py-24 text-center">
       {copy && (
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold">{t(copy.title)}</h1>
+          <PageTitle>{t(copy.title)}</PageTitle>
           <p className="text-muted-foreground">
             {t(copy.description, { violations: view.strikes, disconnects: view.disconnects })}
           </p>

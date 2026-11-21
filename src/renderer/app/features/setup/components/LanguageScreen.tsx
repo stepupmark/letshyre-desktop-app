@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { setLanguage } from "../api/setup.api";
 import { useAdvance } from "../hooks/useAdvance";
+import { PageTitle } from "@/components/ui/page-title";
 
 // Each language is listed in its own script, so a candidate can find theirs.
 const nativeName = (code: LanguageCode): string =>
@@ -29,9 +30,9 @@ export function LanguageScreen() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">
+        <PageTitle>
           {t("languageSelection.titleMain")} {t("languageSelection.titleAccent")}
-        </h1>
+        </PageTitle>
         <p className="text-muted-foreground">{t("languageSelection.sub")}</p>
       </div>
       <div role="radiogroup" className="grid grid-cols-2 gap-2 sm:grid-cols-3">

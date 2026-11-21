@@ -10,6 +10,7 @@ import { profileQuery } from "@/features/profile";
 import { CheckupCard } from "./CheckupCard";
 import { ProfileCard } from "./ProfileCard";
 import { SupportFooter } from "./SupportFooter";
+import { PageTitle } from "@/components/ui/page-title";
 
 export function DashboardScreen() {
   const { t } = useTranslation();
@@ -29,9 +30,9 @@ export function DashboardScreen() {
     <div className="flex max-w-2xl flex-col gap-6">
       <UpdateBanner />
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">
+        <PageTitle>
           {t("dashboard.welcomeName", { name: user.name.split(/\s+/)[0] ?? user.name })}
-        </h1>
+        </PageTitle>
         <p className="text-muted-foreground">{t("dashboard.cardText")}</p>
       </div>
       <ProfileCard user={user} />

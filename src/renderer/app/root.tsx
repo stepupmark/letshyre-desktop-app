@@ -8,6 +8,7 @@ import { invoke } from "@/lib/ipc-client";
 import { useRouteAnnouncer } from "@/lib/use-route-announcer";
 import { AppProviders } from "@/providers/AppProviders";
 import "./app.css";
+import { PageTitle } from "@/components/ui/page-title";
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
@@ -50,7 +51,7 @@ export function ErrorBoundary() {
   return (
     <main className="grid min-h-screen place-items-center bg-background p-8">
       <div role="alert" className="flex max-w-md flex-col items-center gap-4 text-center">
-        <h1 className="text-xl font-semibold">{t("common.errorTitle", "Something went wrong")}</h1>
+        <PageTitle size="notice">{t("common.errorTitle", "Something went wrong")}</PageTitle>
         <p className="text-muted-foreground">
           {t("common.errorBody", "This page hit a problem. Reload it, or go back to the start.")}
         </p>

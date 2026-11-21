@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { finishInterview } from "../api/interview.api";
 import { CodeBlock, QuestionContent } from "./QuestionContent";
 import { UploadStatus } from "./UploadStatus";
+import { PageTitle } from "@/components/ui/page-title";
 
 const ENDINGS = {
   completed: "completed",
@@ -81,7 +82,7 @@ export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps
     <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{t(`scoreCard.ending.${ending}.title`)}</h1>
+          <PageTitle>{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
           <p className="text-muted-foreground">{t(`scoreCard.ending.${ending}.subtitle`)}</p>
         </div>
         <Button disabled={finish.isPending} onClick={() => finish.mutate()}>
