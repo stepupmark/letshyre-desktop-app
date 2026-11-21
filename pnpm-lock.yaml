@@ -27,36 +27,6 @@ importers:
       '@fontsource-variable/inter':
         specifier: 5.3.0
         version: 5.3.0
-      '@fontsource/noto-nastaliq-urdu':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/noto-sans-arabic':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/noto-sans-bengali':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/noto-sans-devanagari':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/noto-sans-jp':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/noto-sans-kannada':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/noto-sans-kr':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/noto-sans-malayalam':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/noto-sans-tamil':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource/noto-sans-telugu':
-        specifier: 5.3.0
-        version: 5.3.0
       '@mediapipe/tasks-vision':
         specifier: 1.0.1
         version: 1.0.1
@@ -69,9 +39,6 @@ importers:
       '@react-router/fs-routes':
         specifier: 8.5.1
         version: 8.5.1(@react-router/dev@8.5.1(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(jiti@2.7.0)))(typescript@7.0.2)
-      '@react-router/node':
-        specifier: 8.5.1
-        version: 8.5.1(react-router@8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2)
       '@ricky0123/vad-web':
         specifier: 0.0.31
         version: 0.0.31
@@ -147,9 +114,6 @@ importers:
       react-router:
         specifier: 8.5.1
         version: 8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      sonner:
-        specifier: 2.0.8
-        version: 2.0.8(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwind-merge:
         specifier: 3.7.0
         version: 3.7.0
@@ -321,36 +285,6 @@ packages:
 
   '@fontsource-variable/inter@5.3.0':
     resolution: {integrity: sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==}
-
-  '@fontsource/noto-nastaliq-urdu@5.3.0':
-    resolution: {integrity: sha512-rhozTu22mlnDp5R8A4gGeNJvoLroHEV0TytCwly20w1LMA+VXs/MyhORGJu3i3SWZFdyeCFe5EF5xzraq6zd6A==}
-
-  '@fontsource/noto-sans-arabic@5.3.0':
-    resolution: {integrity: sha512-i3t6GR0LOReyJVEk+YfYCnxv53wuIelg7Y9NGNvOq4Diq/EP0YszaGXkQwfQNigLjfO4POrLaPGM0sNliGYk7A==}
-
-  '@fontsource/noto-sans-bengali@5.3.0':
-    resolution: {integrity: sha512-EFBMU0UvzyFSc1ERK369zfqEu6DMRuWmCQ2+2ahhQTQAIDPEyN1UYlQdQeFkheu2DWG2hfdwrhiLlGFl2sSr/A==}
-
-  '@fontsource/noto-sans-devanagari@5.3.0':
-    resolution: {integrity: sha512-7khYmipS/5KAUUmrO1DKir8yL8XI00d0+ZE9BqbS8XF1jzObv6CpPOk3UeYxF+Pvi8bx9bBvprBCOcbx/eQWTQ==}
-
-  '@fontsource/noto-sans-jp@5.3.1':
-    resolution: {integrity: sha512-9NNBB/M9PextLYVXGSfIaLZsPnrt5UDw8g2B6T0M775H2yb/oekApSjuS1XKOP7FPcMMEnTavR5rJGDM66qKtA==}
-
-  '@fontsource/noto-sans-kannada@5.3.0':
-    resolution: {integrity: sha512-mcZlaZfzFIwrjah3hze5W6JnFMk8+bXtw0aKOneeuM/sadyV/F6nIgFiJc9/d9yHeecpVfANt+dWf8VSXDf+3Q==}
-
-  '@fontsource/noto-sans-kr@5.3.1':
-    resolution: {integrity: sha512-aKnPug5P6zBHaiLbGEVNyBQesyOeEUYl6C3Xedb00xO3iAHJZPQs2JOsPNVqHanKSVe1fTVmTPuYIao4noImXw==}
-
-  '@fontsource/noto-sans-malayalam@5.3.0':
-    resolution: {integrity: sha512-JVWpPkzNkbZTLradEAu8y5dDCgDsPLzvJrY1mEtt0NGG095aPyfhpTmq+wnGBBhvNRU9WEeATGI/w/YocbjQsg==}
-
-  '@fontsource/noto-sans-tamil@5.3.0':
-    resolution: {integrity: sha512-webid7fyBljiIEJ1hXuey48vCUe2Oq3/EwYjo6XBtXItO9FoUmqy0bEnXA5iE++iC324BTI8QMy80SYtDheCzA==}
-
-  '@fontsource/noto-sans-telugu@5.3.0':
-    resolution: {integrity: sha512-D5AD91Ok2wURk6Vf4sOe2KA3nf0M7qePboNVuvJbguOqLAplh3cGkEIX1qi9u1Jjcz9QWblQ5BbTXI/c+QjB9Q==}
 
   '@formatjs/fast-memoize@3.1.7':
     resolution: {integrity: sha512-zXfhLpvA6T7+efdt9JLbBwZ00tT7NsBMDVnDu8rpHeNNv8KfRZAMo2gkG0k9lK/Nzc//3kJ9pImsfuJxk3KhUA==}
@@ -3116,16 +3050,6 @@ packages:
     resolution: {integrity: sha512-a2B9Y0KlNXl9u/vsW6sTIu9vGEpfKu2wRV6l1H3XEas/0gUIzGzBoP/IouTcUQbm9JWZLH3COxyn03TYlFax6w==}
     engines: {node: '>=10'}
 
-  sonner@2.0.8:
-    resolution: {integrity: sha512-UM/ByIoFra8yzV75n1o0Puu0bw5U/9UNnDacrJNspekBewIfsQ3D6ez1nvlWpt7aTsO6rujQtifBpycwIivqlg==}
-    peerDependencies:
-      '@types/react': ^18.0.0 || ^19.0.0
-      react: ^18.0.0 || ^19.0.0 || ^19.0.0-rc
-      react-dom: ^18.0.0 || ^19.0.0 || ^19.0.0-rc
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-
   source-map-js@1.2.2:
     resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
     engines: {node: '>=0.10.0'}
@@ -3697,26 +3621,6 @@ snapshots:
   '@floating-ui/utils@0.2.12': {}
 
   '@fontsource-variable/inter@5.3.0': {}
-
-  '@fontsource/noto-nastaliq-urdu@5.3.0': {}
-
-  '@fontsource/noto-sans-arabic@5.3.0': {}
-
-  '@fontsource/noto-sans-bengali@5.3.0': {}
-
-  '@fontsource/noto-sans-devanagari@5.3.0': {}
-
-  '@fontsource/noto-sans-jp@5.3.1': {}
-
-  '@fontsource/noto-sans-kannada@5.3.0': {}
-
-  '@fontsource/noto-sans-kr@5.3.1': {}
-
-  '@fontsource/noto-sans-malayalam@5.3.0': {}
-
-  '@fontsource/noto-sans-tamil@5.3.0': {}
-
-  '@fontsource/noto-sans-telugu@5.3.0': {}
 
   '@formatjs/fast-memoize@3.1.7': {}
 
@@ -6352,13 +6256,6 @@ snapshots:
   simple-update-notifier@2.0.0:
     dependencies:
       semver: 7.8.6
-
-  sonner@2.0.8(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    optionalDependencies:
-      '@types/react': 19.3.0
 
   source-map-js@1.2.2: {}
 

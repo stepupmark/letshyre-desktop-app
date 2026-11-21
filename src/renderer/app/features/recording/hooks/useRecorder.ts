@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { listenForSpeech } from "@/features/voice";
-import { invoke, subscribe } from "@/lib/ipc-client";
+import { invoke, invokeQuietly, subscribe } from "@/lib/ipc-client";
 import { startCompositor } from "../lib/compositor";
 
 const describe = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -28,8 +28,7 @@ export function useRecorder() {
     let stopping = false;
     // Chunks go to main one at a time, in order.
     let sends = Promise.resolve();
-    const report = (message: string) =>
-      void invoke("recording.failed", { message }).catch(() => undefined);
+    const report = (message: string) => invokeQuietly("recording.failed", { message });
 
     const stop = async () => {
       if (stopping) return;
@@ -66,7 +65,7 @@ export function useRecorder() {
       });
       const label = compositor.microphoneLabel;
       if (label !== null) {
-        void invoke("media.opened", { kind: "microphone", label }).catch(() => undefined);
+        invokeQuietly("media.opened", { kind: "microphone", label });
       }
       if (compositor.microphone) watchSpeech(compositor.microphone, () => stopping);
       if (stopping) await compositor.stop();

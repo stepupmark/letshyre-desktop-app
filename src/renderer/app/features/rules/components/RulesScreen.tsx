@@ -5,7 +5,7 @@ import { useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { emergencyKeys } from "@/lib/emergency-keys";
-import { invoke } from "@/lib/ipc-client";
+import { invokeQuietly } from "@/lib/ipc-client";
 import { Label } from "@/components/ui/label";
 import { rulesQuery } from "../api/rules.api";
 import { PageTitle } from "@/components/ui/page-title";
@@ -85,7 +85,7 @@ export function RulesScreen() {
         <button
           type="button"
           className="font-medium underline"
-          onClick={() => void invoke("app.privacy").catch(() => undefined)}
+          onClick={() => invokeQuietly("app.privacy")}
         >
           {t("rules.privacyLink")}
         </button>

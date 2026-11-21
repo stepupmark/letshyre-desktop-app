@@ -38,3 +38,11 @@ export function subscribe(event: IpcEvent, listener: (payload: unknown) => void)
     if (parsed.success) listener(parsed.data);
   });
 }
+
+// For reports nothing waits on: if one fails, the page carries on.
+export function invokeQuietly<C extends IpcChannel>(
+  channel: C,
+  ...args: IpcInput<C> extends void ? [] : [IpcInput<C>]
+): void {
+  invoke(channel, ...args).catch(() => undefined);
+}

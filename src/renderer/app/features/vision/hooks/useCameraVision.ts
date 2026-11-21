@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { CameraState } from "@shared/vision/camera-incidents";
 import { createFeedWatch } from "@shared/vision/feed-watch";
-import { invoke, subscribe } from "@/lib/ipc-client";
+import { invoke, invokeQuietly, subscribe } from "@/lib/ipc-client";
 import { createLocalWatch } from "../lib/local-watch";
 import { createVisionClient } from "../lib/vision-client";
 
@@ -80,7 +80,7 @@ export function useCameraVision(active: boolean) {
       cloudWidth = settings.cloudWidth;
       const loaded = await vision.load(settings.phoneWatchMs !== null);
       if (loaded === null) {
-        void invoke("vision.degrade", { reason: "watchFailed" }).catch(() => undefined);
+        invokeQuietly("vision.degrade", { reason: "watchFailed" });
         return;
       }
       if (stopped) return;
@@ -105,7 +105,7 @@ export function useCameraVision(active: boolean) {
             if (fallback && now - lastLocal >= LOCAL_SAMPLE_MS) {
               lastLocal = now;
               const sample = { faces: Math.min(result.faces, 20), phone: result.phone };
-              void invoke("vision.local", sample).catch(() => undefined);
+              invokeQuietly("vision.local", sample);
             }
             const { trigger, tooSlow } = watch.observe(result);
             if (trigger && now - lastTrigger >= TRIGGER_GAP_MS) {
@@ -127,8 +127,7 @@ export function useCameraVision(active: boolean) {
       void step();
     };
 
-    const report = (state: CameraState) =>
-      void invoke("vision.cameraState", state).catch(() => undefined);
+    const report = (state: CameraState) => invokeQuietly("vision.cameraState", state);
 
     // The camera that passed the identity step, never a fallback: a missing one is reported
     // and main's frame watchdog counts it. A stream that ends is reopened once.
@@ -165,7 +164,7 @@ export function useCameraVision(active: boolean) {
       attach(videoRef.current);
       report("live");
       const label = stream.getVideoTracks()[0]?.label ?? "";
-      void invoke("media.opened", { kind: "camera", label }).catch(() => undefined);
+      invokeQuietly("media.opened", { kind: "camera", label });
       if (!watching) {
         watching = true;
         await runWatches();
