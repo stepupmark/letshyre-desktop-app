@@ -14,9 +14,6 @@ importers:
       electron-updater:
         specifier: 6.8.11
         version: 6.8.11
-      isbot:
-        specifier: ^5
-        version: 5.2.3
       koffi:
         specifier: 3.3.3
         version: 3.3.3

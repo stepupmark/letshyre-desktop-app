@@ -68,8 +68,7 @@
     "axios": "1.21.1",
     "electron-updater": "6.8.11",
     "koffi": "3.3.3",
-    "zod": "4.6.7",
-    "isbot": "^5"
+    "zod": "4.6.7"
   },
   "author": "LetsHyre"
 }
