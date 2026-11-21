@@ -1,13 +1,14 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import { dirname } from "node:path";
 import { safeStorage } from "electron";
+import { writeFileAtomic } from "./atomic-write";
 
 // A small file encrypted with the OS keystore (DPAPI / Keychain).
 export const protectedFile = (path: string) => {
   const write = async (text: string): Promise<boolean> => {
     if (!(await safeStorage.isAsyncEncryptionAvailable())) return false;
     await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, await safeStorage.encryptStringAsync(text));
+    await writeFileAtomic(path, await safeStorage.encryptStringAsync(text));
     return true;
   };
 

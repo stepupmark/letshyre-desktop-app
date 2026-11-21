@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { writeFileAtomic } from "@main/platform/atomic-write";
 
 // Recording chunks on disk until the backend confirms them, so memory stays flat and an
 // interrupted upload resumes after a restart. Sealed with AES-256-GCM, and the chunk index
@@ -61,14 +62,26 @@ const isManifest = (value: unknown): value is Manifest =>
   "nextIndex" in value &&
   typeof value.nextIndex === "number";
 
+const dirName = (id: string) => id.replaceAll(/[^\w-]/g, "_");
+
 export const createSpillStore = (root: string, key: Buffer) => {
-  const dirOf = (id: string) => join(root, id.replaceAll(/[^\w-]/g, "_"));
+  const dirOf = (id: string) => join(root, dirName(id));
   const chunkPath = (id: string, index: number) => join(dirOf(id), `${index}.chunk`);
+  // Uploads save the manifest in parallel; each recording's saves run one after another.
+  const saving = new Map<string, Promise<void>>();
 
   return {
-    saveManifest: async (manifest: Manifest): Promise<void> => {
-      await mkdir(dirOf(manifest.id), { recursive: true });
-      await writeFile(join(dirOf(manifest.id), "manifest.json"), JSON.stringify(manifest));
+    saveManifest: (manifest: Manifest): Promise<void> => {
+      const write = async () => {
+        await mkdir(dirOf(manifest.id), { recursive: true });
+        await writeFileAtomic(join(dirOf(manifest.id), "manifest.json"), JSON.stringify(manifest));
+      };
+      const next = (saving.get(manifest.id) ?? Promise.resolve()).then(write);
+      saving.set(
+        manifest.id,
+        next.catch(() => undefined),
+      );
+      return next;
     },
 
     put: async (id: string, index: number, bytes: Uint8Array): Promise<void> => {
@@ -92,21 +105,33 @@ export const createSpillStore = (root: string, key: Buffer) => {
 
     remove: (id: string): Promise<void> => rm(dirOf(id), { recursive: true, force: true }),
 
-    // Uploads left by an earlier run. Expired and unreadable ones are deleted and counted,
-    // so the caller can say a recording was lost.
-    leftovers: async (now: number): Promise<{ found: Manifest[]; expired: Manifest[] }> => {
+    // Uploads left by an earlier run, skipping the ones this run is still sending. Expired
+    // ones are deleted and returned so the caller can log the loss. A folder whose manifest
+    // cannot be read is left alone until it is too old to upload anyway.
+    leftovers: async (
+      now: number,
+      active: ReadonlySet<string> = new Set(),
+    ): Promise<{ found: Manifest[]; expired: Manifest[] }> => {
+      const skip = new Set([...active].map(dirName));
       const dirs = await readdir(root).catch(() => []);
       const found: Manifest[] = [];
       const expired: Manifest[] = [];
       for (const dir of dirs) {
-        const raw = await readFile(join(root, dir, "manifest.json"), "utf8").catch(() => null);
+        if (skip.has(dir)) continue;
+        const path = join(root, dir);
+        const raw = await readFile(join(path, "manifest.json"), "utf8").catch(() => null);
         const manifest = raw === null ? null : parseJson(raw);
-        if (!isManifest(manifest) || now - manifest.createdAt > MAX_AGE_MS) {
-          if (isManifest(manifest)) expired.push(manifest);
-          await rm(join(root, dir), { recursive: true, force: true });
-          continue;
+        if (isManifest(manifest)) {
+          if (now - manifest.createdAt <= MAX_AGE_MS) {
+            found.push(manifest);
+            continue;
+          }
+          expired.push(manifest);
+        } else {
+          const info = await stat(path).catch(() => null);
+          if (!info?.isDirectory() || now - info.mtimeMs <= MAX_AGE_MS) continue;
         }
-        found.push(manifest);
+        await rm(path, { recursive: true, force: true });
       }
       return { found, expired };
     },

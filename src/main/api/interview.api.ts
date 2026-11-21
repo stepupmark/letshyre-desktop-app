@@ -169,7 +169,8 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
         ...(draft.trim() ? { answer: draft } : {}),
         ...(violation ? { violation_code: violation.code, violation_apps: violation.apps } : {}),
       },
-      { timeout: ANSWER_TIMEOUT_MS },
+      // Retries and a resend at the next sign-in get the first submission's answer.
+      { timeout: ANSWER_TIMEOUT_MS, ...idempotent(`${ids.interviewId}:submit`) },
     );
     const { data } = replySchema.parse(response.data);
     return {

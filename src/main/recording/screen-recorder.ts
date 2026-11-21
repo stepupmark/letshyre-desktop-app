@@ -222,7 +222,7 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
     // Uploads an earlier run left behind, picked up when the same user signs in again.
     resumeLeftovers: async (userId: string): Promise<void> => {
       const spill = await ready();
-      const { found, expired } = await spill.leftovers(Date.now());
+      const { found, expired } = await spill.leftovers(Date.now(), queued);
       for (const manifest of expired) {
         record({ type: "recording.expired", interviewId: manifest.interviewId });
       }

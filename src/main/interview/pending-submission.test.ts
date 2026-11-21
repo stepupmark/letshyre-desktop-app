@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders } from "axios";
 import { beforeEach, expect, test, vi } from "vitest";
-import type { InterviewApi } from "@main/api/interview.api";
+import type { InterviewApi, InterviewIds } from "@main/api/interview.api";
 import { savePendingSubmission, sendPendingSubmission } from "./pending-submission";
 
 const disk = vi.hoisted(() => ({ text: null as string | null }));
@@ -27,15 +27,17 @@ const refused = (status: number) =>
 
 const apiWith = (autoSubmit: InterviewApi["autoSubmit"]) => ({ autoSubmit }) as InterviewApi;
 
+const entry = (sessionId: string) => ({
+  userId: "u1",
+  interviewId: `i-${sessionId}`,
+  sessionId,
+  reason: "system_shutdown" as const,
+  draft: "half an answer",
+});
+
 beforeEach(async () => {
   disk.text = null;
-  await savePendingSubmission({
-    userId: "u1",
-    interviewId: "i1",
-    sessionId: "s1",
-    reason: "system_shutdown",
-    draft: "half an answer",
-  });
+  await savePendingSubmission(entry("s1"));
 });
 
 test("only the account that took the interview sends it, once", async () => {
@@ -65,5 +67,15 @@ test("a network failure keeps it, a refusal drops it", async () => {
     apiWith(() => Promise.reject(refused(409))),
     "u1",
   );
+  expect(disk.text).toBeNull();
+});
+
+test("a later interview's save keeps an earlier one that is still unsent", async () => {
+  await savePendingSubmission(entry("s2"));
+  const autoSubmit = vi.fn(async (_ids: InterviewIds) => ({ scorecard: null, terminated: false }));
+
+  await sendPendingSubmission(apiWith(autoSubmit), "u1");
+
+  expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1", "s2"]);
   expect(disk.text).toBeNull();
 });

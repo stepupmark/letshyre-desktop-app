@@ -170,6 +170,11 @@ export const createInterviewController = (options: ControllerOptions) => {
     store(() => savePendingSubmission(entry));
   };
 
+  const clearPending = () => {
+    const sessionId = ids?.sessionId;
+    if (sessionId) store(() => clearPendingSubmission(sessionId));
+  };
+
   const stopTimers = () => {
     clock.pause();
     for (const timer of [network, retry, draftTimer, presence]) if (timer) clearTimeout(timer);
@@ -253,7 +258,7 @@ export const createInterviewController = (options: ControllerOptions) => {
     await sendUnsentVoice();
     try {
       const result = await api.autoSubmit(ids, state.reason, draftText(), lastCounted);
-      store(clearPendingSubmission);
+      clearPending();
       dispatch({
         type: "autoSubmitted",
         scorecard: result.scorecard,
@@ -310,7 +315,7 @@ export const createInterviewController = (options: ControllerOptions) => {
         return;
       case "ended":
         stopTimers();
-        if (state.endReason !== "pending") store(clearPendingSubmission);
+        if (state.endReason !== "pending") clearPending();
         else record({ type: "interview.submissionSaved", failures: submitFailures });
         options.onLiveChange(false);
         advanceTo("done");
