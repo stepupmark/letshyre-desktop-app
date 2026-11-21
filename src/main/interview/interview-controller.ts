@@ -34,6 +34,7 @@ import { logger } from "@main/platform/logger";
 import { dispatchSession, getSession } from "@main/session/session-store";
 import { UNSUPPORTED, type Heartbeat } from "@main/api/contract.api";
 import { createMissCounter, deadlineCorrectionMs } from "./check-in";
+import { createInterviewClock } from "./interview-clock";
 import { clearPendingSubmission, savePendingSubmission } from "./pending-submission";
 
 const NETWORK_PROBE_MS = 5000;
@@ -101,12 +102,9 @@ export const createInterviewController = (options: ControllerOptions) => {
   let ids: InterviewIds | null = null;
   let draft: DraftInput | null = null;
   let voice: (VoiceTake & { questionNumber: number }) | null = null;
-  // Monotonic, so changing the system clock cannot buy more time. Paused while the server
-  // works on an answer, so a slow server does not cost the candidate.
-  let usedMs = 0;
-  let runningSince: number | null = null;
+  const clock = createInterviewClock(durationMs, () => dispatch({ type: "timeUp" }));
+  const { remainingMs } = clock;
   let suspendedAt: { wall: number; mono: number } | null = null;
-  let clock: NodeJS.Timeout | null = null;
   let network: NodeJS.Timeout | null = null;
   let retry: NodeJS.Timeout | null = null;
   let draftTimer: NodeJS.Timeout | null = null;
@@ -127,11 +125,6 @@ export const createInterviewController = (options: ControllerOptions) => {
   let firstFailureAt: number | null = null;
   // Saving and clearing the pending submission run in order, never interleaved.
   let storage: Promise<void> = Promise.resolve();
-
-  const elapsedMs = (): number =>
-    usedMs + (runningSince === null ? 0 : performance.now() - runningSince);
-
-  const remainingMs = (): number => Math.max(0, Math.round(durationMs - elapsedMs()));
 
   const draftText = (): string =>
     draft && draft.questionNumber === state.questionNumber ? draft.text : "";
@@ -177,36 +170,19 @@ export const createInterviewController = (options: ControllerOptions) => {
     store(() => savePendingSubmission(entry));
   };
 
-  const runClock = () => {
-    if (runningSince !== null) return;
-    runningSince = performance.now();
-    clock = setTimeout(() => dispatch({ type: "timeUp" }), remainingMs());
-  };
-
-  const pauseClock = () => {
-    if (runningSince === null) return;
-    usedMs += performance.now() - runningSince;
-    runningSince = null;
-    if (clock) clearTimeout(clock);
-    clock = null;
-  };
-
   const stopTimers = () => {
-    pauseClock();
+    clock.pause();
     for (const timer of [network, retry, draftTimer, presence]) if (timer) clearTimeout(timer);
     network = retry = draftTimer = presence = null;
   };
 
-  // Charges time the server says has already gone; it never gives any back.
+  // Charges time the server says has already gone.
   const correctDeadline = (serverRemainingMs: number | null) => {
     if (serverRemainingMs === null) return;
     const extra = deadlineCorrectionMs(remainingMs(), serverRemainingMs);
     if (extra === 0) return;
     record({ type: "interview.deadlineCorrected", extraMs: extra });
-    const running = runningSince !== null;
-    pauseClock();
-    usedMs += extra;
-    if (running) runClock();
+    clock.charge(extra);
   };
 
   // A heartbeat when the server has one, else a probe. Either way, two misses in a row
@@ -300,7 +276,7 @@ export const createInterviewController = (options: ControllerOptions) => {
     record({ type: "interview.phase", phase: state.phase, reason: state.reason });
     switch (state.phase) {
       case "active":
-        runClock();
+        clock.run();
         if (previous.phase === "starting") {
           startNetworkProbe();
           // Pushes the warning again when its problem goes away or comes back.
@@ -318,10 +294,10 @@ export const createInterviewController = (options: ControllerOptions) => {
         }
         return;
       case "answering":
-        pauseClock();
+        clock.pause();
         return;
       case "autoSubmitting":
-        pauseClock();
+        clock.pause();
         if (previous.phase !== "autoSubmitFailed") {
           advanceTo("submitting");
           options.onLiveChange(false);
@@ -494,13 +470,10 @@ export const createInterviewController = (options: ControllerOptions) => {
     resume: (): void => {
       const since = suspendedAt;
       suspendedAt = null;
-      if (!since || runningSince === null) return;
+      if (!since || !clock.isRunning()) return;
       const missed = Date.now() - since.wall - (performance.now() - since.mono);
       record({ type: "interview.resumed", missedMs: Math.round(missed) });
-      if (missed <= 1000) return;
-      pauseClock();
-      usedMs += missed;
-      runClock();
+      if (missed > 1000) clock.charge(missed);
     },
 
     flagIdentity: (count: number, of: number): void =>

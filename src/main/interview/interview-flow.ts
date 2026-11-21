@@ -12,8 +12,6 @@ import type { VisionApi } from "@main/api/vision.api";
 import type { ScreenRecorder } from "@main/recording/screen-recorder";
 import { UNSUPPORTED, type ContractApi } from "@main/api/contract.api";
 import type { EffectiveRules, RulesSource } from "@main/config/rules-source";
-import { markJournalUploaded, readJournal } from "@main/journal/event-journal";
-import { logger } from "@main/platform/logger";
 import { record } from "@main/journal/event-journal";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
 import { isCaptureCard, isVirtualAudio, isVirtualCamera } from "@shared/sentinel/deep-rules";
@@ -36,7 +34,8 @@ import {
   type CameraMonitor,
 } from "./camera-monitor";
 import { startDetection } from "./detection-engine";
-import { listEvidence, saveEvidence } from "./evidence-store";
+import { saveEvidence } from "./evidence-store";
+import { uploadAfterSubmit } from "./review-upload";
 import { createServerEvents } from "./server-events";
 import { createFaceMonitor, type FaceMonitor } from "./face-monitor";
 import { createInterviewController, type InterviewController } from "./interview-controller";
@@ -66,25 +65,6 @@ type FlowOptions = {
   contract: ContractApi;
   rules: RulesSource;
   openSetupWindow: () => void;
-};
-
-// After submit the server gets this run's journal and the strike frames; the local copies
-// go once it has them.
-const uploadAfterSubmit = async (contract: ContractApi, sessionId: string, interviewId: string) => {
-  try {
-    const ids = { sessionId, interviewId };
-    const journal = await contract.uploadJournal(ids, await readJournal());
-    if (journal !== UNSUPPORTED) await markJournalUploaded();
-    for (const frame of await listEvidence(sessionId)) {
-      const jpeg = await frame.read();
-      if (!jpeg) continue;
-      if ((await contract.uploadEvidence(sessionId, frame.name, jpeg)) === UNSUPPORTED) break;
-      await frame.remove();
-    }
-    record({ type: "interview.reviewUploaded" });
-  } catch (error) {
-    logger.warn("post-submit upload failed; kept on this computer", error);
-  }
 };
 
 // Swaps the setup window for the locked interview window and back, and owns everything
