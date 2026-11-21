@@ -82,6 +82,14 @@ const throughSetup = async (app: ElectronApplication, practice: boolean): Promis
   return opened;
 };
 
+const MOCK = "http://127.0.0.1:4010/mock";
+
+type MockRecording = { id: string; completed: boolean; chunks: number[] };
+type MockInterview = { sessionId: string; answers: { audio: boolean }[] };
+
+const mockState = async <T>(what: "recordings" | "interviews"): Promise<T[]> =>
+  (await fetch(`${MOCK}/${what}`)).json() as Promise<T[]>;
+
 const closeApp = async (app: ElectronApplication) => {
   const closed = await Promise.race([
     app.close().then(() => true),
@@ -91,6 +99,12 @@ const closeApp = async (app: ElectronApplication) => {
 };
 
 test("a candidate signs in, completes setup and an interview, and gets a score", async () => {
+  const earlierRecordings = new Set(
+    (await mockState<MockRecording>("recordings")).map((r) => r.id),
+  );
+  const earlierInterviews = new Set(
+    (await mockState<MockInterview>("interviews")).map((i) => i.sessionId),
+  );
   const app = await launch();
   try {
     const interview = await throughSetup(app, false);
@@ -112,6 +126,29 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
     // Leaving the score page releases the lockdown; until then the window refuses to close.
     await button(interview, "Back to dashboard").click();
     await expect(button(await app.firstWindow(), "Take interview")).toBeVisible();
+
+    // The backend got every answer, and the whole recording with no chunk missing.
+    const interviews = await mockState<MockInterview>("interviews");
+    const taken = interviews.filter((each) => !earlierInterviews.has(each.sessionId));
+    expect(taken.map((each) => each.answers.map((answer) => answer.audio))).toEqual([
+      [false, false, false, true],
+    ]);
+    await expect
+      .poll(
+        async () => {
+          const recordings = await mockState<MockRecording>("recordings");
+          return recordings
+            .filter((each) => !earlierRecordings.has(each.id))
+            .map(
+              (each) =>
+                each.completed &&
+                each.chunks.length > 0 &&
+                each.chunks.every((index, at) => index === at),
+            );
+        },
+        { timeout: 60_000 },
+      )
+      .toEqual([true]);
   } finally {
     await closeApp(app);
   }

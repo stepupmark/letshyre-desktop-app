@@ -22,8 +22,8 @@ export const isOlder = (version: string, minimum: string): boolean => {
   return false;
 };
 
-// Asked once at startup; a server without the endpoint, or one that cannot be reached,
-// leaves setup open.
+// Asked at every sign-in. A server without the endpoint, or one that cannot be reached,
+// leaves the last answer in place.
 export const checkAllowedVersion = async (api: ContractApi): Promise<void> => {
   try {
     const minimum = await api.allowedVersion();

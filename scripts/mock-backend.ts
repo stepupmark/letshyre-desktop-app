@@ -622,6 +622,14 @@ const server = createServer((request, response) => {
       );
     }
 
+    if (request.method === "GET" && path === "/mock/interviews") {
+      return send(
+        response,
+        200,
+        [...interviews].map(([sessionId, interview]) => ({ sessionId, ...interview })),
+      );
+    }
+
     if (request.method === "GET" && path.startsWith("/mock/recordings/")) {
       const [, , , id, index] = path.split("/");
       const chunk = uploads.get(id ?? "")?.chunks.get(Number(index));

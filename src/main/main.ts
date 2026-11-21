@@ -124,7 +124,6 @@ const start = async (): Promise<void> => {
     const updater = startAppUpdater((state) => broadcast("update.changed", state));
     const contract = createContractApi(backend);
     const rules = createRulesSource(contract, app.isPackaged);
-    void checkAllowedVersion(contract);
     const interview = createInterviewFlow({
       api: interviewApi,
       contract,
@@ -160,7 +159,8 @@ const start = async (): Promise<void> => {
     restrictPermissions();
     removeDefaultMenu();
     powerMonitor.on("shutdown", () => finishThenQuit());
-    onSessionChange(({ step, user }) => {
+    onSessionChange(({ step, user }, prev) => {
+      if (prev.step === "idle" && user) void checkAllowedVersion(contract);
       if (GUARDED_STEPS.includes(step)) startGuard();
       else stopGuard();
       if (step === "locked") interview.enter();
