@@ -161,7 +161,7 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
                   <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
                     {q.text.replaceAll(/[`#*_]/g, "")}
                   </span>
-                  <span className="shrink-0 rounded-md border px-2 py-0.5 text-xs text-muted-foreground">
+                  <span className="shrink-0 text-xs text-muted-foreground">
                     {t(`scorecard.kind.${q.kind}`)}
                   </span>
                   {q.kind === "mcq" && q.isCorrect !== null && (

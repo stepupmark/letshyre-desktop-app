@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Scorecard } from "@shared/interview/interview.schema";
 import type { EndReason } from "@shared/interview/termination";
@@ -34,21 +34,17 @@ const isAnswered = (q: Breakdown): boolean =>
 function ResultBadge({ q }: { q: Breakdown }) {
   const { t } = useTranslation("interview");
   if (!isAnswered(q)) {
-    return (
-      <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold">
-        {t("scoreCard.notAnswered")}
-      </span>
-    );
+    return <span className="text-sm text-muted-foreground">{t("scoreCard.notAnswered")}</span>;
   }
-  const Icon = q.is_correct ? CircleCheck : CircleAlert;
+  const Icon = q.is_correct ? Check : X;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
-        q.is_correct ? "bg-primary/10 text-primary" : "bg-destructive-soft text-destructive",
+        "inline-flex items-center gap-1.5 text-sm font-medium",
+        q.is_correct ? "text-band-strong" : "text-band-low",
       )}
     >
-      <Icon aria-hidden className="size-3.5" />
+      <Icon aria-hidden className="size-4" />
       {q.is_correct ? t("scoreCard.correct") : t("scoreCard.incorrect")}
     </span>
   );

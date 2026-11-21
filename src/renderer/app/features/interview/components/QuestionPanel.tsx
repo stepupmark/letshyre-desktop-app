@@ -133,9 +133,7 @@ export function QuestionPanel({
       )}
 
       <div className="flex flex-col gap-3">
-        <span className="self-start rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-          {badge}
-        </span>
+        <span className="self-start text-xs font-medium text-muted-foreground">{badge}</span>
         <div className="flex gap-3">
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
             {questionNumber}

@@ -19,7 +19,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b bg-card/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b bg-card">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-10 px-8">
           <img src="/logo.png" alt="LetsHyre" className="h-6" />
           <nav aria-label={t("account.nav.label")} className="flex h-full items-stretch gap-7">

@@ -56,9 +56,7 @@ function Body() {
         <div className="flex items-center gap-4">
           <img src="/logo.png" alt="LetsHyre" className="h-7" />
           {view.practice && (
-            <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
-              {tDesktop("practice.badge")}
-            </span>
+            <span className="text-sm font-medium text-primary">{tDesktop("practice.badge")}</span>
           )}
           <span className="text-sm font-medium text-muted-foreground">
             {view.totalQuestions === null
