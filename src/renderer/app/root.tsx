@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useSessionSync } from "@/features/session";
 import { initI18n } from "@/i18n/i18n";
 import { invoke } from "@/lib/ipc-client";
+import { useRouteAnnouncer } from "@/lib/use-route-announcer";
 import { AppProviders } from "@/providers/AppProviders";
 import "./app.css";
 
@@ -38,6 +39,7 @@ export function HydrateFallback() {
 
 function SessionSync() {
   useSessionSync();
+  useRouteAnnouncer();
   return null;
 }
 

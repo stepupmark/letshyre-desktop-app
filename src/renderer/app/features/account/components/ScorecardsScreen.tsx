@@ -95,7 +95,7 @@ function History({ items }: { items: ScorecardItem[] }) {
             >
               <span
                 className={cn(
-                  "text-[0.6875rem] tabular-nums",
+                  "text-xs tabular-nums",
                   newest ? "font-semibold" : "text-muted-foreground",
                 )}
               >

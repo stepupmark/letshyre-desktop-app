@@ -62,7 +62,7 @@ export function ScoreScale({ score }: { score: number }) {
           />
         ))}
       </div>
-      <div aria-hidden className="relative h-5 text-[0.6875rem] text-muted-foreground tabular-nums">
+      <div aria-hidden className="relative h-5 text-xs text-muted-foreground tabular-nums">
         {TICKS.map((tick) => (
           <span
             key={tick}

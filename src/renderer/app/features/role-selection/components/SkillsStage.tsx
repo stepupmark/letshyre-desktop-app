@@ -30,14 +30,14 @@ export function SkillsStage({ role, skills, isBusy, onBack, onConfirm }: SkillsS
         {kept.map((skill) => (
           <li
             key={skill}
-            className="flex items-center gap-1 rounded-md bg-accent py-1 ps-3 pe-1 text-sm text-accent-foreground"
+            className="flex items-center gap-1 rounded-md bg-accent py-0.5 ps-3 pe-0.5 text-sm text-accent-foreground"
           >
             {skill}
             <button
               type="button"
               disabled={isBusy || kept.length <= floor}
               aria-label={t("role.removeSkill", { skill })}
-              className="rounded p-0.5 hover:bg-background/60 disabled:opacity-40"
+              className="grid size-6 place-items-center rounded hover:bg-background/60 disabled:opacity-40"
               onClick={() => setKept((current) => current.filter((each) => each !== skill))}
             >
               <X aria-hidden className="size-3.5" />
