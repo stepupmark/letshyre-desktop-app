@@ -1,6 +1,6 @@
 import { AxiosError } from "axios";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { InterviewApi } from "@main/api/interview.api";
+import type { InterviewApi, StartedInterview } from "@main/api/interview.api";
 import { createInterviewController } from "./interview-controller";
 
 vi.mock("@main/journal/event-journal", () => ({ record: () => undefined }));
@@ -22,7 +22,7 @@ const started = {
   questionNumber: 1,
   total: 2,
   remainingMs: null,
-};
+} as unknown as StartedInterview;
 
 const offline = () => new AxiosError("offline");
 
