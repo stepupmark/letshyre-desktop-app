@@ -9,3 +9,6 @@ dist/
 !.env.development
 !.env.e2e
 test-results/
+
+# Local arm64 packaging check
+dist-arm-check/

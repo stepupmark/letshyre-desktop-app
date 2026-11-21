@@ -50,7 +50,6 @@ const throughSetup = async (app: ElectronApplication, practice: boolean): Promis
   await button(setup, "Sign in").click();
   await button(setup, practice ? "Practice first" : "Take interview").click();
 
-  await button(setup, "Continue").click();
   await expect(button(setup, "Continue")).toBeEnabled({ timeout: 30_000 });
   await button(setup, "Continue").click();
 

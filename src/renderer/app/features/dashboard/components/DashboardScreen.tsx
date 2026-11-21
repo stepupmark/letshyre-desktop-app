@@ -3,7 +3,9 @@ import { ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useSessionStore } from "@/features/session";
+import { HAS_LANGUAGE_CHOICE, useAdvance } from "@/features/setup";
 import { UpdateBanner } from "@/features/update";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { invoke } from "@/lib/ipc-client";
 import { profileQuery } from "@/features/profile";
@@ -18,11 +20,16 @@ export function DashboardScreen() {
   const navigate = useNavigate();
   const profile = useQuery(profileQuery());
   const isExhausted = (profile.data?.attempts?.remaining ?? 1) <= 0;
+  const { advance, refusalKey, isPending: isAdvancing } = useAdvance("security");
   const start = useMutation({
     mutationKey: ["session", "practice"],
     mutationFn: (practice: boolean) => invoke("session.practice", { on: practice }),
-    onSuccess: () => void navigate("/setup/language"),
+    onSuccess: () => {
+      if (HAS_LANGUAGE_CHOICE) void navigate("/setup/language");
+      else advance(undefined, () => void navigate("/setup/security"));
+    },
   });
+  const isStarting = start.isPending || isAdvancing;
 
   if (!user) return null;
 
@@ -41,19 +48,20 @@ export function DashboardScreen() {
           <Button
             size="lg"
             variant="outline"
-            disabled={start.isPending}
+            disabled={isStarting}
             onClick={() => start.mutate(true)}
           >
             {t("dashboard.practice")}
           </Button>
           <Button
             size="lg"
-            disabled={isExhausted || start.isPending}
+            disabled={isExhausted || isStarting}
             onClick={() => start.mutate(false)}
           >
             {t("dashboard.takeInterview")}
           </Button>
         </div>
+        {refusalKey && <Alert className="self-stretch">{t(refusalKey)}</Alert>}
         <p className="text-sm text-muted-foreground">{t("dashboard.practiceNote")}</p>
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <ShieldCheck aria-hidden className="size-4 text-primary" />
