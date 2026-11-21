@@ -1,17 +1,11 @@
 import type { ReactNode } from "react";
-import {
-  isRouteErrorResponse,
-  Links,
-  Meta,
-  Outlet,
-  Scripts,
-  ScrollRestoration,
-} from "react-router";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import { useSessionSync } from "@/features/session";
 import { initI18n } from "@/i18n/i18n";
 import { invoke } from "@/lib/ipc-client";
 import { AppProviders } from "@/providers/AppProviders";
-import type { Route } from "./+types/root";
 import "./app.css";
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -47,16 +41,26 @@ function SessionSync() {
   return null;
 }
 
-export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const message = isRouteErrorResponse(error)
-    ? `${error.status} ${error.statusText}`
-    : "Something went wrong.";
+// i18n may be what failed, so every string has its English fallback.
+export function ErrorBoundary() {
+  const { t } = useTranslation();
 
   return (
-    <main className="grid min-h-screen place-items-center p-8">
-      <p role="alert" className="text-lg font-medium">
-        {message}
-      </p>
+    <main className="grid min-h-screen place-items-center bg-background p-8">
+      <div role="alert" className="flex max-w-md flex-col items-center gap-4 text-center">
+        <h1 className="text-xl font-semibold">{t("common.errorTitle", "Something went wrong")}</h1>
+        <p className="text-muted-foreground">
+          {t("common.errorBody", "This page hit a problem. Reload it, or go back to the start.")}
+        </p>
+        <div className="flex gap-3">
+          <Button onClick={() => window.location.reload()}>
+            {t("common.reload", "Reload page")}
+          </Button>
+          <Button variant="outline" onClick={() => window.location.assign("/")}>
+            {t("common.home", "Back to start")}
+          </Button>
+        </div>
+      </div>
     </main>
   );
 }

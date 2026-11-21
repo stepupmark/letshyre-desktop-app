@@ -2,7 +2,11 @@
   "common": {
     "back": "Back",
     "continue": "Continue",
-    "required": "Required"
+    "required": "Required",
+    "errorTitle": "Something went wrong",
+    "errorBody": "This page hit a problem. Reload it, or go back to the start.",
+    "reload": "Reload page",
+    "home": "Back to start"
   },
   "login": {
     "title": "Sign in",

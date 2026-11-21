@@ -1,11 +1,13 @@
 import type { AxiosInstance } from "axios";
 import type { CandidateProfile } from "@shared/profile/profile.schema";
 import type { FetchFn } from "./backend-client";
+import { fetchMedia } from "./media-fetch";
 import { list, names, num, payload, record, str } from "./loose";
 
 const PROFILE_PATH = "/user/v1/candidate_profile/";
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const PHOTO_TIMEOUT_MS = 15_000;
+const PHOTO_TYPES = /^image\/(png|jpeg|webp|gif)$/;
 
 // Address parts often repeat the city.
 const addressOf = (raw: unknown): string | null => {
@@ -82,18 +84,14 @@ export const createProfileApi = (backend: AxiosInstance, fetch: FetchFn, allowHt
     return toProfile(response.data, fallbackName);
   },
 
-  // Fetched here so the renderer's CSP never has to allow the CDN.
   photo: async (url: string): Promise<string | null> => {
-    const parsed = URL.parse(url);
-    if (!parsed || !(parsed.protocol === "https:" || (allowHttp && parsed.protocol === "http:"))) {
-      return null;
-    }
-    const response = await fetch(parsed.href, { signal: AbortSignal.timeout(PHOTO_TIMEOUT_MS) });
-    const type = response.headers.get("content-type") ?? "";
-    if (!response.ok || !/^image\/(png|jpeg|webp|gif)$/.test(type.split(";")[0] ?? "")) return null;
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (bytes.byteLength > PHOTO_MAX_BYTES) return null;
-    return `data:${type.split(";")[0]};base64,${bytes.toString("base64")}`;
+    const media = await fetchMedia(fetch, url, {
+      allowHttp,
+      maxBytes: PHOTO_MAX_BYTES,
+      types: PHOTO_TYPES,
+      timeoutMs: PHOTO_TIMEOUT_MS,
+    });
+    return media && `data:${media.type};base64,${Buffer.from(media.bytes).toString("base64")}`;
   },
 });
 

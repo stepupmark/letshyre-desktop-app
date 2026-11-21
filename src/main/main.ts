@@ -215,6 +215,23 @@ const finishThenQuit = (event?: Electron.Event): void => {
     .finally(() => void flushJournal().finally(() => app.exit(0)));
 };
 
+// Log and keep going: Electron's own error box can hide behind the kiosk window, and a stray
+// error is no reason to end someone's interview.
+const onStrayError = (kind: string) => (error: unknown) => {
+  logger.error(`main ${kind}`, error);
+  try {
+    record({
+      type: "app.error",
+      kind,
+      message: error instanceof Error ? error.message : String(error),
+    });
+  } catch {
+    // The journal isn't open yet.
+  }
+};
+process.on("uncaughtException", onStrayError("uncaughtException"));
+process.on("unhandledRejection", onStrayError("unhandledRejection"));
+
 // A packaged build never runs with a debugger attached to its pages.
 const DEBUG_SWITCHES = ["remote-debugging-port", "remote-debugging-pipe", "inspect", "inspect-brk"];
 if (app.isPackaged && DEBUG_SWITCHES.some((name) => app.commandLine.hasSwitch(name))) app.exit(1);

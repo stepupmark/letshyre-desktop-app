@@ -7,6 +7,7 @@ import {
 } from "@shared/scorecard/scorecard.schema";
 import type { FetchFn } from "./backend-client";
 import { list, names, num, payload, record, str, strings } from "./loose";
+import { fetchMedia } from "./media-fetch";
 
 const PATH = "/user/v1/candidate_scorecard/";
 // A spoken answer runs a few minutes at most.
@@ -124,34 +125,6 @@ export const parseScorecard = (body: unknown): { report: Scorecard; audio: (stri
 
 export const toScorecard = (body: unknown): Scorecard => parseScorecard(body).report;
 
-// Stops at the cap, since a chunked reply has no length to check up front.
-const readCapped = async (
-  response: Response,
-  max: number,
-): Promise<Uint8Array<ArrayBuffer> | null> => {
-  const reader = response.body?.getReader();
-  if (!reader) return null;
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return bytes;
-};
-
 export const createScorecardApi = (backend: AxiosInstance, fetch: FetchFn, allowHttp: boolean) => ({
   // No interviews yet comes back as a 404.
   list: async (): Promise<ScorecardItem[]> => {
@@ -169,18 +142,13 @@ export const createScorecardApi = (backend: AxiosInstance, fetch: FetchFn, allow
     return parseScorecard(response.data);
   },
 
-  // Fetched here, like the profile photo, so the page's CSP never allows the storage host.
-  audio: async (url: string): Promise<{ type: string; bytes: Uint8Array<ArrayBuffer> } | null> => {
-    const parsed = URL.parse(url);
-    if (!parsed || !(parsed.protocol === "https:" || (allowHttp && parsed.protocol === "http:")))
-      return null;
-    const response = await fetch(parsed.href, { signal: AbortSignal.timeout(AUDIO_TIMEOUT_MS) });
-    const type = (response.headers.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
-    const size = Number(response.headers.get("content-length") ?? 0);
-    if (!response.ok || !AUDIO_TYPES.test(type) || size > AUDIO_MAX_BYTES) return null;
-    const bytes = await readCapped(response, AUDIO_MAX_BYTES);
-    return bytes ? { type, bytes } : null;
-  },
+  audio: (url: string) =>
+    fetchMedia(fetch, url, {
+      allowHttp,
+      maxBytes: AUDIO_MAX_BYTES,
+      types: AUDIO_TYPES,
+      timeoutMs: AUDIO_TIMEOUT_MS,
+    }),
 });
 
 export type ScorecardApi = ReturnType<typeof createScorecardApi>;
