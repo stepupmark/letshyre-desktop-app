@@ -179,6 +179,8 @@ test("a candidate resets their password, then reads their score cards and profil
     const page = await app.firstWindow();
     await signedOut(page);
     await page.getByRole("link", { name: "Forgot password?" }).click();
+    // The sign-in page stays on screen while the page change plays.
+    await expect(button(page, "Send code")).toBeVisible();
     await page.getByLabel("Email", { exact: true }).fill("candidate@example.test");
     await button(page, "Send code").click();
     await page.getByLabel("6-digit code").fill("111111");
