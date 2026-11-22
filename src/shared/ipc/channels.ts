@@ -23,6 +23,8 @@ export const IPC_CHANNELS = [
   "scorecards.audio",
   "locale.get",
   "locale.set",
+  "textSize.get",
+  "textSize.set",
   "preflight.run",
   "guard.get",
   "guard.check",

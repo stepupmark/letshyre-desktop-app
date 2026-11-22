@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { loginInputSchema, loginResultSchema } from "@shared/auth/auth.schema";
+import { textSizeSchema } from "@shared/display/text-size";
 import { LANGUAGE_CODES } from "@shared/i18n/languages";
 import {
   answerInputSchema,
@@ -190,6 +191,18 @@ export const contract = {
     states: SESSION_STEPS,
   },
   "locale.set": { input: languageSchema, output: z.void(), roles: ["setup"], states: BEFORE_LOCK },
+  "textSize.get": {
+    input: z.void(),
+    output: textSizeSchema,
+    roles: WINDOW_ROLES,
+    states: SESSION_STEPS,
+  },
+  "textSize.set": {
+    input: textSizeSchema,
+    output: z.void(),
+    roles: ["setup"],
+    states: SESSION_STEPS,
+  },
   "session.advance": {
     input: advanceInputSchema,
     output: advanceResultSchema,

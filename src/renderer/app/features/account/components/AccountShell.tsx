@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 import { logoutMutation } from "@/features/auth";
 import { Button } from "@/components/ui/button";
+import { TextSizeSelect } from "./TextSizeSelect";
 
 const LINKS = [
   { to: "/dashboard", key: "account.nav.home" },
@@ -27,7 +28,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
       </a>
       <header className="sticky top-0 z-20 border-b bg-card">
         {/* Equal outer columns keep the links centred whatever the sides hold. */}
-        <div className="mx-auto grid h-14 max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-8 px-8">
+        <div className="mx-auto grid h-14 max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-8 px-8 3xl:max-w-6xl">
           <img src="/logo.png" alt="LetsHyre" className="h-6 w-auto justify-self-start" />
           <nav aria-label={t("account.nav.label")} className="flex h-full items-stretch gap-1">
             {LINKS.map((link) => (
@@ -42,19 +43,26 @@ export function AccountShell({ children }: { children: ReactNode }) {
               </NavLink>
             ))}
           </nav>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="justify-self-end text-muted-foreground hover:text-foreground"
-            disabled={logout.isPending}
-            onClick={() => logout.mutate()}
-          >
-            <LogOut aria-hidden />
-            {logout.isPending ? t("dashboard.loggingOut") : t("dashboard.logout")}
-          </Button>
+          <div className="flex items-center gap-4 justify-self-end">
+            <TextSizeSelect />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-foreground"
+              disabled={logout.isPending}
+              onClick={() => logout.mutate()}
+            >
+              <LogOut aria-hidden />
+              {logout.isPending ? t("dashboard.loggingOut") : t("dashboard.logout")}
+            </Button>
+          </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-8 pt-10 pb-16 outline-none">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-5xl px-8 pt-10 pb-16 outline-none 3xl:max-w-6xl"
+      >
         {children}
       </main>
     </div>

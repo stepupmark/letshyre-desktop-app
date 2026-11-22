@@ -21,6 +21,7 @@ import { loadConfig } from "./config/app-config";
 import { appHandlers } from "./ipc/handlers/app.handlers";
 import { createAuthHandlers } from "./ipc/handlers/auth.handlers";
 import { createInterviewHandlers } from "./ipc/handlers/interview.handlers";
+import { displayHandlers } from "./ipc/handlers/display.handlers";
 import { localeHandlers } from "./ipc/handlers/locale.handlers";
 import { createProfileHandlers } from "./ipc/handlers/profile.handlers";
 import { createPasswordResetHandlers } from "./ipc/handlers/password-reset.handlers";
@@ -34,6 +35,7 @@ import { createSetupHandlers } from "./ipc/handlers/setup.handlers";
 import { registerIpcRouter } from "./ipc/ipc-router";
 import { flushJournal, openJournal, record } from "./journal/event-journal";
 import { getLanguage, loadLanguage } from "./platform/locale";
+import { followTextSize } from "./platform/text-size";
 import { logger, setLogDirectory } from "./platform/logger";
 import { GUARDED_STEPS, startGuard, stopGuard } from "./guard/flow-guard";
 import { createInterviewFlow, type InterviewFlow } from "./interview/interview-flow";
@@ -98,6 +100,7 @@ const start = async (): Promise<void> => {
     const openSetup = () => {
       const window = createSetupWindow();
       registerWindow(window, "setup");
+      followTextSize(window);
       let confirmed = false;
       const ask = async () => {
         const { response } = await dialog.showMessageBox(window, {
@@ -142,6 +145,7 @@ const start = async (): Promise<void> => {
       ...createPasswordResetHandlers(createPasswordResetApi(http)),
       ...createScorecardHandlers(createScorecardApi(backend, fetch, !app.isPackaged), auth),
       ...localeHandlers,
+      ...displayHandlers,
       ...createSetupHandlers(
         createIdentityApi(backend),
         createRoleApi(backend),

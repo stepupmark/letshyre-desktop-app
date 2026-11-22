@@ -668,7 +668,13 @@
       "home": "Home",
       "scorecards": "Score cards",
       "profile": "Profile",
-      "skip": "Skip to content"
+      "skip": "Skip to content",
+      "textSize": "Text size",
+      "textSizes": {
+        "default": "Default",
+        "large": "Large",
+        "larger": "Larger"
+      }
     },
     "loadFailed": "This didn't load. Check your connection and try again.",
     "retry": "Try again",

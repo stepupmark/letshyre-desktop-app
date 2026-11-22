@@ -25,6 +25,7 @@ import { dispatchSession, getSession } from "@main/session/session-store";
 import { getReferencePhoto } from "@main/setup/reference-photo";
 import { getEvidence } from "@main/setup/setup-evidence";
 import { createInterviewWindow } from "@main/windows/interview-window";
+import { followTextSize } from "@main/platform/text-size";
 import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window-registry";
 import { createDeviceGovernor } from "@main/vision/device-governor";
 import {
@@ -284,6 +285,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     const opened = createInterviewWindow(() => current.endFor("renderer_crash"));
     window = opened;
     registerWindow(opened, "interview");
+    followTextSize(opened);
     stopGuard = startLockdownGuard(opened, {
       onViolation: (code) => current.report(code, []),
       onEmergency,

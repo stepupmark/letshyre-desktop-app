@@ -1,4 +1,5 @@
-import { queryOptions } from "@tanstack/react-query";
+import { mutationOptions, queryOptions } from "@tanstack/react-query";
+import type { TextSize } from "@shared/display/text-size";
 import { invoke } from "@/lib/ipc-client";
 
 export const accountKeys = {
@@ -7,7 +8,21 @@ export const accountKeys = {
   scorecard: (id: string) => [...accountKeys.all, "scorecard", id] as const,
   spokenAnswer: (id: string, index: number) =>
     [...accountKeys.scorecard(id), "audio", index] as const,
+  textSize: () => [...accountKeys.all, "textSize"] as const,
 };
+
+export const textSizeQuery = () =>
+  queryOptions({
+    queryKey: accountKeys.textSize(),
+    queryFn: () => invoke("textSize.get"),
+    staleTime: "static",
+  });
+
+export const setTextSizeMutation = () =>
+  mutationOptions({
+    mutationKey: [...accountKeys.textSize(), "set"],
+    mutationFn: (size: TextSize) => invoke("textSize.set", size),
+  });
 
 export const scorecardsQuery = () =>
   queryOptions({

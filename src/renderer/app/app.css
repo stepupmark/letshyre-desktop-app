@@ -41,6 +41,12 @@
   --radius: 0.75rem;
 }
 
+/* Two tiers past Tailwind's 2xl: full HD desktops, then 2K and 4K screens at 100% scale. */
+@theme {
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
+}
+
 @theme inline {
   /* A script font loaded per language (i18n/fonts.ts) goes after Inter here. */
   --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
@@ -94,6 +100,11 @@
 @layer base {
   * {
     @apply border-border outline-ring;
+  }
+  /* Text and spacing are in rem, so this grows the whole layout a little on wide screens
+     (16px up to 18px from 1536px to 2304px wide) and leaves laptops as they are. */
+  html {
+    font-size: clamp(100%, 0.75rem + 0.26vw, 112.5%);
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
