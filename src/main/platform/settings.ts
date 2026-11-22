@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { app } from "electron";
 import { z } from "zod";
+import { motionPreferenceSchema } from "@shared/display/motion";
 import { textSizeSchema } from "@shared/display/text-size";
 import { LANGUAGE_CODES } from "@shared/i18n/languages";
 
@@ -10,6 +11,7 @@ import { LANGUAGE_CODES } from "@shared/i18n/languages";
 const settingsSchema = z.object({
   language: z.enum(LANGUAGE_CODES).optional().catch(undefined),
   textSize: textSizeSchema.optional().catch(undefined),
+  motion: motionPreferenceSchema.optional().catch(undefined),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

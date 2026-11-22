@@ -48,6 +48,27 @@ catches the cycle (lint).
 - Status text that changes goes in a `role="status"` element; errors use `Alert`.
 - Times on screen use `formatClock`; warnings and confirmations use `Notice`.
 
+## Motion
+
+Motion (`motion/react`) for anything that enters, leaves, changes size or counts; CSS
+transitions for hover, press and colour. Page changes use React's `<ViewTransition>`.
+
+- Every animation orients (what changed), confirms (it worked) or asks for attention (act on
+  this). If it does none of these, leave it out.
+- Values come from `lib/motion.ts` (`duration`, `easeOut`, `spring`, the variants) or the
+  matching `--duration-*` / `--ease-*` in `app.css`. Interface motion stays under 300 ms; only
+  the score reveal uses `duration.moment`.
+- Animate `transform`, `opacity` and `clip-path` only. Travel at most 12px, scale no lower than
+  0.96, no bounce except `successSpring` on a success.
+- Use `m.*`, never `motion.*` (`LazyMotion strict` throws). Reach for the blocks in
+  `components/ui/motion` first: `Reveal`, `Swap`, `Collapse`, `CheckDraw`, `CountUp`.
+- Something seen many times a session plays once (`Reveal` remembers), or not at all. Nothing
+  loops unless it shows a live state, such as recording.
+- An element on its way out takes `useLeavingProps()` so it cannot be focused or read.
+- Reduced motion: Windows' setting and the candidate's "Reduce motion" both apply, through
+  `MotionConfig` and `data-reduce-motion`. Fades stay; movement goes.
+- In the interview window, only a violation or time running out may draw the eye.
+
 ## Translations
 
 English is the only language shipped. `pnpm check:locales` lists what each other language is

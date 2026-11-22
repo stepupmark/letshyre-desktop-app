@@ -25,6 +25,8 @@ export const IPC_CHANNELS = [
   "locale.set",
   "textSize.get",
   "textSize.set",
+  "motion.get",
+  "motion.set",
   "preflight.run",
   "guard.get",
   "guard.check",
@@ -80,6 +82,7 @@ export const IPC_EVENTS = [
   "interview.hint",
   "interview.health",
   "update.changed",
+  "motion.changed",
   "recording.setBitrate",
   "recording.stop",
 ] as const;

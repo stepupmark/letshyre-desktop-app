@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 import { logoutMutation } from "@/features/auth";
 import { Button } from "@/components/ui/button";
-import { TextSizeSelect } from "./TextSizeSelect";
+import { DisplayMenu } from "@/features/display";
 
 const LINKS = [
   { to: "/dashboard", key: "account.nav.home" },
@@ -43,8 +43,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
               </NavLink>
             ))}
           </nav>
-          <div className="flex items-center gap-4 justify-self-end">
-            <TextSizeSelect />
+          <div className="flex items-center gap-1 justify-self-end">
+            <DisplayMenu />
             <Button
               variant="ghost"
               size="sm"

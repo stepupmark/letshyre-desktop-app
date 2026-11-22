@@ -669,6 +669,8 @@
       "scorecards": "Score cards",
       "profile": "Profile",
       "skip": "Skip to content",
+      "display": "Display",
+      "reduceMotion": "Reduce motion",
       "textSize": "Text size",
       "textSizes": {
         "default": "Default",

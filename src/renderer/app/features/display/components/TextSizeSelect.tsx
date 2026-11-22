@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/cn";
 import { TEXT_SIZES, textSizeSchema } from "@shared/display/text-size";
-import { setTextSizeMutation, textSizeQuery } from "../api/account.queries";
+import { setTextSizeMutation, textSizeQuery } from "../api/display.queries";
 
 // Main applies the size to every window, the interview included, and keeps it for next time.
-export function TextSizeSelect() {
+export function TextSizeSelect({ className }: { className?: string }) {
   const { t } = useTranslation();
   const id = useId();
   const queryClient = useQueryClient();
@@ -16,7 +17,7 @@ export function TextSizeSelect() {
   });
 
   return (
-    <div className="flex items-center gap-2 text-sm">
+    <div className={cn("flex items-center gap-2 text-sm", className)}>
       <label htmlFor={id} className="whitespace-nowrap text-muted-foreground">
         {t("account.nav.textSize")}
       </label>

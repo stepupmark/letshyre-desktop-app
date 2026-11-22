@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { loginInputSchema, loginResultSchema } from "@shared/auth/auth.schema";
+import { motionPreferenceSchema } from "@shared/display/motion";
 import { textSizeSchema } from "@shared/display/text-size";
 import { LANGUAGE_CODES } from "@shared/i18n/languages";
 import {
@@ -199,6 +200,18 @@ export const contract = {
   },
   "textSize.set": {
     input: textSizeSchema,
+    output: z.void(),
+    roles: ["setup"],
+    states: SESSION_STEPS,
+  },
+  "motion.get": {
+    input: z.void(),
+    output: motionPreferenceSchema,
+    roles: WINDOW_ROLES,
+    states: SESSION_STEPS,
+  },
+  "motion.set": {
+    input: motionPreferenceSchema,
     output: z.void(),
     roles: ["setup"],
     states: SESSION_STEPS,
@@ -438,6 +451,7 @@ export const events = {
     recording: z.boolean(),
   }),
   "update.changed": updateStateSchema,
+  "motion.changed": z.strictObject({ preference: motionPreferenceSchema }),
   "recording.setBitrate": z.strictObject({ bitsPerSecond: z.number().int().positive() }),
   "recording.stop": z.strictObject({}),
 } as const satisfies Record<IpcEvent, z.ZodType>;
