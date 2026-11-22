@@ -19,10 +19,13 @@ export default function SetupLayout() {
 
   return (
     <div className="min-h-screen">
-      <header className="flex flex-col gap-4 border-b bg-card px-6 py-4">
-        <img src="/logo.png" alt="LetsHyre" className="h-7 self-start" />
-        {isIndicatorStep(current) && <StepIndicator current={current} />}
-      </header>
+      {isIndicatorStep(current) && (
+        <header className="border-b bg-card">
+          <div className="mx-auto flex h-16 max-w-4xl items-center px-6">
+            <StepIndicator current={current} />
+          </div>
+        </header>
+      )}
       <main className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
         {practice && (
           <p className="rounded-lg border bg-accent p-3 text-sm text-accent-foreground">

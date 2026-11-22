@@ -12,6 +12,7 @@ export function StepIndicator({ current }: StepIndicatorProps) {
 
   return (
     <nav
+      className="w-full"
       aria-label={
         step &&
         t("flowSteps.progress", {
@@ -21,30 +22,42 @@ export function StepIndicator({ current }: StepIndicatorProps) {
         })
       }
     >
-      <ol className="flex items-center gap-2">
+      <ol className="flex items-center">
         {INDICATOR_STEPS.map((item, position) => {
           const isDone = position < index;
           const isCurrent = position === index;
           return (
             <li
               key={item.id}
-              className="flex flex-1 items-center gap-2"
+              className="flex items-center gap-2.5 not-last:flex-1"
               aria-current={isCurrent ? "step" : undefined}
             >
               <span
                 className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
-                  isDone && "border-primary bg-primary text-primary-foreground",
-                  isCurrent && "border-primary text-primary",
+                  "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums",
+                  isDone && "border-primary bg-card text-primary",
+                  isCurrent && "border-primary bg-primary text-primary-foreground",
+                  !isDone && !isCurrent && "border-input bg-card text-muted-foreground",
                 )}
               >
-                {isDone ? <Check aria-hidden className="size-3.5" /> : position + 1}
+                {isDone ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : position + 1}
               </span>
               <span
-                className={cn("hidden text-sm md:inline", !isCurrent && "text-muted-foreground")}
+                className={cn(
+                  "text-sm whitespace-nowrap",
+                  isCurrent ? "font-medium text-foreground" : "text-muted-foreground",
+                  isDone && "text-foreground",
+                )}
               >
                 {t(item.label)}
               </span>
+              {/* The line to the next step fills once this one is done. */}
+              {position < INDICATOR_STEPS.length - 1 && (
+                <span
+                  aria-hidden
+                  className={cn("mx-2 h-px min-w-4 flex-1", isDone ? "bg-primary" : "bg-border")}
+                />
+              )}
             </li>
           );
         })}
