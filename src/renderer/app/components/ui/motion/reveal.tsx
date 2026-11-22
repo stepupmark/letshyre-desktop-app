@@ -2,9 +2,18 @@ import { m } from "motion/react";
 import { useEffect, useState, type ComponentProps } from "react";
 import { fadeRise, stagger } from "@/lib/motion";
 
-// Pages a candidate returns to often should not replay their entrance, so each Reveal plays
-// once per app run, by id.
+// Pages a candidate returns to often should not replay their entrance, so each entrance
+// plays once per app run, by id.
 const played = new Set<string>();
+
+// True only the first time this id shows in this app run.
+export const useFirstTime = (id: string): boolean => {
+  const [first] = useState(() => !played.has(id));
+  useEffect(() => {
+    played.add(id);
+  }, [id]);
+  return first;
+};
 
 type RevealProps = ComponentProps<typeof m.div> & {
   id: string;
@@ -14,11 +23,7 @@ type RevealProps = ComponentProps<typeof m.div> & {
 
 // Its RevealItem children rise in one after another.
 export function Reveal({ id, each, children, ...props }: RevealProps) {
-  const [first] = useState(() => !played.has(id));
-  useEffect(() => {
-    played.add(id);
-  }, [id]);
-
+  const first = useFirstTime(id);
   return (
     <m.div variants={stagger(each)} initial={first ? "hidden" : false} animate="shown" {...props}>
       {children}
@@ -26,6 +31,13 @@ export function Reveal({ id, each, children, ...props }: RevealProps) {
   );
 }
 
-export function RevealItem(props: ComponentProps<typeof m.div>) {
-  return <m.div variants={fadeRise} {...props} />;
+// The element it renders, so landmarks (header, aside) and list items keep their meaning.
+const TAGS = { div: m.div, header: m.header, aside: m.aside, section: m.section, li: m.li };
+
+export function RevealItem({
+  as = "div",
+  ...props
+}: ComponentProps<typeof m.div> & { as?: keyof typeof TAGS }) {
+  const Tag = TAGS[as] as typeof m.div;
+  return <Tag variants={fadeRise} {...props} />;
 }

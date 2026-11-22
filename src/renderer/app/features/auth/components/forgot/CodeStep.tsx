@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
+import { useAnimate } from "motion/react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ResetError } from "@shared/auth/password-reset.schema";
@@ -35,6 +36,7 @@ export function CodeStep({
   const [resent, setResent] = useState(false);
   const wait = useCountdown(resendAt);
   const verify = useMutation(verifyResetCodeMutation());
+  const [field, shake] = useAnimate<HTMLDivElement>();
   const resend = useMutation(sendResetCodeMutation());
   const locked = error === "tooManyCodes";
 
@@ -47,7 +49,10 @@ export function CodeStep({
         if (result.ok) return onVerified();
         if (result.error === "sessionLost") return onLost(result.error);
         setError(result.error);
-        if (result.error === "incorrect") setCode("");
+        if (result.error === "incorrect") {
+          setCode("");
+          void shake(field.current, { x: [0, -6, 6, -4, 4, 0] }, { duration: 0.3 });
+        }
       },
       onError: () => setError("network"),
     });
@@ -72,7 +77,7 @@ export function CodeStep({
           {t("forgot.resent")}
         </p>
       )}
-      <div className="flex flex-col gap-2">
+      <div ref={field} className="flex flex-col gap-2">
         <Label htmlFor={`${id}-code`}>{t("forgot.codeLabel")}</Label>
         <Input
           id={`${id}-code`}

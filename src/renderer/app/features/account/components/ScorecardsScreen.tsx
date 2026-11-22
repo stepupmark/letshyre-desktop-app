@@ -1,11 +1,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
+import { m } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { bandOf, type ScorecardItem } from "@shared/scorecard/scorecard.schema";
 import { profileQuery } from "@/features/profile";
 import { BAND_SOLID, BAND_TEXT } from "@/lib/bands";
+import { Reveal, RevealItem, useFirstTime } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
+import { duration, easeOut } from "@/lib/motion";
 import { scorecardQuery, scorecardsQuery } from "../api/account.queries";
 import { dateOf, shortDateOf } from "../lib/format";
 import { Block, LoadFailed, PageHeader } from "./PageState";
@@ -77,6 +80,7 @@ function History({ items }: { items: ScorecardItem[] }) {
     .filter((item) => item.score !== null)
     .slice(0, HISTORY)
     .toReversed();
+  const grow = useFirstTime("history");
   if (scored.length < 2) return null;
   const first = shortDateOf(scored[0]?.takenAt ?? null);
   const last = shortDateOf(scored.at(-1)?.takenAt ?? null);
@@ -102,13 +106,17 @@ function History({ items }: { items: ScorecardItem[] }) {
                 {score}
               </span>
               <span className="flex min-h-0 w-full flex-1 items-end">
-                <span
+                {/* The bars rise from the baseline, oldest first, the first time they show. */}
+                <m.span
                   className={cn(
-                    "w-full rounded-t-[3px]",
+                    "w-full origin-bottom rounded-t-[3px]",
                     BAND_SOLID[bandOf(score)],
                     !newest && "opacity-45",
                   )}
                   style={{ height: `${Math.max(4, score)}%` }}
+                  initial={grow ? { scaleY: 0 } : false}
+                  animate={{ scaleY: 1 }}
+                  transition={{ duration: duration.page, ease: easeOut, delay: 0.15 + i * 0.03 }}
                 />
               </span>
               <span className="sr-only">{dateOf(item.takenAt) ?? t("scorecards.noDate")}</span>
@@ -213,16 +221,21 @@ export function ScorecardsScreen() {
     const [latest, ...earlier] = list.data;
     if (!latest) return <Empty />;
     return (
-      <>
-        <section
+      <Reveal id="scorecards" className="flex flex-col gap-8">
+        <RevealItem
+          as="section"
           aria-label={t("scorecards.latest")}
           className="grid overflow-hidden rounded-xl border bg-card lg:grid-cols-[minmax(0,1fr)_19rem]"
         >
           <Latest item={latest} />
           <History items={list.data} />
-        </section>
-        {earlier.length > 0 && <Rows items={earlier} />}
-      </>
+        </RevealItem>
+        {earlier.length > 0 && (
+          <RevealItem>
+            <Rows items={earlier} />
+          </RevealItem>
+        )}
+      </Reveal>
     );
   })();
 

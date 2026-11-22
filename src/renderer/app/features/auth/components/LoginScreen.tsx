@@ -1,6 +1,7 @@
 import { CircleCheck, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
+import { Reveal, RevealItem } from "@/components/ui/motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { LoginForm } from "./LoginForm";
@@ -21,30 +22,34 @@ export function LoginScreen() {
 
   return (
     <main className="grid min-h-screen place-items-center p-6">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("login.title")}</CardTitle>
-            <CardDescription>{t("login.subtitle")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-5">
-            {changed && (
-              <Notice role="status" tone="success" icon={CircleCheck}>
-                {t("login.passwordChanged")}
-              </Notice>
-            )}
-            <LoginForm
-              defaultEmail={email}
-              onSuccess={() => void navigate("/dashboard", { replace: true })}
-            />
-          </CardContent>
-        </Card>
-        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-          <ShieldCheck aria-hidden className="size-4 text-primary" />
-          {t("login.footSecured")}
-        </p>
-        <RemoveLocalData />
-      </div>
+      <Reveal id="login" className="flex w-full max-w-sm flex-col gap-6">
+        <RevealItem>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("login.title")}</CardTitle>
+              <CardDescription>{t("login.subtitle")}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-5">
+              {changed && (
+                <Notice role="status" tone="success" icon={CircleCheck}>
+                  {t("login.passwordChanged")}
+                </Notice>
+              )}
+              <LoginForm
+                defaultEmail={email}
+                onSuccess={() => void navigate("/dashboard", { replace: true })}
+              />
+            </CardContent>
+          </Card>
+        </RevealItem>
+        <RevealItem className="flex flex-col gap-6">
+          <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <ShieldCheck aria-hidden className="size-4 text-primary" />
+            {t("login.footSecured")}
+          </p>
+          <RemoveLocalData />
+        </RevealItem>
+      </Reveal>
     </main>
   );
 }

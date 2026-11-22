@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "@/lib/cn";
+import { Fill } from "@/components/ui/motion";
 import { FORGOT_STEPS, type ForgotStep } from "../../lib/forgot";
 import { PageTitle } from "@/components/ui/page-title";
 
@@ -15,12 +15,12 @@ export function Frame({ step, children }: { step: ForgotStep; children: ReactNod
           <div className="flex flex-col gap-2">
             <div aria-hidden className="grid grid-cols-3 gap-1.5">
               {FORGOT_STEPS.map((each, i) => (
-                <span
+                <Fill
                   key={each}
-                  className={cn(
-                    "h-1 rounded-full bg-muted transition-colors duration-300",
-                    i <= index && "bg-primary",
-                  )}
+                  amount={i <= index ? 1 : 0}
+                  play={false}
+                  className="h-1 rounded-full bg-muted"
+                  fillClassName="bg-primary"
                 />
               ))}
             </div>

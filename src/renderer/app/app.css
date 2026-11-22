@@ -196,3 +196,19 @@
     transform: translateX(-12px);
   }
 }
+
+/* <details> opens and closes to its content's height instead of jumping (the score card's
+   answers). */
+:root {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size var(--duration-base) var(--ease-out),
+    content-visibility var(--duration-base) allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+}

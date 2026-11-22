@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { dateOf, durationOf, lakhsOf } from "../lib/format";
 import { Block, LoadFailed } from "./PageState";
+import { Fill, useFirstTime } from "@/components/ui/motion";
 import { PageTitle } from "@/components/ui/page-title";
 
 // Above this the meter turns into noise; the sentence alone says it.
@@ -76,6 +77,7 @@ function Chips({ items }: { items: string[] }) {
 function Header({ profile }: { profile: CandidateProfile }) {
   const { t } = useTranslation();
   const photo = useQuery({ ...profilePhotoQuery(), enabled: Boolean(profile.photoUrl) });
+  const first = useFirstTime("profile-attempts");
   const latest = profile.experience[0];
   const headline =
     profile.role ?? ([latest?.role, latest?.company].filter(Boolean).join(", ") || null);
@@ -90,7 +92,13 @@ function Header({ profile }: { profile: CandidateProfile }) {
     <header className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
       <div className="flex min-w-0 items-center gap-5">
         <Avatar className="size-20 ring-1 ring-border">
-          {photo.data && <AvatarImage src={photo.data} alt="" />}
+          {photo.data && (
+            <AvatarImage
+              src={photo.data}
+              alt=""
+              className="animate-in duration-(--duration-base) ease-out fade-in-0"
+            />
+          )}
           <AvatarFallback className="text-2xl">{initialsOf(profile.name)}</AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-col gap-1.5">
@@ -125,13 +133,13 @@ function Header({ profile }: { profile: CandidateProfile }) {
           {profile.attempts.max <= MAX_SEGMENTS && (
             <div aria-hidden className="flex gap-1">
               {Array.from({ length: profile.attempts.max }, (_, i) => (
-                <span
+                <Fill
                   key={i}
-                  className={
-                    i < (profile.attempts?.used ?? 0)
-                      ? "h-1.5 w-8 rounded-full bg-primary"
-                      : "h-1.5 w-8 rounded-full bg-muted"
-                  }
+                  amount={i < (profile.attempts?.used ?? 0) ? 1 : 0}
+                  play={first}
+                  delay={0.2 + i * 0.06}
+                  className="h-1.5 w-8 rounded-full bg-muted"
+                  fillClassName="bg-primary"
                 />
               ))}
             </div>

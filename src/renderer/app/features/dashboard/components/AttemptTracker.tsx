@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { CandidateProfile } from "@shared/profile/profile.schema";
+import { Fill, useFirstTime } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
 
 // The API owns max, so a bad value must not flood the page with segments.
@@ -10,6 +11,7 @@ type AttemptTrackerProps = { attempts: NonNullable<CandidateProfile["attempts"]>
 export function AttemptTracker({ attempts }: AttemptTrackerProps) {
   const { t } = useTranslation();
   const isExhausted = attempts.remaining <= 0;
+  const first = useFirstTime("attempts");
 
   return (
     <div className="flex max-w-sm flex-col gap-2">
@@ -23,12 +25,13 @@ export function AttemptTracker({ attempts }: AttemptTrackerProps) {
       </div>
       <div className="flex gap-1" aria-hidden>
         {Array.from({ length: Math.min(attempts.max, MAX_SEGMENTS) }, (_, index) => (
-          <span
+          <Fill
             key={index}
-            className={cn(
-              "h-1.5 flex-1 rounded-full",
-              index < attempts.used ? "bg-primary" : "bg-muted ring-1 ring-border ring-inset",
-            )}
+            amount={index < attempts.used ? 1 : 0}
+            play={first}
+            delay={0.2 + index * 0.06}
+            className="h-1.5 flex-1 rounded-full bg-muted ring-1 ring-border ring-inset"
+            fillClassName="bg-primary"
           />
         ))}
       </div>

@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { LoaderCircle, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useSessionStore } from "@/features/session";
@@ -7,6 +7,7 @@ import { HAS_LANGUAGE_CHOICE, useAdvance } from "@/features/setup";
 import { UpdateBanner } from "@/features/update";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Reveal, RevealItem, Spinner } from "@/components/ui/motion";
 import { practiceModeMutation } from "../api/dashboard.queries";
 import { profileQuery } from "@/features/profile";
 import { AttemptTracker } from "./AttemptTracker";
@@ -30,24 +31,24 @@ export function DashboardScreen() {
     },
   });
   const isStarting = start.isPending || isAdvancing;
-  const spinner = (practice: boolean) =>
-    isStarting &&
-    start.variables === practice && <LoaderCircle aria-hidden className="animate-spin" />;
+  const spinner = (practice: boolean) => (
+    <Spinner show={isStarting && start.variables === practice} />
+  );
 
   if (!user) return null;
 
   return (
-    <div className="@container flex flex-col gap-8">
+    <Reveal id="dashboard" className="@container flex flex-col gap-8">
       <UpdateBanner />
-      <header className="flex max-w-[60ch] flex-col gap-2">
+      <RevealItem as="header" className="flex max-w-[60ch] flex-col gap-2">
         <PageTitle size="page">
           {t("dashboard.welcomeName", { name: user.name.split(/\s+/)[0] ?? user.name })}
         </PageTitle>
         <p className="text-pretty text-muted-foreground">{t("dashboard.cardText")}</p>
-      </header>
+      </RevealItem>
 
       <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="flex flex-col gap-6">
+        <RevealItem className="flex flex-col gap-6">
           <section className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-8 rounded-xl border bg-card">
             <div className="col-span-2 grid grid-cols-subgrid items-center gap-y-5 p-6">
               <div className="flex flex-col gap-1.5">
@@ -99,13 +100,13 @@ export function DashboardScreen() {
             )}
           </section>
           <CheckupCard />
-        </div>
+        </RevealItem>
 
-        <aside className="flex flex-col gap-4">
+        <RevealItem as="aside" className="flex flex-col gap-4">
           <ProfileCard user={user} />
           <SupportFooter />
-        </aside>
+        </RevealItem>
       </div>
-    </div>
+    </Reveal>
   );
 }

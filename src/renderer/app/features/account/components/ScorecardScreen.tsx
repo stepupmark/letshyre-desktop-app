@@ -10,6 +10,7 @@ import { scorecardQuery } from "../api/account.queries";
 import { dateOf } from "../lib/format";
 import { Answers } from "./Answers";
 import { Block, LoadFailed } from "./PageState";
+import { Fill } from "@/components/ui/motion";
 import { ScoreScale } from "@/components/ui/score-scale";
 import { PageTitle } from "@/components/ui/page-title";
 
@@ -48,12 +49,12 @@ function Meter({ label, value }: { label: string; value: number | null }) {
   return (
     <li className="grid grid-cols-[10rem_minmax(0,1fr)_2.5rem] items-center gap-4 text-sm">
       <span>{label}</span>
-      <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
-        <span
-          className="block h-full rounded-full bg-primary"
-          style={{ width: `${value ?? 0}%` }}
-        />
-      </span>
+      <Fill
+        amount={(value ?? 0) / 100}
+        delay={0.3}
+        className="h-1.5 rounded-full bg-muted"
+        fillClassName="bg-primary"
+      />
       <span className="text-end font-medium tabular-nums">{value ?? "—"}</span>
     </li>
   );

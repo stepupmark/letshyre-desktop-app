@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { bandOf, type ScoreBand } from "@shared/scorecard/scorecard.schema";
 import { BAND_SOFT, BAND_SOLID, BAND_TEXT } from "@/lib/bands";
 import { cn } from "@/lib/cn";
+import { CountUp } from "./motion";
 
 const ZONES: { band: ScoreBand; width: string }[] = [
   { band: "low", width: "40%" },
@@ -44,9 +45,12 @@ export function ScoreScale({ score }: { score: number }) {
           className="absolute bottom-0 flex -translate-x-1/2 animate-scale-sweep flex-col items-center"
           style={{ left: `clamp(1.5rem, ${score}%, calc(100% - 1.5rem))` }}
         >
-          <span className="text-[3.25rem] leading-none font-semibold tracking-[-0.04em] tabular-nums">
-            {score}
-          </span>
+          {/* Counts up while the marker travels, both landing on the score together. */}
+          <CountUp
+            value={score}
+            seconds={0.9}
+            className="text-[3.25rem] leading-none font-semibold tracking-[-0.04em] tabular-nums"
+          />
         </span>
         <span
           className="absolute -bottom-[1.125rem] z-10 h-6 w-0.5 -translate-x-1/2 animate-scale-sweep rounded-full bg-foreground ring-2 ring-card"

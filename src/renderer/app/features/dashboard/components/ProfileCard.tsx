@@ -20,7 +20,13 @@ export function ProfileCard({ user }: ProfileCardProps) {
     <section aria-label={name} className="flex flex-col gap-4 rounded-xl border bg-card p-5">
       <div className="flex items-center gap-3">
         <Avatar className="size-12">
-          {photo.data && <AvatarImage src={photo.data} alt="" />}
+          {photo.data && (
+            <AvatarImage
+              src={photo.data}
+              alt=""
+              className="animate-in duration-(--duration-base) ease-out fade-in-0"
+            />
+          )}
           <AvatarFallback className="text-base">{initials(name)}</AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-col gap-0.5">

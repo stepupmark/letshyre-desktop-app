@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { ScoreBand } from "@shared/scorecard/scorecard.schema";
 import { BAND_SOLID } from "@/lib/bands";
+import { Fill } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
 import { passwordStrength, type Strength } from "../../lib/password";
 
@@ -28,12 +29,11 @@ export function StrengthMeter({ password }: { password: string }) {
     <div className="flex flex-col gap-1.5" aria-live="polite">
       <div aria-hidden className="grid grid-cols-4 gap-1">
         {[1, 2, 3, 4].map((level) => (
-          <span
+          <Fill
             key={level}
-            className={cn(
-              "h-1 rounded-full bg-muted",
-              level <= strength && BAND_SOLID[BANDS[strength]],
-            )}
+            amount={level <= strength ? 1 : 0}
+            className="h-1 rounded-full bg-muted"
+            fillClassName={cn("transition-colors", BAND_SOLID[BANDS[strength]])}
           />
         ))}
       </div>

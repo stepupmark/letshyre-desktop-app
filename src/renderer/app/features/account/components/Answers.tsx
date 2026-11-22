@@ -1,10 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronDown, LoaderCircle, Play, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { AnimatePresence, m } from "motion/react";
 import { useTranslation } from "react-i18next";
 import type { Scorecard } from "@shared/scorecard/scorecard.schema";
 import { CodeBlock, QuestionContent } from "@/features/interview";
+import { useLeavingProps } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
+import { duration, spring } from "@/lib/motion";
 import { spokenAnswerQuery } from "../api/account.queries";
 
 type Question = Scorecard["questions"][number];
@@ -110,6 +113,24 @@ function Response({ q, id, index }: { q: Question; id: string; index: number }) 
   return <p className="max-w-prose text-sm text-pretty whitespace-pre-line">{q.answer}</p>;
 }
 
+// Moves when rows above it leave; position only, so its text is never stretched.
+function AnswerRow({ children }: { children: ReactNode }) {
+  const leaving = useLeavingProps();
+  return (
+    <m.li
+      layout="position"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: duration.instant } }}
+      transition={spring}
+      className="bg-card"
+      {...leaving}
+    >
+      {children}
+    </m.li>
+  );
+}
+
 export function Answers({ id, questions }: { id: string; questions: Scorecard["questions"] }) {
   const { t } = useTranslation();
   const [onlyWrong, setOnlyWrong] = useState(false);
@@ -138,9 +159,19 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
                 type="button"
                 aria-pressed={onlyWrong === wrong}
                 onClick={() => setOnlyWrong(wrong)}
-                className="rounded-md px-3 py-1 text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring aria-pressed:bg-muted aria-pressed:font-medium aria-pressed:text-foreground"
+                className="relative rounded-md px-3 py-1 text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring aria-pressed:font-medium aria-pressed:text-foreground"
               >
-                {wrong ? t("scorecard.filter.wrong") : t("scorecard.filter.all")}
+                {/* One highlight that slides to the chosen filter. */}
+                {onlyWrong === wrong && (
+                  <m.span
+                    layoutId="answers-filter"
+                    className="absolute inset-0 rounded-md bg-muted"
+                    transition={spring}
+                  />
+                )}
+                <span className="relative">
+                  {wrong ? t("scorecard.filter.wrong") : t("scorecard.filter.all")}
+                </span>
               </button>
             ))}
           </div>
@@ -150,63 +181,66 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
       {questions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("scorecard.none")}</p>
       ) : (
-        <ol className="divide-y overflow-hidden rounded-xl border bg-card">
-          {shown.map(({ q, number }) => (
-            <li key={number}>
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 outline-none hover:bg-muted/40 focus-visible:bg-muted/60 [&::-webkit-details-marker]:hidden">
-                  <span className="w-24 shrink-0 text-sm font-medium tabular-nums">
-                    {t("scorecard.question", { number })}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-                    {q.text.replaceAll(/[`#*_]/g, "")}
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {t(`scorecard.kind.${q.kind}`)}
-                  </span>
-                  {q.kind === "mcq" && q.isCorrect !== null && (
-                    <span
-                      className={cn(
-                        "flex w-20 shrink-0 items-center gap-1 text-xs font-medium",
-                        q.isCorrect ? "text-band-strong" : "text-band-low",
-                      )}
-                    >
-                      {q.isCorrect ? (
-                        <Check aria-hidden className="size-3.5" />
-                      ) : (
-                        <X aria-hidden className="size-3.5" />
-                      )}
-                      {q.isCorrect ? t("scorecard.isCorrect") : t("scorecard.isWrong")}
+        <ol className="relative divide-y overflow-hidden rounded-xl border bg-card">
+          {/* Answers the filter hides fade out and the rest close up. */}
+          <AnimatePresence mode="popLayout" initial={false}>
+            {shown.map(({ q, number }) => (
+              <AnswerRow key={number}>
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 outline-none hover:bg-muted/40 focus-visible:bg-muted/60 [&::-webkit-details-marker]:hidden">
+                    <span className="w-24 shrink-0 text-sm font-medium tabular-nums">
+                      {t("scorecard.question", { number })}
                     </span>
-                  )}
-                  <ChevronDown
-                    aria-hidden
-                    className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-                  />
-                </summary>
-                <div className="flex flex-col gap-5 border-t bg-background/60 px-5 py-5">
-                  <QuestionContent source={q.text} className="text-sm" />
-                  <div className="flex flex-col gap-2">
-                    {/* Options mark the chosen one themselves. */}
-                    {q.kind !== "mcq" && (
-                      <h3 className="text-xs font-medium text-muted-foreground">
-                        {t("scorecard.yourAnswer")}
-                      </h3>
+                    <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                      {q.text.replaceAll(/[`#*_]/g, "")}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {t(`scorecard.kind.${q.kind}`)}
+                    </span>
+                    {q.kind === "mcq" && q.isCorrect !== null && (
+                      <span
+                        className={cn(
+                          "flex w-20 shrink-0 items-center gap-1 text-xs font-medium",
+                          q.isCorrect ? "text-band-strong" : "text-band-low",
+                        )}
+                      >
+                        {q.isCorrect ? (
+                          <Check aria-hidden className="size-3.5" />
+                        ) : (
+                          <X aria-hidden className="size-3.5" />
+                        )}
+                        {q.isCorrect ? t("scorecard.isCorrect") : t("scorecard.isWrong")}
+                      </span>
                     )}
-                    <Response q={q} id={id} index={number - 1} />
-                  </div>
-                  {q.feedback && (
-                    <div className="flex flex-col gap-1.5">
-                      <h3 className="text-xs font-medium text-muted-foreground">
-                        {t("scorecard.assessment")}
-                      </h3>
-                      <p className="max-w-prose text-sm text-pretty">{q.feedback}</p>
+                    <ChevronDown
+                      aria-hidden
+                      className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                    />
+                  </summary>
+                  <div className="flex flex-col gap-5 border-t bg-background/60 px-5 py-5">
+                    <QuestionContent source={q.text} className="text-sm" />
+                    <div className="flex flex-col gap-2">
+                      {/* Options mark the chosen one themselves. */}
+                      {q.kind !== "mcq" && (
+                        <h3 className="text-xs font-medium text-muted-foreground">
+                          {t("scorecard.yourAnswer")}
+                        </h3>
+                      )}
+                      <Response q={q} id={id} index={number - 1} />
                     </div>
-                  )}
-                </div>
-              </details>
-            </li>
-          ))}
+                    {q.feedback && (
+                      <div className="flex flex-col gap-1.5">
+                        <h3 className="text-xs font-medium text-muted-foreground">
+                          {t("scorecard.assessment")}
+                        </h3>
+                        <p className="max-w-prose text-sm text-pretty">{q.feedback}</p>
+                      </div>
+                    )}
+                  </div>
+                </details>
+              </AnswerRow>
+            ))}
+          </AnimatePresence>
         </ol>
       )}
     </section>
