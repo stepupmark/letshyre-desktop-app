@@ -77,7 +77,6 @@ function Chips({ items }: { items: string[] }) {
 function Header({ profile }: { profile: CandidateProfile }) {
   const { t } = useTranslation();
   const photo = useQuery({ ...profilePhotoQuery(), enabled: Boolean(profile.photoUrl) });
-  const first = useFirstTime("profile-attempts");
   const latest = profile.experience[0];
   const headline =
     profile.role ?? ([latest?.role, latest?.company].filter(Boolean).join(", ") || null);
@@ -89,7 +88,7 @@ function Header({ profile }: { profile: CandidateProfile }) {
         : t("profilePage.years", { count: Math.round(profile.years * 10) / 10 });
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
+    <header className="flex flex-wrap items-center gap-x-10 gap-y-6">
       <div className="flex min-w-0 items-center gap-5">
         <Avatar className="size-20 ring-1 ring-border">
           {photo.data && (
@@ -128,33 +127,6 @@ function Header({ profile }: { profile: CandidateProfile }) {
           </p>
         </div>
       </div>
-      {profile.attempts && (
-        <div className="flex flex-col gap-2">
-          {profile.attempts.max <= MAX_SEGMENTS && (
-            <div aria-hidden className="flex gap-1">
-              {Array.from({ length: profile.attempts.max }, (_, i) => (
-                <Fill
-                  key={i}
-                  amount={i < (profile.attempts?.used ?? 0) ? 1 : 0}
-                  play={first}
-                  delay={0.2 + i * 0.06}
-                  className="h-1.5 w-8 rounded-full bg-muted"
-                  fillClassName="bg-primary"
-                />
-              ))}
-            </div>
-          )}
-          <p className="text-sm tabular-nums">
-            {t("account.attempts", { used: profile.attempts.used, max: profile.attempts.max })}
-            <span className="text-muted-foreground">
-              {", "}
-              {t("profilePage.left", {
-                count: profile.attempts.remaining,
-              })}
-            </span>
-          </p>
-        </div>
-      )}
     </header>
   );
 }
@@ -247,6 +219,38 @@ function Background({ profile }: { profile: CandidateProfile }) {
   );
 }
 
+// Interviews used and left, first in the side panel with the other facts about the account.
+function Interviews({ attempts }: { attempts: NonNullable<CandidateProfile["attempts"]> }) {
+  const { t } = useTranslation();
+  const first = useFirstTime("profile-attempts");
+  return (
+    <section className="flex flex-col gap-3 border-t pt-5 first:border-t-0 first:pt-0">
+      <h2 className="text-sm font-semibold">{t("profilePage.interviews")}</h2>
+      {attempts.max <= MAX_SEGMENTS && (
+        <div aria-hidden className="flex gap-1">
+          {Array.from({ length: attempts.max }, (_, i) => (
+            <Fill
+              key={i}
+              amount={i < attempts.used ? 1 : 0}
+              play={first}
+              delay={0.2 + i * 0.06}
+              className="h-1.5 flex-1 rounded-full bg-muted"
+              fillClassName="bg-primary"
+            />
+          ))}
+        </div>
+      )}
+      <p className="text-sm tabular-nums">
+        {t("account.attempts", { used: attempts.used, max: attempts.max })}
+        <span className="text-muted-foreground">
+          {", "}
+          {t("profilePage.left", { count: attempts.remaining })}
+        </span>
+      </p>
+    </section>
+  );
+}
+
 function Loaded({ profile }: { profile: CandidateProfile }) {
   const { t } = useTranslation();
   const pay = (n: number | null) =>
@@ -261,6 +265,7 @@ function Loaded({ profile }: { profile: CandidateProfile }) {
       <div className="grid gap-10 border-t pt-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-14">
         <Background profile={profile} />
         <aside className="flex flex-col gap-5 self-start rounded-xl border bg-card p-6">
+          {profile.attempts && <Interviews attempts={profile.attempts} />}
           <Panel title={t("profilePage.pay")} list="grid grid-cols-3 gap-3">
             <Fact label={t("profilePage.currentPay")}>{pay(profile.pay.current)}</Fact>
             <Fact label={t("profilePage.expectedPay")}>{pay(profile.pay.expected)}</Fact>

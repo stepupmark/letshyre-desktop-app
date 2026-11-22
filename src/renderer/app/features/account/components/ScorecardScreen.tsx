@@ -6,10 +6,12 @@ import { Link } from "react-router";
 import { METRIC_KEYS, type Scorecard } from "@shared/scorecard/scorecard.schema";
 import { cn } from "@/lib/cn";
 import { AppError } from "@/lib/ipc-client";
-import { scorecardQuery } from "../api/account.queries";
+import { scorecardQuery, scorecardsQuery } from "../api/account.queries";
 import { dateOf } from "../lib/format";
+import { changeSince } from "../lib/history";
 import { Answers } from "./Answers";
 import { Block, LoadFailed } from "./PageState";
+import { ScoreChange } from "./ScoreChange";
 import { Fill } from "@/components/ui/motion";
 import { ScoreScale } from "@/components/ui/score-scale";
 import { PageTitle } from "@/components/ui/page-title";
@@ -97,6 +99,9 @@ function Summary({ report }: { report: Scorecard }) {
 function Report({ id, report }: { id: string; report: Scorecard }) {
   const { t } = useTranslation();
   const date = dateOf(report.takenAt);
+  // Usually cached from the list; if not, the comparison simply appears a moment later.
+  const list = useQuery(scorecardsQuery()).data;
+  const change = list ? changeSince(list, id) : null;
   const hasMetrics = METRIC_KEYS.some((key) => report.metrics[key] != null);
 
   return (
@@ -108,6 +113,7 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
           {date && <span>{t("scorecard.taken", { date })}</span>}
           <span>{t("scorecard.answered", { count: report.questions.length })}</span>
+          {change && <ScoreChange change={change} />}
         </p>
       </header>
 

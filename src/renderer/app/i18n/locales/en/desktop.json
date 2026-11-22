@@ -712,6 +712,7 @@
     "industry": "Industry",
     "places": "Where you'd like to work",
     "notGiven": "Not given",
+    "interviews": "Interviews",
     "left": "{count, plural, one {# interview left} other {# interviews left}}"
   },
   "scorecards": {
@@ -722,6 +723,8 @@
     "interview": "Interview",
     "earlier": "Earlier interviews",
     "history": "Your scores over time",
+    "changeSince": "{direction, select, up {Up {points}} down {Down {points}} other {No change}} since {date}",
+    "changeSinceLast": "{direction, select, up {Up {points}} down {Down {points}} other {No change}} since your last interview",
     "noDate": "Date unknown",
     "notScored": "Not scored",
     "more": "+{count} more",

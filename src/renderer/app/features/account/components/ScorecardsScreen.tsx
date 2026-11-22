@@ -11,6 +11,8 @@ import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
 import { scorecardQuery, scorecardsQuery } from "../api/account.queries";
 import { dateOf, shortDateOf } from "../lib/format";
+import { changeSince } from "../lib/history";
+import { ScoreChange } from "./ScoreChange";
 import { Block, LoadFailed, PageHeader } from "./PageState";
 import { MiniScale, ScoreScale } from "@/components/ui/score-scale";
 
@@ -81,39 +83,42 @@ function History({ items }: { items: ScorecardItem[] }) {
     .slice(0, HISTORY)
     .toReversed();
   const grow = useFirstTime("history");
+  const latest = items[0];
+  const change = latest ? changeSince(items, latest.id) : null;
   if (scored.length < 2) return null;
   const first = shortDateOf(scored[0]?.takenAt ?? null);
   const last = shortDateOf(scored.at(-1)?.takenAt ?? null);
 
   return (
-    <figure className="flex flex-col justify-end gap-3 border-t bg-muted/40 p-6 lg:border-s lg:border-t-0">
-      <figcaption className="text-sm font-medium">{t("scorecards.history")}</figcaption>
-      <ol className="flex h-32 items-end gap-1.5 border-b">
+    <figure className="flex flex-col gap-4 border-t bg-muted/40 p-6 lg:border-s lg:border-t-0">
+      <figcaption className="flex flex-col gap-1">
+        <span className="text-sm font-medium">{t("scorecards.history")}</span>
+        {change && <ScoreChange change={change} className="text-sm" />}
+      </figcaption>
+      {/* The chart takes the height the card gives it, so the panel never looks half empty. */}
+      <ol className="flex min-h-32 flex-1 items-end gap-2 border-b pt-5">
         {scored.map((item, i) => {
           const score = item.score ?? 0;
           const newest = i === scored.length - 1;
           return (
-            <li
-              key={item.id}
-              className="flex h-full max-w-7 flex-1 flex-col items-center justify-end gap-1"
-            >
-              <span
-                className={cn(
-                  "text-xs tabular-nums",
-                  newest ? "font-semibold" : "text-muted-foreground",
-                )}
-              >
-                {score}
-              </span>
-              <span className="flex min-h-0 w-full flex-1 items-end">
-                {/* The bars rise from the baseline, oldest first, the first time they show. */}
+            <li key={item.id} className="flex h-full max-w-12 flex-1 items-end">
+              {/* Each score sits on its own bar; the bars rise from the baseline, oldest first,
+                  the first time they show. */}
+              <span className="relative w-full" style={{ height: `${Math.max(4, score)}%` }}>
+                <span
+                  className={cn(
+                    "absolute inset-x-0 -top-5 text-center text-xs tabular-nums",
+                    newest ? "font-semibold" : "text-muted-foreground",
+                  )}
+                >
+                  {score}
+                </span>
                 <m.span
                   className={cn(
-                    "w-full origin-bottom rounded-t-[3px]",
+                    "block size-full origin-bottom rounded-t-[3px]",
                     BAND_SOLID[bandOf(score)],
                     !newest && "opacity-45",
                   )}
-                  style={{ height: `${Math.max(4, score)}%` }}
                   initial={grow ? { scaleY: 0 } : false}
                   animate={{ scaleY: 1 }}
                   transition={{ duration: duration.page, ease: easeOut, delay: 0.15 + i * 0.03 }}
