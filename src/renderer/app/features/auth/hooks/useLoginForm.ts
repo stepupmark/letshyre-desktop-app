@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState, type SubmitEvent } from "react";
 import { z } from "zod";
 import { loginInputSchema, type LoginResult } from "@shared/auth/auth.schema";
-import { loginMutation } from "../mutations/auth.mutations";
+import { loginMutation } from "../api/auth.queries";
 import { isFieldErrorCode, type FieldErrorCode } from "../lib/login-messages";
 
 type FieldErrors = Partial<Record<"email" | "password", FieldErrorCode>>;

@@ -7,7 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { sendResetCode, verifyResetCode } from "../../api/password.api";
+import { sendResetCodeMutation, verifyResetCodeMutation } from "../../api/auth.queries";
 import { useCountdown } from "../../hooks/useCountdown";
 import { errorKey } from "../../lib/forgot";
 import { maskEmail } from "../../lib/password";
@@ -34,8 +34,8 @@ export function CodeStep({
   const [resendAt, setResendAt] = useState(() => Date.now() + RESEND_AFTER_MS);
   const [resent, setResent] = useState(false);
   const wait = useCountdown(resendAt);
-  const verify = useMutation({ mutationKey: ["password", "verify"], mutationFn: verifyResetCode });
-  const resend = useMutation({ mutationKey: ["password", "resend"], mutationFn: sendResetCode });
+  const verify = useMutation(verifyResetCodeMutation());
+  const resend = useMutation(sendResetCodeMutation());
   const locked = error === "tooManyCodes";
 
   const submit = (value: string) => {

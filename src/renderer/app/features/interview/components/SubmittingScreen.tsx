@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/ui/page-title";
-import { retrySubmit } from "../api/interview.api";
+import { retrySubmitMutation } from "../api/interview.queries";
 import { TERMINATION_COPY } from "../lib/interview-copy";
 
 type SubmittingScreenProps = { view: InterviewView };
@@ -12,7 +12,7 @@ type SubmittingScreenProps = { view: InterviewView };
 // Why the interview stopped, while main submits it (and retries on its own if that fails).
 export function SubmittingScreen({ view }: SubmittingScreenProps) {
   const { t } = useTranslation("interview");
-  const retry = useMutation({ mutationKey: ["interview", "retrySubmit"], mutationFn: retrySubmit });
+  const retry = useMutation(retrySubmitMutation());
   const failed = view.phase === "autoSubmitFailed";
   const copy = view.reason ? TERMINATION_COPY[view.reason] : null;
 

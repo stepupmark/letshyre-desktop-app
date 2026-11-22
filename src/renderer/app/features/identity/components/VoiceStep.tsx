@@ -8,6 +8,7 @@ import { LevelMeter } from "@/features/voice";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { submitVoice } from "../api/identity.api";
+import { identityKeys } from "../api/identity.queries";
 import { MAX_RECORDING_MS, useVoiceRecorder } from "../hooks/useVoiceRecorder";
 import { submitErrorKey } from "../lib/identity-errors";
 import { DeviceRecovery } from "./DeviceRecovery";
@@ -22,7 +23,7 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
   const recorder = useVoiceRecorder(microphoneId);
   const statement = t("attestation.statement");
   const submit = useMutation({
-    mutationKey: ["identity", "voice"],
+    mutationKey: identityKeys.voice(),
     mutationFn: async (blob: Blob) =>
       submitVoice(new Uint8Array(await blob.arrayBuffer()), blob.type, statement, microphoneId),
   });

@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { SessionStep } from "@shared/session/session-machine";
 import { REFUSAL_KEYS } from "../lib/refusal-messages";
-import { advanceMutation } from "../mutations/setup.mutations";
+import { advanceMutation } from "../api/setup.queries";
 
 type RefusalKey = NonNullable<(typeof REFUSAL_KEYS)[keyof typeof REFUSAL_KEYS]>;
 

@@ -4,30 +4,10 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BITRATE_LADDER } from "@shared/recording/bitrate";
 import { Button } from "@/components/ui/button";
-import { mediaErrorKey, type MediaErrorKey } from "@/features/permissions";
-import { invoke } from "@/lib/ipc-client";
+import { checkupMutation } from "../api/dashboard.queries";
 
 // Twice the recording's top bitrate, so answers and checks still get through beside it.
 const MIN_UPLINK_MBPS = (BITRATE_LADDER[0] * 2) / 1_000_000;
-
-const testDevice = async (constraints: MediaStreamConstraints): Promise<MediaErrorKey | null> => {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia(constraints);
-    for (const track of stream.getTracks()) track.stop();
-    return null;
-  } catch (error) {
-    return mediaErrorKey(error);
-  }
-};
-
-const runCheckup = async () => {
-  const [machine, camera, microphone] = await Promise.all([
-    invoke("checkup.run"),
-    testDevice({ video: true }),
-    testDevice({ audio: true }),
-  ]);
-  return { machine, camera, microphone };
-};
 
 type RowProps = { label: string; value: string; ok: boolean; fix?: ReactNode };
 
@@ -56,7 +36,7 @@ function Row({ label, value, ok, fix }: RowProps) {
 // "Check my computer": upload speed, device speed, camera and microphone, each with a fix.
 export function CheckupCard() {
   const { t } = useTranslation();
-  const check = useMutation({ mutationKey: ["checkup"], mutationFn: runCheckup });
+  const check = useMutation(checkupMutation());
   const result = check.data;
 
   const uplink = () => {

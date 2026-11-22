@@ -6,7 +6,7 @@ import { hasSpeech } from "@shared/voice/speech";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LevelMeter, listenForSpeech } from "@/features/voice";
-import { devicesQuery } from "../api/interview.api";
+import { devicesQuery } from "../api/interview.queries";
 
 export type Recording = { audio: Uint8Array<ArrayBuffer>; mimeType: string; url: string };
 

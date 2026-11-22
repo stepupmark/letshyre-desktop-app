@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { Scorecard } from "@shared/scorecard/scorecard.schema";
 import { CodeBlock, QuestionContent } from "@/features/interview";
 import { cn } from "@/lib/cn";
-import { spokenAnswerQuery } from "../api/account.api";
+import { spokenAnswerQuery } from "../api/account.queries";
 
 type Question = Scorecard["questions"][number];
 

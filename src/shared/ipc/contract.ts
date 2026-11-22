@@ -87,6 +87,17 @@ export const contract = {
     roles: SETUP,
     states: ["idle"],
   },
+  // A failure only the page can see. It carries the error's kind and the query, never its text.
+  "app.reportError": {
+    input: z.strictObject({
+      source: z.enum(["query", "mutation"]),
+      key: z.string().max(200),
+      kind: z.string().max(60),
+    }),
+    output: z.void(),
+    roles: WINDOW_ROLES,
+    states: SESSION_STEPS,
+  },
   "session.get": {
     input: z.void(),
     output: sessionSnapshotSchema,

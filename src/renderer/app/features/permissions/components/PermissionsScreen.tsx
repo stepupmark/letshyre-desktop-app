@@ -5,7 +5,7 @@ import { SetupStep, useAdvance } from "@/features/setup";
 import { LevelMeter } from "@/features/voice";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { invoke } from "@/lib/ipc-client";
+import { screenAccessQuery } from "../api/permissions.queries";
 import { useDeviceCheck } from "../hooks/useDeviceCheck";
 import { useDevicePreview } from "../hooks/useDevicePreview";
 import { useDevicesStore } from "../stores/devices.store";
@@ -18,10 +18,7 @@ export function PermissionsScreen() {
   const microphone = useDeviceCheck("microphone");
   const { cameraId, microphoneId } = useDevicesStore();
   const { advance, refusalKey, isPending } = useAdvance("identity");
-  const screen = useQuery({
-    queryKey: ["permissions", "screen"],
-    queryFn: () => invoke("permissions.screen"),
-  });
+  const screen = useQuery(screenAccessQuery());
 
   const cameraOn = camera.state.status === "allowed";
   const micOn = microphone.state.status === "allowed";

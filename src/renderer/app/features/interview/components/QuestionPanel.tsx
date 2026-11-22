@@ -11,7 +11,8 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
-import { saveDraft, saveVoice, sendAnswer } from "../api/interview.api";
+import { saveDraft, saveVoice } from "../api/interview.api";
+import { answerMutation } from "../api/interview.queries";
 import { CodeBlock, QuestionContent } from "./QuestionContent";
 import { CodeEditor } from "./CodeEditor";
 import { guardedInputProps } from "../lib/guarded-input";
@@ -65,7 +66,7 @@ export function QuestionPanel({
   const [recording, setRecording] = useState<Recording | null>(null);
   const [missing, setMissing] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
-  const send = useMutation({ mutationKey: ["interview", "answer"], mutationFn: sendAnswer });
+  const send = useMutation(answerMutation());
   const hasOptions = question.options.length > 0;
 
   const latest = useRef(answer);

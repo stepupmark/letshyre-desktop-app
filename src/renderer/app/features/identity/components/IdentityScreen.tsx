@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { cn } from "@/lib/cn";
-import { identityProgressQuery } from "../api/identity.api";
+import { identityProgressQuery } from "../api/identity.queries";
 import { PhotoStep, type CapturedPhoto } from "./PhotoStep";
 import { ResultStep } from "./ResultStep";
 import { VoiceStep } from "./VoiceStep";

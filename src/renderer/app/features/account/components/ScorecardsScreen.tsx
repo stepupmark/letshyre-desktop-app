@@ -6,7 +6,7 @@ import { bandOf, type ScorecardItem } from "@shared/scorecard/scorecard.schema";
 import { profileQuery } from "@/features/profile";
 import { BAND_SOLID, BAND_TEXT } from "@/lib/bands";
 import { cn } from "@/lib/cn";
-import { scorecardQuery, scorecardsQuery } from "../api/account.api";
+import { scorecardQuery, scorecardsQuery } from "../api/account.queries";
 import { dateOf, shortDateOf } from "../lib/format";
 import { Block, LoadFailed, PageHeader } from "./PageState";
 import { MiniScale, ScoreScale } from "@/components/ui/score-scale";

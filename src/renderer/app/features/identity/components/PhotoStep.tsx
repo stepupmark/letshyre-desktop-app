@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { submitPhoto } from "../api/identity.api";
+import { identityKeys } from "../api/identity.queries";
 import { useCamera } from "../hooks/useCamera";
 import { submitErrorKey } from "../lib/identity-errors";
 import { DeviceRecovery } from "./DeviceRecovery";
@@ -46,7 +47,7 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
   const [photo, setPhoto] = useState<CapturedPhoto | null>(null);
   const watch = useFaceWatch(video, isLive && !photo);
   const submit = useMutation({
-    mutationKey: ["identity", "photo"],
+    mutationKey: identityKeys.photo(),
     mutationFn: async (blob: Blob) =>
       submitPhoto(new Uint8Array(await blob.arrayBuffer()), cameraId),
   });

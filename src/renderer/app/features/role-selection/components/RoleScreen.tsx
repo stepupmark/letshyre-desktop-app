@@ -2,7 +2,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { BriefcaseBusiness, LoaderCircle, Lock } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { RoleChoice } from "@shared/setup/setup.schema";
 import { profileQuery } from "@/features/profile";
 import { SetupStep, useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
@@ -11,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
-import { chooseRole, lookupRole, rolePolicyQuery } from "../api/role.api";
+import { chooseRoleMutation, lookupRoleMutation, rolePolicyQuery } from "../api/role.queries";
 import { roleErrorKey } from "../lib/role-errors";
 import { SkillsStage } from "./SkillsStage";
 
@@ -39,8 +38,7 @@ export function RoleScreen() {
   const { advance, refusalKey, isPending: isAdvancing } = useAdvance("rules");
 
   const lookup = useMutation({
-    mutationKey: ["role", "lookup"],
-    mutationFn: lookupRole,
+    ...lookupRoleMutation(),
     onSuccess: (result, asked) => {
       if (result.kind === "invalid") {
         setInputError("role.invalidRole");
@@ -55,8 +53,7 @@ export function RoleScreen() {
     },
   });
   const choose = useMutation({
-    mutationKey: ["role", "choose"],
-    mutationFn: (choice: RoleChoice) => chooseRole(choice),
+    ...chooseRoleMutation(),
     onSuccess: () => advance(),
   });
 

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { uploadProgressQuery } from "../api/interview.api";
+import { uploadProgressQuery } from "../api/interview.queries";
 
 // The recording keeps uploading after the score shows; quitting early only delays it.
 export function UploadStatus() {

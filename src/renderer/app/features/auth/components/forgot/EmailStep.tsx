@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { sendResetCode } from "../../api/password.api";
+import { sendResetCodeMutation } from "../../api/auth.queries";
 import { errorKey } from "../../lib/forgot";
 import { Heading } from "./Frame";
 
@@ -27,7 +27,7 @@ export function EmailStep({
   const { t } = useTranslation();
   const id = useId();
   const [invalid, setInvalid] = useState(false);
-  const send = useMutation({ mutationKey: ["password", "sendCode"], mutationFn: sendResetCode });
+  const send = useMutation(sendResetCodeMutation());
   const failure = send.data && !send.data.ok ? send.data.error : null;
   const shown = failure ?? (send.isError ? "network" : notice);
 

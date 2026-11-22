@@ -7,7 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
-import { runPreflight } from "../api/preflight.api";
+import { runPreflightMutation } from "../api/preflight.queries";
 import { useCloseApps } from "../hooks/useCloseApps";
 import { buildIssues } from "../lib/build-issues";
 import { IssuePanel } from "./IssuePanel";
@@ -18,7 +18,7 @@ const FOCUS_RESCAN_AFTER_MS = 4000;
 
 export function SecurityScreen() {
   const { t } = useTranslation();
-  const scan = useMutation({ mutationKey: ["preflight", "run"], mutationFn: runPreflight });
+  const scan = useMutation(runPreflightMutation());
   const { advance, refusalKey, isPending: isAdvancing } = useAdvance("permissions");
   const { mutate: rescan } = scan;
 

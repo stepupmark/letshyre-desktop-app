@@ -1,13 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { exitInterview } from "../api/interview.api";
+import { exitMutation } from "../api/interview.queries";
 import { PageTitle } from "@/components/ui/page-title";
 
 // Shown when the page cannot render the interview, so the candidate always has a way on.
 export function InterviewError() {
   const { t } = useTranslation();
-  const exit = useMutation({ mutationKey: ["interview", "exit"], mutationFn: exitInterview });
+  const exit = useMutation(exitMutation());
 
   return (
     <main className="grid min-h-screen place-items-center bg-background p-8">

@@ -7,7 +7,7 @@ import { HAS_LANGUAGE_CHOICE, useAdvance } from "@/features/setup";
 import { UpdateBanner } from "@/features/update";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { invoke } from "@/lib/ipc-client";
+import { practiceModeMutation } from "../api/dashboard.queries";
 import { profileQuery } from "@/features/profile";
 import { AttemptTracker } from "./AttemptTracker";
 import { CheckupCard } from "./CheckupCard";
@@ -23,8 +23,7 @@ export function DashboardScreen() {
   const isExhausted = (profile.data?.attempts?.remaining ?? 1) <= 0;
   const { advance, refusalKey, isPending: isAdvancing } = useAdvance("security");
   const start = useMutation({
-    mutationKey: ["session", "practice"],
-    mutationFn: (practice: boolean) => invoke("session.practice", { on: practice }),
+    ...practiceModeMutation(),
     onSuccess: () => {
       if (HAS_LANGUAGE_CHOICE) void navigate("/setup/language");
       else advance(undefined, () => void navigate("/setup/security"));

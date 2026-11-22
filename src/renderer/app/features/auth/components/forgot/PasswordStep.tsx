@@ -7,7 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { saveNewPassword } from "../../api/password.api";
+import { saveNewPasswordMutation } from "../../api/auth.queries";
 import { errorKey } from "../../lib/forgot";
 import { Heading } from "./Frame";
 import { StrengthMeter } from "./StrengthMeter";
@@ -29,7 +29,7 @@ export function PasswordStep({
   const [problem, setProblem] = useState<"passwordMin" | "passwordMax" | "passwordsDiffer" | null>(
     null,
   );
-  const save = useMutation({ mutationKey: ["password", "save"], mutationFn: saveNewPassword });
+  const save = useMutation(saveNewPasswordMutation());
   const failure = save.data && !save.data.ok ? save.data.error : save.isError ? "network" : null;
 
   return (

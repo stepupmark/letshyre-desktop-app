@@ -1,8 +1,11 @@
-import { ScorecardsScreen } from "@/features/account";
+import { scorecardsQuery, ScorecardsScreen } from "@/features/account";
+import { queryClient } from "@/lib/query-client";
 import { requireStep } from "@/features/session";
 
 export async function clientLoader() {
   await requireStep(["authenticated"]);
+  // Starts the fetch with the navigation, so the page often opens with its data.
+  void queryClient.prefetchQuery(scorecardsQuery());
   return null;
 }
 

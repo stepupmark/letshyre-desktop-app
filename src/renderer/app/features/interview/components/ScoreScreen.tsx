@@ -7,7 +7,7 @@ import { ScoreScale } from "@/components/ui/score-scale";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/ui/page-title";
 import { cn } from "@/lib/cn";
-import { finishInterview } from "../api/interview.api";
+import { finishMutation } from "../api/interview.queries";
 import { CodeBlock, QuestionContent } from "./QuestionContent";
 import { UploadStatus } from "./UploadStatus";
 
@@ -157,7 +157,7 @@ type ScoreScreenProps = {
 export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps) {
   const { t } = useTranslation("interview");
   const { t: tDesktop } = useTranslation();
-  const finish = useMutation({ mutationKey: ["interview", "finish"], mutationFn: finishInterview });
+  const finish = useMutation(finishMutation());
   const ending = practice ? "practice" : ENDINGS[endReason ?? "completed"];
   const questions = scorecard?.question_breakdown ?? [];
   const overall = scorecard?.overall_score ?? null;

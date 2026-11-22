@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { subscribe } from "@/lib/ipc-client";
-import { interviewQuery } from "../api/interview.api";
+import { interviewQuery } from "../api/interview.queries";
 
 // Main's interview state, kept current by its push events. `receivedAt` anchors the
 // countdown, which main sends as time left rather than a wall-clock deadline.

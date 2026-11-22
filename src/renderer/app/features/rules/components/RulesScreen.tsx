@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { invokeQuietly } from "@/lib/ipc-client";
-import { rulesQuery } from "../api/rules.api";
+import { rulesQuery } from "../api/rules.queries";
 import { EmergencyNote, Limit, RuleList, STRIKE_RULES, WARNING_RULES } from "./RuleParts";
 
 export function RulesScreen() {

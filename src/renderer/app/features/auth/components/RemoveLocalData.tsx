@@ -3,16 +3,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { invoke } from "@/lib/ipc-client";
+import { removeLocalDataMutation } from "../api/auth.queries";
 
 // For a shared computer: clears what the last candidate left, except uploads still pending.
 export function RemoveLocalData() {
   const { t } = useTranslation();
   const [isConfirming, setIsConfirming] = useState(false);
-  const remove = useMutation({
-    mutationKey: ["app", "removeLocalData"],
-    mutationFn: () => invoke("app.removeLocalData"),
-  });
+  const remove = useMutation(removeLocalDataMutation());
 
   if (remove.data) {
     return (

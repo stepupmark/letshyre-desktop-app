@@ -2,7 +2,7 @@ import { useMutation, type UseQueryResult } from "@tanstack/react-query";
 import { MonitorUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { invoke } from "@/lib/ipc-client";
+import { openScreenSettingsMutation } from "../api/permissions.queries";
 import { AllowedMark, PermissionRow } from "./DeviceRow";
 
 type ScreenAccess = { required: boolean; granted: boolean };
@@ -11,10 +11,7 @@ type ScreenAccess = { required: boolean; granted: boolean };
 // takes effect after a restart.
 export function ScreenAccessRow({ access }: { access: UseQueryResult<ScreenAccess> }) {
   const { t } = useTranslation();
-  const open = useMutation({
-    mutationKey: ["permissions", "openScreenSettings"],
-    mutationFn: () => invoke("permissions.openScreenSettings"),
-  });
+  const open = useMutation(openScreenSettingsMutation());
   if (!access.data?.required) return null;
 
   return (

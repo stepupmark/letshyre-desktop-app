@@ -1,7 +1,7 @@
 import { CircleCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { wasRestored } from "../api/interview.api";
+import { wasRestored } from "../api/interview.queries";
 
 const SHOWN_MS = 5000;
 

@@ -9,11 +9,11 @@ import { EmergencyNote, Limit, RuleList, STRIKE_RULES } from "@/features/rules";
 import { useFramingCheck } from "@/features/vision";
 import { cn } from "@/lib/cn";
 import {
-  beginInterview,
+  beginMutation,
   diskSpaceQuery,
-  exitInterview,
+  exitMutation,
   visionTierQuery,
-} from "../api/interview.api";
+} from "../api/interview.queries";
 import { PageTitle } from "@/components/ui/page-title";
 
 const FAILURE_COPY = {
@@ -33,8 +33,8 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
   const { t } = useTranslation("interview");
   const { t: tDesktop } = useTranslation();
   const { t: tCommon } = useTranslation("common");
-  const begin = useMutation({ mutationKey: ["interview", "begin"], mutationFn: beginInterview });
-  const leave = useMutation({ mutationKey: ["interview", "exit"], mutationFn: exitInterview });
+  const begin = useMutation(beginMutation());
+  const leave = useMutation(exitMutation());
   const starting = view.phase === "starting" || begin.isPending;
   const failure = view.startFailure ? FAILURE_COPY[view.startFailure] : null;
   const { videoRef: cameraRef, status: framing } = useFramingCheck(!starting);

@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import { METRIC_KEYS, type Scorecard } from "@shared/scorecard/scorecard.schema";
 import { cn } from "@/lib/cn";
 import { AppError } from "@/lib/ipc-client";
-import { scorecardQuery } from "../api/account.api";
+import { scorecardQuery } from "../api/account.queries";
 import { dateOf } from "../lib/format";
 import { Answers } from "./Answers";
 import { Block, LoadFailed } from "./PageState";

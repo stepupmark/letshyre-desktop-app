@@ -1,20 +1,13 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Alert } from "@/components/ui/alert";
-import { invoke } from "@/lib/ipc-client";
+import { diagnosticsMutation, keystoreQuery } from "../api/dashboard.queries";
 
 // A keystore warning when the sign-in cannot be kept, and the diagnostics copy for support.
 export function SupportFooter() {
   const { t } = useTranslation();
-  const keystore = useQuery({
-    queryKey: ["app", "keystore"],
-    queryFn: () => invoke("app.keystore"),
-    staleTime: "static",
-  });
-  const copy = useMutation({
-    mutationKey: ["app", "diagnostics"],
-    mutationFn: () => invoke("app.diagnostics"),
-  });
+  const keystore = useQuery(keystoreQuery());
+  const copy = useMutation(diagnosticsMutation());
 
   return (
     <div className="flex flex-col gap-3">

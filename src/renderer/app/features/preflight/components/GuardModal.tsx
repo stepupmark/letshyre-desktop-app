@@ -7,7 +7,7 @@ import type { Verdict } from "@shared/policy/scan.schema";
 import { leaveMutation } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { checkGuard } from "../api/preflight.api";
+import { guardCheckMutation } from "../api/preflight.queries";
 import { useCloseApps } from "../hooks/useCloseApps";
 import { buildIssues } from "../lib/build-issues";
 import { useGuardStore } from "../stores/guard.store";
@@ -30,7 +30,7 @@ export function GuardModal() {
   const { t } = useTranslation();
   const guard = useGuardStore((state) => state.guard);
   const [isLeaving, setIsLeaving] = useState(false);
-  const check = useMutation({ mutationKey: ["guard", "check"], mutationFn: checkGuard });
+  const check = useMutation(guardCheckMutation());
   const leave = useMutation(leaveMutation());
   const closer = useCloseApps(guard, () => check.mutate());
   const issues = useMemo(() => buildIssues(asVerdicts(guard)), [guard]);

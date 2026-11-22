@@ -7,7 +7,7 @@ import { VIOLATION_COOLDOWN_MS } from "@shared/interview/violation-policy";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
-import { dismissWarning } from "../api/interview.api";
+import { dismissWarningMutation } from "../api/interview.queries";
 import { IDENTITY_COPY, OBJECT_NAMES, VIOLATION_COPY } from "../lib/interview-copy";
 
 const keepOpen = (event: Event) => event.preventDefault();
@@ -55,10 +55,7 @@ type ViolationWarningProps = { warning: NonNullable<InterviewView["warning"]> };
 // hides the notice.
 export function ViolationWarning({ warning }: ViolationWarningProps) {
   const { t, i18n } = useTranslation("interview");
-  const dismiss = useMutation({
-    mutationKey: ["interview", "dismissWarning"],
-    mutationFn: dismissWarning,
-  });
+  const dismiss = useMutation(dismissWarningMutation());
   const isStrike = warning.kind === "strike";
   const copy = isStrike ? VIOLATION_COPY[warning.code] : IDENTITY_COPY;
   const isDevice = isStrike && warning.code === "device";

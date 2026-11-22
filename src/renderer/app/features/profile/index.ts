@@ -1,1 +1,1 @@
-export { profilePhotoQuery, profileQuery } from "./queries/profile.queries";
+export { profilePhotoQuery, profileQuery } from "./api/profile.queries";

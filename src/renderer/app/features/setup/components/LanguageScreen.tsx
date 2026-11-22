@@ -3,11 +3,10 @@ import i18next from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, type LanguageCode } from "@shared/i18n/languages";
-import { changeLanguage } from "@/i18n/i18n";
 import { cn } from "@/lib/cn";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { setLanguage } from "../api/setup.api";
+import { languageMutation } from "../api/setup.queries";
 import { useAdvance } from "../hooks/useAdvance";
 import { PageTitle } from "@/components/ui/page-title";
 
@@ -19,13 +18,7 @@ export function LanguageScreen() {
   const { t } = useTranslation();
   const [selected, setSelected] = useState(i18next.language);
   const { advance, refusalKey, isPending } = useAdvance("security");
-  const choose = useMutation({
-    mutationKey: ["setup", "language"],
-    mutationFn: async (code: LanguageCode) => {
-      await setLanguage(code);
-      await changeLanguage(code);
-    },
-  });
+  const choose = useMutation(languageMutation());
 
   return (
     <div className="flex flex-col gap-6">

@@ -5,6 +5,7 @@ export const IPC_CHANNELS = [
   "app.keystore",
   "app.privacy",
   "app.removeLocalData",
+  "app.reportError",
   "session.get",
   "session.advance",
   "session.leave",

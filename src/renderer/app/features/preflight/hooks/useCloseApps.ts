@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { CloseOutcome } from "@shared/sentinel/close-plan";
 import { closeApp } from "../api/preflight.api";
+import { preflightKeys } from "../api/preflight.queries";
 import type { AppIssue } from "../lib/build-issues";
 
 export type RowState = { status: "closing" } | { status: "done"; outcome: CloseOutcome | "error" };
@@ -26,7 +27,7 @@ export function useCloseApps(scan: unknown, onSettled: () => void) {
   const setRow = (key: string, state: RowState) => setRows((all) => ({ ...all, [key]: state }));
 
   const close = useMutation({
-    mutationKey: ["apps", "close"],
+    mutationKey: preflightKeys.closeApps(),
     mutationFn: async (apps: readonly AppIssue[]) => {
       for (const app of apps) {
         setRow(app.key, { status: "closing" });
