@@ -19,24 +19,33 @@ export function AccountShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen">
+      <a
+        href="#main"
+        className="fixed start-4 top-2 z-30 -translate-y-16 rounded-md bg-card px-3 py-2 text-sm font-medium shadow-sm ring-1 ring-border transition-transform outline-none focus-visible:translate-y-0 focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        {t("account.nav.skip")}
+      </a>
       <header className="sticky top-0 z-20 border-b bg-card">
-        <div className="mx-auto flex h-14 max-w-5xl items-center gap-10 px-8">
-          <img src="/logo.png" alt="LetsHyre" className="h-6" />
-          <nav aria-label={t("account.nav.label")} className="flex h-full items-stretch gap-7">
+        {/* Equal outer columns keep the links centred whatever the sides hold. */}
+        <div className="mx-auto grid h-14 max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-8 px-8">
+          <img src="/logo.png" alt="LetsHyre" className="h-6 w-auto justify-self-start" />
+          <nav aria-label={t("account.nav.label")} className="flex h-full items-stretch gap-1">
             {LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
-                className="relative flex items-center text-sm text-muted-foreground transition-colors outline-none after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 hover:text-foreground focus-visible:text-foreground focus-visible:after:opacity-60 aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:after:opacity-100"
+                className="group relative flex items-center px-2.5 text-sm text-muted-foreground transition-colors outline-none after:absolute after:inset-x-2.5 after:-bottom-px after:h-0.5 after:bg-primary after:opacity-0 after:transition-opacity hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:after:opacity-100"
               >
-                {t(link.key)}
+                <span className="rounded-sm px-1 py-0.5 group-focus-visible:ring-3 group-focus-visible:ring-ring">
+                  {t(link.key)}
+                </span>
               </NavLink>
             ))}
           </nav>
           <Button
             variant="ghost"
             size="sm"
-            className="ms-auto text-muted-foreground"
+            className="justify-self-end text-muted-foreground hover:text-foreground"
             disabled={logout.isPending}
             onClick={() => logout.mutate()}
           >
@@ -45,7 +54,9 @@ export function AccountShell({ children }: { children: ReactNode }) {
           </Button>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-8 pt-10 pb-16">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-8 pt-10 pb-16 outline-none">
+        {children}
+      </main>
     </div>
   );
 }

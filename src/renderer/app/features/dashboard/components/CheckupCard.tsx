@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BITRATE_LADDER } from "@shared/recording/bitrate";
@@ -34,19 +34,21 @@ type RowProps = { label: string; value: string; ok: boolean; fix?: ReactNode };
 function Row({ label, value, ok, fix }: RowProps) {
   const Icon = ok ? CircleCheck : CircleAlert;
   return (
-    <li className="flex flex-col gap-0.5">
+    <li className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-3 text-sm">
-        <span>{label}</span>
+        <span className="text-muted-foreground">{label}</span>
         <span
           className={
-            ok ? "flex items-center gap-1.5" : "flex items-center gap-1.5 text-destructive"
+            ok
+              ? "flex items-center gap-1.5 font-medium tabular-nums"
+              : "flex items-center gap-1.5 font-medium text-destructive tabular-nums"
           }
         >
           <Icon aria-hidden className="size-4" />
           {value}
         </span>
       </div>
-      {!ok && fix && <p className="text-xs text-muted-foreground">{fix}</p>}
+      {!ok && fix && <p className="text-sm text-pretty text-muted-foreground">{fix}</p>}
     </li>
   );
 }
@@ -80,13 +82,13 @@ export function CheckupCard() {
 
   return (
     <section
-      className="flex flex-col gap-3 rounded-xl border bg-card p-5"
+      className="flex flex-col gap-4 rounded-xl border bg-card p-6"
       aria-busy={check.isPending}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <h2 className="font-semibold">{t("checkup.title")}</h2>
-          <p className="text-sm text-muted-foreground">{t("checkup.sub")}</p>
+          <p className="text-sm text-pretty text-muted-foreground">{t("checkup.sub")}</p>
         </div>
         <Button
           variant="outline"
@@ -94,11 +96,12 @@ export function CheckupCard() {
           disabled={check.isPending}
           onClick={() => check.mutate()}
         >
+          {check.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
           {check.isPending ? t("checkup.running") : result ? t("checkup.again") : t("checkup.run")}
         </Button>
       </div>
       {result && (
-        <ul className="flex flex-col gap-3" role="status">
+        <ul className="flex flex-col divide-y border-t pt-3" role="status">
           {uplink()}
           <Row
             label={t("checkup.speed")}

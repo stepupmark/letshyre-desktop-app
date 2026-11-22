@@ -21,7 +21,7 @@ export function SupportFooter() {
       {keystore.data === false && <Alert>{t("dashboard.keystoreUnavailable")}</Alert>}
       <button
         type="button"
-        className="self-start text-xs text-muted-foreground underline"
+        className="min-h-6 self-start rounded-sm text-xs text-muted-foreground underline underline-offset-2 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
         disabled={copy.isPending}
         onClick={() => copy.mutate()}
       >
