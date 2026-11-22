@@ -20,12 +20,13 @@
   --faint-foreground: #6b6b6b;
   --accent: #e8f0ff;
   --accent-foreground: #0044cc;
-  --destructive: #d92d20;
+  --destructive: #c8291d;
   --destructive-hover: #b42318;
   --destructive-soft: #fef3f2;
   --destructive-border: #fecdca;
   --border: #e5e7eb;
-  --input: #d5d7db;
+  /* Field borders meet WCAG 1.4.11 (3:1) on white and on the page background. */
+  --input: #868b94;
   --ring: #4d84ff;
   /* Score bands: weak, mixed, strong. Text colours pass AA on white and on their soft tint. */
   --band-low: #c0352b;
