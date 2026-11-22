@@ -1,18 +1,20 @@
 import {
   AppWindow,
-  CircleCheck,
   CircleHelp,
   LoaderCircle,
   MonitorX,
   ShieldAlert,
   type LucideIcon,
 } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Verdict } from "@shared/policy/scan.schema";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { CheckDraw, CountUp, useLeavingProps } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
+import { duration, fadeRise, spring, stagger } from "@/lib/motion";
 import type { AppIssue, ManualIssue } from "../lib/build-issues";
 import { CHECK_COPY } from "../lib/check-copy";
 import { manualText, outcomeText, reasonText, unverifiedText } from "../lib/issue-copy";
@@ -27,10 +29,19 @@ type RowProps = {
   tone?: "default" | "muted";
 };
 
-// Rows share the panel's columns through subgrid, so every action lines up.
+// Rows share the panel's columns through subgrid, so every action lines up. They come in one
+// after another like a checklist being read; one that is dealt with fades and the rest close up.
 function Row({ icon: Icon, title, detail, action, note, tone = "default" }: RowProps) {
+  const leaving = useLeavingProps();
   return (
-    <li className="col-span-3 grid grid-cols-subgrid items-center gap-y-1 border-t px-5 py-4 transition-colors first:border-t-0 has-[button:focus-visible]:bg-muted/60">
+    <m.li
+      layout="position"
+      variants={fadeRise}
+      exit={{ opacity: 0, transition: { duration: duration.quick } }}
+      transition={spring}
+      {...leaving}
+      className="col-span-3 grid grid-cols-subgrid items-center gap-y-1 border-t px-5 py-4 transition-colors first:border-t-0 has-[button:focus-visible]:bg-muted/60"
+    >
       <span
         className={cn(
           "flex size-9 items-center justify-center self-start rounded-lg border",
@@ -48,7 +59,7 @@ function Row({ icon: Icon, title, detail, action, note, tone = "default" }: RowP
       </div>
       <div className="flex justify-end">{action}</div>
       {note && <p className="col-span-2 text-sm text-pretty text-warning">{note}</p>}
-    </li>
+    </m.li>
   );
 }
 
@@ -74,7 +85,7 @@ function AppRow({
       </span>
     ) : state?.status === "done" && !failure ? (
       <span className="flex items-center gap-1.5 text-sm font-medium text-success" role="status">
-        <CircleCheck aria-hidden className="size-4" />
+        <CheckDraw className="size-4" />
         {t("preflightResults.closed")}
       </span>
     ) : (
@@ -171,7 +182,7 @@ export function IssuePanel({
         <header className="flex min-h-14 items-center justify-between gap-4 border-b px-5 py-2">
           <h2 className="flex items-baseline gap-2 text-sm font-semibold">
             {heading}
-            <span className="font-normal text-muted-foreground tabular-nums">{total}</span>
+            <CountUp value={total} seconds={0.3} className="font-normal text-muted-foreground" />
           </h2>
           {apps.length > 1 && (
             <Button
@@ -184,31 +195,38 @@ export function IssuePanel({
           )}
         </header>
       )}
-      <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4">
-        {apps.map((app) => (
-          <AppRow
-            key={app.key}
-            app={app}
-            state={rows[app.key]}
-            disabled={isClosing}
-            onClose={() => setConfirming([app])}
-          />
-        ))}
-        {manual.map((issue) => {
-          const { title, detail } = manualText(t, issue);
-          const icon = issue.kind === "display" ? MonitorX : ShieldAlert;
-          return <Row key={issue.key} icon={icon} title={title} detail={detail} />;
-        })}
-        {unverified.map((verdict) => (
-          <Row
-            key={`unverified:${verdict.id}`}
-            icon={CircleHelp}
-            tone="muted"
-            title={t(CHECK_COPY[verdict.id].title)}
-            detail={unverifiedText(t, verdict)}
-          />
-        ))}
-      </ul>
+      <m.ul
+        variants={stagger(0.06)}
+        initial="hidden"
+        animate="shown"
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4"
+      >
+        <AnimatePresence>
+          {apps.map((app) => (
+            <AppRow
+              key={app.key}
+              app={app}
+              state={rows[app.key]}
+              disabled={isClosing}
+              onClose={() => setConfirming([app])}
+            />
+          ))}
+          {manual.map((issue) => {
+            const { title, detail } = manualText(t, issue);
+            const icon = issue.kind === "display" ? MonitorX : ShieldAlert;
+            return <Row key={issue.key} icon={icon} title={title} detail={detail} />;
+          })}
+          {unverified.map((verdict) => (
+            <Row
+              key={`unverified:${verdict.id}`}
+              icon={CircleHelp}
+              tone="muted"
+              title={t(CHECK_COPY[verdict.id].title)}
+              detail={unverifiedText(t, verdict)}
+            />
+          ))}
+        </AnimatePresence>
+      </m.ul>
       <ConfirmClose
         apps={confirming}
         onCancel={() => setConfirming([])}

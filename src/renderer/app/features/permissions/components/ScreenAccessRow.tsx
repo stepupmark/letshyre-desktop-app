@@ -20,6 +20,7 @@ export function ScreenAccessRow({ access }: { access: UseQueryResult<ScreenAcces
       name={t("perm.screenName")}
       desc={t("perm.screenDesc")}
       state={access.data.granted ? <AllowedMark /> : null}
+      stateKey={access.data.granted ? "granted" : "missing"}
       note={
         !access.data.granted && (
           <div className="flex flex-col gap-3 ps-12">

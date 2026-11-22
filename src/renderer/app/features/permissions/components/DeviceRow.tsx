@@ -1,7 +1,10 @@
-import { Camera, CircleCheck, LoaderCircle, Mic, type LucideIcon } from "lucide-react";
+import { Camera, LoaderCircle, Mic, type LucideIcon } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { DoneMark } from "@/components/ui/motion";
+import { duration, easeOut, pop } from "@/lib/motion";
 import type { DeviceKind, DeviceState } from "../hooks/useDeviceCheck";
 
 const COPY = {
@@ -14,10 +17,19 @@ type PermissionRowProps = {
   name: string;
   desc: string;
   state: ReactNode;
+  // Changes when the state does, so the new one fades over the old.
+  stateKey?: string;
   note?: ReactNode;
 };
 
-export function PermissionRow({ icon: Icon, name, desc, state, note }: PermissionRowProps) {
+export function PermissionRow({
+  icon: Icon,
+  name,
+  desc,
+  state,
+  stateKey = "state",
+  note,
+}: PermissionRowProps) {
   return (
     <li className="flex flex-col gap-2 border-t px-5 py-4 first:border-t-0">
       <div className="flex items-center gap-3">
@@ -28,7 +40,19 @@ export function PermissionRow({ icon: Icon, name, desc, state, note }: Permissio
           <p className="font-medium">{name}</p>
           <p className="text-sm text-pretty text-muted-foreground">{desc}</p>
         </div>
-        <div className="shrink-0">{state}</div>
+        <div className="shrink-0">
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={stateKey}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: duration.instant } }}
+              transition={{ duration: duration.quick, ease: easeOut }}
+            >
+              {state}
+            </m.div>
+          </AnimatePresence>
+        </div>
       </div>
       {note}
     </li>
@@ -38,10 +62,15 @@ export function PermissionRow({ icon: Icon, name, desc, state, note }: Permissio
 export function AllowedMark() {
   const { t } = useTranslation();
   return (
-    <span className="flex items-center gap-1.5 text-sm font-medium text-success">
-      <CircleCheck aria-hidden className="size-4" />
+    <m.span
+      variants={pop}
+      initial="hidden"
+      animate="shown"
+      className="flex items-center gap-1.5 text-sm font-medium text-success"
+    >
+      <DoneMark className="size-4" />
       {t("perm.allowedShort")}
-    </span>
+    </m.span>
   );
 }
 
@@ -74,6 +103,7 @@ export function DeviceRow({ kind, state, onRequest }: DeviceRowProps) {
       name={label}
       desc={t(copy.desc)}
       state={status}
+      stateKey={state.status}
       note={
         state.status === "denied" && (
           <p role="alert" className="ps-12 text-sm text-pretty text-destructive">

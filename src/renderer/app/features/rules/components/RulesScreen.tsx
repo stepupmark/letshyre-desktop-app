@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Clock, LoaderCircle } from "lucide-react";
+import { Clock } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SetupStep, useAdvance } from "@/features/setup";
@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Reveal, RevealItem, Spinner } from "@/components/ui/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { invokeQuietly } from "@/lib/ipc-client";
 import { rulesQuery } from "../api/rules.queries";
@@ -38,23 +39,31 @@ export function RulesScreen() {
       }
       actions={
         <Button disabled={!hasAgreed || isPending} onClick={() => advance()}>
-          {isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+          <Spinner show={isPending} />
           {t("rules.start")}
         </Button>
       }
     >
-      <div className="grid gap-4 md:grid-cols-2">
-        <RuleList
-          title={t("rules.strikesTitle")}
-          tone="strike"
-          items={STRIKE_RULES.map((rule) => ({ ...rule, text: t(`rules.strikes.${rule.key}`) }))}
-        />
-        <RuleList
-          title={t("rules.warningsTitle")}
-          tone="warning"
-          items={WARNING_RULES.map((rule) => ({ ...rule, text: t(`rules.warnings.${rule.key}`) }))}
-        />
-      </div>
+      {/* The rules come in one after another the first time, so each gets read. */}
+      <Reveal id="rules" each={0.08} className="grid gap-4 md:grid-cols-2">
+        <RevealItem>
+          <RuleList
+            title={t("rules.strikesTitle")}
+            tone="strike"
+            items={STRIKE_RULES.map((rule) => ({ ...rule, text: t(`rules.strikes.${rule.key}`) }))}
+          />
+        </RevealItem>
+        <RevealItem>
+          <RuleList
+            title={t("rules.warningsTitle")}
+            tone="warning"
+            items={WARNING_RULES.map((rule) => ({
+              ...rule,
+              text: t(`rules.warnings.${rule.key}`),
+            }))}
+          />
+        </RevealItem>
+      </Reveal>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">{t("rules.limitsTitle")}</h2>

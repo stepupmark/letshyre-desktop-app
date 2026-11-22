@@ -24,7 +24,7 @@ export function RadioCard({
       {...props}
     >
       <span className="grid size-4 shrink-0 place-items-center rounded-full border border-input bg-card group-data-[state=checked]:border-primary">
-        <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-primary" />
+        <RadioGroupPrimitive.Indicator className="size-2 animate-in rounded-full bg-primary duration-(--duration-quick) ease-out fade-in-0 zoom-in-50" />
       </span>
       {children}
     </RadioGroupPrimitive.Item>

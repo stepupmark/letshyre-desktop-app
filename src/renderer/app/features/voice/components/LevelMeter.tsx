@@ -1,9 +1,14 @@
+import { m, useSpring } from "motion/react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 // The microphone's live level, so a muted or dead mic shows before the answer is lost.
 export function LevelMeter({ level }: { level: number }) {
   const { t } = useTranslation("questions");
   const percent = Math.min(100, Math.round(Math.sqrt(level) * 100));
+  // A spring between readings, so the bar breathes with the voice instead of flickering.
+  const scale = useSpring(0, { stiffness: 400, damping: 35 });
+  useEffect(() => scale.set(percent / 100), [scale, percent]);
   return (
     <div
       role="meter"
@@ -13,7 +18,7 @@ export function LevelMeter({ level }: { level: number }) {
       aria-valuenow={percent}
       className="h-2 w-40 overflow-hidden rounded-full bg-muted"
     >
-      <div className="h-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
+      <m.div className="h-full origin-left bg-primary rtl:origin-right" style={{ scaleX: scale }} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { Camera, Circle, CircleCheck, LoaderCircle } from "lucide-react";
+import { Camera, Circle, LoaderCircle } from "lucide-react";
+import { m } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
@@ -7,7 +8,9 @@ import { useDevicesStore } from "@/features/permissions";
 import { SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
 import { FaceOval } from "@/components/ui/face-oval";
+import { DoneMark } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
+import { duration, easeOut } from "@/lib/motion";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { submitPhoto } from "../api/identity.api";
@@ -24,7 +27,6 @@ type PhotoStepProps = {
 };
 
 function LivenessCheck({ done, children }: { done: boolean; children: ReactNode }) {
-  const Icon = done ? CircleCheck : Circle;
   return (
     <li
       className={cn(
@@ -32,7 +34,7 @@ function LivenessCheck({ done, children }: { done: boolean; children: ReactNode 
         done ? "font-medium text-success" : "text-muted-foreground",
       )}
     >
-      <Icon aria-hidden className="size-4" />
+      {done ? <DoneMark className="size-4" /> : <Circle aria-hidden className="size-4" />}
       {children}
     </li>
   );
@@ -133,18 +135,36 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
       <section className="flex flex-col items-center gap-4 rounded-xl border bg-card p-6">
         <div className="relative aspect-4/3 w-full max-w-md overflow-hidden rounded-xl bg-foreground">
           {photo ? (
-            <img
-              src={photo.url}
-              alt={t("identity.altCaptured")}
-              className="size-full -scale-x-100 object-cover"
-            />
+            <>
+              {/* The frame settles in place under a short shutter flash. */}
+              <m.img
+                key={photo.url}
+                src={photo.url}
+                alt={t("identity.altCaptured")}
+                className="size-full -scale-x-100 object-cover"
+                initial={{ scale: 1.03 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: duration.page, ease: easeOut }}
+              />
+              <m.span
+                key={`flash:${photo.url}`}
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-white"
+                initial={{ opacity: 0.7 }}
+                animate={{ opacity: 0 }}
+                transition={{ duration: 0.25, ease: easeOut }}
+              />
+            </>
           ) : (
             <>
               <video
                 ref={videoRef}
                 muted
                 playsInline
-                className="size-full -scale-x-100 object-cover"
+                onPlaying={(event) => {
+                  event.currentTarget.dataset.playing = "";
+                }}
+                className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-base) data-playing:opacity-100"
               />
               <FaceOval ready={isFramed && alive} />
               {guidance && (

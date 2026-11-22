@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CircleCheck, CircleX, LoaderCircle, RotateCcw } from "lucide-react";
+import { CircleX, LoaderCircle, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
@@ -7,6 +7,7 @@ import { profilePhotoQuery } from "@/features/profile";
 import { SetupStep, useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DoneMark } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
 import type { CapturedPhoto } from "./PhotoStep";
 
@@ -34,7 +35,6 @@ export function ResultStep({ progress, photo, result, onRetry }: ResultStepProps
   const registered = useQuery(profilePhotoQuery());
   const { advance, refusalKey, isPending } = useAdvance("role");
   const { match, reason, attemptsLeft } = result;
-  const Icon = match ? CircleCheck : CircleX;
 
   return (
     <SetupStep
@@ -67,10 +67,11 @@ export function ResultStep({ progress, photo, result, onRetry }: ResultStepProps
             match ? "bg-success-soft" : "bg-destructive-soft",
           )}
         >
-          <Icon
-            aria-hidden
-            className={cn("mt-0.5 size-5 shrink-0", match ? "text-success" : "text-destructive")}
-          />
+          {match ? (
+            <DoneMark className="mt-0.5 size-5" />
+          ) : (
+            <CircleX aria-hidden className="mt-0.5 size-5 shrink-0 text-destructive" />
+          )}
           <div className="flex flex-col gap-1">
             <p className={cn("font-semibold", match ? "text-success" : "text-destructive")}>
               {match ? t("identity.identityVerified") : t("identity.verificationFailed")}

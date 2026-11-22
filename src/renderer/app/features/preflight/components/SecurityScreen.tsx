@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { Info, LoaderCircle, RefreshCw } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SetupStep, useAdvance } from "@/features/setup";
@@ -7,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
+import { duration, easeOut } from "@/lib/motion";
 import { runPreflightMutation } from "../api/preflight.queries";
 import { useCloseApps } from "../hooks/useCloseApps";
 import { buildIssues } from "../lib/build-issues";
@@ -95,18 +97,31 @@ export function SecurityScreen() {
         </div>
       )}
 
-      {result && toFix + issues.unverified.length > 0 && (
-        <IssuePanel
-          heading={t("preflightIssues.needsAttention")}
-          apps={issues.apps}
-          manual={issues.manual}
-          unverified={issues.unverified}
-          rows={closer.rows}
-          isClosing={closer.isClosing}
-          onClose={closer.close}
-          className={cn(scan.isPending && "opacity-60")}
-        />
-      )}
+      {/* The panel folds away once nothing is left to fix. */}
+      <AnimatePresence initial={false}>
+        {result && toFix + issues.unverified.length > 0 && (
+          <m.div
+            key="issues"
+            className="overflow-hidden"
+            exit={{
+              opacity: 0,
+              height: 0,
+              transition: { duration: duration.base, ease: easeOut },
+            }}
+          >
+            <IssuePanel
+              heading={t("preflightIssues.needsAttention")}
+              apps={issues.apps}
+              manual={issues.manual}
+              unverified={issues.unverified}
+              rows={closer.rows}
+              isClosing={closer.isClosing}
+              onClose={closer.close}
+              className={cn("transition-opacity", scan.isPending && "opacity-60")}
+            />
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {issues.notices.map((notice) => (
         <p

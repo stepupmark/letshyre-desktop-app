@@ -6,6 +6,7 @@ import { profileQuery } from "@/features/profile";
 import { SetupStep, useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Swap } from "@/components/ui/motion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
@@ -28,7 +29,13 @@ export function RoleScreen() {
   const assignedRole = profile.data?.role ?? null;
   // Locked until the server says otherwise; main refuses a change either way.
   const canChange = useQuery(rolePolicyQuery()).data?.canChange === true;
-  const [stage, setStage] = useState<Stage | null>(null);
+  const [stage, setStageState] = useState<Stage | null>(null);
+  // Stages move forward unless the candidate goes back; the content slides to match.
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const setStage = (next: Stage, towards: 1 | -1 = 1) => {
+    setDirection(towards);
+    setStageState(next);
+  };
   const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState("");
   const [kept, setKept] = useState<string[]>([]);
@@ -87,13 +94,13 @@ export function RoleScreen() {
   const first: Stage = assignedRole ? { name: "confirm" } : { name: "input" };
   const current: Stage = stage ?? first;
   // An old error belongs to the stage it happened on.
-  const go = (next: Stage) => {
+  const go = (next: Stage, towards: 1 | -1 = 1) => {
     lookup.reset();
     choose.reset();
     setInputError(null);
-    setStage(next);
+    setStage(next, towards);
   };
-  const back = () => go(current.name === "input" ? first : { name: "input" });
+  const back = () => go(current.name === "input" ? first : { name: "input" }, -1);
   const errorKey = lookup.isError
     ? roleErrorKey(lookup.error)
     : choose.isError
@@ -240,7 +247,9 @@ export function RoleScreen() {
 
   return (
     <SetupStep title={title} lead={lead} actions={actions}>
-      {content}
+      <Swap id={current.name} direction={direction}>
+        {content}
+      </Swap>
       {errorKey && <Alert>{t(errorKey)}</Alert>}
     </SetupStep>
   );

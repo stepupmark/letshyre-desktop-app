@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
+import { Fill, Swap } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
 import { identityProgressQuery } from "../api/identity.queries";
 import { PhotoStep, type CapturedPhoto } from "./PhotoStep";
@@ -30,7 +31,13 @@ const resumeAt = (progress: { voiceSubmitted: boolean; faceMatched: boolean }): 
 export function IdentityScreen() {
   const { t } = useTranslation();
   const progress = useQuery(identityProgressQuery());
-  const [chosen, setChosen] = useState<Stage | null>(null);
+  const [chosen, setChosenState] = useState<Stage | null>(null);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const setChosen = (next: Stage) => {
+    // Retrying the photo is the one move backwards.
+    setDirection(next.name === "photo" && chosen?.name === "result" ? -1 : 1);
+    setChosenState(next);
+  };
   const stage = chosen ?? (progress.data ? resumeAt(progress.data) : null);
 
   const photoUrl = stage?.name === "result" ? (stage.photo?.url ?? null) : null;
@@ -54,9 +61,11 @@ export function IdentityScreen() {
           aria-current={index === position ? "step" : undefined}
           className="flex flex-col gap-2"
         >
-          <span
-            aria-hidden
-            className={cn("h-1 rounded-full", index <= position ? "bg-primary" : "bg-border")}
+          <Fill
+            amount={index <= position ? 1 : 0}
+            play={false}
+            className="h-1 rounded-full bg-border"
+            fillClassName="bg-primary"
           />
           <span
             className={cn(
@@ -72,7 +81,7 @@ export function IdentityScreen() {
   );
 
   return (
-    <>
+    <Swap id={current.name} direction={direction}>
       {current.name === "voice" && (
         <VoiceStep progress={stageBar} onSubmitted={() => setChosen({ name: "photo" })} />
       )}
@@ -90,6 +99,6 @@ export function IdentityScreen() {
           onRetry={() => setChosen({ name: "photo" })}
         />
       )}
-    </>
+    </Swap>
   );
 }
