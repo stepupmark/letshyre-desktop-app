@@ -153,3 +153,46 @@
     animation: none !important;
   }
 }
+
+/* Page changes (React's <ViewTransition>, see AccountShell and the setup layout). The old page
+   leaves quickly; the new one rises a little into place. */
+::view-transition-old(.page-change),
+::view-transition-old(.step-forward) {
+  animation: var(--duration-quick) var(--ease-in) both page-leave;
+}
+::view-transition-new(.page-change) {
+  animation: var(--duration-page) var(--ease-out) both page-rise;
+}
+::view-transition-new(.step-forward) {
+  animation: var(--duration-page) var(--ease-out) both step-enter;
+}
+::view-transition-group(.slide-across) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-out);
+}
+@keyframes page-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes step-enter {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+:root[dir="rtl"]::view-transition-new(.step-forward) {
+  animation-name: step-enter-rtl;
+}
+@keyframes step-enter-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}

@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 import { logoutMutation } from "@/features/auth";
@@ -35,11 +35,24 @@ export function AccountShell({ children }: { children: ReactNode }) {
               <NavLink
                 key={link.to}
                 to={link.to}
-                className="group relative flex items-center px-2.5 text-sm text-muted-foreground transition-colors outline-none after:absolute after:inset-x-2.5 after:-bottom-px after:h-0.5 after:bg-primary after:opacity-0 after:transition-opacity hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:after:opacity-100"
+                className="group relative flex items-center px-2.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"
               >
-                <span className="rounded-sm px-1 py-0.5 group-focus-visible:ring-3 group-focus-visible:ring-ring">
-                  {t(link.key)}
-                </span>
+                {({ isActive }) => (
+                  <>
+                    <span className="rounded-sm px-1 py-0.5 group-focus-visible:ring-3 group-focus-visible:ring-ring">
+                      {t(link.key)}
+                    </span>
+                    {/* One underline that slides to the page you open. */}
+                    {isActive && (
+                      <ViewTransition name="nav-underline" share="slide-across">
+                        <span
+                          aria-hidden
+                          className="absolute inset-x-2.5 -bottom-px h-0.5 rounded-full bg-primary"
+                        />
+                      </ViewTransition>
+                    )}
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -63,7 +76,8 @@ export function AccountShell({ children }: { children: ReactNode }) {
         tabIndex={-1}
         className="mx-auto max-w-5xl px-8 pt-10 pb-16 outline-none 3xl:max-w-6xl"
       >
-        {children}
+        {/* The bar stays put; only the page underneath changes. */}
+        <ViewTransition default="page-change">{children}</ViewTransition>
       </main>
     </div>
   );

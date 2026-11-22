@@ -1,6 +1,8 @@
+import { AnimatePresence, m } from "motion/react";
 import type { ReactNode } from "react";
 import { PageTitle } from "@/components/ui/page-title";
 import { cn } from "@/lib/cn";
+import { duration, easeOut } from "@/lib/motion";
 
 type Tone = "muted" | "success" | "error";
 
@@ -47,7 +49,20 @@ export function SetupStep({
             role="status"
             className={cn("me-auto flex min-w-0 items-center gap-2 text-sm", TONES[statusTone])}
           >
-            {status}
+            {/* A changed status fades over the old one so the change is noticed. The status
+                element itself stays, so screen readers still hear it. */}
+            <AnimatePresence mode="wait" initial={false}>
+              <m.span
+                key={typeof status === "string" ? status : statusTone}
+                className="flex min-w-0 items-center gap-2"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: duration.instant } }}
+                transition={{ duration: duration.quick, ease: easeOut }}
+              >
+                {status}
+              </m.span>
+            </AnimatePresence>
           </div>
         )}
         {actions}

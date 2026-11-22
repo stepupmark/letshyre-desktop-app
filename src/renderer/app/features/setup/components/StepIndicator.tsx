@@ -1,6 +1,8 @@
-import { Check } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
 import { useTranslation } from "react-i18next";
+import { CheckDraw } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
+import { duration, easeOut, successSpring } from "@/lib/motion";
 import { INDICATOR_STEPS, type IndicatorStepId } from "../lib/setup-steps";
 
 type StepIndicatorProps = { current: IndicatorStepId };
@@ -32,16 +34,23 @@ export function StepIndicator({ current }: StepIndicatorProps) {
               className="flex items-center gap-2.5 not-last:flex-1"
               aria-current={isCurrent ? "step" : undefined}
             >
-              <span
-                className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums",
-                  isDone && "border-primary bg-card text-primary",
-                  isCurrent && "border-primary bg-primary text-primary-foreground",
-                  !isDone && !isCurrent && "border-input bg-card text-muted-foreground",
-                )}
-              >
-                {isDone ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : position + 1}
-              </span>
+              {/* A dot that changes state pops once: done draws its tick, current fills in. */}
+              <AnimatePresence initial={false}>
+                <m.span
+                  key={isDone ? "done" : isCurrent ? "current" : "todo"}
+                  initial={{ scale: 0.8 }}
+                  animate={{ scale: 1 }}
+                  transition={successSpring}
+                  className={cn(
+                    "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-(--duration-quick)",
+                    isDone && "border-primary bg-card text-primary",
+                    isCurrent && "border-primary bg-primary text-primary-foreground",
+                    !isDone && !isCurrent && "border-input bg-card text-muted-foreground",
+                  )}
+                >
+                  {isDone ? <CheckDraw className="size-3.5" /> : position + 1}
+                </m.span>
+              </AnimatePresence>
               <span
                 className={cn(
                   "text-sm whitespace-nowrap",
@@ -51,12 +60,16 @@ export function StepIndicator({ current }: StepIndicatorProps) {
               >
                 {t(item.label)}
               </span>
-              {/* The line to the next step fills once this one is done. */}
+              {/* The line to the next step fills toward it once this one is done. */}
               {position < INDICATOR_STEPS.length - 1 && (
-                <span
-                  aria-hidden
-                  className={cn("mx-2 h-px min-w-4 flex-1", isDone ? "bg-primary" : "bg-border")}
-                />
+                <span aria-hidden className="relative mx-2 h-px min-w-4 flex-1 bg-border">
+                  <m.span
+                    className="absolute inset-0 origin-left bg-primary rtl:origin-right"
+                    initial={false}
+                    animate={{ scaleX: isDone ? 1 : 0 }}
+                    transition={{ duration: duration.page, ease: easeOut }}
+                  />
+                </span>
               )}
             </li>
           );

@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { SETUP_STEPS } from "@shared/session/session-machine";
@@ -33,7 +34,10 @@ export default function SetupLayout() {
             {t("practice.setupNote")}
           </p>
         )}
-        <Outlet />
+        {/* Each step moves on in reading direction; the step bar above stays still. */}
+        <ViewTransition default="step-forward">
+          <Outlet />
+        </ViewTransition>
       </main>
       <GuardModal />
     </div>
