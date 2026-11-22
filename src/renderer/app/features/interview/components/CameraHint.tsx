@@ -44,12 +44,12 @@ export function CameraHint({ suppressed }: { suppressed: boolean }) {
   return (
     <div
       role="status"
-      className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950"
+      className="pointer-events-auto flex w-full max-w-xl items-start gap-3 rounded-lg border border-warning/40 bg-warning-soft px-4 py-3"
     >
-      <Eye aria-hidden className="mt-0.5 size-4 shrink-0" />
-      <div>
-        <p className="text-sm font-semibold">{t(`${COPY[hint]}.title`)}</p>
-        <p className="text-sm">{t(`${COPY[hint]}.description`)}</p>
+      <Eye aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+      <div className="flex flex-col gap-0.5">
+        <p className="text-sm font-semibold text-warning">{t(`${COPY[hint]}.title`)}</p>
+        <p className="text-sm text-pretty text-foreground">{t(`${COPY[hint]}.description`)}</p>
       </div>
     </div>
   );

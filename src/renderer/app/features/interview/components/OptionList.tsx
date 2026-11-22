@@ -45,7 +45,7 @@ export function OptionList({ options, selected, onSelect, label }: OptionListPro
   };
 
   return (
-    <div className="flex flex-col gap-3" role="radiogroup" aria-label={label}>
+    <div className="flex flex-col gap-2" role="radiogroup" aria-label={label}>
       {options.map((_, index) => {
         const isSelected = chosen === index;
         const isTabStop = chosen === -1 ? index === 0 : isSelected;
@@ -62,21 +62,21 @@ export function OptionList({ options, selected, onSelect, label }: OptionListPro
             onClick={() => choose(index)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              "flex items-center gap-3 rounded-lg border p-4 text-start transition-colors select-none",
-              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-              isSelected ? "border-primary bg-primary/5" : "bg-card hover:bg-muted",
+              "flex min-h-14 items-center gap-4 rounded-lg border px-4 py-3 text-start transition-colors select-none",
+              "focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none",
+              isSelected ? "border-primary bg-accent" : "border-input bg-card hover:bg-muted",
             )}
           >
             <span
               aria-hidden
               className={cn(
-                "flex size-5 shrink-0 items-center justify-center rounded-full border-2",
+                "grid size-5 shrink-0 place-items-center rounded-full border-2 bg-card",
                 isSelected ? "border-primary" : "border-input",
               )}
             >
               {isSelected && <span className="size-2.5 rounded-full bg-primary" />}
             </span>
-            <span>
+            <span className="text-pretty">
               {String.fromCharCode(65 + index)}. {labels[index]}
             </span>
           </button>

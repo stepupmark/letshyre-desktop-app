@@ -6,6 +6,7 @@ import type { InterviewView } from "@shared/interview/interview-machine";
 import { VIOLATION_COOLDOWN_MS } from "@shared/interview/violation-policy";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/cn";
 import { dismissWarning } from "../api/interview.api";
 import { IDENTITY_COPY, OBJECT_NAMES, VIOLATION_COPY } from "../lib/interview-copy";
 
@@ -27,14 +28,14 @@ function LiveState({ still }: { still: boolean }) {
   const seconds = useRestrikeIn();
   if (!still) {
     return (
-      <p className="flex items-center gap-1.5 text-sm font-medium text-primary" role="status">
+      <p className="flex items-center gap-1.5 text-sm font-medium text-success" role="status">
         <CircleCheck aria-hidden className="size-4" />
         {t("violationWarning.resolved")}
       </p>
     );
   }
   return (
-    <p className="text-sm font-medium" role="status">
+    <p className="text-sm text-muted-foreground" role="status">
       {t("violationWarning.stillDetected")} ·{" "}
       {seconds > 0
         ? t("inInterview.held.restrikeIn", { time: `${seconds}s` })
@@ -71,31 +72,60 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
     <Dialog open>
       <DialogContent
         role="alertdialog"
+        className="max-w-lg gap-5"
         onEscapeKeyDown={keepOpen}
         onPointerDownOutside={keepOpen}
         onInteractOutside={keepOpen}
       >
-        <p className="flex items-center gap-2 text-sm font-semibold text-destructive">
-          <TriangleAlert aria-hidden className="size-4" />
-          {isStrike
-            ? t("violationWarning.securityFlag", {
-                violationCount: warning.count,
-                total: warning.of,
-              })
-            : t("violationWarning.identityCheck", { count: warning.count, total: warning.of })}
-        </p>
-        <DialogTitle>{t(copy.title)}</DialogTitle>
-        <DialogDescription>{t(copy.description, { object: objects })}</DialogDescription>
+        <div className="flex items-start gap-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-destructive-soft text-destructive">
+            <TriangleAlert aria-hidden className="size-5" />
+          </span>
+          <div className="flex flex-col gap-1.5">
+            <DialogTitle>{t(copy.title)}</DialogTitle>
+            <DialogDescription className="text-pretty">
+              {t(copy.description, { object: objects })}
+            </DialogDescription>
+          </div>
+        </div>
         {isStrike && !CAMERA_CODES.has(warning.code) && warning.apps.length > 0 && (
-          <p className="text-sm font-medium">{warning.apps.join(", ")}</p>
-        )}
-        {isStrike && <LiveState key={warning.count} still={warning.stillDetected} />}
-        {isStrike && warning.count === warning.of - 1 && (
-          <p className="text-sm font-medium text-destructive">
-            {t("violationWarning.finalWarning")}
+          <p className="rounded-md border bg-muted/50 px-3 py-2 text-sm font-medium">
+            {warning.apps.join(", ")}
           </p>
         )}
-        <div className="flex justify-end">
+        <div className="flex flex-col gap-2">
+          <p className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="font-medium">
+              {isStrike
+                ? t("violationWarning.securityFlag", {
+                    violationCount: warning.count,
+                    total: warning.of,
+                  })
+                : t("violationWarning.identityCheck", { count: warning.count, total: warning.of })}
+            </span>
+          </p>
+          {/* How close this is to the limit, drawn like the attempts bar on the dashboard. */}
+          <div aria-hidden className="flex gap-1">
+            {Array.from({ length: Math.min(warning.of, 10) }, (_, index) => (
+              <span
+                key={index}
+                className={cn(
+                  "h-1.5 flex-1 rounded-full",
+                  index < warning.count
+                    ? "bg-destructive"
+                    : "bg-muted ring-1 ring-border ring-inset",
+                )}
+              />
+            ))}
+          </div>
+          {isStrike && warning.count === warning.of - 1 && (
+            <p className="text-sm font-medium text-destructive">
+              {t("violationWarning.finalWarning")}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+          {isStrike ? <LiveState key={warning.count} still={warning.stillDetected} /> : <span />}
           <Button disabled={dismiss.isPending} onClick={() => dismiss.mutate()}>
             {t("violationWarning.defaultButtonText")}
           </Button>

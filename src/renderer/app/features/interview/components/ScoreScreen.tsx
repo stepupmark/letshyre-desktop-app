@@ -1,14 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
-import { Check, X } from "lucide-react";
+import { Check, ChevronRight, Minus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Scorecard } from "@shared/interview/interview.schema";
 import type { EndReason } from "@shared/interview/termination";
+import { ScoreScale } from "@/components/ui/score-scale";
 import { Button } from "@/components/ui/button";
+import { PageTitle } from "@/components/ui/page-title";
 import { cn } from "@/lib/cn";
 import { finishInterview } from "../api/interview.api";
 import { CodeBlock, QuestionContent } from "./QuestionContent";
 import { UploadStatus } from "./UploadStatus";
-import { PageTitle } from "@/components/ui/page-title";
 
 const ENDINGS = {
   completed: "completed",
@@ -35,13 +36,18 @@ const isAnswered = (q: Breakdown): boolean =>
 function ResultBadge({ q }: { q: Breakdown }) {
   const { t } = useTranslation("interview");
   if (!isAnswered(q)) {
-    return <span className="text-sm text-muted-foreground">{t("scoreCard.notAnswered")}</span>;
+    return (
+      <span className="inline-flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
+        <Minus aria-hidden className="size-4" />
+        {t("scoreCard.notAnswered")}
+      </span>
+    );
   }
   const Icon = q.is_correct ? Check : X;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-sm font-medium",
+        "inline-flex shrink-0 items-center gap-1.5 text-sm font-medium",
         q.is_correct ? "text-band-strong" : "text-band-low",
       )}
     >
@@ -54,14 +60,91 @@ function ResultBadge({ q }: { q: Breakdown }) {
 function List({ title, items }: { title: string; items: readonly string[] }) {
   if (items.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2 rounded-xl border bg-card p-5">
-      <h2 className="font-semibold">{title}</h2>
-      <ul className="list-disc space-y-1 ps-5 text-sm">
+    <section className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <ul className="flex flex-col gap-2 text-sm text-pretty">
         {items.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item} className="flex gap-2.5">
+            <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-muted-foreground" />
+            {item}
+          </li>
         ))}
       </ul>
     </section>
+  );
+}
+
+function Metrics({ metrics }: { metrics: Scorecard["comm_metrics"] }) {
+  const { t } = useTranslation("interview");
+  return (
+    <dl className="flex flex-col gap-3">
+      {METRICS.map(([key, label]) => {
+        const value = metrics[key];
+        const percent = value === null || value === undefined ? null : Math.round(value);
+        return (
+          <div key={key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5">
+            <dt className="text-sm">{t(label)}</dt>
+            <dd className="text-sm font-semibold tabular-nums">
+              {percent === null ? "—" : `${percent}%`}
+            </dd>
+            <dd aria-hidden className="col-span-2 h-1.5 overflow-hidden rounded-full bg-muted">
+              <span
+                className="block h-full rounded-full bg-primary"
+                style={{ width: `${percent ?? 0}%` }}
+              />
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+function QuestionRow({
+  q,
+  index,
+  showCorrect,
+}: {
+  q: Breakdown;
+  index: number;
+  showCorrect: boolean;
+}) {
+  const { t } = useTranslation("interview");
+  return (
+    <li className="border-t first:border-t-0">
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-start gap-3 px-5 py-4 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+          <ChevronRight
+            aria-hidden
+            className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+          />
+          <span className="w-6 shrink-0 text-sm text-muted-foreground tabular-nums">
+            {q.question_number ?? index + 1}
+          </span>
+          <QuestionContent source={q.question_text} className="min-w-0 flex-1 font-medium" />
+          <ResultBadge q={q} />
+        </summary>
+        <div className="flex flex-col gap-4 border-t bg-muted/30 py-4 ps-17 pe-5">
+          {q.code_snippet && <CodeBlock code={q.code_snippet} />}
+          {q.type.toUpperCase() !== "AUDIO" && (
+            <div className="flex flex-col gap-1 text-sm">
+              <span className="font-medium text-muted-foreground">{t("scoreCard.yourAnswer")}</span>
+              <p className="whitespace-pre-wrap">
+                {isAnswered(q) ? q.answer_provided : t("scoreCard.noAnswerProvided")}
+              </p>
+            </div>
+          )}
+          {q.correct_answer && !q.is_correct && showCorrect && (
+            <div className="flex flex-col gap-1 text-sm">
+              <span className="font-medium text-muted-foreground">
+                {t("scoreCard.correctAnswer")}
+              </span>
+              <p className="whitespace-pre-wrap">{q.correct_answer}</p>
+            </div>
+          )}
+        </div>
+      </details>
+    </li>
   );
 }
 
@@ -77,15 +160,38 @@ export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps
   const finish = useMutation({ mutationKey: ["interview", "finish"], mutationFn: finishInterview });
   const ending = practice ? "practice" : ENDINGS[endReason ?? "completed"];
   const questions = scorecard?.question_breakdown ?? [];
+  const overall = scorecard?.overall_score ?? null;
+
+  // Practice and pending results have no score card, so they end on a short notice.
+  if (!scorecard) {
+    return (
+      <div className="grid min-h-screen place-items-center px-6">
+        <div className="flex w-full max-w-md flex-col items-start gap-5 rounded-xl border bg-card p-8">
+          <div className="flex flex-col gap-2">
+            <PageTitle size="notice">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
+            <p className="text-pretty text-muted-foreground">
+              {t(`scoreCard.ending.${ending}.subtitle`)}
+            </p>
+          </div>
+          {!practice && <UploadStatus />}
+          <Button disabled={finish.isPending} onClick={() => finish.mutate()}>
+            {tDesktop("interviewWindow.leave")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <PageTitle>{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
-          <p className="text-muted-foreground">{t(`scoreCard.ending.${ending}.subtitle`)}</p>
+    <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-10">
+      <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <div className="flex max-w-[60ch] flex-col gap-2">
+          <PageTitle size="page">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
+          <p className="text-pretty text-muted-foreground">
+            {t(`scoreCard.ending.${ending}.subtitle`)}
+          </p>
         </div>
-        <Button disabled={finish.isPending} onClick={() => finish.mutate()}>
+        <Button size="lg" disabled={finish.isPending} onClick={() => finish.mutate()}>
           {tDesktop("interviewWindow.leave")}
         </Button>
       </header>
@@ -94,32 +200,24 @@ export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps
 
       {scorecard && (
         <>
-          <section className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center">
-            <p className="text-4xl font-bold tabular-nums">
-              {scorecard.overall_score === null ? "—" : `${Math.round(scorecard.overall_score)}%`}
-            </p>
-            <div>
-              <h2 className="font-semibold">{t("scoreCard.overallPerformance")}</h2>
-              <p className="text-sm text-muted-foreground">
-                {t("scoreCard.overallPerformanceDesc")}
-              </p>
+          <section className="grid gap-8 rounded-xl border bg-card p-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <h2 className="font-semibold">{t("scoreCard.overallPerformance")}</h2>
+                <p className="text-sm text-pretty text-muted-foreground">
+                  {t("scoreCard.overallPerformanceDesc")}
+                </p>
+              </div>
+              {overall === null ? (
+                <p className="text-4xl font-semibold">—</p>
+              ) : (
+                <ScoreScale score={Math.round(overall)} />
+              )}
             </div>
-          </section>
-
-          <section className="flex flex-col gap-3 rounded-xl border bg-card p-5">
-            <h2 className="font-semibold">{t("scoreCard.communicationMetrics")}</h2>
-            <dl className="grid gap-3 sm:grid-cols-5">
-              {METRICS.map(([key, label]) => (
-                <div key={key} className="flex flex-col gap-1">
-                  <dt className="text-xs text-muted-foreground">{t(label)}</dt>
-                  <dd className="font-semibold tabular-nums">
-                    {scorecard.comm_metrics[key] === null
-                      ? "—"
-                      : `${Math.round(scorecard.comm_metrics[key] ?? 0)}%`}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <div className="flex flex-col gap-4">
+              <h2 className="font-semibold">{t("scoreCard.communicationMetrics")}</h2>
+              <Metrics metrics={scorecard.comm_metrics} />
+            </div>
           </section>
 
           <div className="grid gap-4 md:grid-cols-3">
@@ -130,43 +228,25 @@ export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps
 
           {questions.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="font-semibold">
-                {t("scoreCard.questionBreakdown")} ·{" "}
-                {t("scoreCard.answeredCount", {
-                  answered: questions.filter(isAnswered).length,
-                  total: questions.length,
-                })}
+              <h2 className="flex items-baseline gap-2 font-semibold">
+                {t("scoreCard.questionBreakdown")}
+                <span className="text-sm font-normal text-muted-foreground tabular-nums">
+                  {t("scoreCard.answeredCount", {
+                    answered: questions.filter(isAnswered).length,
+                    total: questions.length,
+                  })}
+                </span>
               </h2>
-              {questions.map((q, index) => (
-                <article
-                  key={`${q.question_number ?? index}`}
-                  className="flex flex-col gap-3 rounded-xl border bg-card p-5"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <QuestionContent source={q.question_text} className="font-medium" />
-                    <ResultBadge q={q} />
-                  </div>
-                  {q.code_snippet && <CodeBlock code={q.code_snippet} />}
-                  {q.type.toUpperCase() !== "AUDIO" && (
-                    <div className="flex flex-col gap-1 text-sm">
-                      <span className="text-xs font-semibold text-muted-foreground">
-                        {t("scoreCard.yourAnswer")}
-                      </span>
-                      <p className="whitespace-pre-wrap">
-                        {isAnswered(q) ? q.answer_provided : t("scoreCard.noAnswerProvided")}
-                      </p>
-                    </div>
-                  )}
-                  {q.correct_answer && !q.is_correct && scorecard.show_correct_answers === true && (
-                    <div className="flex flex-col gap-1 text-sm">
-                      <span className="text-xs font-semibold text-muted-foreground">
-                        {t("scoreCard.correctAnswer")}
-                      </span>
-                      <p className="whitespace-pre-wrap">{q.correct_answer}</p>
-                    </div>
-                  )}
-                </article>
-              ))}
+              <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+                {questions.map((q, index) => (
+                  <QuestionRow
+                    key={`${q.question_number ?? index}`}
+                    q={q}
+                    index={index}
+                    showCorrect={scorecard.show_correct_answers === true}
+                  />
+                ))}
+              </ul>
             </section>
           )}
         </>

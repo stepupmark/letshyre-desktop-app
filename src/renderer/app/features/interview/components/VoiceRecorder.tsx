@@ -122,38 +122,46 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
   const isRecording = status === "recording";
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+      <div className="flex min-h-11 flex-wrap items-center gap-4">
         {isRecording ? (
-          <Button variant="destructive" onClick={() => recorderRef.current?.stop()}>
+          <Button size="lg" variant="destructive" onClick={() => recorderRef.current?.stop()}>
             <Square aria-hidden />
             {t("voice.stopRecording")}
           </Button>
         ) : recording ? (
-          <Button variant="outline" disabled={status !== "idle"} onClick={() => void start()}>
+          <Button
+            size="lg"
+            variant="outline"
+            disabled={status !== "idle"}
+            onClick={() => void start()}
+          >
             <RotateCcw aria-hidden />
             {t("voice.reRecord")}
           </Button>
         ) : (
-          <Button disabled={status !== "idle"} onClick={() => void start()}>
+          <Button size="lg" disabled={status !== "idle"} onClick={() => void start()}>
             <Mic aria-hidden />
             {status === "starting" ? t("voice.starting") : t("voice.startRecording")}
           </Button>
         )}
-        {isRecording && <LevelMeter level={level} />}
         {isRecording && (
-          <span className="font-mono text-sm tabular-nums" role="timer">
-            {t("voice.timeLeft", { time: clock(Math.max(0, MAX_TAKE_MS - (now - startedAt))) })}
-          </span>
+          <>
+            <span className="flex items-center gap-2 text-sm font-medium tabular-nums" role="timer">
+              <span aria-hidden className="size-2 animate-pulse rounded-full bg-destructive" />
+              {t("voice.timeLeft", { time: clock(Math.max(0, MAX_TAKE_MS - (now - startedAt))) })}
+            </span>
+            <LevelMeter level={level} />
+          </>
         )}
-        <p className="text-sm text-muted-foreground" role="status">
-          {isRecording
-            ? t("voice.recordingStatus")
-            : recording
-              ? t("voice.recordedStatus")
-              : t("voice.readyStatus")}
-        </p>
       </div>
+      <p className="text-sm text-muted-foreground" role="status">
+        {isRecording
+          ? t("voice.recordingStatus")
+          : recording
+            ? t("voice.recordedStatus")
+            : t("voice.readyStatus")}
+      </p>
       {recording && !isRecording && (
         <audio
           controls

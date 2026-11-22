@@ -100,7 +100,7 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEdit
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex h-80 overflow-hidden rounded-lg border bg-card focus-within:ring-2 focus-within:ring-ring">
+      <div className="flex h-[max(20rem,50vh)] overflow-hidden rounded-lg border border-input bg-card focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/40">
         <div
           ref={gutterRef}
           aria-hidden
@@ -135,7 +135,7 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEdit
           className="flex-1 resize-none overflow-auto bg-transparent px-4 py-3 font-mono text-sm leading-6 whitespace-pre [tab-size:2] focus:outline-none"
         />
       </div>
-      <p id={statusId} className="flex justify-between text-xs text-muted-foreground">
+      <p id={statusId} className="flex justify-between text-sm text-muted-foreground tabular-nums">
         <span>
           {t("code.position", { line, column })} ·{" "}
           {t("code.characters", { count: value.length, max: CODE_ANSWER_MAX })}

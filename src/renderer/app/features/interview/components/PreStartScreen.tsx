@@ -1,12 +1,13 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
+import { CircleCheck, Gauge, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { EmergencyNote, Limit, RuleList, STRIKE_RULES } from "@/features/rules";
 import { useFramingCheck } from "@/features/vision";
-import { emergencyKeys } from "@/lib/emergency-keys";
+import { cn } from "@/lib/cn";
 import {
   beginInterview,
   diskSpaceQuery,
@@ -24,7 +25,6 @@ const FAILURE_COPY = {
   },
 } as const;
 
-const STRIKES = ["window", "people", "devices", "apps"] as const;
 // After this long without passing, the candidate may start anyway.
 const SKIP_AFTER_MS = 30_000;
 
@@ -57,85 +57,122 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
 
   if (starting) {
     return (
-      <div
-        className="mx-auto flex max-w-md flex-col items-center gap-4 py-24 text-center"
-        role="status"
-      >
-        <LoaderCircle aria-hidden className="size-8 animate-spin text-primary" />
-        <PageTitle>{tCommon("initialLoading.heading")}</PageTitle>
-        <p className="text-muted-foreground">{t("preStart.preparing")}</p>
-        <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
-          {t("preStart.cancel")}
-        </Button>
+      <div className="grid min-h-screen place-items-center px-6">
+        <div className="flex max-w-md flex-col items-center gap-4 text-center" role="status">
+          <LoaderCircle aria-hidden className="size-7 animate-spin text-primary" />
+          <PageTitle size="notice">{tCommon("initialLoading.heading")}</PageTitle>
+          <p className="text-pretty text-muted-foreground">{t("preStart.preparing")}</p>
+          <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
+            {t("preStart.cancel")}
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 py-12">
-      <div className="flex flex-col gap-2">
-        <PageTitle>{t("preStart.rules.title")}</PageTitle>
-        <p className="text-muted-foreground">{t("preStart.rules.intro")}</p>
-      </div>
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">{t("preStart.rules.strikesTitle")}</h2>
-        <ul className="list-disc space-y-1 ps-5 text-sm">
-          {STRIKES.map((key) => (
-            <li key={key}>{t(`preStart.rules.strikes.${key}`)}</li>
-          ))}
-        </ul>
-      </section>
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">{t("preStart.rules.limitsTitle")}</h2>
-        <ul className="list-disc space-y-1 ps-5 text-sm">
-          <li>{t("preStart.rules.limits.strikes", { max: view.maxStrikes })}</li>
-          <li>{t("preStart.rules.limits.network", { max: view.maxDisconnects })}</li>
-        </ul>
-      </section>
+    <div className="flex min-h-screen flex-col">
+      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-6 pt-10">
+        <header className="flex max-w-[60ch] flex-col gap-2">
+          <PageTitle>{t("preStart.rules.title")}</PageTitle>
+          <p className="text-pretty text-muted-foreground">{t("preStart.rules.intro")}</p>
+        </header>
 
-      <section className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <video
-          ref={cameraRef}
-          muted
-          playsInline
-          aria-hidden
-          className="h-36 w-48 shrink-0 -scale-x-100 rounded-lg bg-black object-cover"
-        />
-        <div className="flex flex-col gap-1">
-          <h2 className="font-semibold">{t("preStart.camera.title")}</h2>
-          <p className="text-sm" role="status">
-            {statusText}
-          </p>
-          {!framed && canSkip && (
-            <p className="text-xs text-muted-foreground">{t("preStart.camera.stillFailing")}</p>
-          )}
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          <section className="flex flex-col overflow-hidden rounded-xl border bg-card">
+            <div className="relative aspect-4/3 overflow-hidden bg-foreground">
+              <video
+                ref={cameraRef}
+                muted
+                playsInline
+                aria-hidden
+                className="size-full -scale-x-100 object-cover"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 grid place-items-center"
+              >
+                <div
+                  className={cn(
+                    "aspect-3/4 h-4/5 rounded-[50%] border-2 shadow-[0_0_0_100vmax_rgb(0_0_0/0.4)] transition-colors",
+                    framing === "ready" ? "border-success" : "border-dashed border-white/80",
+                  )}
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-1 px-5 py-4">
+              <h2 className="font-semibold">{t("preStart.camera.title")}</h2>
+              <p
+                role="status"
+                className={cn(
+                  "flex items-center gap-2 text-sm",
+                  framing === "ready" ? "font-medium text-success" : "text-muted-foreground",
+                )}
+              >
+                {framing === "ready" && <CircleCheck aria-hidden className="size-4" />}
+                {framing === "checking" && (
+                  <LoaderCircle aria-hidden className="size-4 animate-spin" />
+                )}
+                {statusText}
+              </p>
+              {!framed && canSkip && (
+                <p className="text-sm text-pretty text-muted-foreground">
+                  {t("preStart.camera.stillFailing")}
+                </p>
+              )}
+            </div>
+          </section>
+
+          <div className="flex flex-col gap-4">
+            <RuleList
+              title={t("preStart.rules.strikesTitle")}
+              tone="strike"
+              items={STRIKE_RULES.map((rule) => ({
+                ...rule,
+                text: t(`preStart.rules.strikes.${rule.key}`),
+              }))}
+            />
+            <ul className="grid grid-cols-2 gap-3">
+              <Limit value={view.maxStrikes}>
+                {t("preStart.rules.limits.strikes", { max: view.maxStrikes })}
+              </Limit>
+              <Limit value={view.maxDisconnects}>
+                {t("preStart.rules.limits.network", { max: view.maxDisconnects })}
+              </Limit>
+            </ul>
+          </div>
         </div>
-      </section>
 
-      {disk.data?.enough === false && <Alert>{t("preStart.lowDisk")}</Alert>}
-      {tier.data?.tier === "C" && (
-        <p className="text-sm text-muted-foreground">{t("preStart.slowDevice")}</p>
-      )}
-      <p className="text-sm text-muted-foreground">
-        {tDesktop("interviewWindow.emergency", { keys: emergencyKeys() })}
-      </p>
+        {disk.data?.enough === false && <Alert>{t("preStart.lowDisk")}</Alert>}
+        {tier.data?.tier === "C" && (
+          <p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-warning">
+            <Gauge aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {t("preStart.slowDevice")}
+          </p>
+        )}
+        <EmergencyNote />
 
-      {failure && (
-        <Alert>
-          <strong className="block">{tCommon(failure.title)}</strong>
-          {tCommon(failure.description)}
-        </Alert>
-      )}
-
-      <p className="text-sm text-muted-foreground">{tDesktop("interviewWindow.beginNote")}</p>
-      <div className="flex justify-between gap-3">
-        <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
-          {tDesktop("interviewWindow.leave")}
-        </Button>
-        <Button disabled={!framed && !canSkip} onClick={() => begin.mutate()}>
-          {failure ? tCommon("startFailed.retry") : tDesktop("interviewWindow.begin")}
-        </Button>
+        {failure && (
+          <Alert>
+            <strong className="block">{tCommon(failure.title)}</strong>
+            {tCommon(failure.description)}
+          </Alert>
+        )}
       </div>
+
+      <footer className="sticky bottom-0 border-t bg-background">
+        <div className="mx-auto flex max-w-4xl items-center gap-3 px-6 py-4">
+          <p className="me-auto text-sm text-muted-foreground">
+            {tDesktop("interviewWindow.beginNote")}
+          </p>
+          <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
+            {tDesktop("interviewWindow.leave")}
+          </Button>
+          <Button size="lg" disabled={!framed && !canSkip} onClick={() => begin.mutate()}>
+            {failure ? tCommon("startFailed.retry") : tDesktop("interviewWindow.begin")}
+          </Button>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { ArrowRight, LoaderCircle } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TEXT_ANSWER_MAX,
@@ -10,6 +10,7 @@ import {
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/cn";
 import { saveDraft, saveVoice, sendAnswer } from "../api/interview.api";
 import { CodeBlock, QuestionContent } from "./QuestionContent";
 import { CodeEditor } from "./CodeEditor";
@@ -28,6 +29,7 @@ type QuestionPanelProps = {
   isSending: boolean;
   initialDraft: string;
   remainingMs: number;
+  status: ReactNode;
 };
 
 const useBadge = (question: Question): string => {
@@ -48,9 +50,17 @@ export function QuestionPanel({
   isSending,
   initialDraft,
   remainingMs,
+  status,
 }: QuestionPanelProps) {
   const { t } = useTranslation("questions");
+  const { t: tDesktop } = useTranslation();
   const badge = useBadge(question);
+  const headingRef = useRef<HTMLDivElement>(null);
+  // A new question replaces the old one, focus included, so screen readers start on it.
+  useEffect(() => {
+    if (document.activeElement === document.body)
+      headingRef.current?.focus({ preventScroll: true });
+  }, []);
   const [answer, setAnswer] = useState(initialDraft);
   const [recording, setRecording] = useState<Recording | null>(null);
   const [missing, setMissing] = useState(false);
@@ -122,82 +132,96 @@ export function QuestionPanel({
   const busy = isSending || send.isPending;
 
   return (
-    <section className="relative flex flex-col gap-6 rounded-xl border bg-card p-6">
-      {busy && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-card/70">
-          <p className="flex items-center gap-2 font-medium" role="status">
-            <LoaderCircle aria-hidden className="size-5 animate-spin" />
-            {isLast ? t("shell.submittingFinal") : t("shell.generatingNext")}
-          </p>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-3">
-        <span className="self-start text-xs font-medium text-muted-foreground">{badge}</span>
-        <div className="flex gap-3">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-            {questionNumber}
-          </span>
-          <QuestionContent source={question.text} className="min-w-0 flex-1 text-lg" />
-        </div>
-        {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
-      </div>
-
-      {hasOptions ? (
-        <OptionList
-          options={question.options}
-          selected={answer}
-          onSelect={setAnswer}
-          label={badge}
-        />
-      ) : question.kind === "code" ? (
-        <CodeEditor
-          value={answer}
-          onChange={edit}
-          onBlur={flushDraft}
-          questionNumber={questionNumber}
-        />
-      ) : question.kind === "voice" ? (
-        <VoiceRecorder recording={recording} onRecorded={onRecorded} />
-      ) : (
-        <div className="flex flex-col gap-2">
-          <textarea
-            value={answer}
-            onChange={(event) => edit(event.target.value)}
-            onBlur={flushDraft}
-            maxLength={TEXT_ANSWER_MAX}
-            {...guardedInputProps}
-            placeholder={t("typing.placeholder")}
-            className="min-h-60 resize-none rounded-lg border bg-card px-4 py-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    <div className="flex flex-1 flex-col gap-6">
+      <section
+        aria-busy={busy}
+        inert={busy}
+        className={cn("flex flex-col gap-6 transition-opacity", busy && "opacity-50")}
+      >
+        <div ref={headingRef} tabIndex={-1} className="flex flex-col gap-3 rounded-sm outline-none">
+          <p className="text-sm text-muted-foreground">{badge}</p>
+          <QuestionContent
+            source={question.text}
+            className="max-w-[70ch] text-xl leading-relaxed text-pretty"
           />
-          <p className="flex justify-between text-sm text-muted-foreground">
-            <span>{t("typing.characters", { count: answer.length, max: TEXT_ANSWER_MAX })}</span>
-            <span>{t("typing.answerTip")}</span>
-          </p>
+          {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
         </div>
-      )}
 
-      {missing && <Alert>{t(missingKey)}</Alert>}
-      {send.isError && (
-        <Alert>
-          {t("shell.submitFailed")}{" "}
-          <button type="button" className="font-medium underline" onClick={submit}>
-            {t("shell.retry")}
-          </button>
-        </Alert>
-      )}
+        {hasOptions ? (
+          <OptionList
+            options={question.options}
+            selected={answer}
+            onSelect={setAnswer}
+            label={badge}
+          />
+        ) : question.kind === "code" ? (
+          <CodeEditor
+            value={answer}
+            onChange={edit}
+            onBlur={flushDraft}
+            questionNumber={questionNumber}
+          />
+        ) : question.kind === "voice" ? (
+          <VoiceRecorder recording={recording} onRecorded={onRecorded} />
+        ) : (
+          <div className="flex flex-col gap-2">
+            <textarea
+              value={answer}
+              onChange={(event) => edit(event.target.value)}
+              onBlur={flushDraft}
+              maxLength={TEXT_ANSWER_MAX}
+              aria-label={badge}
+              {...guardedInputProps}
+              placeholder={t("typing.placeholder")}
+              className="field-sizing-content max-h-[55vh] min-h-48 resize-none rounded-lg border border-input bg-card px-4 py-3 leading-relaxed focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+            />
+            <p className="flex justify-between gap-4 text-sm text-muted-foreground">
+              <span>{t("typing.answerTip")}</span>
+              <span className="tabular-nums">
+                {t("typing.characters", { count: answer.length, max: TEXT_ANSWER_MAX })}
+              </span>
+            </p>
+          </div>
+        )}
 
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-xs text-muted-foreground">{t("shell.answersFinal")}</p>
-        <Button disabled={busy} onClick={() => (isLast ? setIsConfirming(true) : submit())}>
+        {missing && <Alert>{t(missingKey)}</Alert>}
+        {send.isError && (
+          <Alert>
+            {t("shell.submitFailed")}{" "}
+            <button type="button" className="font-medium underline" onClick={submit}>
+              {t("shell.retry")}
+            </button>
+          </Alert>
+        )}
+      </section>
+
+      <footer className="sticky bottom-0 -mx-6 mt-auto flex items-center gap-6 border-t bg-background px-6 py-4">
+        <div className="me-auto min-w-0">
+          {busy ? (
+            <p role="status" className="flex items-center gap-2 text-sm font-medium">
+              <LoaderCircle aria-hidden className="size-4 animate-spin" />
+              {isLast
+                ? tDesktop("interviewWindow.sendingFinal")
+                : tDesktop("interviewWindow.preparingNext")}
+            </p>
+          ) : (
+            status
+          )}
+        </div>
+        <p className="hidden text-sm text-muted-foreground lg:block">{t("shell.answersFinal")}</p>
+        <Button
+          size="lg"
+          disabled={busy}
+          onClick={() => (isLast ? setIsConfirming(true) : submit())}
+        >
           {busy
             ? t("shell.submitting")
             : isLast
               ? t("shell.submitInterview")
               : t("shell.nextQuestion")}
-          <ArrowRight aria-hidden />
+          {!busy && <ArrowRight aria-hidden />}
         </Button>
-      </div>
+      </footer>
 
       <Dialog open={isConfirming} onOpenChange={setIsConfirming}>
         <DialogContent>
@@ -218,6 +242,6 @@ export function QuestionPanel({
           </div>
         </DialogContent>
       </Dialog>
-    </section>
+    </div>
   );
 }
