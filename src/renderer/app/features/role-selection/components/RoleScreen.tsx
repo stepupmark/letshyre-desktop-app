@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { BriefcaseBusiness, LoaderCircle, Lock } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profileQuery } from "@/features/profile";
@@ -7,12 +7,10 @@ import { SetupStep, useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Swap } from "@/components/ui/motion";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { chooseRoleMutation, lookupRoleMutation, rolePolicyQuery } from "../api/role.queries";
 import { roleErrorKey } from "../lib/role-errors";
+import { ClarifyStage, ConfirmStage, RoleInputForm, type RoleInputError } from "./RoleStages";
 import { SkillsStage } from "./SkillsStage";
 
 type Stage =
@@ -39,9 +37,7 @@ export function RoleScreen() {
   const [draft, setDraft] = useState("");
   const [picked, setPicked] = useState("");
   const [kept, setKept] = useState<string[]>([]);
-  const [inputError, setInputError] = useState<"role.roleRequired" | "role.invalidRole" | null>(
-    null,
-  );
+  const [inputError, setInputError] = useState<RoleInputError | null>(null);
   const { advance, refusalKey, isPending: isAdvancing } = useAdvance("rules");
 
   const lookup = useMutation({
@@ -120,23 +116,7 @@ export function RoleScreen() {
 
   if (current.name === "confirm" && assignedRole) {
     lead = t("role.sidebarDesc");
-    content = (
-      <section className="flex items-start gap-4 rounded-xl border bg-card p-6">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border">
-          <BriefcaseBusiness aria-hidden className="size-5" />
-        </span>
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-sm text-muted-foreground">{t("role.interviewingFor")}</p>
-          <p className="text-xl font-semibold tracking-tight text-balance">{assignedRole}</p>
-          {!canChange && (
-            <p className="mt-2 flex items-start gap-2 text-sm text-pretty text-muted-foreground">
-              <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
-              {t("role.lockedNote")}
-            </p>
-          )}
-        </div>
-      </section>
-    );
+    content = <ConfirmStage role={assignedRole} canChange={canChange} />;
     actions = (
       <>
         {canChange && (
@@ -153,23 +133,14 @@ export function RoleScreen() {
   } else if (current.name === "clarify") {
     lead = t("role.clarifySub");
     content = (
-      <section className="flex flex-col gap-3">
-        <h2 id={`${formId}-clarify`} className="font-semibold">
-          {t("role.clarifyTitle", { role: current.asked })}
-        </h2>
-        <RadioGroup
-          aria-labelledby={`${formId}-clarify`}
-          value={picked}
-          onValueChange={setPicked}
-          className="sm:grid-cols-2"
-        >
-          {current.suggestions.map((suggestion) => (
-            <RadioCard key={suggestion} value={suggestion} disabled={isBusy}>
-              {suggestion}
-            </RadioCard>
-          ))}
-        </RadioGroup>
-      </section>
+      <ClarifyStage
+        id={`${formId}-clarify`}
+        asked={current.asked}
+        suggestions={current.suggestions}
+        picked={picked}
+        disabled={isBusy}
+        onPick={setPicked}
+      />
     );
     actions = (
       <>
@@ -203,36 +174,19 @@ export function RoleScreen() {
   } else {
     lead = t("role.inputSub");
     content = (
-      <form
-        id={formId}
-        noValidate
-        className="flex flex-col gap-4 rounded-xl border bg-card p-6"
+      <RoleInputForm
+        formId={formId}
+        inputId={inputId}
+        draft={draft}
+        error={inputError}
+        onDraft={setDraft}
         onSubmit={(event) => {
           event.preventDefault();
           const role = draft.trim();
           setInputError(role ? null : "role.roleRequired");
           if (role) lookup.mutate(role);
         }}
-      >
-        <h2 className="font-semibold">{t("role.inputTitle")}</h2>
-        <div className="flex max-w-md flex-col gap-2">
-          <Label htmlFor={inputId}>{t("role.inputLabel")}</Label>
-          <Input
-            id={inputId}
-            value={draft}
-            maxLength={120}
-            placeholder={t("role.inputPlaceholder")}
-            aria-invalid={inputError !== null}
-            aria-describedby={inputError ? `${inputId}-error` : undefined}
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          {inputError && (
-            <p id={`${inputId}-error`} className="text-sm text-destructive">
-              {t(inputError)}
-            </p>
-          )}
-        </div>
-      </form>
+      />
     );
     actions = (
       <>
