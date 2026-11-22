@@ -10,7 +10,7 @@ import { scorecardQuery } from "../api/account.api";
 import { dateOf } from "../lib/format";
 import { Answers } from "./Answers";
 import { Block, LoadFailed } from "./PageState";
-import { ScoreScale } from "./ScoreScale";
+import { ScoreScale } from "@/components/ui/score-scale";
 import { PageTitle } from "@/components/ui/page-title";
 
 // The server said no, or the link was never a card: trying again won't help.

@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { scorecardQuery, scorecardsQuery } from "../api/account.api";
 import { dateOf, shortDateOf } from "../lib/format";
 import { Block, LoadFailed, PageHeader } from "./PageState";
-import { MiniScale, ScoreScale } from "./ScoreScale";
+import { MiniScale, ScoreScale } from "@/components/ui/score-scale";
 
 const SKILLS = 5;
 const HISTORY = 12;

@@ -34,6 +34,10 @@
   --band-partial-soft: #fdf3e1;
   --band-strong: #0a7350;
   --band-strong-soft: #e6f4ee;
+  --success: var(--band-strong);
+  --success-soft: var(--band-strong-soft);
+  --warning: var(--band-partial);
+  --warning-soft: var(--band-partial-soft);
   --radius: 0.75rem;
 }
 
@@ -69,6 +73,10 @@
   --color-band-partial-soft: var(--band-partial-soft);
   --color-band-strong: var(--band-strong);
   --color-band-strong-soft: var(--band-strong-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
