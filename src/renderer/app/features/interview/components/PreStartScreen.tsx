@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CircleCheck, Gauge, LoaderCircle } from "lucide-react";
+import { Gauge, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { EmergencyNote, Limit, RuleList, STRIKE_RULES } from "@/features/rules";
 import { useFramingCheck } from "@/features/vision";
 import { FaceOval } from "@/components/ui/face-oval";
+import { DoneMark } from "@/components/ui/motion";
 import { Notice } from "@/components/ui/notice";
 import { cn } from "@/lib/cn";
 import {
@@ -88,7 +89,10 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
                 muted
                 playsInline
                 aria-hidden
-                className="size-full -scale-x-100 object-cover"
+                onPlaying={(event) => {
+                  event.currentTarget.dataset.playing = "";
+                }}
+                className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-base) data-playing:opacity-100"
               />
               <FaceOval ready={framing === "ready"} />
             </div>
@@ -101,7 +105,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
                   framing === "ready" ? "font-medium text-success" : "text-muted-foreground",
                 )}
               >
-                {framing === "ready" && <CircleCheck aria-hidden className="size-4" />}
+                {framing === "ready" && <DoneMark className="size-4" />}
                 {framing === "checking" && (
                   <LoaderCircle aria-hidden className="size-4 animate-spin" />
                 )}

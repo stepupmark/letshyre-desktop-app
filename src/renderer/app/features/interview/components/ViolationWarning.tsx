@@ -1,12 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { VIOLATION_COOLDOWN_MS } from "@shared/interview/violation-policy";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { cn } from "@/lib/cn";
+import { DoneMark, Fill } from "@/components/ui/motion";
 import { dismissWarningMutation } from "../api/interview.queries";
 import { IDENTITY_COPY, OBJECT_NAMES, VIOLATION_COPY } from "../lib/interview-copy";
 
@@ -29,7 +29,7 @@ function LiveState({ still }: { still: boolean }) {
   if (!still) {
     return (
       <p className="flex items-center gap-1.5 text-sm font-medium text-success" role="status">
-        <CircleCheck aria-hidden className="size-4" />
+        <DoneMark className="size-4" />
         {t("violationWarning.resolved")}
       </p>
     );
@@ -104,14 +104,13 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
           {/* How close this is to the limit, drawn like the attempts bar on the dashboard. */}
           <div aria-hidden className="flex gap-1">
             {Array.from({ length: Math.min(warning.of, 10) }, (_, index) => (
-              <span
+              <Fill
                 key={index}
-                className={cn(
-                  "h-1.5 flex-1 rounded-full",
-                  index < warning.count
-                    ? "bg-destructive"
-                    : "bg-muted ring-1 ring-border ring-inset",
-                )}
+                amount={index < warning.count ? 1 : 0}
+                play={index === warning.count - 1}
+                delay={0.15}
+                className="h-1.5 flex-1 rounded-full bg-muted ring-1 ring-border ring-inset"
+                fillClassName="bg-destructive"
               />
             ))}
           </div>

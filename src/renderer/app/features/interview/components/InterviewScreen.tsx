@@ -3,6 +3,7 @@ import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { useCameraVision } from "@/features/vision";
+import { Fill, Swap } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/useInterviewView";
 import { CameraHint } from "./CameraHint";
@@ -43,15 +44,14 @@ function QuestionProgress({ number, total }: { number: number; total: number }) 
       className="flex gap-1"
     >
       {Array.from({ length: total }, (_, index) => (
-        <span
+        <Fill
           key={index}
-          className={cn(
-            "h-1 flex-1 rounded-full",
-            index < number - 1
-              ? "bg-primary"
-              : index === number - 1
-                ? "bg-primary/40"
-                : "bg-border",
+          amount={index < number ? 1 : 0}
+          play={false}
+          className="h-1 flex-1 rounded-full bg-border"
+          fillClassName={cn(
+            "transition-colors duration-(--duration-page)",
+            index < number - 1 ? "bg-primary" : "bg-primary/40",
           )}
         />
       ))}
@@ -159,16 +159,18 @@ function Body() {
       </div>
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 pt-8">
         {view.question && (
-          <QuestionPanel
-            key={view.questionNumber}
-            question={view.question}
-            questionNumber={view.questionNumber}
-            isLast={isLast}
-            isSending={view.phase === "answering"}
-            initialDraft={view.draft}
-            remainingMs={view.remainingMs}
-            status={<StatusLine {...health} />}
-          />
+          <Swap id={view.questionNumber} className="flex flex-1 flex-col">
+            <QuestionPanel
+              key={view.questionNumber}
+              question={view.question}
+              questionNumber={view.questionNumber}
+              isLast={isLast}
+              isSending={view.phase === "answering"}
+              initialDraft={view.draft}
+              remainingMs={view.remainingMs}
+              status={<StatusLine {...health} />}
+            />
+          </Swap>
         )}
       </div>
       {view.warning && <ViolationWarning warning={view.warning} />}

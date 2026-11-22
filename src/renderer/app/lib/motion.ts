@@ -54,7 +54,7 @@ export const slide: Variants = {
 };
 
 // Children of a Reveal come in one after another, never all at once.
-export const stagger = (each = 0.04): Variants => ({
+export const stagger = (each = 0.04, wait = 0): Variants => ({
   hidden: {},
-  shown: { transition: { staggerChildren: each } },
+  shown: { transition: { staggerChildren: each, delayChildren: wait } },
 });

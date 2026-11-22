@@ -6,6 +6,7 @@ import type { EndReason } from "@shared/interview/termination";
 import { ScoreScale } from "@/components/ui/score-scale";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/ui/page-title";
+import { Fill, Reveal, RevealItem } from "@/components/ui/motion";
 import { cn } from "@/lib/cn";
 import { finishMutation } from "../api/interview.queries";
 import { CodeBlock, QuestionContent } from "./QuestionContent";
@@ -78,7 +79,7 @@ function Metrics({ metrics }: { metrics: Scorecard["comm_metrics"] }) {
   const { t } = useTranslation("interview");
   return (
     <dl className="flex flex-col gap-3">
-      {METRICS.map(([key, label]) => {
+      {METRICS.map(([key, label], position) => {
         const value = metrics[key];
         const percent = value === null || value === undefined ? null : Math.round(value);
         return (
@@ -87,10 +88,12 @@ function Metrics({ metrics }: { metrics: Scorecard["comm_metrics"] }) {
             <dd className="text-sm font-semibold tabular-nums">
               {percent === null ? "—" : `${percent}%`}
             </dd>
-            <dd aria-hidden className="col-span-2 h-1.5 overflow-hidden rounded-full bg-muted">
-              <span
-                className="block h-full rounded-full bg-primary"
-                style={{ width: `${percent ?? 0}%` }}
+            <dd aria-hidden className="col-span-2">
+              <Fill
+                amount={(percent ?? 0) / 100}
+                delay={0.5 + position * 0.06}
+                className="h-1.5 rounded-full bg-muted"
+                fillClassName="bg-primary"
               />
             </dd>
           </div>
@@ -220,35 +223,40 @@ export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps
             </div>
           </section>
 
-          <div className="grid gap-4 md:grid-cols-3">
-            <List title={t("scoreCard.keyStrengths")} items={scorecard.strengths} />
-            <List title={t("scoreCard.needsImprovement")} items={scorecard.areas_for_improvement} />
-            <List title={t("scoreCard.recommendations")} items={scorecard.recommendations} />
-          </div>
+          <Reveal id="score-details" each={0.08} wait={0.9} className="flex flex-col gap-6">
+            <RevealItem className="grid gap-4 md:grid-cols-3">
+              <List title={t("scoreCard.keyStrengths")} items={scorecard.strengths} />
+              <List
+                title={t("scoreCard.needsImprovement")}
+                items={scorecard.areas_for_improvement}
+              />
+              <List title={t("scoreCard.recommendations")} items={scorecard.recommendations} />
+            </RevealItem>
 
-          {questions.length > 0 && (
-            <section className="flex flex-col gap-3">
-              <h2 className="flex items-baseline gap-2 font-semibold">
-                {t("scoreCard.questionBreakdown")}
-                <span className="text-sm font-normal text-muted-foreground tabular-nums">
-                  {t("scoreCard.answeredCount", {
-                    answered: questions.filter(isAnswered).length,
-                    total: questions.length,
-                  })}
-                </span>
-              </h2>
-              <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
-                {questions.map((q, index) => (
-                  <QuestionRow
-                    key={`${q.question_number ?? index}`}
-                    q={q}
-                    index={index}
-                    showCorrect={scorecard.show_correct_answers === true}
-                  />
-                ))}
-              </ul>
-            </section>
-          )}
+            {questions.length > 0 && (
+              <RevealItem as="section" className="flex flex-col gap-3">
+                <h2 className="flex items-baseline gap-2 font-semibold">
+                  {t("scoreCard.questionBreakdown")}
+                  <span className="text-sm font-normal text-muted-foreground tabular-nums">
+                    {t("scoreCard.answeredCount", {
+                      answered: questions.filter(isAnswered).length,
+                      total: questions.length,
+                    })}
+                  </span>
+                </h2>
+                <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+                  {questions.map((q, index) => (
+                    <QuestionRow
+                      key={`${q.question_number ?? index}`}
+                      q={q}
+                      index={index}
+                      showCorrect={scorecard.show_correct_answers === true}
+                    />
+                  ))}
+                </ul>
+              </RevealItem>
+            )}
+          </Reveal>
         </>
       )}
     </div>

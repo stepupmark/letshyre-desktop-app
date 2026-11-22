@@ -22,7 +22,7 @@ export function RestoredNotice() {
       role="status"
       tone="success"
       icon={CircleCheck}
-      className="pointer-events-auto max-w-xl"
+      className="pointer-events-auto max-w-xl animate-in duration-(--duration-base) ease-out fade-in-0 slide-in-from-top-2"
     >
       {t("interviewWindow.restored")}
     </Notice>

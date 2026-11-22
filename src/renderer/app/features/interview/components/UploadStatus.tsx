@@ -24,7 +24,7 @@ export function UploadStatus() {
       <p>{t("interviewWindow.uploading", { count: pending })}</p>
       {total > 0 && (
         <progress
-          className="h-2 w-full accent-primary"
+          className="h-2 w-full accent-primary [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-(--duration-page)"
           max={total}
           value={Math.max(0, total - pending)}
         />

@@ -17,15 +17,21 @@ export const useFirstTime = (id: string): boolean => {
 
 type RevealProps = ComponentProps<typeof m.div> & {
   id: string;
-  // Seconds between children.
+  // Seconds between children, and before the first.
   each?: number;
+  wait?: number;
 };
 
 // Its RevealItem children rise in one after another.
-export function Reveal({ id, each, children, ...props }: RevealProps) {
+export function Reveal({ id, each, wait, children, ...props }: RevealProps) {
   const first = useFirstTime(id);
   return (
-    <m.div variants={stagger(each)} initial={first ? "hidden" : false} animate="shown" {...props}>
+    <m.div
+      variants={stagger(each, wait)}
+      initial={first ? "hidden" : false}
+      animate="shown"
+      {...props}
+    >
       {children}
     </m.div>
   );
