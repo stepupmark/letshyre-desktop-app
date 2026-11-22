@@ -44,11 +44,19 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function Panel({
+  title,
+  list = "flex flex-col gap-3.5",
+  children,
+}: {
+  title: string;
+  list?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-4 border-t pt-5 first:border-t-0 first:pt-0">
       <h2 className="text-sm font-semibold">{title}</h2>
-      <dl className="flex flex-col gap-3.5">{children}</dl>
+      <dl className={list}>{children}</dl>
     </section>
   );
 }
@@ -245,12 +253,10 @@ function Loaded({ profile }: { profile: CandidateProfile }) {
       <div className="grid gap-10 border-t pt-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-14">
         <Background profile={profile} />
         <aside className="flex flex-col gap-5 self-start rounded-xl border bg-card p-6">
-          <Panel title={t("profilePage.pay")}>
-            <div className="grid grid-cols-3 gap-3">
-              <Fact label={t("profilePage.currentPay")}>{pay(profile.pay.current)}</Fact>
-              <Fact label={t("profilePage.expectedPay")}>{pay(profile.pay.expected)}</Fact>
-              <Fact label={t("profilePage.desiredPay")}>{pay(profile.pay.desired)}</Fact>
-            </div>
+          <Panel title={t("profilePage.pay")} list="grid grid-cols-3 gap-3">
+            <Fact label={t("profilePage.currentPay")}>{pay(profile.pay.current)}</Fact>
+            <Fact label={t("profilePage.expectedPay")}>{pay(profile.pay.expected)}</Fact>
+            <Fact label={t("profilePage.desiredPay")}>{pay(profile.pay.desired)}</Fact>
           </Panel>
           <Panel title={t("profilePage.contact")}>
             <Fact label={t("profilePage.email")}>{profile.email}</Fact>

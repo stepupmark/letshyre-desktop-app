@@ -7,11 +7,16 @@ const ROOT = join(import.meta.dirname, "../..");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const scan = async (page: Page, screen: string) => {
-  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  // Legacy mode scans in the page itself; the default opens a new page, which Electron refuses.
+  const { violations } = await new AxeBuilder({ page })
+    .setLegacyMode(true)
+    .withTags(TAGS)
+    .analyze();
   const found = violations.map(
-    (violation) => `${screen}: ${violation.id} (${violation.nodes.length})`,
+    (violation) =>
+      `${screen}: ${violation.id} (${violation.nodes.map((node) => node.target.join(" ")).join(", ")})`,
   );
-  expect(found).toEqual([]);
+  expect.soft(found).toEqual([]);
 };
 
 test("the sign-in and signed-in screens have no axe violations", async () => {
