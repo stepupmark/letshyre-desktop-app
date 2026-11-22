@@ -156,6 +156,11 @@
 
 /* Page changes (React's <ViewTransition>, see AccountShell and the setup layout). The old page
    leaves quickly; the new one rises a little into place. */
+/* Only the named parts are captured, not the whole window: a full-window snapshot stalls page
+   changes on 4K screens, and the bars around the content do not change anyway. */
+:root {
+  view-transition-name: none;
+}
 ::view-transition-old(.page-change),
 ::view-transition-old(.step-forward) {
   animation: var(--duration-quick) var(--ease-in) both page-leave;
