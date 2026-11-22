@@ -79,3 +79,28 @@ emergency key chord always opens the exit dialog.
 - Wireless casting (Miracast, WiDi) is matched by the monitor's device id. The ids still need
   confirming on real hardware, so a cast that shows under another id is counted only as an
   extra display.
+
+## Keeping it this way
+
+Check these on every change that touches main, the preload, the window setup or the build.
+
+- **New IPC channel.** Add it to `IPC_CHANNELS` and the contract with the narrowest `roles` and
+  `states` that work, and a strict zod input. Channels that only report (like `app.reportError`)
+  carry codes and names, never free text or personal data.
+- **New window.** `sandbox`, `contextIsolation`, no `nodeIntegration`, DevTools off when packaged,
+  new windows denied, navigation limited to `app://bundle`, and registered with a role.
+- **External links.** `shell.openExternal` only with `https://` URLs fixed at build time, never
+  a URL that came from the renderer or the server.
+- **Development switches.** Anything driven by an environment variable (`PROCTOR_FAKE_SCAN`,
+  `PROCTOR_FAKE_VISION`) must be off in a packaged build; `fake-scan.test.ts` checks the scan.
+- **CSP.** No new script source; a new inline script is allowed only by its hash.
+- **Fuses.** Leave the `electronFuses` block in `electron-builder.yml` as it is; turning one back
+  on needs a decision record.
+- **Dependencies.** CI runs `pnpm audit --prod --audit-level high`, and `minimumReleaseAge` keeps
+  brand-new versions out for a day.
+
+### Electron version policy
+
+Stay on a supported Electron major (the latest three). Take each minor and patch release within
+two weeks, sooner when it fixes a security bug. A major upgrade gets its own branch, a full e2e
+run and a check of this file's renderer and IPC sections against the release notes.

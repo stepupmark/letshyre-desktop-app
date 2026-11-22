@@ -3,11 +3,10 @@ import { ALL_BLOCKED } from "@shared/blocklist/blocklist";
 import type { DisplayScan, MachineCheck } from "@shared/policy/scan.schema";
 import type { MachineScan } from "@shared/sentinel/sentinel-protocol";
 import { scanWithSentinel } from "@main/sentinel/sentinel-client";
+import { fakeScanMode } from "./fake-scan";
 import { matchRunning } from "./process-list";
 
-// Developers usually have a browser or chat app open. A packaged build ignores this.
-const fakeScan = (): string | undefined =>
-  app.isPackaged ? undefined : process.env["PROCTOR_FAKE_SCAN"];
+const fakeScan = () => fakeScanMode(app.isPackaged, process.env["PROCTOR_FAKE_SCAN"]);
 const isFakeClean = (): boolean => fakeScan() === "clean";
 
 // "dirty" shows every kind of problem at once, so the screens that handle them can be seen.
