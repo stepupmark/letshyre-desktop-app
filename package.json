@@ -23,7 +23,8 @@
     "test:e2e": "electron-vite build --mode e2e && playwright test",
     "package": "pnpm build && electron-builder",
     "package:dir": "pnpm build && electron-builder --dir",
-    "mock:backend": "node scripts/mock-backend.ts"
+    "mock:backend": "node scripts/mock-backend.ts",
+    "check:locales": "node scripts/check-locales.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Notice } from "@/components/ui/notice";
 import { cn } from "@/lib/cn";
 import { formatClock } from "@/lib/format-clock";
+import { milestoneFor } from "../lib/time-milestones";
 
 export type CountdownProps = { remainingMs: number; receivedAt: number; running: boolean };
 
@@ -11,9 +12,6 @@ export type CountdownProps = { remainingMs: number; receivedAt: number; running:
 const WARN_FROM_MS = 120_000;
 const WARN_UNTIL_MS = 105_000;
 const URGENT_MS = 60_000;
-
-// Read out once each, never per tick. Under a minute the clock is already red on screen.
-const MILESTONES = [300_000, 120_000, 60_000, 30_000] as const;
 
 // Display only: main's own clock decides when time is up.
 const useTimeLeft = ({ remainingMs, receivedAt, running }: CountdownProps): number => {
@@ -28,7 +26,7 @@ const useTimeLeft = ({ remainingMs, receivedAt, running }: CountdownProps): numb
 export function TimeAnnouncer(props: CountdownProps) {
   const { t } = useTranslation();
   const left = useTimeLeft(props);
-  const passed = MILESTONES.filter((mark) => left <= mark).at(-1) ?? null;
+  const passed = milestoneFor(left);
   // Starting late (a restore) should not read out every milestone already gone.
   const last = useRef(passed);
   const [message, setMessage] = useState("");
