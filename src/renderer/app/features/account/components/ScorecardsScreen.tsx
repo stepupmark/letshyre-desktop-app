@@ -159,7 +159,7 @@ function Rows({ items }: { items: ScorecardItem[] }) {
                 to={pathOf(item)}
                 onPointerEnter={() => prefetch(item)}
                 onFocus={() => prefetch(item)}
-                className="group grid grid-cols-[minmax(0,1fr)_7rem_10rem_1rem] items-center gap-6 px-5 py-4 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/60"
+                className="group grid grid-cols-[minmax(0,1fr)_7rem_10rem_1rem] items-center gap-6 px-5 py-4 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <span className="truncate text-sm font-medium first-letter:uppercase">
                   {item.role ?? t("scorecards.interview")}

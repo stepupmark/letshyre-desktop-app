@@ -187,7 +187,7 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
             {shown.map(({ q, number }) => (
               <AnswerRow key={number}>
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 outline-none hover:bg-muted/40 focus-visible:bg-muted/60 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 outline-none hover:bg-muted/40 focus-visible:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
                     <span className="w-24 shrink-0 text-sm font-medium tabular-nums">
                       {t("scorecard.question", { number })}
                     </span>

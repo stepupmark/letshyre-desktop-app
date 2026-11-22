@@ -1,7 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
 import { SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { textSizeQuery } from "../api/display.queries";
 import { MotionToggle } from "./MotionToggle";
 import { TextSizeSelect } from "./TextSizeSelect";
 
@@ -9,6 +11,8 @@ import { TextSizeSelect } from "./TextSizeSelect";
 // text size.
 export function DisplayMenu() {
   const { t } = useTranslation();
+  // Loaded before the menu opens, so its first control is ready to take focus.
+  useQuery(textSizeQuery());
   return (
     <Popover>
       <PopoverTrigger asChild>
