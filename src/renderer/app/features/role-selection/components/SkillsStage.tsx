@@ -1,67 +1,74 @@
-import { X } from "lucide-react";
-import { useState } from "react";
+import { Check, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { MIN_SKILLS } from "@shared/setup/setup.schema";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
 type SkillsStageProps = {
-  role: string;
   skills: string[];
+  kept: string[];
   isBusy: boolean;
-  onBack: () => void;
-  onConfirm: (skills: string[]) => void;
+  onChange: (kept: string[]) => void;
 };
 
-// The skills the interview covers. The candidate may drop some, keeping at least a few.
-export function SkillsStage({ role, skills, isBusy, onBack, onConfirm }: SkillsStageProps) {
+// The skills the interview covers. The candidate may switch some off, keeping at least a few.
+export function SkillsStage({ skills, kept, isBusy, onChange }: SkillsStageProps) {
   const { t } = useTranslation();
-  const [kept, setKept] = useState(skills);
   const floor = Math.min(MIN_SKILLS, skills.length);
 
+  if (skills.length === 0) {
+    return <p className="text-sm text-muted-foreground">{t("role.noSkillsListed")}</p>;
+  }
+
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{t("role.skillsTitle", { role })}</h2>
-        <p className="text-sm text-muted-foreground">
-          {t("role.skillsSub")} {skills.length > floor && t("role.skillsEditable", { min: floor })}
+    <section className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+        <p className="text-pretty text-muted-foreground">
+          {skills.length > floor && t("role.skillsEditable", { min: floor })}
+        </p>
+        <p className="font-medium tabular-nums">
+          {t("role.skillsCount", { kept: kept.length, total: skills.length })}
         </p>
       </div>
       <ul className="flex flex-wrap gap-2">
-        {kept.map((skill) => (
-          <li
-            key={skill}
-            className="flex items-center gap-1 rounded-md bg-accent py-0.5 ps-3 pe-0.5 text-sm text-accent-foreground"
-          >
-            {skill}
-            <button
-              type="button"
-              disabled={isBusy || kept.length <= floor}
-              aria-label={t("role.removeSkill", { skill })}
-              className="grid size-6 place-items-center rounded hover:bg-background/60 disabled:opacity-40"
-              onClick={() => setKept((current) => current.filter((each) => each !== skill))}
-            >
-              <X aria-hidden className="size-3.5" />
-            </button>
-          </li>
-        ))}
+        {skills.map((skill) => {
+          const isOn = kept.includes(skill);
+          const Icon = isOn ? Check : Plus;
+          return (
+            <li key={skill}>
+              <button
+                type="button"
+                aria-pressed={isOn}
+                disabled={isBusy || (isOn && kept.length <= floor)}
+                className={cn(
+                  "flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed",
+                  isOn
+                    ? "border-primary bg-accent text-accent-foreground"
+                    : "border-dashed text-muted-foreground hover:bg-muted hover:text-foreground",
+                )}
+                onClick={() =>
+                  onChange(
+                    isOn
+                      ? kept.filter((each) => each !== skill)
+                      : skills.filter((each) => each === skill || kept.includes(each)),
+                  )
+                }
+              >
+                <Icon aria-hidden className="size-3.5" />
+                {skill}
+              </button>
+            </li>
+          );
+        })}
       </ul>
       {kept.length < skills.length && (
         <button
           type="button"
-          className="self-start text-sm font-medium underline"
-          onClick={() => setKept(skills)}
+          className="self-start rounded-sm text-sm font-medium underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          onClick={() => onChange(skills)}
         >
           {t("role.resetSkills")}
         </button>
       )}
-      <div className="flex justify-between gap-3">
-        <Button variant="outline" disabled={isBusy} onClick={onBack}>
-          {t("role.back")}
-        </Button>
-        <Button disabled={isBusy} onClick={() => onConfirm(kept)}>
-          {t("languageSelection.continue")}
-        </Button>
-      </div>
-    </div>
+    </section>
   );
 }

@@ -55,11 +55,9 @@ const throughSetup = async (app: ElectronApplication, practice: boolean): Promis
 
   // Devices already granted in an earlier run show as allowed; Windows has no screen row.
   const granted = setup.getByText("All permissions granted");
-  await expect(button(setup, "Allow camera").or(granted)).toBeVisible();
-  for (const name of ["Allow camera", "Allow microphone"]) {
-    const allow = button(setup, name);
-    if (await allow.isVisible()) await allow.click();
-  }
+  const allow = button(setup, "Allow camera and microphone");
+  await expect(allow.or(granted)).toBeVisible();
+  if (await allow.isVisible()) await allow.click();
   await expect(granted).toBeVisible();
   await button(setup, "Continue").click();
 

@@ -1,27 +1,93 @@
 import { useQuery } from "@tanstack/react-query";
-import { CircleCheck, CircleX, LoaderCircle } from "lucide-react";
+import { CircleCheck, CircleX, LoaderCircle, RotateCcw } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { profilePhotoQuery } from "@/features/profile";
-import { useAdvance } from "@/features/setup";
+import { SetupStep, useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import type { CapturedPhoto } from "./PhotoStep";
 
 // `photo` is null when main already holds a match from earlier in this setup.
-type ResultStepProps = { photo: CapturedPhoto | null; result: PhotoResult; onRetry: () => void };
+type ResultStepProps = {
+  progress: ReactNode;
+  photo: CapturedPhoto | null;
+  result: PhotoResult;
+  onRetry: () => void;
+};
 
-export function ResultStep({ photo, result, onRetry }: ResultStepProps) {
+function Portrait({ caption, children }: { caption: string; children: ReactNode }) {
+  return (
+    <figure className="flex flex-col gap-2">
+      <div className="grid aspect-square place-items-center overflow-hidden rounded-lg bg-muted text-center text-sm text-muted-foreground">
+        {children}
+      </div>
+      <figcaption className="text-center text-sm text-muted-foreground">{caption}</figcaption>
+    </figure>
+  );
+}
+
+export function ResultStep({ progress, photo, result, onRetry }: ResultStepProps) {
   const { t } = useTranslation();
   const registered = useQuery(profilePhotoQuery());
   const { advance, refusalKey, isPending } = useAdvance("role");
   const { match, reason, attemptsLeft } = result;
+  const Icon = match ? CircleCheck : CircleX;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-2 gap-4">
-        <figure className="flex flex-col gap-2">
-          <div className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-muted p-3 text-center text-xs text-muted-foreground">
+    <SetupStep
+      title={t("identity.title")}
+      lead={t("identity.sidebarResultDesc")}
+      statusTone={match ? "success" : "muted"}
+      status={
+        match ? t("identity.identityVerified") : t("identity.attemptsLeft", { count: attemptsLeft })
+      }
+      actions={
+        match ? (
+          <Button disabled={isPending} onClick={() => advance()}>
+            {isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+            {t("languageSelection.continue")}
+          </Button>
+        ) : (
+          <Button onClick={onRetry}>
+            <RotateCcw aria-hidden />
+            {t("identity.retakePhoto")}
+          </Button>
+        )
+      }
+    >
+      {progress}
+      <section className="flex flex-col overflow-hidden rounded-xl border bg-card">
+        <div
+          role="status"
+          className={cn(
+            "flex items-start gap-3 border-b px-6 py-4",
+            match ? "bg-success-soft" : "bg-destructive-soft",
+          )}
+        >
+          <Icon
+            aria-hidden
+            className={cn("mt-0.5 size-5 shrink-0", match ? "text-success" : "text-destructive")}
+          />
+          <div className="flex flex-col gap-1">
+            <p className={cn("font-semibold", match ? "text-success" : "text-destructive")}>
+              {match ? t("identity.identityVerified") : t("identity.verificationFailed")}
+            </p>
+            <p className="text-sm text-pretty text-foreground">
+              {match
+                ? photo
+                  ? t("identity.verifiedMessage")
+                  : t("identity.alreadyVerified")
+                : reason
+                  ? t(`identity.reason.${reason}`)
+                  : t("identity.noMatchMessage")}
+            </p>
+          </div>
+        </div>
+        <div className="mx-auto grid w-full max-w-sm grid-cols-2 gap-4 p-6">
+          <Portrait caption={t("identity.registered")}>
             {registered.data ? (
               <img
                 src={registered.data}
@@ -29,72 +95,27 @@ export function ResultStep({ photo, result, onRetry }: ResultStepProps) {
                 className="size-full object-cover"
               />
             ) : registered.isPending ? (
-              <span className="flex items-center gap-2" role="status">
+              <span className="flex items-center gap-2 px-3" role="status">
                 <LoaderCircle aria-hidden className="size-4 animate-spin" />
                 {t("identity.profilePhotoLoading")}
               </span>
             ) : (
-              <span>{t("identity.profilePhotoFailed")}</span>
+              <span className="px-3">{t("identity.profilePhotoFailed")}</span>
             )}
-          </div>
-          <figcaption className="text-center text-xs font-medium text-muted-foreground">
-            {t("identity.registered")}
-          </figcaption>
-        </figure>
-        {photo && (
-          <figure className="flex flex-col gap-2">
-            <div className="aspect-square overflow-hidden rounded-xl bg-muted">
+          </Portrait>
+          {photo && (
+            <Portrait caption={t("identity.liveCapture")}>
               <img
                 src={photo.url}
                 alt={t("identity.altLiveCapture")}
                 className="size-full object-cover"
               />
-            </div>
-            <figcaption className="text-center text-xs font-medium text-muted-foreground">
-              {t("identity.liveCapture")}
-            </figcaption>
-          </figure>
-        )}
-      </div>
-
-      <div role="status" className="flex items-start gap-3 rounded-lg border p-4">
-        {match ? (
-          <CircleCheck aria-hidden className="size-5 shrink-0 text-primary" />
-        ) : (
-          <CircleX aria-hidden className="size-5 shrink-0 text-destructive" />
-        )}
-        <div className="flex flex-col gap-1">
-          <p className="font-medium">
-            {match ? t("identity.identityVerified") : t("identity.verificationFailed")}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {match
-              ? photo
-                ? t("identity.verifiedMessage")
-                : t("identity.alreadyVerified")
-              : reason
-                ? t(`identity.reason.${reason}`)
-                : t("identity.noMatchMessage")}
-          </p>
-          {!match && (
-            <p className="text-sm text-muted-foreground">
-              {t("identity.attemptsLeft", { count: attemptsLeft })}
-            </p>
+            </Portrait>
           )}
         </div>
-      </div>
+      </section>
 
       {refusalKey && <Alert>{t(refusalKey)}</Alert>}
-
-      <div className="flex justify-end">
-        {match ? (
-          <Button disabled={isPending} onClick={() => advance()}>
-            {t("languageSelection.continue")}
-          </Button>
-        ) : (
-          <Button onClick={onRetry}>{t("identity.tryAgain")}</Button>
-        )}
-      </div>
-    </div>
+    </SetupStep>
   );
 }

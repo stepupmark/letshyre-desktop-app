@@ -1,10 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import { Camera, LoaderCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Camera, Circle, CircleCheck, LoaderCircle } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { useDevicesStore } from "@/features/permissions";
+import { SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
+import { cn } from "@/lib/cn";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { submitPhoto } from "../api/identity.api";
@@ -14,12 +16,30 @@ import { DeviceRecovery } from "./DeviceRecovery";
 
 export type CapturedPhoto = { blob: Blob; url: string };
 
-type PhotoStepProps = { onChecked: (photo: CapturedPhoto, result: PhotoResult) => void };
+type PhotoStepProps = {
+  progress: ReactNode;
+  onChecked: (photo: CapturedPhoto, result: PhotoResult) => void;
+};
+
+function LivenessCheck({ done, children }: { done: boolean; children: ReactNode }) {
+  const Icon = done ? CircleCheck : Circle;
+  return (
+    <li
+      className={cn(
+        "flex items-center gap-1.5 text-sm",
+        done ? "font-medium text-success" : "text-muted-foreground",
+      )}
+    >
+      <Icon aria-hidden className="size-4" />
+      {children}
+    </li>
+  );
+}
 
 // How far the head has to turn each way, in eye widths, for a live person.
 const TURN = 0.2;
 
-export function PhotoStep({ onChecked }: PhotoStepProps) {
+export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
   const { t } = useTranslation();
   const cameraId = useDevicesStore((state) => state.cameraId);
   const { videoRef, video, isLive, error: cameraError, start, capture } = useCamera(cameraId);
@@ -70,33 +90,21 @@ export function PhotoStep({ onChecked }: PhotoStepProps) {
     : null;
   const errorKey = cameraError ?? submitError;
 
+  const isFramed = framing === "ok";
+
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{t("identity.sidebarPhotoTitle")}</h2>
-        <p className="text-sm text-muted-foreground">{t("identity.sidebarPhotoDesc")}</p>
-      </div>
-
-      <div className="relative mx-auto aspect-4/3 w-full max-w-md overflow-hidden rounded-xl bg-foreground/90">
-        {photo ? (
-          <img
-            src={photo.url}
-            alt={t("identity.altCaptured")}
-            className="size-full -scale-x-100 object-cover"
-          />
-        ) : (
-          <video ref={videoRef} muted playsInline className="size-full -scale-x-100 object-cover" />
-        )}
-      </div>
-      <p className="text-center text-sm text-muted-foreground" role="status">
-        {photo ? t("identity.proTip") : (guidance ?? t("identity.proTip"))}
-      </p>
-
-      {errorKey && <Alert>{t(errorKey)}</Alert>}
-      <DeviceRecovery errorKey={cameraError} />
-
-      <div className="flex justify-end gap-3">
-        {photo ? (
+    <SetupStep
+      title={t("identity.title")}
+      lead={t("identity.sidebarPhotoDesc")}
+      status={
+        photo
+          ? t("identity.photoReady")
+          : canCapture
+            ? t("identity.framing.ok")
+            : t("identity.photoNeeded")
+      }
+      actions={
+        photo ? (
           <>
             <Button variant="outline" disabled={submit.isPending} onClick={handleRetake}>
               {t("identity.retake")}
@@ -116,8 +124,60 @@ export function PhotoStep({ onChecked }: PhotoStepProps) {
             <Camera aria-hidden />
             {t("identity.captureImage")}
           </Button>
+        )
+      }
+    >
+      {progress}
+      <section className="flex flex-col items-center gap-4 rounded-xl border bg-card p-6">
+        <div className="relative aspect-4/3 w-full max-w-md overflow-hidden rounded-xl bg-foreground">
+          {photo ? (
+            <img
+              src={photo.url}
+              alt={t("identity.altCaptured")}
+              className="size-full -scale-x-100 object-cover"
+            />
+          ) : (
+            <>
+              <video
+                ref={videoRef}
+                muted
+                playsInline
+                className="size-full -scale-x-100 object-cover"
+              />
+              {/* The oval shows where the face goes; outside it is dimmed, not blurred. */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 grid place-items-center"
+              >
+                <div
+                  className={cn(
+                    "aspect-3/4 h-4/5 rounded-[50%] border-2 shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)] transition-colors",
+                    isFramed && alive ? "border-success" : "border-dashed border-white/80",
+                  )}
+                />
+              </div>
+              {guidance && (
+                <p className="absolute inset-x-0 bottom-0 bg-black/65 px-4 py-2.5 text-center text-sm font-medium text-white">
+                  {guidance}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+        {!photo && !watch.unavailable && (
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <LivenessCheck done={turned.left}>{t("identity.turnLeft")}</LivenessCheck>
+            <LivenessCheck done={turned.right}>{t("identity.turnRight")}</LivenessCheck>
+            <LivenessCheck done={isFramed}>{t("identity.faceInFrame")}</LivenessCheck>
+          </ul>
         )}
-      </div>
-    </div>
+        <p className="text-center text-sm text-pretty text-muted-foreground">
+          {t("identity.proTip")}
+        </p>
+      </section>
+
+      {errorKey && <Alert>{t(errorKey)}</Alert>}
+      <DeviceRecovery errorKey={cameraError} />
+    </SetupStep>
   );
 }

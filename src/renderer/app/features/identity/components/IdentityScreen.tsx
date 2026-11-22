@@ -7,7 +7,6 @@ import { identityProgressQuery } from "../api/identity.api";
 import { PhotoStep, type CapturedPhoto } from "./PhotoStep";
 import { ResultStep } from "./ResultStep";
 import { VoiceStep } from "./VoiceStep";
-import { PageTitle } from "@/components/ui/page-title";
 
 type Stage =
   | { name: "voice" }
@@ -46,35 +45,51 @@ export function IdentityScreen() {
   if (!stage && progress.isPending) return null;
   const current = stage ?? { name: "voice" as const };
 
-  return (
-    <div className="flex flex-col gap-6">
-      <PageTitle>
-        {t("identity.titleMain")} {t("identity.titleAccent")}
-      </PageTitle>
-      <ol className="flex gap-4 text-sm">
-        {STAGES.map((item) => (
-          <li
-            key={item.name}
-            aria-current={item.name === current.name ? "step" : undefined}
+  const position = STAGES.findIndex((item) => item.name === current.name);
+  const stageBar = (
+    <ol className="grid grid-cols-3 gap-3" aria-label={t("identity.progressLabel")}>
+      {STAGES.map((item, index) => (
+        <li
+          key={item.name}
+          aria-current={index === position ? "step" : undefined}
+          className="flex flex-col gap-2"
+        >
+          <span
+            aria-hidden
+            className={cn("h-1 rounded-full", index <= position ? "bg-primary" : "bg-border")}
+          />
+          <span
             className={cn(
-              item.name === current.name ? "font-medium text-primary" : "text-muted-foreground",
+              "text-sm",
+              index === position ? "font-medium text-foreground" : "text-muted-foreground",
             )}
           >
             {t(item.label)}
-          </li>
-        ))}
-      </ol>
-      {current.name === "voice" && <VoiceStep onSubmitted={() => setChosen({ name: "photo" })} />}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+
+  return (
+    <>
+      {current.name === "voice" && (
+        <VoiceStep progress={stageBar} onSubmitted={() => setChosen({ name: "photo" })} />
+      )}
       {current.name === "photo" && (
-        <PhotoStep onChecked={(photo, result) => setChosen({ name: "result", photo, result })} />
+        <PhotoStep
+          progress={stageBar}
+          onChecked={(photo, result) => setChosen({ name: "result", photo, result })}
+        />
       )}
       {current.name === "result" && (
         <ResultStep
+          progress={stageBar}
           photo={current.photo}
           result={current.result}
           onRetry={() => setChosen({ name: "photo" })}
         />
       )}
-    </div>
+    </>
   );
 }

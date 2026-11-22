@@ -3,6 +3,7 @@ import { MonitorUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { invoke } from "@/lib/ipc-client";
+import { AllowedMark, PermissionRow } from "./DeviceRow";
 
 type ScreenAccess = { required: boolean; granted: boolean };
 
@@ -17,29 +18,26 @@ export function ScreenAccessRow({ access }: { access: UseQueryResult<ScreenAcces
   if (!access.data?.required) return null;
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4">
-      <div className="flex items-center gap-3">
-        <MonitorUp aria-hidden className="size-5 text-primary" />
-        <div className="flex flex-1 flex-col">
-          <p className="font-medium">{t("perm.screenName")}</p>
-          <p className="text-sm text-muted-foreground">{t("perm.screenDesc")}</p>
-        </div>
-        {access.data.granted ? (
-          <span className="text-sm font-medium text-primary">{t("perm.allowed")}</span>
-        ) : (
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => void access.refetch()}>
-              {t("perm.screenCheckAgain")}
-            </Button>
-            <Button disabled={open.isPending} onClick={() => open.mutate()}>
-              {t("perm.screenOpenSettings")}
-            </Button>
+    <PermissionRow
+      icon={MonitorUp}
+      name={t("perm.screenName")}
+      desc={t("perm.screenDesc")}
+      state={access.data.granted ? <AllowedMark /> : null}
+      note={
+        !access.data.granted && (
+          <div className="flex flex-col gap-3 ps-12">
+            <p className="text-sm text-pretty text-muted-foreground">{t("perm.screenRestart")}</p>
+            <div className="flex gap-2">
+              <Button size="sm" disabled={open.isPending} onClick={() => open.mutate()}>
+                {t("perm.screenOpenSettings")}
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => void access.refetch()}>
+                {t("perm.screenCheckAgain")}
+              </Button>
+            </div>
           </div>
-        )}
-      </div>
-      {!access.data.granted && (
-        <p className="text-sm text-muted-foreground">{t("perm.screenRestart")}</p>
-      )}
-    </li>
+        )
+      }
+    />
   );
 }

@@ -1,17 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
+import { Clock, LoaderCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useAdvance } from "@/features/setup";
+import { SetupStep, useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { emergencyKeys } from "@/lib/emergency-keys";
-import { invokeQuietly } from "@/lib/ipc-client";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { invokeQuietly } from "@/lib/ipc-client";
 import { rulesQuery } from "../api/rules.api";
-import { PageTitle } from "@/components/ui/page-title";
-
-const STRIKES = ["window", "people", "devices", "apps"] as const;
-const WARNINGS = ["faceFrame", "lighting", "cameraPause"] as const;
+import { EmergencyNote, Limit, RuleList, STRIKE_RULES, WARNING_RULES } from "./RuleParts";
 
 export function RulesScreen() {
   const { t } = useTranslation();
@@ -19,84 +18,93 @@ export function RulesScreen() {
   const rules = useQuery(rulesQuery());
   const [hasAgreed, setHasAgreed] = useState(false);
   const { advance, refusalKey, isPending } = useAdvance("locked");
+  const limits = rules.data;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <PageTitle>{t("rules.title")}</PageTitle>
-        <p className="text-muted-foreground">{t("rules.intro")}</p>
+    <SetupStep
+      title={t("rules.title")}
+      lead={t("rules.intro")}
+      leading={
+        <div className="flex items-center gap-3">
+          <Checkbox
+            id={agreeId}
+            checked={hasAgreed}
+            onCheckedChange={(checked) => setHasAgreed(checked === true)}
+          />
+          <Label htmlFor={agreeId} className="text-sm leading-snug font-medium text-foreground">
+            {t("rules.agree")}
+          </Label>
+        </div>
+      }
+      actions={
+        <Button disabled={!hasAgreed || isPending} onClick={() => advance()}>
+          {isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {t("rules.start")}
+        </Button>
+      }
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        <RuleList
+          title={t("rules.strikesTitle")}
+          tone="strike"
+          items={STRIKE_RULES.map((rule) => ({ ...rule, text: t(`rules.strikes.${rule.key}`) }))}
+        />
+        <RuleList
+          title={t("rules.warningsTitle")}
+          tone="warning"
+          items={WARNING_RULES.map((rule) => ({ ...rule, text: t(`rules.warnings.${rule.key}`) }))}
+        />
       </div>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">{t("rules.strikesTitle")}</h2>
-        <ul className="list-disc space-y-1 ps-5 text-sm">
-          {STRIKES.map((key) => (
-            <li key={key}>{t(`rules.strikes.${key}`)}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">{t("rules.warningsTitle")}</h2>
-        <ul className="list-disc space-y-1 ps-5 text-sm">
-          {WARNINGS.map((key) => (
-            <li key={key}>{t(`rules.warnings.${key}`)}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-3">
         <h2 className="font-semibold">{t("rules.limitsTitle")}</h2>
-        {rules.data ? (
-          <ul className="list-disc space-y-1 ps-5 text-sm">
-            <li>{t("rules.limits.strikes", { max: rules.data.strikes })}</li>
-            <li>{t("rules.limits.held", { seconds: rules.data.heldSeconds })}</li>
-            <li>
-              {t("rules.limits.face", {
-                inARow: rules.data.faceInARow,
-                total: rules.data.faceTotal,
-              })}
-            </li>
-            <li>{t("rules.limits.network", { max: rules.data.disconnects })}</li>
+        {limits ? (
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Limit value={limits.strikes}>
+              {t("rules.limits.strikes", { max: limits.strikes })}
+            </Limit>
+            <Limit value={`${limits.heldSeconds}s`}>
+              {t("rules.limits.held", { seconds: limits.heldSeconds })}
+            </Limit>
+            <Limit value={`${limits.faceInARow} / ${limits.faceTotal}`}>
+              {t("rules.limits.face", { inARow: limits.faceInARow, total: limits.faceTotal })}
+            </Limit>
+            <Limit value={limits.disconnects}>
+              {t("rules.limits.network", { max: limits.disconnects })}
+            </Limit>
           </ul>
+        ) : rules.isPending ? (
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="status">
+            <span className="sr-only">{t("rules.loading")}</span>
+            {[0, 1, 2, 3].map((tile) => (
+              <Skeleton key={tile} className="h-28 rounded-lg" />
+            ))}
+          </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            {rules.isPending ? t("rules.loading") : t("rules.limitsLater")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("rules.limitsLater")}</p>
         )}
       </section>
 
-      <div className="flex items-center gap-3">
-        <input
-          id={agreeId}
-          type="checkbox"
-          className="size-4 accent-primary"
-          checked={hasAgreed}
-          onChange={(event) => setHasAgreed(event.target.checked)}
-        />
-        <Label htmlFor={agreeId}>{t("rules.agree")}</Label>
-      </div>
-      <p className="text-sm text-muted-foreground">{t("rules.timerNote")}</p>
-      <p className="text-sm text-muted-foreground">
-        {t("interviewWindow.emergency", { keys: emergencyKeys() })}
-      </p>
-      <p className="text-sm text-muted-foreground">
-        {t("rules.consent")}{" "}
-        <button
-          type="button"
-          className="font-medium underline"
-          onClick={() => invokeQuietly("app.privacy")}
-        >
-          {t("rules.privacyLink")}
-        </button>
-      </p>
+      <section className="flex flex-col gap-3 rounded-xl border bg-card px-5 py-4">
+        <h2 className="text-sm font-semibold">{t("rules.goodToKnow")}</h2>
+        <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
+          <Clock aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {t("rules.timerNote")}
+        </p>
+        <EmergencyNote />
+        <p className="text-sm text-pretty text-muted-foreground">
+          {t("rules.consent")}{" "}
+          <button
+            type="button"
+            className="rounded-sm font-medium text-foreground underline underline-offset-2 outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring"
+            onClick={() => invokeQuietly("app.privacy")}
+          >
+            {t("rules.privacyLink")}
+          </button>
+        </p>
+      </section>
 
       {refusalKey && <Alert>{t(refusalKey)}</Alert>}
-      <div className="flex justify-end">
-        <Button disabled={!hasAgreed || isPending} onClick={() => advance()}>
-          {t("rules.start")}
-        </Button>
-      </div>
-    </div>
+    </SetupStep>
   );
 }

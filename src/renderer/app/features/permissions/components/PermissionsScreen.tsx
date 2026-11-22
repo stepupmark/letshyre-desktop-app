@@ -1,53 +1,116 @@
 import { useQuery } from "@tanstack/react-query";
+import { Camera, LoaderCircle, Mic } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAdvance } from "@/features/setup";
+import { SetupStep, useAdvance } from "@/features/setup";
+import { LevelMeter } from "@/features/voice";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { useDeviceCheck } from "../hooks/useDeviceCheck";
 import { invoke } from "@/lib/ipc-client";
+import { useDeviceCheck } from "../hooks/useDeviceCheck";
+import { useDevicePreview } from "../hooks/useDevicePreview";
+import { useDevicesStore } from "../stores/devices.store";
 import { DeviceRow } from "./DeviceRow";
 import { ScreenAccessRow } from "./ScreenAccessRow";
-import { PageTitle } from "@/components/ui/page-title";
 
 export function PermissionsScreen() {
   const { t } = useTranslation();
   const camera = useDeviceCheck("camera");
   const microphone = useDeviceCheck("microphone");
+  const { cameraId, microphoneId } = useDevicesStore();
   const { advance, refusalKey, isPending } = useAdvance("identity");
   const screen = useQuery({
     queryKey: ["permissions", "screen"],
     queryFn: () => invoke("permissions.screen"),
   });
+
+  const cameraOn = camera.state.status === "allowed";
+  const micOn = microphone.state.status === "allowed";
   const screenReady = screen.data ? !screen.data.required || screen.data.granted : false;
-  const isReady =
-    camera.state.status === "allowed" && microphone.state.status === "allowed" && screenReady;
+  const isReady = cameraOn && micOn && screenReady;
+  const isRequesting =
+    camera.state.status === "requesting" || microphone.state.status === "requesting";
+  // Only untouched devices are asked in one go; a denied one has its own Try again.
+  const untouched = [camera, microphone].filter((device) => device.state.status === "idle");
+  const missing = [!cameraOn, !micOn, !screenReady].filter(Boolean).length;
+  const { videoRef, level } = useDevicePreview(
+    { on: cameraOn, id: cameraId },
+    { on: micOn, id: microphoneId },
+  );
+
+  const requestAll = async () => {
+    for (const device of untouched) await device.request();
+  };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <PageTitle>{t("perm.title")}</PageTitle>
-        <p className="text-muted-foreground">{t("perm.sub")}</p>
+    <SetupStep
+      title={t("perm.title")}
+      lead={t("perm.sub")}
+      statusTone={isReady ? "success" : "muted"}
+      status={isReady ? t("perm.allGranted") : t("perm.missing", { count: missing })}
+      actions={
+        <>
+          {untouched.length > 0 && (
+            <Button disabled={isRequesting} onClick={() => void requestAll()}>
+              {isRequesting && <LoaderCircle aria-hidden className="animate-spin" />}
+              {t("perm.allowBoth")}
+            </Button>
+          )}
+          <Button
+            variant={untouched.length > 0 ? "outline" : "default"}
+            disabled={!isReady || isPending}
+            onClick={() => advance()}
+          >
+            {isPending ? t("perm.starting") : t("languageSelection.continue")}
+          </Button>
+        </>
+      }
+    >
+      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section
+          aria-label={t("perm.previewLabel")}
+          className="flex flex-col overflow-hidden rounded-xl border bg-card"
+        >
+          <div className="relative grid aspect-video place-items-center bg-foreground/90 text-background">
+            {cameraOn ? (
+              <video
+                ref={videoRef}
+                autoPlay
+                muted
+                playsInline
+                className="absolute inset-0 size-full -scale-x-100 object-cover"
+              />
+            ) : (
+              <span className="flex flex-col items-center gap-2 px-6 text-center text-sm text-background/80">
+                <Camera aria-hidden className="size-6" />
+                {t("perm.previewEmpty")}
+              </span>
+            )}
+          </div>
+          <div className="flex min-h-12 items-center gap-3 px-4 text-sm">
+            <Mic aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            {micOn ? (
+              <>
+                <LevelMeter level={level} />
+                <span className="text-muted-foreground">{t("perm.speakToTest")}</span>
+              </>
+            ) : (
+              <span className="text-muted-foreground">{t("perm.micEmpty")}</span>
+            )}
+          </div>
+        </section>
+
+        <ul className="flex flex-col rounded-xl border bg-card">
+          <DeviceRow kind="camera" state={camera.state} onRequest={() => void camera.request()} />
+          <DeviceRow
+            kind="microphone"
+            state={microphone.state}
+            onRequest={() => void microphone.request()}
+          />
+          <ScreenAccessRow access={screen} />
+        </ul>
       </div>
-      <ul className="flex flex-col gap-3">
-        <DeviceRow kind="camera" state={camera.state} onRequest={() => void camera.request()} />
-        <DeviceRow
-          kind="microphone"
-          state={microphone.state}
-          onRequest={() => void microphone.request()}
-        />
-        <ScreenAccessRow access={screen} />
-      </ul>
-      {isReady && (
-        <p role="status" className="text-sm text-primary">
-          {t("perm.allGranted")}
-        </p>
-      )}
+
       {refusalKey && <Alert>{t(refusalKey)}</Alert>}
-      <div className="flex justify-end">
-        <Button disabled={!isReady || isPending} onClick={() => advance()}>
-          {isPending ? t("perm.starting") : t("languageSelection.continue")}
-        </Button>
-      </div>
-    </div>
+    </SetupStep>
   );
 }
