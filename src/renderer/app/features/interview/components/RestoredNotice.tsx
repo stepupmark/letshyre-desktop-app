@@ -1,4 +1,5 @@
 import { CircleCheck } from "lucide-react";
+import { Notice } from "@/components/ui/notice";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { wasRestored } from "../api/interview.queries";
@@ -17,12 +18,13 @@ export function RestoredNotice() {
 
   if (!shown) return null;
   return (
-    <p
+    <Notice
       role="status"
-      className="pointer-events-auto flex max-w-xl items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm font-medium"
+      tone="success"
+      icon={CircleCheck}
+      className="pointer-events-auto max-w-xl"
     >
-      <CircleCheck aria-hidden className="size-4 shrink-0 text-success" />
       {t("interviewWindow.restored")}
-    </p>
+    </Notice>
   );
 }

@@ -7,6 +7,8 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmergencyNote, Limit, RuleList, STRIKE_RULES } from "@/features/rules";
 import { useFramingCheck } from "@/features/vision";
+import { FaceOval } from "@/components/ui/face-oval";
+import { Notice } from "@/components/ui/notice";
 import { cn } from "@/lib/cn";
 import {
   beginMutation,
@@ -88,17 +90,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
                 aria-hidden
                 className="size-full -scale-x-100 object-cover"
               />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 grid place-items-center"
-              >
-                <div
-                  className={cn(
-                    "aspect-3/4 h-4/5 rounded-[50%] border-2 shadow-[0_0_0_100vmax_rgb(0_0_0/0.4)] transition-colors",
-                    framing === "ready" ? "border-success" : "border-dashed border-white/80",
-                  )}
-                />
-              </div>
+              <FaceOval ready={framing === "ready"} />
             </div>
             <div className="flex flex-col gap-1 px-5 py-4">
               <h2 className="font-semibold">{t("preStart.camera.title")}</h2>
@@ -145,10 +137,9 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
 
         {disk.data?.enough === false && <Alert>{t("preStart.lowDisk")}</Alert>}
         {tier.data?.tier === "C" && (
-          <p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-warning">
-            <Gauge aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <Notice tone="warning" icon={Gauge}>
             {t("preStart.slowDevice")}
-          </p>
+          </Notice>
         )}
         <EmergencyNote />
 

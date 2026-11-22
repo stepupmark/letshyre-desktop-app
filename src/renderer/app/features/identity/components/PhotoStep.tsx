@@ -6,6 +6,7 @@ import type { PhotoResult } from "@shared/setup/setup.schema";
 import { useDevicesStore } from "@/features/permissions";
 import { SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
+import { FaceOval } from "@/components/ui/face-oval";
 import { cn } from "@/lib/cn";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -145,18 +146,7 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
                 playsInline
                 className="size-full -scale-x-100 object-cover"
               />
-              {/* The oval shows where the face goes; outside it is dimmed, not blurred. */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 grid place-items-center"
-              >
-                <div
-                  className={cn(
-                    "aspect-3/4 h-4/5 rounded-[50%] border-2 shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)] transition-colors",
-                    isFramed && alive ? "border-success" : "border-dashed border-white/80",
-                  )}
-                />
-              </div>
+              <FaceOval ready={isFramed && alive} />
               {guidance && (
                 <p className="absolute inset-x-0 bottom-0 bg-black/65 px-4 py-2.5 text-center text-sm font-medium text-white">
                   {guidance}

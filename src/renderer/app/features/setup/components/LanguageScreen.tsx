@@ -3,12 +3,12 @@ import i18next from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, type LanguageCode } from "@shared/i18n/languages";
-import { cn } from "@/lib/cn";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
 import { languageMutation } from "../api/setup.queries";
 import { useAdvance } from "../hooks/useAdvance";
-import { PageTitle } from "@/components/ui/page-title";
+import { SetupStep } from "./SetupStep";
 
 // Each language is listed in its own script, so a candidate can find theirs.
 const nativeName = (code: LanguageCode): string =>
@@ -21,41 +21,33 @@ export function LanguageScreen() {
   const choose = useMutation(languageMutation());
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <PageTitle>
-          {t("languageSelection.titleMain")} {t("languageSelection.titleAccent")}
-        </PageTitle>
-        <p className="text-muted-foreground">{t("languageSelection.sub")}</p>
-      </div>
-      <div role="radiogroup" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {LANGUAGES.map(({ code }) => (
-          <button
-            key={code}
-            type="button"
-            role="radio"
-            aria-checked={selected === code}
-            lang={code}
-            disabled={choose.isPending}
-            onClick={() => {
-              setSelected(code);
-              choose.mutate(code);
-            }}
-            className={cn(
-              "rounded-lg border bg-card px-4 py-3 text-start text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring",
-              selected === code && "border-primary bg-accent text-accent-foreground",
-            )}
-          >
-            {nativeName(code)}
-          </button>
-        ))}
-      </div>
-      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
-      <div className="flex justify-end">
+    <SetupStep
+      title={t("languageSelection.titleMain") + " " + t("languageSelection.titleAccent")}
+      lead={t("languageSelection.sub")}
+      actions={
         <Button disabled={isPending || choose.isPending} onClick={() => advance()}>
           {t("languageSelection.continue")}
         </Button>
-      </div>
-    </div>
+      }
+    >
+      <RadioGroup
+        aria-label={t("languageSelection.titleMain") + " " + t("languageSelection.titleAccent")}
+        value={selected}
+        onValueChange={(code) => {
+          const language = LANGUAGES.find((each) => each.code === code);
+          if (!language) return;
+          setSelected(language.code);
+          choose.mutate(language.code);
+        }}
+        className="grid-cols-2 sm:grid-cols-3"
+      >
+        {LANGUAGES.map(({ code }) => (
+          <RadioCard key={code} value={code} lang={code} disabled={choose.isPending}>
+            {nativeName(code)}
+          </RadioCard>
+        ))}
+      </RadioGroup>
+      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
+    </SetupStep>
   );
 }

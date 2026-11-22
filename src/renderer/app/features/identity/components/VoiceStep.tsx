@@ -3,6 +3,7 @@ import { LoaderCircle, Mic, Square } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SetupStep } from "@/features/setup";
+import { formatClock } from "@/lib/format-clock";
 import { useDevicesStore } from "@/features/permissions";
 import { LevelMeter } from "@/features/voice";
 import { Alert } from "@/components/ui/alert";
@@ -12,8 +13,6 @@ import { identityKeys } from "../api/identity.queries";
 import { MAX_RECORDING_MS, useVoiceRecorder } from "../hooks/useVoiceRecorder";
 import { submitErrorKey } from "../lib/identity-errors";
 import { DeviceRecovery } from "./DeviceRecovery";
-
-const clock = (ms: number) => `0:${String(Math.floor(ms / 1000)).padStart(2, "0")}`;
 
 type VoiceStepProps = { progress: ReactNode; onSubmitted: () => void };
 
@@ -91,7 +90,8 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
                 role="timer"
               >
                 <span aria-hidden className="size-2 animate-pulse rounded-full bg-destructive" />
-                {clock(recorder.elapsedMs)} / {clock(MAX_RECORDING_MS)}
+                {formatClock(recorder.elapsedMs, { round: Math.floor })} /{" "}
+                {formatClock(MAX_RECORDING_MS)}
               </span>
               <LevelMeter level={recorder.level} />
             </>

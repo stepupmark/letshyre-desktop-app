@@ -1,7 +1,8 @@
-import { ShieldCheck } from "lucide-react";
+import { CircleCheck, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Notice } from "@/components/ui/notice";
 import { LoginForm } from "./LoginForm";
 import { RemoveLocalData } from "./RemoveLocalData";
 
@@ -28,12 +29,9 @@ export function LoginScreen() {
           </CardHeader>
           <CardContent className="flex flex-col gap-5">
             {changed && (
-              <p
-                role="status"
-                className="rounded-md border border-band-strong/25 bg-band-strong-soft px-3 py-2 text-sm text-band-strong"
-              >
+              <Notice role="status" tone="success" icon={CircleCheck}>
                 {t("login.passwordChanged")}
-              </p>
+              </Notice>
             )}
             <LoginForm
               defaultEmail={email}

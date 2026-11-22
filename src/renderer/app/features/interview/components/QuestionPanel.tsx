@@ -1,27 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
 import { ArrowRight, LoaderCircle } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  TEXT_ANSWER_MAX,
-  type AnswerInput,
-  type Question,
-} from "@shared/interview/interview.schema";
+import type { AnswerInput, Question } from "@shared/interview/interview.schema";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
-import { saveDraft, saveVoice } from "../api/interview.api";
+import { saveVoice } from "../api/interview.api";
 import { answerMutation } from "../api/interview.queries";
 import { CodeBlock, QuestionContent } from "./QuestionContent";
 import { CodeEditor } from "./CodeEditor";
-import { guardedInputProps } from "../lib/guarded-input";
+import { useAnswerDraft } from "../hooks/useAnswerDraft";
 import { OptionList } from "./OptionList";
+import { TextAnswer } from "./TextAnswer";
 import { VoiceRecorder, type Recording } from "./VoiceRecorder";
-
-const DRAFT_DELAY_MS = 400;
-// The draft is saved once more as the last minute starts, whatever the candidate is doing.
-const FINAL_MINUTE_MS = 60_000;
 
 type QuestionPanelProps = {
   question: Question;
@@ -62,42 +55,13 @@ export function QuestionPanel({
     if (document.activeElement === document.body)
       headingRef.current?.focus({ preventScroll: true });
   }, []);
-  const [answer, setAnswer] = useState(initialDraft);
+  const draft = useAnswerDraft(questionNumber, initialDraft, remainingMs);
+  const { answer } = draft;
   const [recording, setRecording] = useState<Recording | null>(null);
   const [missing, setMissing] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const send = useMutation(answerMutation());
   const hasOptions = question.options.length > 0;
-
-  const latest = useRef(answer);
-  // How the answer arrived: many small edits, or one large insert at machine pace.
-  const [shownAt] = useState(() => performance.now());
-  const typing = useRef({ edits: 0, largestInsert: 0, firstEditMs: null as number | null });
-
-  const edit = (next: string) => {
-    const stats = typing.current;
-    stats.edits += 1;
-    stats.largestInsert = Math.max(stats.largestInsert, next.length - answer.length);
-    stats.firstEditMs ??= Math.round(performance.now() - shownAt);
-    setAnswer(next);
-  };
-
-  const flushDraft = useCallback(() => {
-    void saveDraft({ questionNumber, text: latest.current }).catch(() => undefined);
-  }, [questionNumber]);
-
-  useEffect(() => {
-    latest.current = answer;
-    const timer = setTimeout(flushDraft, DRAFT_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [answer, flushDraft]);
-
-  const finalMinuteIn = remainingMs - FINAL_MINUTE_MS;
-  useEffect(() => {
-    if (finalMinuteIn <= 0) return undefined;
-    const timer = setTimeout(flushDraft, finalMinuteIn);
-    return () => clearTimeout(timer);
-  }, [finalMinuteIn, flushDraft]);
 
   // Main keeps the take too, so time running out before "Next" still sends it.
   const onRecorded = (take: Recording | null) => {
@@ -112,7 +76,7 @@ export function QuestionPanel({
         ? { kind: "audio", audio: recording.audio, mimeType: recording.mimeType }
         : null;
     }
-    return answer.trim() ? { kind: "text", answer, typing: { ...typing.current } } : null;
+    return answer.trim() ? { kind: "text", answer, typing: draft.stats() } : null;
   };
 
   const submit = () => {
@@ -152,37 +116,25 @@ export function QuestionPanel({
           <OptionList
             options={question.options}
             selected={answer}
-            onSelect={setAnswer}
+            onSelect={draft.choose}
             label={badge}
           />
         ) : question.kind === "code" ? (
           <CodeEditor
             value={answer}
-            onChange={edit}
-            onBlur={flushDraft}
+            onChange={draft.edit}
+            onBlur={draft.flushDraft}
             questionNumber={questionNumber}
           />
         ) : question.kind === "voice" ? (
           <VoiceRecorder recording={recording} onRecorded={onRecorded} />
         ) : (
-          <div className="flex flex-col gap-2">
-            <textarea
-              value={answer}
-              onChange={(event) => edit(event.target.value)}
-              onBlur={flushDraft}
-              maxLength={TEXT_ANSWER_MAX}
-              aria-label={badge}
-              {...guardedInputProps}
-              placeholder={t("typing.placeholder")}
-              className="field-sizing-content max-h-[55vh] min-h-48 resize-none rounded-lg border border-input bg-card px-4 py-3 leading-relaxed focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
-            />
-            <p className="flex justify-between gap-4 text-sm text-muted-foreground">
-              <span>{t("typing.answerTip")}</span>
-              <span className="tabular-nums">
-                {t("typing.characters", { count: answer.length, max: TEXT_ANSWER_MAX })}
-              </span>
-            </p>
-          </div>
+          <TextAnswer
+            value={answer}
+            label={badge}
+            onChange={draft.edit}
+            onBlur={draft.flushDraft}
+          />
         )}
 
         {missing && <Alert>{t(missingKey)}</Alert>}

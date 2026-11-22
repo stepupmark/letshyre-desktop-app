@@ -6,6 +6,7 @@ import { hasSpeech } from "@shared/voice/speech";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LevelMeter, listenForSpeech } from "@/features/voice";
+import { formatClock } from "@/lib/format-clock";
 import { devicesQuery } from "../api/interview.queries";
 
 export type Recording = { audio: Uint8Array<ArrayBuffer>; mimeType: string; url: string };
@@ -21,11 +22,6 @@ type RecorderError =
 const MIME_TYPE = "audio/webm;codecs=opus";
 // Long enough for any answer, and well under the upload limit.
 const MAX_TAKE_MS = 3 * 60 * 1000;
-
-const clock = (ms: number) => {
-  const total = Math.ceil(ms / 1000);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-};
 
 // Records one answer at a time. The stream is opened per recording and always closed again.
 // A take with no speech in it is refused here, before it costs an upload.
@@ -149,7 +145,7 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
           <>
             <span className="flex items-center gap-2 text-sm font-medium tabular-nums" role="timer">
               <span aria-hidden className="size-2 animate-pulse rounded-full bg-destructive" />
-              {t("voice.timeLeft", { time: clock(Math.max(0, MAX_TAKE_MS - (now - startedAt))) })}
+              {t("voice.timeLeft", { time: formatClock(MAX_TAKE_MS - (now - startedAt)) })}
             </span>
             <LevelMeter level={level} />
           </>

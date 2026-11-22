@@ -2,6 +2,7 @@ import { Eye } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CameraHint as Hint } from "@shared/vision/camera-incidents";
+import { Notice } from "@/components/ui/notice";
 import { subscribe } from "@/lib/ipc-client";
 
 const SHOWN_MS = 4000;
@@ -42,15 +43,14 @@ export function CameraHint({ suppressed }: { suppressed: boolean }) {
 
   if (!hint || suppressed) return null;
   return (
-    <div
+    <Notice
       role="status"
-      className="pointer-events-auto flex w-full max-w-xl items-start gap-3 rounded-lg border border-warning/40 bg-warning-soft px-4 py-3"
+      tone="warning"
+      icon={Eye}
+      title={t(`${COPY[hint]}.title`)}
+      className="pointer-events-auto w-full max-w-xl"
     >
-      <Eye aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
-      <div className="flex flex-col gap-0.5">
-        <p className="text-sm font-semibold text-warning">{t(`${COPY[hint]}.title`)}</p>
-        <p className="text-sm text-pretty text-foreground">{t(`${COPY[hint]}.description`)}</p>
-      </div>
-    </div>
+      {t(`${COPY[hint]}.description`)}
+    </Notice>
   );
 }

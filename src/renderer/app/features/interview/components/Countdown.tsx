@@ -1,14 +1,11 @@
 import { Clock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Notice } from "@/components/ui/notice";
 import { cn } from "@/lib/cn";
+import { formatClock } from "@/lib/format-clock";
 
 export type CountdownProps = { remainingMs: number; receivedAt: number; running: boolean };
-
-const format = (ms: number): string => {
-  const total = Math.ceil(ms / 1000);
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-};
 
 // The soft warning shows for a short while from two minutes left.
 const WARN_FROM_MS = 120_000;
@@ -58,10 +55,9 @@ export function TimeWarning(props: CountdownProps) {
   const left = useTimeLeft(props);
   if (!props.running || left > WARN_FROM_MS || left <= WARN_UNTIL_MS) return null;
   return (
-    <p className="pointer-events-auto flex max-w-xl items-center gap-2 rounded-lg border border-warning/40 bg-warning-soft px-4 py-2.5 text-sm font-medium text-warning">
-      <Clock aria-hidden className="size-4 shrink-0" />
+    <Notice tone="warning" icon={Clock} className="pointer-events-auto max-w-xl">
       {t("interviewWindow.twoMinutes")}
-    </p>
+    </Notice>
   );
 }
 
@@ -82,7 +78,7 @@ export function Countdown(props: CountdownProps) {
       aria-label={t("interviewWindow.timeLeft")}
     >
       <Clock aria-hidden className="size-4" />
-      {format(left)}
+      {formatClock(left, { padMinutes: true })}
     </div>
   );
 }

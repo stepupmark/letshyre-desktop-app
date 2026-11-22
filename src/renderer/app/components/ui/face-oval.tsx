@@ -1,0 +1,16 @@
+import { cn } from "@/lib/cn";
+
+// Where the face goes over a live camera picture. Outside the oval is dimmed, not blurred, and
+// the outline turns green once the framing passes. Place it in a positioned, clipped box.
+export function FaceOval({ ready }: { ready: boolean }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
+      <div
+        className={cn(
+          "aspect-3/4 h-4/5 rounded-[50%] border-2 shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)] transition-colors",
+          ready ? "border-success" : "border-dashed border-white/80",
+        )}
+      />
+    </div>
+  );
+}
