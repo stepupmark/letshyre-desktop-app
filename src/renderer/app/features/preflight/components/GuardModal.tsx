@@ -1,40 +1,29 @@
 import { useMutation } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { GuardIssue } from "@shared/policy/guard-machine";
+import type { GuardState } from "@shared/policy/guard-machine";
+import type { Verdict } from "@shared/policy/scan.schema";
 import { leaveMutation } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { checkGuard } from "../api/preflight.api";
-import { CHECK_COPY } from "../lib/check-copy";
+import { useCloseApps } from "../hooks/useCloseApps";
+import { buildIssues } from "../lib/build-issues";
 import { useGuardStore } from "../stores/guard.store";
-import { ThreatList } from "./ThreatList";
+import { IssuePanel } from "./IssuePanel";
 
 const keepOpen = (event: Event) => event.preventDefault();
 
-function IssueRow({ issue, onClosed }: { issue: GuardIssue; onClosed: () => void }) {
-  const { t } = useTranslation();
-  const found = issue.apps.length > 0 || (issue.threats?.length ?? 0) > 0;
-  // Close buttons say what to do; the manual hint is for what cannot be closed from here.
-  const closable = issue.apps.length > 0 || Boolean(issue.threats?.some((threat) => threat.pid));
-  const hint =
-    issue.check === "hdmi"
-      ? issue.displayCount
-        ? t("securityGuard.hintDisplayCount", { count: issue.displayCount })
-        : t("securityGuard.hintUnverified")
-      : found
-        ? t("securityGuard.hintManual")
-        : t("securityGuard.hintUnverified");
-
-  return (
-    <li className="flex flex-col gap-1 rounded-lg border p-3">
-      <p className="font-medium">{t(CHECK_COPY[issue.check].title)}</p>
-      {!closable && <p className="text-sm text-muted-foreground">{hint}</p>}
-      <ThreatList apps={issue.apps} threats={issue.threats} onClosed={onClosed} />
-    </li>
-  );
-}
+// The guard's issues read like a scan, so the same rows can show them.
+const asVerdicts = (guard: GuardState): Verdict[] =>
+  guard.issues.map((issue) => ({
+    id: issue.check,
+    status: guard.status === "unverified" ? "unverified" : "fail",
+    apps: issue.apps,
+    ...(issue.displayCount === undefined ? {} : { displayCount: issue.displayCount }),
+    ...(issue.threats ? { threats: issue.threats } : {}),
+  }));
 
 // Blocks the setup steps after the security check while main's guard is not clear.
 export function GuardModal() {
@@ -43,6 +32,8 @@ export function GuardModal() {
   const [isLeaving, setIsLeaving] = useState(false);
   const check = useMutation({ mutationKey: ["guard", "check"], mutationFn: checkGuard });
   const leave = useMutation(leaveMutation());
+  const closer = useCloseApps(guard, () => check.mutate());
+  const issues = useMemo(() => buildIssues(asVerdicts(guard)), [guard]);
 
   const isOpen = guard.status !== "clear";
   const hasApps = guard.issues.some(
@@ -58,6 +49,7 @@ export function GuardModal() {
   return (
     <Dialog open={isOpen}>
       <DialogContent
+        className="max-w-lg"
         onEscapeKeyDown={keepOpen}
         onPointerDownOutside={keepOpen}
         onInteractOutside={keepOpen}
@@ -83,16 +75,20 @@ export function GuardModal() {
           <>
             <DialogTitle>{t(title)}</DialogTitle>
             <DialogDescription>{t(description)}</DialogDescription>
-            <ul className="flex flex-col gap-2">
-              {guard.issues.map((issue) => (
-                <IssueRow key={issue.check} issue={issue} onClosed={() => check.mutate()} />
-              ))}
-            </ul>
+            <IssuePanel
+              apps={issues.apps}
+              manual={issues.manual}
+              unverified={issues.unverified}
+              rows={closer.rows}
+              isClosing={closer.isClosing}
+              onClose={closer.close}
+              className="max-h-72 overflow-y-auto"
+            />
             <div className="flex justify-between gap-3">
               <Button variant="ghost" onClick={() => setIsLeaving(true)}>
                 {t("securityGuard.leave")}
               </Button>
-              <Button disabled={check.isPending} onClick={() => check.mutate()}>
+              <Button disabled={check.isPending || closer.isClosing} onClick={() => check.mutate()}>
                 {check.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
                 {check.isPending ? t("securityGuard.checking") : t("securityGuard.checkAgain")}
               </Button>

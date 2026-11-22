@@ -6,7 +6,20 @@ import { scanWithSentinel } from "@main/sentinel/sentinel-client";
 import { matchRunning } from "./process-list";
 
 // Developers usually have a browser or chat app open. A packaged build ignores this.
-const isFakeClean = (): boolean => !app.isPackaged && process.env["PROCTOR_FAKE_SCAN"] === "clean";
+const fakeScan = (): string | undefined =>
+  app.isPackaged ? undefined : process.env["PROCTOR_FAKE_SCAN"];
+const isFakeClean = (): boolean => fakeScan() === "clean";
+
+// "dirty" shows every kind of problem at once, so the screens that handle them can be seen.
+const DIRTY_DEEP: MachineScan["deep"] = {
+  threats: [
+    { type: "windowTitle", name: "Claude", pid: 999_001 },
+    { type: "virtualMachine", name: "VirtualBox" },
+  ],
+  notices: ["OBS Virtual Camera"],
+  failed: [],
+};
+const DIRTY_FOUND = ["claude.exe", "chrome.exe", "zoom.exe"];
 
 // PIDs from the latest deep scan's threats. Only these may be closed by PID.
 let threatPids = new Set<number>();
@@ -36,14 +49,25 @@ const scanDisplays = (scan: MachineScan | null): DisplayScan => {
 
 export const scanMachine = async (): Promise<MachineCheck> => {
   const scan = await scanWithSentinel();
-  const display = scanDisplays(scan);
+  const isDirty = fakeScan() === "dirty";
+  const display: DisplayScan = isDirty
+    ? { status: "violation", count: 2, extra: ["DELL U2720Q"], duplicate: false }
+    : scanDisplays(scan);
   if (!scan) {
     threatPids = new Set();
     return { display, processes: { status: "indeterminate" }, deep: { status: "indeterminate" } };
   }
-  const deep = isFakeClean() ? { ...scan.deep, threats: [], notices: [] } : scan.deep;
+  const deep = isDirty
+    ? DIRTY_DEEP
+    : isFakeClean()
+      ? { ...scan.deep, threats: [], notices: [] }
+      : scan.deep;
   threatPids = new Set(deep.threats.flatMap((threat) => threat.pid ?? []));
-  const found = isFakeClean() ? [] : matchRunning(scan.processes, ALL_BLOCKED);
+  const found = isDirty
+    ? DIRTY_FOUND
+    : isFakeClean()
+      ? []
+      : matchRunning(scan.processes, ALL_BLOCKED);
   const windowed = scan.windowed ? new Set(scan.windowed) : null;
   return {
     display,

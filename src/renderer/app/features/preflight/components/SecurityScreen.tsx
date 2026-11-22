@@ -1,72 +1,131 @@
 import { useMutation } from "@tanstack/react-query";
-import { LoaderCircle, RefreshCw } from "lucide-react";
-import { useEffect } from "react";
+import { Info, LoaderCircle, RefreshCw } from "lucide-react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useAdvance } from "@/features/setup";
+import { SetupStep, useAdvance } from "@/features/setup";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/cn";
 import { runPreflight } from "../api/preflight.api";
-import { CheckCard } from "./CheckCard";
-import { PageTitle } from "@/components/ui/page-title";
+import { useCloseApps } from "../hooks/useCloseApps";
+import { buildIssues } from "../lib/build-issues";
+import { IssuePanel } from "./IssuePanel";
+import { PassedChecks } from "./PassedChecks";
+
+// Coming back to the window usually means they quit something, so check again.
+const FOCUS_RESCAN_AFTER_MS = 4000;
 
 export function SecurityScreen() {
   const { t } = useTranslation();
   const scan = useMutation({ mutationKey: ["preflight", "run"], mutationFn: runPreflight });
-  const { advance, refusalKey, isPending } = useAdvance("permissions");
+  const { advance, refusalKey, isPending: isAdvancing } = useAdvance("permissions");
   const { mutate: rescan } = scan;
 
   useEffect(() => rescan(), [rescan]);
 
   const result = scan.data;
-  const failing = result?.verdicts.filter((verdict) => verdict.status !== "pass").length ?? 0;
-  const hasUnverified = result?.verdicts.some((verdict) => verdict.status === "unverified");
+  const issues = useMemo(() => buildIssues(result?.verdicts ?? []), [result]);
+  const closer = useCloseApps(result, () => rescan());
+
+  const isBusy = scan.isPending || closer.isClosing;
+  const isBlocked = Boolean(result && !result.canProceed);
+  useEffect(() => {
+    if (!isBlocked || isBusy) return;
+    const onFocus = () => {
+      if (Date.now() - scan.submittedAt > FOCUS_RESCAN_AFTER_MS) rescan();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [isBlocked, isBusy, rescan, scan.submittedAt]);
+
+  const toFix = issues.apps.length + issues.manual.length;
+  const status = scan.isPending
+    ? t(result ? "preflightResults.checkingAgain" : "preflight.runningDiagnostics")
+    : scan.isError
+      ? t("preflightResults.unknownError")
+      : !result
+        ? ""
+        : result.canProceed
+          ? t("preflightResults.allPassed")
+          : toFix === 0
+            ? t("preflightResults.someUnverified", { rescan: t("preflight.rescan") })
+            : issues.manual.length === 0
+              ? t("preflightIssues.closeToContinue", { count: toFix })
+              : t("preflightIssues.fixToContinue", { count: toFix });
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <PageTitle>{t("preflight.title")}</PageTitle>
-        <p className="text-muted-foreground">{t("preflight.sub")}</p>
-      </div>
-
-      {scan.isPending && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-          <LoaderCircle aria-hidden className="size-4 animate-spin" />
-          {t("preflight.runningDiagnostics")}
-        </p>
-      )}
-
-      {result && (
+    <SetupStep
+      title={t("preflight.title")}
+      lead={t("preflight.sub")}
+      statusTone={scan.isError ? "error" : result?.canProceed ? "success" : "muted"}
+      status={
         <>
-          <p className="text-sm font-medium" role="status">
-            {result.canProceed
-              ? t("preflightResults.allPassed")
-              : hasUnverified
-                ? t("preflightResults.someUnverified", { rescan: t("preflight.rescan") })
-                : t("preflightResults.summaryNeedAttention", { count: failing })}
-          </p>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {result.verdicts.map((verdict) => (
-              <CheckCard key={verdict.id} verdict={verdict} onClosed={() => rescan()} />
-            ))}
-          </ul>
+          {scan.isPending && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
+          {status}
         </>
+      }
+      actions={
+        <>
+          <Button variant="outline" disabled={isBusy} onClick={() => rescan()}>
+            <RefreshCw aria-hidden />
+            {t("preflight.rescan")}
+          </Button>
+          <Button
+            disabled={!result?.canProceed || isAdvancing || isBusy}
+            onClick={() => advance(() => rescan())}
+          >
+            {t("languageSelection.continue")}
+          </Button>
+        </>
+      }
+    >
+      {!result && scan.isPending && (
+        <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+          <p className="text-sm text-muted-foreground">{t("preflight.firstRunHint")}</p>
+          {[0, 1, 2].map((row) => (
+            <div key={row} className="flex items-center gap-4">
+              <Skeleton className="size-9 rounded-lg" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-3.5 w-40" />
+                <Skeleton className="h-3 w-64" />
+              </div>
+            </div>
+          ))}
+        </div>
       )}
 
-      {scan.isError && <Alert>{t("preflightResults.unknownError")}</Alert>}
-      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
+      {result && toFix + issues.unverified.length > 0 && (
+        <IssuePanel
+          heading={t("preflightIssues.needsAttention")}
+          apps={issues.apps}
+          manual={issues.manual}
+          unverified={issues.unverified}
+          rows={closer.rows}
+          isClosing={closer.isClosing}
+          onClose={closer.close}
+          className={cn(scan.isPending && "opacity-60")}
+        />
+      )}
 
-      <div className="flex flex-wrap justify-end gap-3">
-        <Button variant="outline" disabled={scan.isPending} onClick={() => rescan()}>
-          <RefreshCw aria-hidden />
-          {t("preflight.rescan")}
-        </Button>
-        <Button
-          disabled={!result?.canProceed || isPending || scan.isPending}
-          onClick={() => advance(() => rescan())}
+      {issues.notices.map((notice) => (
+        <p
+          key={notice}
+          className="flex items-start gap-2 text-sm text-pretty text-muted-foreground"
         >
-          {t("languageSelection.continue")}
-        </Button>
-      </div>
-    </div>
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <span className="font-medium text-foreground">
+              {t("preflightResults.noticeVirtualCamera")}: {notice}.
+            </span>{" "}
+            {t("preflightResults.noticeVirtualCameraHint")}
+          </span>
+        </p>
+      ))}
+
+      {result && <PassedChecks passed={issues.passed} open={result.canProceed} />}
+
+      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
+    </SetupStep>
   );
 }
