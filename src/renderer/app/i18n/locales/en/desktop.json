@@ -591,8 +591,7 @@
     "secondsLeft": "30 seconds left. Your answers are submitted when time runs out.",
     "preparingNext": "Sending your answer and loading the next question…",
     "sendingFinal": "Submitting your interview…",
-    "beforeStart": "Before the clock starts",
-    "answeredSummary": "{count, plural, one {You've answered # question.} other {You've answered # questions.}}"
+    "beforeStart": "Before the clock starts"
   },
   "checkup": {
     "title": "Check my computer",

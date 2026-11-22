@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "import", "unicorn", "oxc", "promise"],
+  "plugins": ["typescript", "react", "import", "unicorn", "oxc", "promise", "jsx-a11y"],
   "categories": {
     "correctness": "error",
     "suspicious": "error"
@@ -30,6 +30,9 @@
       }
     ],
     "unicorn/require-post-message-target-origin": "off",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/media-has-caption": "off",
+    "jsx-a11y/no-autofocus": "off",
     "import/no-unassigned-import": [
       "error",
       {

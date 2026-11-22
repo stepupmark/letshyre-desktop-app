@@ -31,6 +31,9 @@ const applyDocument = (code: LanguageCode): void => {
 
 let ready: Promise<void> | null = null;
 
+// For Intl formatting, so dates and lists follow the language the app is shown in.
+export const currentLocale = (): string => i18next.resolvedLanguage ?? i18next.language ?? "en";
+
 export const initI18n = (code: LanguageCode): Promise<void> =>
   (ready ??= (async () => {
     const languages = [...new Set([code, DEFAULT_LANGUAGE])];

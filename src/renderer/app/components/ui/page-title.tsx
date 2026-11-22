@@ -11,7 +11,12 @@ const SIZES = {
 export function PageTitle({
   size = "step",
   className,
+  children,
   ...props
 }: ComponentProps<"h1"> & { size?: keyof typeof SIZES }) {
-  return <h1 className={cn("font-semibold text-balance", SIZES[size], className)} {...props} />;
+  return (
+    <h1 className={cn("font-semibold text-balance", SIZES[size], className)} {...props}>
+      {children}
+    </h1>
+  );
 }

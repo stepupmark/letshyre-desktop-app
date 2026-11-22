@@ -54,7 +54,7 @@ type ViolationWarningProps = { warning: NonNullable<InterviewView["warning"]> };
 // Shown for every strike and counted identity mismatch. Main counts it; dismissing only
 // hides the notice.
 export function ViolationWarning({ warning }: ViolationWarningProps) {
-  const { t } = useTranslation("interview");
+  const { t, i18n } = useTranslation("interview");
   const dismiss = useMutation({
     mutationKey: ["interview", "dismissWarning"],
     mutationFn: dismissWarning,
@@ -63,7 +63,7 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
   const copy = isStrike ? VIOLATION_COPY[warning.code] : IDENTITY_COPY;
   const isDevice = isStrike && warning.code === "device";
   const objects = isDevice
-    ? new Intl.ListFormat("en", { type: "conjunction" }).format(
+    ? new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(
         warning.apps.filter(isObjectLabel).map((label) => t(OBJECT_NAMES[label])),
       )
     : "";

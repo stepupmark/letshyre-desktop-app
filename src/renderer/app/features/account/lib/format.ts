@@ -1,24 +1,24 @@
-const LOCALE = "en";
+import { currentLocale } from "@/i18n/i18n";
 
 export const dateOf = (raw: string | null): string | null => {
   const time = Date.parse(raw ?? "");
   return Number.isNaN(time)
     ? null
-    : new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium" }).format(time);
+    : new Intl.DateTimeFormat(currentLocale(), { dateStyle: "medium" }).format(time);
 };
 
 export const shortDateOf = (raw: string | null): string | null => {
   const time = Date.parse(raw ?? "");
   return Number.isNaN(time)
     ? null
-    : new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short" }).format(time);
+    : new Intl.DateTimeFormat(currentLocale(), { day: "numeric", month: "short" }).format(time);
 };
 
 // Lakhs to at most two decimals, as the pay form on the website accepts them.
 export const lakhsOf = (n: number): string => String(Math.round(n * 100) / 100);
 
 const unit = (name: "month" | "year", n: number) =>
-  new Intl.NumberFormat(LOCALE, {
+  new Intl.NumberFormat(currentLocale(), {
     style: "unit",
     unit: name,
     unitDisplay: "long",

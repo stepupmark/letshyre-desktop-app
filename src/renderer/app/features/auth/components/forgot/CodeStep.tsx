@@ -66,7 +66,7 @@ export function CodeStep({
         title={t("forgot.codeTitle")}
         lead={t("forgot.codeLead", { destination: maskEmail(email) })}
       />
-      {error && <Alert>{t(errorKey(error))}</Alert>}
+      {error && <Alert id={`${id}-error`}>{t(errorKey(error))}</Alert>}
       {resent && !error && (
         <p role="status" className="text-sm text-primary">
           {t("forgot.resent")}
@@ -83,6 +83,7 @@ export function CodeStep({
           autoFocus
           disabled={locked}
           aria-invalid={error === "incorrect"}
+          aria-describedby={error ? `${id}-error` : `${id}-hint`}
           className="h-14 text-center text-2xl font-semibold tracking-[0.6em] tabular-nums"
           onChange={(event) => {
             const next = event.target.value.replaceAll(/\D/g, "").slice(0, CODE_LENGTH);
@@ -90,7 +91,9 @@ export function CodeStep({
             if (next.length === CODE_LENGTH) submit(next);
           }}
         />
-        <p className="text-xs text-muted-foreground">{t("forgot.spamHint")}</p>
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+          {t("forgot.spamHint")}
+        </p>
       </div>
       <Button type="submit" size="lg" disabled={verify.isPending || locked}>
         {verify.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
