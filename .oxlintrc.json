@@ -61,6 +61,12 @@
       }
     },
     {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "tests/**"],
+      "rules": {
+        "typescript/no-unsafe-type-assertion": "off"
+      }
+    },
+    {
       "files": ["src/renderer/**"],
       "rules": {
         "no-restricted-imports": [

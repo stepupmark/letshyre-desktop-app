@@ -35,7 +35,7 @@ export function CountUp({
   useEffect(() => {
     if (reduced) {
       show(value);
-      return;
+      return undefined;
     }
     const controls = animate(from.current, value, {
       duration: seconds,

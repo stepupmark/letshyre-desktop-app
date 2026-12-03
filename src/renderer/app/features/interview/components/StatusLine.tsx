@@ -31,7 +31,7 @@ export function useInterviewHealth(questionNumber: number): InterviewHealth {
     if (questionNumber > seen && seen > 0) setSaved(seen);
   }
   useEffect(() => {
-    if (saved === null) return;
+    if (saved === null) return undefined;
     const timer = setTimeout(() => setSaved(null), SAVED_SHOWN_MS);
     return () => clearTimeout(timer);
   }, [saved]);

@@ -1,4 +1,4 @@
-import type { Transition, Variants } from "motion/react";
+import { stagger as staggerBy, type Transition, type Variants } from "motion/react";
 
 // The app's whole motion vocabulary. CSS uses the same values through --duration-* and --ease-*
 // in app.css; keep the two in step. Every animation either orients (what changed), confirms
@@ -56,5 +56,5 @@ export const slide: Variants = {
 // Children of a Reveal come in one after another, never all at once.
 export const stagger = (each = 0.04, wait = 0): Variants => ({
   hidden: {},
-  shown: { transition: { staggerChildren: each, delayChildren: wait } },
+  shown: { transition: { delayChildren: staggerBy(each, { startDelay: wait }) } },
 });

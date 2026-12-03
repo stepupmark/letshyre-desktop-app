@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { fadeRise, stagger } from "@/lib/motion";
 
 // Pages a candidate returns to often should not replay their entrance, so each entrance
@@ -43,7 +43,12 @@ const TAGS = { div: m.div, header: m.header, aside: m.aside, section: m.section,
 export function RevealItem({
   as = "div",
   ...props
-}: ComponentProps<typeof m.div> & { as?: keyof typeof TAGS }) {
-  const Tag = TAGS[as] as typeof m.div;
+}: {
+  as?: keyof typeof TAGS;
+  className?: string;
+  "aria-label"?: string;
+  children?: ReactNode;
+}) {
+  const Tag = TAGS[as];
   return <Tag variants={fadeRise} {...props} />;
 }

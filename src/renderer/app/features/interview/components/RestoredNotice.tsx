@@ -11,7 +11,7 @@ export function RestoredNotice() {
   const { t } = useTranslation();
   const [shown, setShown] = useState(wasRestored);
   useEffect(() => {
-    if (!shown) return;
+    if (!shown) return undefined;
     const timer = setTimeout(() => setShown(false), SHOWN_MS);
     return () => clearTimeout(timer);
   }, [shown]);

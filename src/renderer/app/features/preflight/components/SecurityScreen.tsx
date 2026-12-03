@@ -33,7 +33,7 @@ export function SecurityScreen() {
   const isBusy = scan.isPending || closer.isClosing;
   const isBlocked = Boolean(result && !result.canProceed);
   useEffect(() => {
-    if (!isBlocked || isBusy) return;
+    if (!isBlocked || isBusy) return undefined;
     const onFocus = () => {
       if (Date.now() - scan.submittedAt > FOCUS_RESCAN_AFTER_MS) rescan();
     };

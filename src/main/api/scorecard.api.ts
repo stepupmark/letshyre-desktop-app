@@ -92,7 +92,7 @@ export const parseScorecard = (body: unknown): { report: Scorecard; audio: (stri
   const audio: (string | null)[] = [];
   for (const raw of list(scores["question_breakdown"])) {
     const q = record(raw);
-    const type = String(q["type"] ?? "").toUpperCase();
+    const type = (str(q["type"]) ?? "").toUpperCase();
     const answer = typeof q["answer_provided"] === "string" ? q["answer_provided"] : "";
     if (type === "AUDIO" ? q["is_dummy_audio"] === true : answer === "") break;
     const kind = KINDS[type] ?? "other";

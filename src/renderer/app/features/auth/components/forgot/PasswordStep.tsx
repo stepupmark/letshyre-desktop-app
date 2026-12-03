@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveNewPasswordMutation } from "../../api/auth.queries";
-import { errorKey } from "../../lib/forgot";
+import { errorKey, textOf } from "../../lib/forgot";
 import { Heading } from "./Frame";
 import { StrengthMeter } from "./StrengthMeter";
 
@@ -38,7 +38,7 @@ export function PasswordStep({
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
-        const confirm = String(new FormData(event.currentTarget).get("confirm") ?? "");
+        const confirm = textOf(new FormData(event.currentTarget).get("confirm"));
         const next =
           password.length < PASSWORD_MIN
             ? "passwordMin"

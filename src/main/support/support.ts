@@ -26,7 +26,7 @@ export const copyDiagnostics = async (): Promise<void> => {
     "",
     ...log.trimEnd().split("\n").slice(-LOG_LINES),
   ];
-  clipboard.writeText(lines.join("\n"));
+  await clipboard.writeText(lines.join("\n"));
   record({ type: "support.diagnosticsCopied" });
 };
 

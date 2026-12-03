@@ -15,7 +15,8 @@ const keysOf = (tree: Tree, prefix = ""): string[] =>
 
 const read = async (language: string, file: string): Promise<Tree> => {
   try {
-    return JSON.parse(await readFile(join(LOCALES, language, file), "utf8")) as Tree;
+    const tree: Tree = JSON.parse(await readFile(join(LOCALES, language, file), "utf8"));
+    return tree;
   } catch {
     return {};
   }

@@ -23,7 +23,7 @@ const pathOf = (item: ScorecardItem) => `/scorecards/${encodeURIComponent(item.i
 
 function usePrefetch() {
   const client = useQueryClient();
-  return (item: ScorecardItem) => void client.prefetchQuery(scorecardQuery(item.id));
+  return (item: ScorecardItem) => void client.query(scorecardQuery(item.id)).catch(() => undefined);
 }
 
 function Latest({ item }: { item: ScorecardItem }) {

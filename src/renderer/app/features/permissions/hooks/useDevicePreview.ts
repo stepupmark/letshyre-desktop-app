@@ -14,7 +14,7 @@ export function useDevicePreview(
   const [level, setLevel] = useState(0);
 
   useEffect(() => {
-    if (!camera.on) return;
+    if (!camera.on) return undefined;
     let stream: MediaStream | null = null;
     let cancelled = false;
     const open = async () => {
@@ -30,7 +30,7 @@ export function useDevicePreview(
   }, [camera.on, camera.id]);
 
   useEffect(() => {
-    if (!microphone.on) return;
+    if (!microphone.on) return undefined;
     let stream: MediaStream | null = null;
     let context: AudioContext | null = null;
     let frame = 0;

@@ -225,7 +225,7 @@ export const startCompositor = async ({
     });
   };
   watchMicrophone();
-  const onDeviceChange = async () => {
+  const reopenMicrophone = async () => {
     if (stopped || micStream) return;
     const reopened = await openMicrophone(microphoneId);
     if (!reopened) return;
@@ -236,6 +236,7 @@ export const startCompositor = async ({
     onError("microphone restored");
     nextSegment();
   };
+  const onDeviceChange = () => void reopenMicrophone();
   navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
 
   return {

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { sendResetCodeMutation } from "../../api/auth.queries";
-import { errorKey } from "../../lib/forgot";
+import { errorKey, textOf } from "../../lib/forgot";
 import { Heading } from "./Frame";
 
 const emailSchema = z.email().max(254);
@@ -38,7 +38,7 @@ export function EmailStep({
       onSubmit={(event) => {
         event.preventDefault();
         const parsed = emailSchema.safeParse(
-          String(new FormData(event.currentTarget).get("email") ?? "").trim(),
+          textOf(new FormData(event.currentTarget).get("email")).trim(),
         );
         setInvalid(!parsed.success);
         if (!parsed.success) return;

@@ -28,7 +28,9 @@ const attemptsOf = (data: Record<string, unknown>): CandidateProfile["attempts"]
 
 export const toProfile = (body: unknown, fallbackName: string): CandidateProfile => {
   const data = record(payload(body));
-  const phone = str(String(data["phone_number"] ?? ""));
+  const phone = str(
+    typeof data["phone_number"] === "number" ? String(data["phone_number"]) : data["phone_number"],
+  );
   return {
     name: str(data["name"]) ?? fallbackName,
     role: str(data["role"]),

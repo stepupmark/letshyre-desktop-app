@@ -1,6 +1,7 @@
 import { isAxiosError, type AxiosInstance } from "axios";
 import type { PhotoReason } from "@shared/setup/setup.schema";
 import { z } from "zod";
+import { record } from "./loose";
 
 const VOICE_PATH = "/user/v1/candidate/interview/voice_sample/";
 const PHOTO_PATH = "/user/v1/candidate/interview/face_verification/";
@@ -21,14 +22,10 @@ export const photoBodySchema = z
 
 // The backend's wording varies, so its reason is read by keyword.
 export const photoReasonOf = (body: unknown): PhotoReason | null => {
-  const record = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
-  const nested =
-    typeof record["data"] === "object" && record["data"] !== null ? record["data"] : {};
-  const text = [record, nested]
+  const outer = record(body);
+  const text = [outer, record(outer["data"])]
     .flatMap((part) =>
-      ["reason", "error_code", "code", "message", "error", "detail"].map(
-        (key) => (part as Record<string, unknown>)[key],
-      ),
+      ["reason", "error_code", "code", "message", "error", "detail"].map((key) => part[key]),
     )
     .filter((value): value is string => typeof value === "string")
     .join(" ")
