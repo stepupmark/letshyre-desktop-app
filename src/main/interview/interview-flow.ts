@@ -44,6 +44,15 @@ import { practiceApi, PRACTICE_DURATION_MS } from "./practice";
 
 const requestFrame = (delayMs: number) => broadcast("vision.frameRequested", { delayMs });
 
+// Setup goes once the interview covers it, made invisible first so its close animation is
+// not seen.
+const dropSetup = () => {
+  for (const setup of windowsWithRole("setup")) {
+    setup.setOpacity(0);
+    setup.destroy();
+  }
+};
+
 // The page shows its own exit dialog; if it has not said so by then, it is broken.
 const EXIT_ACK_MS = 2000;
 const CLIPBOARD_CLEAR_MS = 5000;
@@ -282,7 +291,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     });
     controller = current;
 
-    const opened = createInterviewWindow(() => current.endFor("renderer_crash"));
+    const opened = createInterviewWindow(() => current.endFor("renderer_crash"), dropSetup);
     window = opened;
     registerWindow(opened, "interview");
     followTextSize(opened);
@@ -299,9 +308,6 @@ export const createInterviewFlow = (options: FlowOptions) => {
     void setLockdown(true).then((keysBlocked) =>
       record({ type: "lockdown.on", keysBlocked, practice }),
     );
-    opened.once("ready-to-show", () => {
-      for (const setup of windowsWithRole("setup")) setup.destroy();
-    });
   };
 
   const leave = () => {

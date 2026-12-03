@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { EmergencyNote, Limit, RuleList, STRIKE_RULES } from "@/features/rules";
+import { EmergencyNote } from "@/features/rules";
 import { useFramingCheck } from "@/features/vision";
 import { FaceOval } from "@/components/ui/face-oval";
 import { DoneMark } from "@/components/ui/motion";
@@ -75,69 +75,48 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-6 pt-10">
-        <header className="flex max-w-[60ch] flex-col gap-2">
-          <PageTitle>{t("preStart.rules.title")}</PageTitle>
-          <p className="text-pretty text-muted-foreground">{t("preStart.rules.intro")}</p>
+      {/* The rules were read and accepted in setup; this screen only checks the camera. */}
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-6 pt-10">
+        <header className="flex flex-col gap-2">
+          <PageTitle>{t("preStart.camera.title")}</PageTitle>
+          <p className="text-pretty text-muted-foreground">{t("preStart.camera.description")}</p>
         </header>
 
-        <div className="grid items-start gap-4 md:grid-cols-2">
-          <section className="flex flex-col overflow-hidden rounded-xl border bg-card">
-            <div className="relative aspect-4/3 overflow-hidden bg-foreground">
-              <video
-                ref={cameraRef}
-                muted
-                playsInline
-                aria-hidden
-                onPlaying={(event) => {
-                  event.currentTarget.dataset.playing = "";
-                }}
-                className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-base) data-playing:opacity-100"
-              />
-              <FaceOval ready={framing === "ready"} />
-            </div>
-            <div className="flex flex-col gap-1 px-5 py-4">
-              <h2 className="font-semibold">{t("preStart.camera.title")}</h2>
-              <p
-                role="status"
-                className={cn(
-                  "flex items-center gap-2 text-sm",
-                  framing === "ready" ? "font-medium text-success" : "text-muted-foreground",
-                )}
-              >
-                {framing === "ready" && <DoneMark className="size-4" />}
-                {framing === "checking" && (
-                  <LoaderCircle aria-hidden className="size-4 animate-spin" />
-                )}
-                {statusText}
-              </p>
-              {!framed && canSkip && (
-                <p className="text-sm text-pretty text-muted-foreground">
-                  {t("preStart.camera.stillFailing")}
-                </p>
-              )}
-            </div>
-          </section>
-
-          <div className="flex flex-col gap-4">
-            <RuleList
-              title={t("preStart.rules.strikesTitle")}
-              tone="strike"
-              items={STRIKE_RULES.map((rule) => ({
-                ...rule,
-                text: t(`preStart.rules.strikes.${rule.key}`),
-              }))}
+        <section className="flex flex-col overflow-hidden rounded-xl border bg-card">
+          <div className="relative aspect-4/3 overflow-hidden bg-foreground">
+            <video
+              ref={cameraRef}
+              muted
+              playsInline
+              aria-hidden
+              onPlaying={(event) => {
+                event.currentTarget.dataset.playing = "";
+              }}
+              className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-base) data-playing:opacity-100"
             />
-            <ul className="grid grid-cols-2 gap-3">
-              <Limit value={view.maxStrikes}>
-                {t("preStart.rules.limits.strikes", { max: view.maxStrikes })}
-              </Limit>
-              <Limit value={view.maxDisconnects}>
-                {t("preStart.rules.limits.network", { max: view.maxDisconnects })}
-              </Limit>
-            </ul>
+            <FaceOval ready={framing === "ready"} />
           </div>
-        </div>
+          <div className="flex flex-col gap-1 px-5 py-4">
+            <p
+              role="status"
+              className={cn(
+                "flex items-center gap-2 text-sm",
+                framing === "ready" ? "font-medium text-success" : "text-muted-foreground",
+              )}
+            >
+              {framing === "ready" && <DoneMark className="size-4" />}
+              {framing === "checking" && (
+                <LoaderCircle aria-hidden className="size-4 animate-spin" />
+              )}
+              {statusText}
+            </p>
+            {!framed && canSkip && (
+              <p className="text-sm text-pretty text-muted-foreground">
+                {t("preStart.camera.stillFailing")}
+              </p>
+            )}
+          </div>
+        </section>
 
         {disk.data?.enough === false && <Alert>{t("preStart.lowDisk")}</Alert>}
         {tier.data?.tier === "C" && (
@@ -156,7 +135,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
       </div>
 
       <footer className="sticky bottom-0 border-t bg-background">
-        <div className="mx-auto flex max-w-4xl items-center gap-3 px-6 py-4">
+        <div className="mx-auto flex max-w-xl items-center gap-3 px-6 py-4">
           <p className="me-auto text-sm text-muted-foreground">
             {tDesktop("interviewWindow.beginNote")}
           </p>

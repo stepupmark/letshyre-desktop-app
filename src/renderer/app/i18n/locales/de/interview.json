@@ -324,31 +324,6 @@
     }
   },
   "preStart": {
-    "rules": {
-      "title": "Bevor du beginnst",
-      "intro": "Dieses Interview wird über deine Kamera und deinen Bildschirm beaufsichtigt. Darauf achtet die Aufsicht.",
-      "strikesTitle": "Das zählt als Verstoß",
-      "strikes": {
-        "window": "Das Interviewfenster verlassen, Tabs wechseln oder den Vollbildmodus beenden",
-        "people": "Eine andere Person im Bild oder niemand im Bild",
-        "devices": "Ein Handy oder ein anderes verbotenes Gerät im Bild",
-        "apps": "Apps, Bildschirmfreigabe oder zusätzliche Bildschirme, die die Desktop-App blockiert"
-      },
-      "warningsTitle": "Dafür gibt es nur eine Warnung",
-      "warnings": {
-        "faceFrame": "Dein Gesicht verlässt kurz das Bild",
-        "lighting": "Schlechte Beleuchtung oder dein Gesicht ist schlecht zu sehen",
-        "cameraPause": "Deine Kamera setzt kurz aus"
-      },
-      "limitsTitle": "Die Grenzen",
-      "limits": {
-        "strikes": "Nach {max} Verstößen endet das Interview und deine Antworten werden abgegeben.",
-        "held": "Ein Gerät, das im Bild bleibt, oder eine ausgeschaltete Kamera kostet alle {seconds} Sekunden einen weiteren Verstoß.",
-        "face": "Wenn dein Gesicht {inARow}-mal hintereinander oder insgesamt {total}-mal nicht zu deinem Foto passt, endet das Interview.",
-        "network": "Wenn deine Internetverbindung {max}-mal abbricht, wird das Interview abgegeben. Abbrüche sind keine Verstöße."
-      },
-      "acknowledge": "Verstanden"
-    },
     "camera": {
       "title": "Kameracheck",
       "description": "Wir prüfen, ob die Kamera dich gut sieht, bevor das Interview beginnt.",

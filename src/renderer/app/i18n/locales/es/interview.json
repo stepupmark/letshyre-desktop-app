@@ -324,31 +324,6 @@
     }
   },
   "preStart": {
-    "rules": {
-      "title": "Antes de empezar",
-      "intro": "Esta entrevista se supervisa a través de tu cámara y tu pantalla. Esto es lo que revisa la supervisión.",
-      "strikesTitle": "Esto cuenta como una falta",
-      "strikes": {
-        "window": "Salir de la ventana de la entrevista, cambiar de pestaña o salir de la pantalla completa",
-        "people": "Otra persona a la vista, o nadie a la vista",
-        "devices": "Un teléfono u otro dispositivo prohibido a la vista",
-        "apps": "Aplicaciones, pantalla compartida o pantallas adicionales que bloquea la aplicación de escritorio"
-      },
-      "warningsTitle": "Esto solo da un aviso",
-      "warnings": {
-        "faceFrame": "Tu cara sale un momento del encuadre",
-        "lighting": "Poca luz o una vista poco clara de tu cara",
-        "cameraPause": "Tu cámara se detiene un momento"
-      },
-      "limitsTitle": "Los límites",
-      "limits": {
-        "strikes": "Tras {max} faltas, la entrevista termina y se envían tus respuestas.",
-        "held": "Un dispositivo que sigue a la vista, o una cámara apagada, cuesta otra falta cada {seconds} segundos.",
-        "face": "Si tu cara no coincide con tu foto {inARow} veces seguidas, o {total} veces en total, la entrevista termina.",
-        "network": "Si tu internet se corta {max} veces, la entrevista se envía. Los cortes no son faltas."
-      },
-      "acknowledge": "Entendido"
-    },
     "camera": {
       "title": "Comprobación de cámara",
       "description": "Vamos a comprobar que la cámara te ve bien antes de empezar la entrevista.",

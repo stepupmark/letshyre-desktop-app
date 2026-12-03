@@ -10,6 +10,9 @@ const EMERGENCY_CHORD = "Control+Alt+Shift+E";
 const BLUR_GRACE_MS = 1000;
 // Windows prompts that take focus without the candidate doing anything.
 const SYSTEM_OWNERS = new Set(["consent.exe", "lockapp.exe", "shellexperiencehost.exe"]);
+// Fractional scaling rounds window edges by a pixel or so.
+const FIT_TOLERANCE = 2;
+const isWin = process.platform === "win32";
 
 type GuardOptions = {
   onViolation: (code: ViolationCode) => void;
@@ -29,6 +32,14 @@ export const shieldSpots = (
     .map(({ id, bounds }) => ({ id, bounds: { ...bounds } }));
   return { spots, key: JSON.stringify([home, spots]) };
 };
+
+// Windows can report kiosk and fullscreen while the window covers only part of the screen.
+// A kiosk window reaches past the screen by its invisible resize border, which is fine.
+export const coversDisplay = (window: Electron.Rectangle, display: Electron.Rectangle): boolean =>
+  window.x <= display.x + FIT_TOLERANCE &&
+  window.y <= display.y + FIT_TOLERANCE &&
+  window.x + window.width >= display.x + display.width - FIT_TOLERANCE &&
+  window.y + window.height >= display.y + display.height - FIT_TOLERANCE;
 
 // Black windows over every display the interview is not on.
 const createShield = (bounds: Electron.Rectangle): BrowserWindow => {
@@ -75,8 +86,14 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
     shields = next;
   };
 
-  // Unplugging the interview's display leaves the window nowhere; it moves to the primary.
   // Kiosk is dropped and restored in the same tick, so the watchdog never sees it off.
+  const refit = (bounds: Electron.Rectangle) => {
+    window.setKiosk(false);
+    window.setBounds(bounds);
+    window.setKiosk(true);
+  };
+
+  // Unplugging the interview's display leaves the window nowhere; it moves to the primary.
   const onDisplayRemoved = (_event: Electron.Event, removed: Electron.Display) => {
     if (!window.isDestroyed()) {
       const { x, y, width, height } = window.getBounds();
@@ -86,9 +103,7 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
         cx >= area.x && cx < area.x + area.width && cy >= area.y && cy < area.y + area.height;
       if (wasHome) {
         record({ type: "lockdown.rehomed" });
-        window.setKiosk(false);
-        window.setBounds(screen.getPrimaryDisplay().bounds);
-        window.setKiosk(true);
+        refit(screen.getPrimaryDisplay().bounds);
         window.focus();
       }
     }
@@ -129,8 +144,14 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
     logger.warn("emergency chord is taken by another app");
   }
 
+  // On Windows kiosk is switched on at the first show; before that nothing has drifted.
+  let shown = window.isVisible();
+  window.once("show", () => (shown = true));
+  // Not the candidate's doing, so journaled once per misfit rather than counted as a strike.
+  let misfit = false;
+
   const watchdog = setInterval(() => {
-    if (window.isDestroyed()) return;
+    if (window.isDestroyed() || !shown) return;
     if (window.isMinimized()) {
       window.restore();
       options.onViolation("window_minimize");
@@ -139,6 +160,13 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
       window.setKiosk(true);
       window.setFullScreen(true);
       options.onViolation("fullscreen_exit");
+    } else if (isWin) {
+      const bounds = window.getBounds();
+      const display = screen.getDisplayMatching(bounds).bounds;
+      const fits = coversDisplay(bounds, display);
+      if (!fits && !misfit) record({ type: "lockdown.refit", bounds, display });
+      if (!fits) refit(display);
+      misfit = !fits;
     }
     if (!window.isFocused() && !blurred) {
       app.focus({ steal: true });

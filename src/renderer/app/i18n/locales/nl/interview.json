@@ -324,31 +324,6 @@
     }
   },
   "preStart": {
-    "rules": {
-      "title": "Voordat je begint",
-      "intro": "Dit gesprek wordt via je camera en scherm gecontroleerd. Hierop let de controle.",
-      "strikesTitle": "Dit telt als een overtreding",
-      "strikes": {
-        "window": "Het gespreksvenster verlaten, van tabblad wisselen of het volledige scherm verlaten",
-        "people": "Iemand anders in beeld, of niemand in beeld",
-        "devices": "Een telefoon of een ander verboden apparaat in beeld",
-        "apps": "Apps, scherm delen of extra beeldschermen die de desktop-app blokkeert"
-      },
-      "warningsTitle": "Hiervoor krijg je alleen een waarschuwing",
-      "warnings": {
-        "faceFrame": "Je gezicht gaat even uit beeld",
-        "lighting": "Slechte verlichting of je gezicht is slecht te zien",
-        "cameraPause": "Je camera hapert even"
-      },
-      "limitsTitle": "De limieten",
-      "limits": {
-        "strikes": "Na {max} overtredingen stopt het gesprek en worden je antwoorden ingediend.",
-        "held": "Een apparaat dat in beeld blijft, of een camera die uit blijft, kost elke {seconds} seconden een extra overtreding.",
-        "face": "Als je gezicht {inARow} keer achter elkaar, of {total} keer in totaal, niet overeenkomt met je foto, stopt het gesprek.",
-        "network": "Als je internet {max} keer wegvalt, wordt het gesprek ingediend. Uitval is geen overtreding."
-      },
-      "acknowledge": "Ik begrijp het"
-    },
     "camera": {
       "title": "Cameracheck",
       "description": "We controleren of de camera je goed ziet voordat het gesprek begint.",

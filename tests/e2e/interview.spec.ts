@@ -106,6 +106,38 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
   try {
     const interview = await throughSetup(app, false);
 
+    // The locked window covers its whole display, whatever the scaling, and stays put: a
+    // window refitted again and again blinks.
+    const covers = () =>
+      app.evaluate(({ BrowserWindow, screen }) => {
+        const window = BrowserWindow.getAllWindows().find((each) =>
+          each.webContents.getURL().endsWith("/interview"),
+        );
+        if (!window) return false;
+        const bounds = window.getBounds();
+        const display = screen.getDisplayMatching(bounds).bounds;
+        // Revealed only once kiosk has settled.
+        return (
+          window.getOpacity() === 1 &&
+          bounds.x <= display.x &&
+          bounds.y <= display.y &&
+          bounds.x + bounds.width >= display.x + display.width &&
+          bounds.y + bounds.height >= display.y + display.height
+        );
+      });
+    await expect.poll(covers).toBe(true);
+    await app.evaluate(({ BrowserWindow }) => {
+      const counted = { count: 0 };
+      (globalThis as { resizes?: typeof counted }).resizes = counted;
+      BrowserWindow.getAllWindows()
+        .find((each) => each.webContents.getURL().endsWith("/interview"))
+        ?.on("resize", () => (counted.count += 1));
+    });
+    await interview.waitForTimeout(2500);
+    expect(
+      await app.evaluate(() => (globalThis as { resizes?: { count: number } }).resizes?.count),
+    ).toBe(0);
+
     await button(interview, "Start interview").click();
     await interview.getByText("B. useEffect").click();
     await button(interview, "Next Question").click();

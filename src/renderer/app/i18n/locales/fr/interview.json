@@ -324,31 +324,6 @@
     }
   },
   "preStart": {
-    "rules": {
-      "title": "Avant de commencer",
-      "intro": "Cet entretien est surveillé par votre caméra et votre écran. Voici ce que la surveillance vérifie.",
-      "strikesTitle": "Ceci compte comme une infraction",
-      "strikes": {
-        "window": "Quitter la fenêtre de l'entretien, changer d'onglet ou quitter le plein écran",
-        "people": "Une autre personne visible, ou personne de visible",
-        "devices": "Un téléphone ou un autre appareil interdit visible",
-        "apps": "Les applications, le partage d'écran ou les écrans supplémentaires que l'application de bureau bloque"
-      },
-      "warningsTitle": "Ceci donne seulement un avertissement",
-      "warnings": {
-        "faceFrame": "Votre visage sort brièvement du cadre",
-        "lighting": "Un mauvais éclairage ou un visage peu visible",
-        "cameraPause": "Votre caméra qui s'interrompt un instant"
-      },
-      "limitsTitle": "Les limites",
-      "limits": {
-        "strikes": "Après {max} infractions, l'entretien se termine et vos réponses sont envoyées.",
-        "held": "Un appareil laissé visible, ou une caméra laissée éteinte, coûte une infraction de plus toutes les {seconds} secondes.",
-        "face": "Si votre visage ne correspond pas à votre photo {inARow} fois de suite, ou {total} fois au total, l'entretien se termine.",
-        "network": "Si votre connexion internet coupe {max} fois, l'entretien est envoyé. Les coupures ne sont pas des infractions."
-      },
-      "acknowledge": "J'ai compris"
-    },
     "camera": {
       "title": "Vérification de la caméra",
       "description": "Vérifions que la caméra vous voit bien avant le début de l'entretien.",

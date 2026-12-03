@@ -324,31 +324,6 @@
     }
   },
   "preStart": {
-    "rules": {
-      "title": "Sebelum Anda mulai",
-      "intro": "Wawancara ini diawasi melalui kamera dan layar Anda. Inilah yang diperhatikan oleh pengawasan.",
-      "strikesTitle": "Ini dihitung sebagai pelanggaran",
-      "strikes": {
-        "window": "Meninggalkan jendela wawancara, berpindah tab, atau keluar dari layar penuh",
-        "people": "Ada orang lain yang terlihat, atau tidak ada siapa pun yang terlihat",
-        "devices": "Ponsel atau perangkat terlarang lain terlihat",
-        "apps": "Aplikasi, berbagi layar, atau layar tambahan yang diblokir aplikasi desktop"
-      },
-      "warningsTitle": "Ini hanya memberi peringatan",
-      "warnings": {
-        "faceFrame": "Wajah Anda sebentar keluar dari bingkai",
-        "lighting": "Pencahayaan buruk atau wajah Anda kurang jelas",
-        "cameraPause": "Kamera Anda berhenti sejenak"
-      },
-      "limitsTitle": "Batasnya",
-      "limits": {
-        "strikes": "Setelah {max} pelanggaran, wawancara berakhir dan jawaban Anda dikirim.",
-        "held": "Perangkat yang dibiarkan terlihat, atau kamera yang dibiarkan mati, dihitung satu pelanggaran lagi setiap {seconds} detik.",
-        "face": "Jika wajah Anda tidak cocok dengan foto Anda {inARow} kali berturut-turut, atau {total} kali secara keseluruhan, wawancara berakhir.",
-        "network": "Jika internet Anda terputus {max} kali, wawancara dikirim. Putusnya koneksi bukan pelanggaran."
-      },
-      "acknowledge": "Saya mengerti"
-    },
     "camera": {
       "title": "Pemeriksaan kamera",
       "description": "Mari pastikan kamera bisa melihat Anda dengan jelas sebelum wawancara dimulai.",

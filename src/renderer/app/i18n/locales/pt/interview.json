@@ -324,31 +324,6 @@
     }
   },
   "preStart": {
-    "rules": {
-      "title": "Antes de começar",
-      "intro": "Esta entrevista é supervisionada pela sua câmera e pela sua tela. Veja o que a supervisão observa.",
-      "strikesTitle": "Isto conta como infração",
-      "strikes": {
-        "window": "Sair da janela da entrevista, trocar de aba ou sair da tela cheia",
-        "people": "Outra pessoa à vista, ou ninguém à vista",
-        "devices": "Um celular ou outro dispositivo proibido à vista",
-        "apps": "Aplicativos, compartilhamento de tela ou telas extras que o aplicativo de desktop bloqueia"
-      },
-      "warningsTitle": "Isto só gera um aviso",
-      "warnings": {
-        "faceFrame": "Seu rosto sai do enquadramento por um instante",
-        "lighting": "Pouca luz ou rosto pouco visível",
-        "cameraPause": "Sua câmera parando por um momento"
-      },
-      "limitsTitle": "Os limites",
-      "limits": {
-        "strikes": "Depois de {max} infrações, a entrevista termina e suas respostas são enviadas.",
-        "held": "Um dispositivo deixado à vista, ou a câmera deixada desligada, custa outra infração a cada {seconds} segundos.",
-        "face": "Se o seu rosto não corresponder à sua foto {inARow} vezes seguidas, ou {total} vezes no total, a entrevista termina.",
-        "network": "Se a sua internet cair {max} vezes, a entrevista é enviada. Quedas não são infrações."
-      },
-      "acknowledge": "Entendi"
-    },
     "camera": {
       "title": "Verificação da câmera",
       "description": "Vamos confirmar que a câmera vê você com clareza antes de a entrevista começar.",
