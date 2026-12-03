@@ -8,7 +8,8 @@ export const resolveAssetPath = (rootDir: string, pathname: string): string | nu
   } catch {
     return null;
   }
-  if (decoded.includes("\0")) return null;
+  // A backslash separates folders only on Windows; no asset has one, so it is refused everywhere.
+  if (decoded.includes("\0") || decoded.includes("\\")) return null;
 
   const root = resolve(rootDir);
   const target = resolve(root, `.${sep}${decoded}`);
