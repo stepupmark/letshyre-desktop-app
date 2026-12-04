@@ -47,8 +47,6 @@ const heartbeatReplySchema = z
 
 export const RULE_MODES = ["terminate", "strike", "flag"] as const;
 
-export type RuleMode = (typeof RULE_MODES)[number];
-
 const positive = z.number().positive().optional().catch(undefined);
 
 const rulesSchema = z

@@ -24,8 +24,6 @@ export type CheckId = (typeof CHECK_IDS)[number];
 
 export const blockedAppSchema = z.strictObject({ process: z.string(), name: z.string() });
 
-export type BlockedApp = z.infer<typeof blockedAppSchema>;
-
 export const verdictSchema = z.strictObject({
   id: z.enum(CHECK_IDS),
   status: z.enum(["pass", "fail", "unverified"]),

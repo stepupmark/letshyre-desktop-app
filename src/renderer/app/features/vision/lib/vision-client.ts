@@ -64,5 +64,3 @@ export const createVisionClient = () => {
     close: () => worker.terminate(),
   };
 };
-
-export type VisionClient = ReturnType<typeof createVisionClient>;

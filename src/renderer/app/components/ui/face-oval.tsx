@@ -12,7 +12,7 @@ export function FaceOval({ ready }: { ready: boolean }) {
         transition={{ duration: 0.45, ease: "easeInOut" }}
         className={cn(
           "aspect-3/4 h-4/5 rounded-[50%] border-2 shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)] transition-colors",
-          ready ? "border-success" : "border-dashed border-white/80",
+          ready ? "border-success" : "border-dashed border-on-media/80",
         )}
       />
     </div>

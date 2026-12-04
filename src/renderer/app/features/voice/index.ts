@@ -1,2 +1,2 @@
 export { LevelMeter } from "./components/LevelMeter";
-export { listenForSpeech, type SpeechListener } from "./lib/voice-activity";
+export { listenForSpeech } from "./lib/voice-activity";

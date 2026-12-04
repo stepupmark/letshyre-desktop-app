@@ -1,5 +1,4 @@
 export { CheckDraw } from "./check-draw";
-export { Collapse } from "./collapse";
 export { CountUp } from "./count-up";
 export { DoneMark } from "./done-mark";
 export { Fill } from "./fill";

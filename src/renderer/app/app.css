@@ -25,6 +25,7 @@
   --accent: var(--brand-muted);
   --accent-foreground: var(--brand-text);
   --destructive: #c8291d;
+  --destructive-foreground: #ffffff;
   --destructive-hover: #b42318;
   --destructive-muted: #fef3f2;
   --destructive-border: #fecdca;
@@ -52,6 +53,12 @@
   --breakpoint-4xl: 160rem;
 }
 
+/* camera views stay light-on-dark whatever the theme */
+@theme {
+  --color-on-media: #ffffff;
+  --color-scrim: #000000;
+}
+
 @theme inline {
   --font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --color-background: var(--background);
@@ -74,6 +81,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-hover: var(--destructive-hover);
   --color-destructive-muted: var(--destructive-muted);
   --color-destructive-border: var(--destructive-border);

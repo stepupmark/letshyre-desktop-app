@@ -26,6 +26,17 @@
             "regex": "^@/features/[^/]+/.+",
             "message": "Import a feature through its index.ts."
           }
+        ],
+        "paths": [
+          {
+            "name": "framer-motion",
+            "message": "Use m from motion/react."
+          },
+          {
+            "name": "motion/react",
+            "importNames": ["motion"],
+            "message": "Use m.*; LazyMotion strict throws on motion.*."
+          }
         ]
       }
     ],
@@ -45,6 +56,7 @@
     {
       "files": [
         "*.config.ts",
+        "*.config.js",
         "src/renderer/app/root.tsx",
         "src/renderer/app/entry.server.tsx",
         "src/renderer/app/routes/**",
@@ -81,11 +93,51 @@
                 "regex": "^(@main/|electron$|node:)",
                 "message": "The renderer cannot use main-process or Node modules."
               }
+            ],
+            "paths": [
+              {
+                "name": "framer-motion",
+                "message": "Use m from motion/react."
+              },
+              {
+                "name": "motion/react",
+                "importNames": ["motion"],
+                "message": "Use m.*; LazyMotion strict throws on motion.*."
+              }
             ]
+          }
+        ],
+        "local/no-class-constants": "error",
+        "local/restricted-classes": "error",
+        "local/no-literal-string": "error",
+        "max-lines": [
+          "error",
+          {
+            "max": 300
           }
         ]
       }
+    },
+    {
+      "files": ["src/renderer/app/components/ui/**"],
+      "rules": {
+        "local/no-class-constants": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "local/no-literal-string": "off",
+        "local/no-class-constants": "off"
+      }
+    },
+    {
+      "files": ["scripts/lint/**"],
+      "rules": {
+        "import/no-default-export": "off"
+      }
     }
   ],
-  "ignorePatterns": ["out", "dist", ".react-router"]
+  "ignorePatterns": ["out", "dist", ".react-router"],
+  "jsPlugins": ["./scripts/lint/local-plugin.js"]
 }

@@ -93,14 +93,15 @@ src/renderer/app/
 Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
 
 - Semantic tokens only (`bg-muted`, `text-muted-foreground`, `text-success`, `bg-band-strong-muted`).
-  No palette classes, no hex in components.
+  No palette classes or arbitrary colours (lint); camera overlays use `on-media` and `scrim`.
 - Brand: `primary` (`#2266F5`) for anything carrying text; `brand` (`#266FFF`) only for fills,
   rings and progress with no text on them; `brand-text` and `brand-muted` for tinted text and
   backgrounds. Same values as the web apps (decision 0013).
 - Schibsted Grotesk is the only typeface. Its lightest weight is 400.
 - Logical properties only (`ms-4`, `pe-2`, `text-start`, `start-0`); Arabic and Urdu are among the
-  locales. Directional icons flip with `rtl:-scale-x-100`.
-- Classes stay inline on the element. Never collect them into a constant or object.
+  locales (lint). Directional icons flip with `rtl:-scale-x-100`.
+- Classes stay inline on the element, or in `cn()` / `cva()`. Never collect them into a constant
+  or object (lint; `components/ui` may use `cva` variants).
 - Depth comes from a 1px border; shadows are for dialogs only. One card level. Grey `background`
   canvas with white cards.
 - Widths: sign-in `max-w-sm`, notices `max-w-md`, setup `max-w-3xl`, interview `max-w-4xl`,
@@ -123,7 +124,7 @@ Motion explains a change; it doesn't decorate.
 - `motion/react` for things that enter, leave, resize or count; CSS transitions for hover, press and
   colour; React's `<ViewTransition>` for page changes.
 - Use `m.*`, never `motion.*` (`LazyMotion strict` throws). Reach for `components/ui/motion` first:
-  `Reveal`, `Swap`, `Collapse`, `CheckDraw`, `CountUp`.
+  `Reveal`, `Swap`, `CheckDraw`, `CountUp`, `Fill`.
 - Values come from `lib/motion.ts` or the matching `--duration-*` / `--ease-*` in `app.css`.
   Interface motion stays under 300 ms; only the score reveal uses `duration.moment`.
 - Animate `transform`, `opacity` and `clip-path` only. Travel at most 12px, scale no lower than
@@ -135,7 +136,8 @@ Motion explains a change; it doesn't decorate.
 
 ## i18n
 
-- No literal strings in JSX; copy lives in `src/renderer/app/i18n/locales/<lang>/<namespace>.json`.
+- No literal strings in JSX text or in `aria-label`, `title`, `placeholder` and `alt` (lint);
+  product names are allowed. Copy lives in `src/renderer/app/i18n/locales/<lang>/<namespace>.json`.
   English is the source and the only language shipped.
 - `pnpm check:locales` lists what each other language is missing.
 - Voice: warm, sentence case, say what happened and what to do next, never blame the candidate.
@@ -154,7 +156,7 @@ Read docs/threat-model.md before touching anything in it, and update it when a d
 
 ## Components and functions
 
-Keep modules small and split on responsibility; prefer components under ~300 lines. Compose instead
+Keep modules small and split on responsibility; renderer files stay under 300 lines (lint). Compose instead
 of adding props; use variants for real visual variation. A custom hook must hold real behaviour.
 Before `useEffect`, check you are syncing with something outside React. Don't add `useMemo`,
 `useCallback` or `memo` without a measured reason.
@@ -190,7 +192,8 @@ pnpm test:e2e tests/e2e/screens.spec.ts
 | `pnpm build`         | Renderer, main and preload into `out/`              |
 | `pnpm package:dir`   | Unpacked app in `dist/`                             |
 | `pnpm typecheck`     | Route types, then main and renderer                 |
-| `pnpm lint`          | oxlint, type-aware, warnings fail                   |
+| `pnpm lint`          | oxlint plus `scripts/lint/local-plugin.js`          |
+| `pnpm knip`          | Unused files, exports and dependencies              |
 | `pnpm test`          | Vitest                                              |
 | `pnpm test:e2e`      | Build, then Playwright                              |
 | `pnpm format`        | Prettier, which also sorts Tailwind classes         |
@@ -206,8 +209,10 @@ without running it.
   `renderer`, `shared`, `sentinel`, `ui`, `i18n`, `build`, `ci`, `docs`, `deps`. Body lines of 100
   characters or fewer.
 - No mention of AI tools in commits or PRs, and no `Co-Authored-By` trailers for them.
-- CI (`.github/workflows/ci.yml`) runs format, typecheck, lint, unit tests and the build on Windows
-  and macOS, `pnpm audit` and gitleaks, then e2e on Windows. Tags `v*` build a draft release.
+- lefthook formats staged files before a commit, runs commitlint on the message, and runs
+  `typecheck` and `lint` before a push.
+- CI (`.github/workflows/ci.yml`) runs format, typecheck, lint, knip, unit tests and the build on
+  Windows and macOS, `pnpm audit` and gitleaks, then e2e on Windows. Tags `v*` build a draft release.
 - Record a significant decision in `docs/decisions/` and add it to the index.
 
 ## Anti-patterns

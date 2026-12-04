@@ -56,8 +56,6 @@ export const appInfoSchema = z.strictObject({
   isPackaged: z.boolean(),
 });
 
-export type AppInfo = z.infer<typeof appInfoSchema>;
-
 const languageSchema = z.enum(LANGUAGE_CODES);
 
 type ContractEntry = {

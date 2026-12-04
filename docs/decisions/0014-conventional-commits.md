@@ -12,4 +12,4 @@ area: `main`, `preload`, `renderer`, `shared`, `sentinel`, `ui`, `i18n`, `build`
 
 - Release notes for a tag can be grouped by type and scope.
 - Earlier history uses plain sentences and stays as it is.
-- commitlint and lefthook enforce it once the tooling phase lands; until then it is by review.
+- commitlint enforces it through lefthook's `commit-msg` hook.

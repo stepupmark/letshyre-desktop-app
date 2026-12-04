@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main/main.ts",
+    "src/preload/app.preload.ts",
+    "src/utility/sentinel/sentinel.ts",
+    "scripts/*.ts",
+    "scripts/lint/*.js",
+    "spikes/*.mjs"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "scripts/**/*.{ts,js}", "tests/**/*.ts"],
+  "vite": {
+    "config": ["vite.config.ts"]
+  },
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    "@fontsource-variable/schibsted-grotesk",
+    "tailwindcss",
+    "tw-animate-css",
+    "@react-router/node",
+    "isbot"
+  ],
+  "electron-vite": false
+}

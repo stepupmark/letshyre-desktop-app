@@ -3,4 +3,4 @@ export { SetupStep } from "./components/SetupStep";
 export { StepIndicator } from "./components/StepIndicator";
 export { useAdvance } from "./hooks/useAdvance";
 export { leaveMutation } from "./api/setup.queries";
-export { HAS_LANGUAGE_CHOICE, isIndicatorStep, type IndicatorStepId } from "./lib/setup-steps";
+export { HAS_LANGUAGE_CHOICE, isIndicatorStep } from "./lib/setup-steps";

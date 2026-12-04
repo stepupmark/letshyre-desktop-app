@@ -149,7 +149,7 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
               <m.span
                 key={`flash:${photo.url}`}
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-white"
+                className="pointer-events-none absolute inset-0 bg-on-media"
                 initial={{ opacity: 0.7 }}
                 animate={{ opacity: 0 }}
                 transition={{ duration: 0.25, ease: easeOut }}
@@ -168,7 +168,7 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
               />
               <FaceOval ready={isFramed && alive} />
               {guidance && (
-                <p className="absolute inset-x-0 bottom-0 bg-black/65 px-4 py-2.5 text-center text-sm font-medium text-white">
+                <p className="absolute inset-x-0 bottom-0 bg-scrim/65 px-4 py-2.5 text-center text-sm font-medium text-on-media">
                   {guidance}
                 </p>
               )}

@@ -41,5 +41,3 @@ export const listenForSpeech = async (stream: MediaStream, onLevel: (level: numb
     },
   };
 };
-
-export type SpeechListener = Awaited<ReturnType<typeof listenForSpeech>>;
