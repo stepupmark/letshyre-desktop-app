@@ -88,7 +88,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
               onPlaying={(event) => {
                 event.currentTarget.dataset.playing = "";
               }}
-              className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-base) data-playing:opacity-100"
+              className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
             />
             <FaceOval ready={framing === "ready"} />
           </div>

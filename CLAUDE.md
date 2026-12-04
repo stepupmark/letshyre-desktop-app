@@ -131,7 +131,8 @@ Motion explains a change; it doesn't decorate.
   colour; React's `<ViewTransition>` for page changes.
 - Use `m.*`, never `motion.*` (`LazyMotion strict` throws). Reach for `components/ui/motion` first:
   `Reveal`, `Swap`, `CheckDraw`, `CountUp`, `Fill`.
-- Values come from `lib/motion.ts` or the matching `--duration-*` / `--ease-*` in `app.css`.
+- Values come from `lib/motion.ts` or the matching `--duration-*` / `--ease-*` in `app.css`:
+  `fast` 100, `base` 180, `slow` 240, `page` 300 ms, named as on the web.
   Interface motion stays under 300 ms; only the score reveal uses `duration.moment`.
 - Animate `transform`, `opacity` and `clip-path` only. Travel at most 12px, scale no lower than
   0.96, no bounce except `successSpring` on a success.

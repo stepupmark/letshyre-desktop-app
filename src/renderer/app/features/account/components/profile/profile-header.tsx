@@ -35,7 +35,7 @@ export function ProfileHeader({ profile }: { profile: CandidateProfile }) {
             <AvatarImage
               src={photo.data}
               alt=""
-              className="animate-in duration-(--duration-base) ease-out fade-in-0"
+              className="animate-in duration-(--duration-slow) ease-out fade-in-0"
             />
           )}
           <AvatarFallback className="text-2xl">{initialsOf(profile.name)}</AvatarFallback>

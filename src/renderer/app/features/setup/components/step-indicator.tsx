@@ -42,7 +42,7 @@ export function StepIndicator({ current }: StepIndicatorProps) {
                   animate={{ scale: 1 }}
                   transition={successSpring}
                   className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-(--duration-quick)",
+                    "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-(--duration-base)",
                     isDone && "border-primary bg-card text-primary",
                     isCurrent && "border-primary bg-primary text-primary-foreground",
                     !isDone && !isCurrent && "border-input bg-card text-muted-foreground",

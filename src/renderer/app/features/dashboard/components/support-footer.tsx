@@ -29,8 +29,8 @@ export function SupportFooter() {
             className="inline-block"
             initial={{ opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: duration.instant } }}
-            transition={{ duration: duration.quick, ease: easeOut }}
+            exit={{ opacity: 0, transition: { duration: duration.fast } }}
+            transition={{ duration: duration.base, ease: easeOut }}
           >
             {label}
           </m.span>

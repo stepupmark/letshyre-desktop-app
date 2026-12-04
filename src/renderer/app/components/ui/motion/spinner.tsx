@@ -13,7 +13,7 @@ export function Spinner({ show }: { show: boolean }) {
           initial={{ width: 0, opacity: 0 }}
           animate={{ width: "auto", opacity: 1 }}
           exit={{ width: 0, opacity: 0 }}
-          transition={{ duration: duration.quick, ease: easeOut }}
+          transition={{ duration: duration.base, ease: easeOut }}
         >
           <LoaderCircle className="me-2 animate-spin" />
         </m.span>

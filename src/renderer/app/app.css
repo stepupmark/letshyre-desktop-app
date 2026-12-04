@@ -105,9 +105,9 @@
   /* same values as lib/motion.ts */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --duration-instant: 100ms;
-  --duration-quick: 180ms;
-  --duration-base: 240ms;
+  --duration-fast: 100ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
   --duration-page: 300ms;
   --animate-scale-sweep: scale-sweep 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
@@ -175,7 +175,7 @@
 }
 ::view-transition-old(.page-change),
 ::view-transition-old(.step-forward) {
-  animation: var(--duration-quick) var(--ease-in) both page-leave;
+  animation: var(--duration-base) var(--ease-in) both page-leave;
 }
 ::view-transition-new(.page-change) {
   animation: var(--duration-page) var(--ease-out) both page-rise;
@@ -184,7 +184,7 @@
   animation: var(--duration-page) var(--ease-out) both step-enter;
 }
 ::view-transition-group(.slide-across) {
-  animation-duration: var(--duration-base);
+  animation-duration: var(--duration-slow);
   animation-timing-function: var(--ease-out);
 }
 @keyframes page-leave {
@@ -221,8 +221,8 @@ details::details-content {
   block-size: 0;
   overflow: hidden;
   transition:
-    block-size var(--duration-base) var(--ease-out),
-    content-visibility var(--duration-base) allow-discrete;
+    block-size var(--duration-slow) var(--ease-out),
+    content-visibility var(--duration-slow) allow-discrete;
 }
 details[open]::details-content {
   block-size: auto;

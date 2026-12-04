@@ -106,7 +106,7 @@ export function SecurityScreen() {
             exit={{
               opacity: 0,
               height: 0,
-              transition: { duration: duration.base, ease: easeOut },
+              transition: { duration: duration.slow, ease: easeOut },
             }}
           >
             <IssuePanel

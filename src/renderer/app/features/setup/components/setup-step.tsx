@@ -57,8 +57,8 @@ export function SetupStep({
                 className="flex min-w-0 items-center gap-2"
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, transition: { duration: duration.instant } }}
-                transition={{ duration: duration.quick, ease: easeOut }}
+                exit={{ opacity: 0, transition: { duration: duration.fast } }}
+                transition={{ duration: duration.base, ease: easeOut }}
               >
                 {status}
               </m.span>

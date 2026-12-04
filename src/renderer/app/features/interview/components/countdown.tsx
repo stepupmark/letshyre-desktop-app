@@ -57,7 +57,7 @@ export function TimeWarning(props: CountdownProps) {
     <Notice
       tone="warning"
       icon={Clock}
-      className="pointer-events-auto max-w-xl animate-in duration-(--duration-base) ease-out fade-in-0 slide-in-from-top-2"
+      className="pointer-events-auto max-w-xl animate-in duration-(--duration-slow) ease-out fade-in-0 slide-in-from-top-2"
     >
       {t("interviewWindow.twoMinutes")}
     </Notice>

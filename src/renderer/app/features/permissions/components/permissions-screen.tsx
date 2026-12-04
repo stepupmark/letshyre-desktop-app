@@ -77,7 +77,7 @@ export function PermissionsScreen() {
                 onPlaying={(event) => {
                   event.currentTarget.dataset.playing = "";
                 }}
-                className="absolute inset-0 size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-base) data-playing:opacity-100"
+                className="absolute inset-0 size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
               />
             ) : (
               <span className="flex flex-col items-center gap-2 px-6 text-center text-sm text-background/80">

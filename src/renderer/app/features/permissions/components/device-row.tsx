@@ -46,8 +46,8 @@ export function PermissionRow({
               key={stateKey}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: duration.instant } }}
-              transition={{ duration: duration.quick, ease: easeOut }}
+              exit={{ opacity: 0, transition: { duration: duration.fast } }}
+              transition={{ duration: duration.base, ease: easeOut }}
             >
               {state}
             </m.div>

@@ -48,7 +48,7 @@ export function CameraHint({ suppressed }: { suppressed: boolean }) {
       tone="warning"
       icon={Eye}
       title={t(`${COPY[hint]}.title`)}
-      className="pointer-events-auto w-full max-w-xl animate-in duration-(--duration-base) ease-out fade-in-0 slide-in-from-top-2"
+      className="pointer-events-auto w-full max-w-xl animate-in duration-(--duration-slow) ease-out fade-in-0 slide-in-from-top-2"
     >
       {t(`${COPY[hint]}.description`)}
     </Notice>

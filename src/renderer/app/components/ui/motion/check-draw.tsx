@@ -19,7 +19,7 @@ export function CheckDraw({ className, delay = 0 }: { className?: string; delay?
         d="M20 6 9 17l-5-5"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={{ duration: duration.quick, ease: easeOut, delay }}
+        transition={{ duration: duration.base, ease: easeOut, delay }}
       />
     </svg>
   );

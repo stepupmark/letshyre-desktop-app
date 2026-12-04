@@ -37,7 +37,7 @@ function Row({ icon: Icon, title, detail, action, note, tone = "default" }: RowP
     <m.li
       layout="position"
       variants={fadeRise}
-      exit={{ opacity: 0, transition: { duration: duration.quick } }}
+      exit={{ opacity: 0, transition: { duration: duration.base } }}
       transition={spring}
       {...leaving}
       className="col-span-3 grid grid-cols-subgrid items-center gap-y-1 border-t px-5 py-4 transition-colors first:border-t-0 has-[button:focus-visible]:bg-muted/60"

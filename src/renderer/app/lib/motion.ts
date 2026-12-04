@@ -2,9 +2,9 @@ import { stagger as staggerBy, type Transition, type Variants } from "motion/rea
 
 // Keep in step with --duration-* and --ease-* in app.css. Seconds, as Motion takes them.
 export const duration = {
-  instant: 0.1,
-  quick: 0.18,
-  base: 0.24,
+  fast: 0.1,
+  base: 0.18,
+  slow: 0.24,
   page: 0.3,
   moment: 0.8,
 } as const;
@@ -16,11 +16,11 @@ export const spring: Transition = { type: "spring", duration: 0.3, bounce: 0 };
 // Only for a state that just succeeded.
 export const successSpring: Transition = { type: "spring", duration: 0.35, bounce: 0.15 };
 
-const exitTiming = { duration: duration.quick * 0.7, ease: easeIn };
+const exitTiming = { duration: duration.base * 0.7, ease: easeIn };
 
 export const fadeRise: Variants = {
   hidden: { opacity: 0, y: 8 },
-  shown: { opacity: 1, y: 0, transition: { duration: duration.base, ease: easeOut } },
+  shown: { opacity: 1, y: 0, transition: { duration: duration.slow, ease: easeOut } },
   gone: { opacity: 0, y: -4, transition: exitTiming },
 };
 
@@ -35,7 +35,7 @@ const SLIDE_BY = 12;
 
 export const slide: Variants = {
   hidden: (direction: number) => ({ opacity: 0, x: direction * SLIDE_BY }),
-  shown: { opacity: 1, x: 0, transition: { duration: duration.base, ease: easeOut } },
+  shown: { opacity: 1, x: 0, transition: { duration: duration.slow, ease: easeOut } },
   gone: (direction: number) => ({
     opacity: 0,
     x: (-direction * SLIDE_BY) / 2,
