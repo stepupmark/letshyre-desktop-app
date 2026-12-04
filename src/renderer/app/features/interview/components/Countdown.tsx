@@ -68,7 +68,6 @@ export function Countdown(props: CountdownProps) {
   const { t } = useTranslation();
   const left = useTimeLeft(props);
   const tone = left <= URGENT_MS ? "urgent" : left <= WARN_FROM_MS ? "warn" : "calm";
-  // One pulse when the clock turns amber, then red.
   const [clock, animate] = useAnimate<HTMLDivElement>();
   const toneWas = useRef(tone);
   useEffect(() => {

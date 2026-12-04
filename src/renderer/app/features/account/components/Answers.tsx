@@ -161,7 +161,6 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
                 onClick={() => setOnlyWrong(wrong)}
                 className="relative rounded-md px-3 py-1 text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring aria-pressed:font-medium aria-pressed:text-foreground"
               >
-                {/* One highlight that slides to the chosen filter. */}
                 {onlyWrong === wrong && (
                   <m.span
                     layoutId="answers-filter"
@@ -182,7 +181,6 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
         <p className="text-sm text-muted-foreground">{t("scorecard.none")}</p>
       ) : (
         <ol className="relative divide-y overflow-hidden rounded-xl border bg-card">
-          {/* Answers the filter hides fade out and the rest close up. */}
           <AnimatePresence mode="popLayout" initial={false}>
             {shown.map(({ q, number }) => (
               <AnswerRow key={number}>

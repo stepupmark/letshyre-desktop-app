@@ -101,7 +101,6 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
                 : t("violationWarning.identityCheck", { count: warning.count, total: warning.of })}
             </span>
           </p>
-          {/* How close this is to the limit, drawn like the attempts bar on the dashboard. */}
           <div aria-hidden className="flex gap-1">
             {Array.from({ length: Math.min(warning.of, 10) }, (_, index) => (
               <Fill

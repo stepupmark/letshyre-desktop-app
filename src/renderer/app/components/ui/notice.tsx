@@ -2,7 +2,6 @@ import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-// A short message that is not an error: a warning, a confirmation or a plain note.
 const TONES = {
   warning: {
     box: "border-warning/40 bg-warning-muted",
