@@ -3,17 +3,17 @@ import { Gauge, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmergencyNote } from "@/features/rules";
 import { useFramingCheck } from "@/features/vision";
-import { FaceOval } from "@/components/ui/face-oval";
-import { DoneMark } from "@/components/ui/motion";
-import { Notice } from "@/components/ui/notice";
+import { FaceOval } from "@/components/face-oval";
+import { DoneMark } from "@/components/motion";
+import { Notice } from "@/components/notice";
 import { cn } from "@/lib/cn";
 import { beginMutation, exitMutation } from "../mutations/interview.mutations";
 import { diskSpaceQuery, visionTierQuery } from "../queries/interview.queries";
-import { PageTitle } from "@/components/ui/page-title";
+import { PageTitle } from "@/components/page-title";
 
 const FAILURE_COPY = {
   network: { title: "startFailed.network.title", description: "startFailed.network.description" },
@@ -114,7 +114,11 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
           </div>
         </section>
 
-        {disk.data?.enough === false && <Alert>{t("preStart.lowDisk")}</Alert>}
+        {disk.data?.enough === false && (
+          <Alert variant="destructive">
+            <AlertDescription>{t("preStart.lowDisk")}</AlertDescription>
+          </Alert>
+        )}
         {tier.data?.tier === "C" && (
           <Notice tone="warning" icon={Gauge}>
             {t("preStart.slowDevice")}
@@ -123,9 +127,9 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
         <EmergencyNote />
 
         {failure && (
-          <Alert>
-            <strong className="block">{tCommon(failure.title)}</strong>
-            {tCommon(failure.description)}
+          <Alert variant="destructive">
+            <AlertTitle>{tCommon(failure.title)}</AlertTitle>
+            <AlertDescription>{tCommon(failure.description)}</AlertDescription>
           </Alert>
         )}
       </div>

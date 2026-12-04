@@ -4,9 +4,9 @@ import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profileQuery } from "@/features/profile";
 import { SetupStep, useAdvance } from "@/features/setup";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Swap } from "@/components/ui/motion";
+import { Swap } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { chooseRoleMutation, lookupRoleMutation } from "../mutations/role.mutations";
 import { rolePolicyQuery } from "../queries/role.queries";
@@ -83,7 +83,9 @@ export function RoleScreen() {
           </Button>
         }
       >
-        <Alert>{t("role.profileFailed")}</Alert>
+        <Alert variant="destructive">
+          <AlertDescription>{t("role.profileFailed")}</AlertDescription>
+        </Alert>
       </SetupStep>
     );
   }
@@ -205,7 +207,11 @@ export function RoleScreen() {
       <Swap id={current.name} direction={direction}>
         {content}
       </Swap>
-      {errorKey && <Alert>{t(errorKey)}</Alert>}
+      {errorKey && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(errorKey)}</AlertDescription>
+        </Alert>
+      )}
     </SetupStep>
   );
 }

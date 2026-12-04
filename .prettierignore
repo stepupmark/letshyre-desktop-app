@@ -2,3 +2,4 @@
 dist/
 out/
 pnpm-lock.yaml
+src/renderer/app/components/ui

@@ -16,7 +16,7 @@ export function PassedChecks({ passed, open }: { passed: readonly Verdict[]; ope
         {t("preflightIssues.passed", { count: passed.length })}
         <ChevronRight
           aria-hidden
-          className="ms-auto size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-90"
+          className="ms-auto size-4 text-muted-foreground transition-transform group-data-panel-open:rotate-90"
         />
       </CollapsibleTrigger>
       <CollapsibleContent>

@@ -1,7 +1,7 @@
 import { Check, ChevronRight, Minus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Scorecard } from "@shared/interview/interview.schema";
-import { Fill } from "@/components/ui/motion";
+import { Fill } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { CodeBlock, QuestionContent } from "./question-content";
 

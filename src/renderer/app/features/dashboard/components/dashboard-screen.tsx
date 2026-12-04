@@ -5,16 +5,16 @@ import { useNavigate } from "react-router";
 import { useSessionStore } from "@/features/session";
 import { HAS_LANGUAGE_CHOICE, useAdvance } from "@/features/setup";
 import { UpdateBanner } from "@/features/update";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Reveal, RevealItem, Spinner } from "@/components/ui/motion";
+import { Reveal, RevealItem, Spinner } from "@/components/motion";
 import { practiceModeMutation } from "../mutations/dashboard.mutations";
 import { profileQuery } from "@/features/profile";
 import { AttemptTracker } from "./attempt-tracker";
 import { CheckupCard } from "./checkup-card";
 import { ProfileCard } from "./profile-card";
 import { SupportFooter } from "./support-footer";
-import { PageTitle } from "@/components/ui/page-title";
+import { PageTitle } from "@/components/page-title";
 
 export function DashboardScreen() {
   const { t } = useTranslation();
@@ -95,7 +95,9 @@ export function DashboardScreen() {
             </div>
             {refusalKey && (
               <div className="col-span-2 border-t p-6 pt-4">
-                <Alert>{t(refusalKey)}</Alert>
+                <Alert variant="destructive">
+                  <AlertDescription>{t(refusalKey)}</AlertDescription>
+                </Alert>
               </div>
             )}
           </section>

@@ -4,7 +4,7 @@ import { AnimatePresence, m } from "motion/react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SetupStep, useAdvance } from "@/features/setup";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
@@ -140,7 +140,11 @@ export function SecurityScreen() {
 
       {result && <PassedChecks passed={issues.passed} open={result.canProceed} />}
 
-      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
+      {refusalKey && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(refusalKey)}</AlertDescription>
+        </Alert>
+      )}
     </SetupStep>
   );
 }

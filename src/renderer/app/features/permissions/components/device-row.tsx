@@ -3,7 +3,7 @@ import { AnimatePresence, m } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { DoneMark } from "@/components/ui/motion";
+import { DoneMark } from "@/components/motion";
 import { duration, easeOut, pop } from "@/lib/motion";
 import type { DeviceKind, DeviceState } from "../hooks/use-device-check";
 

@@ -3,11 +3,11 @@ import { Clock } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SetupStep, useAdvance } from "@/features/setup";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Reveal, RevealItem, Spinner } from "@/components/ui/motion";
+import { Reveal, RevealItem, Spinner } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { invokeQuietly } from "@/lib/ipc-client";
 import { rulesQuery } from "../queries/rules.queries";
@@ -30,7 +30,7 @@ export function RulesScreen() {
           <Checkbox
             id={agreeId}
             checked={hasAgreed}
-            onCheckedChange={(checked) => setHasAgreed(checked === true)}
+            onCheckedChange={(checked) => setHasAgreed(checked)}
           />
           <Label htmlFor={agreeId} className="text-sm leading-snug font-medium text-foreground">
             {t("rules.agree")}
@@ -113,7 +113,11 @@ export function RulesScreen() {
         </p>
       </section>
 
-      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
+      {refusalKey && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(refusalKey)}</AlertDescription>
+        </Alert>
+      )}
     </SetupStep>
   );
 }

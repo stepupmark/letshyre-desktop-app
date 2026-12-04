@@ -4,7 +4,7 @@ import { useAnimate } from "motion/react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ResetError } from "@shared/auth/password-reset.schema";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,7 +71,11 @@ export function CodeStep({
         title={t("forgot.codeTitle")}
         lead={t("forgot.codeLead", { destination: maskEmail(email) })}
       />
-      {error && <Alert id={`${id}-error`}>{t(errorKey(error))}</Alert>}
+      {error && (
+        <Alert variant="destructive" id={`${id}-error`}>
+          <AlertDescription>{t(errorKey(error))}</AlertDescription>
+        </Alert>
+      )}
       {resent && !error && (
         <p role="status" className="text-sm text-primary">
           {t("forgot.resent")}

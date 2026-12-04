@@ -1,9 +1,9 @@
 import { CircleCheck, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
-import { Reveal, RevealItem } from "@/components/ui/motion";
+import { Reveal, RevealItem } from "@/components/motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/notice";
 import { LoginForm } from "./login-form";
 import { RemoveLocalData } from "./remove-local-data";
 
@@ -26,7 +26,9 @@ export function LoginScreen() {
         <RevealItem>
           <Card>
             <CardHeader>
-              <CardTitle>{t("login.title")}</CardTitle>
+              <CardTitle>
+                <h1 className="text-xl font-semibold tracking-tight">{t("login.title")}</h1>
+              </CardTitle>
               <CardDescription>{t("login.subtitle")}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-5">

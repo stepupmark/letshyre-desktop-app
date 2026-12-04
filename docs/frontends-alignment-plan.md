@@ -4,7 +4,7 @@ Plan for bringing the web monorepo's theme, type, structure, rules and security 
 app, and for writing this repo's `CLAUDE.md`. The web repo (`../letshyre-frontends`) is read-only
 for this work: nothing there is edited, moved or deleted.
 
-Status (2026-12-04): Phases 0 to 5 are done. Phase 3 uses `queries/` and `mutations/` files of
+Status (2026-12-04): Phases 0 to 6 are done; Phase 6 took shadcn's defaults as they are (decision 0016). Phase 3 uses `queries/` and `mutations/` files of
 options rather than one hook per mutation; see decision 0015. Phase 4 dropped the CSP check: main
 hashes the inline scripts of the built `index.html` when it serves it, so the policy cannot drift
 from the build. Phase 5 took the web's duration names (`fast` 100, `base` 180, `slow` 240 ms) but

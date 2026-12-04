@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { CandidateProfile } from "@shared/profile/profile.schema";
-import { Fill, useFirstTime } from "@/components/ui/motion";
+import { Fill, useFirstTime } from "@/components/motion";
 import { cn } from "@/lib/cn";
 
 // The API owns max, so a bad value must not flood the page with segments.

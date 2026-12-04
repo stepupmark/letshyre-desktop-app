@@ -5,9 +5,9 @@ import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { profilePhotoQuery } from "@/features/profile";
 import { SetupStep, useAdvance } from "@/features/setup";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { DoneMark } from "@/components/ui/motion";
+import { DoneMark } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import type { CapturedPhoto } from "./photo-step";
 
@@ -116,7 +116,11 @@ export function ResultStep({ progress, photo, result, onRetry }: ResultStepProps
         </div>
       </section>
 
-      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
+      {refusalKey && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(refusalKey)}</AlertDescription>
+        </Alert>
+      )}
     </SetupStep>
   );
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { CandidateProfile } from "@shared/profile/profile.schema";
-import { Fill, useFirstTime } from "@/components/ui/motion";
+import { Fill, useFirstTime } from "@/components/motion";
 
 // Above this the meter turns into noise; the sentence alone says it.
 const MAX_SEGMENTS = 10;

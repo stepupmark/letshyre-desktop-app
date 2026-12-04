@@ -3,7 +3,7 @@ import { BadgeCheck, BriefcaseBusiness, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { CandidateProfile } from "@shared/profile/profile.schema";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { PageTitle } from "@/components/ui/page-title";
+import { PageTitle } from "@/components/page-title";
 import { profilePhotoQuery } from "@/features/profile";
 
 const initialsOf = (name: string) =>

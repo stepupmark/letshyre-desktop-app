@@ -3,7 +3,7 @@ import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { useCameraVision } from "@/features/vision";
-import { Fill, Swap } from "@/components/ui/motion";
+import { Fill, Swap } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
 import { CameraHint } from "./camera-hint";

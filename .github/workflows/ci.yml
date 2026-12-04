@@ -28,6 +28,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm knip
+      - run: pnpm ui:drift
       - run: pnpm test
       - run: pnpm build
         env:

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @import "@fontsource-variable/schibsted-grotesk/wght.css";
 
 /* Brand and primary match letshyre-frontends (decision 0013). */
@@ -226,4 +227,13 @@ details::details-content {
 }
 details[open]::details-content {
   block-size: auto;
+}
+
+/* shadcn fades primary to 80% on hover, which drops white text below AA */
+@layer utilities {
+  @media (hover: hover) {
+    [data-slot="button"].bg-primary:hover {
+      background-color: var(--primary-hover);
+    }
+  }
 }

@@ -8,7 +8,7 @@ import { invoke } from "@/lib/ipc-client";
 import { useRouteAnnouncer } from "@/lib/use-route-announcer";
 import { AppProviders } from "@/providers/app-providers";
 import "./app.css";
-import { PageTitle } from "@/components/ui/page-title";
+import { PageTitle } from "@/components/page-title";
 
 export function Layout({ children }: { children: ReactNode }) {
   return (

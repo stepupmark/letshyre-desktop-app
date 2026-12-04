@@ -6,7 +6,7 @@ import { SetupStep } from "@/features/setup";
 import { formatClock } from "@/lib/format-clock";
 import { useDevicesStore } from "@/features/permissions";
 import { LevelMeter } from "@/features/voice";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { submitVoice } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
@@ -114,7 +114,11 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
         </div>
       </section>
 
-      {errorKey && <Alert>{t(errorKey)}</Alert>}
+      {errorKey && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(errorKey)}</AlertDescription>
+        </Alert>
+      )}
       <DeviceRecovery errorKey={errorKey} />
     </SetupStep>
   );

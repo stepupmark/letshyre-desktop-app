@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import type { Verdict } from "@shared/policy/scan.schema";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { CheckDraw, CountUp, useLeavingProps } from "@/components/ui/motion";
+import { CheckDraw, CountUp, useLeavingProps } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, fadeRise, spring, stagger } from "@/lib/motion";
 import type { AppIssue, ManualIssue } from "../lib/build-issues";

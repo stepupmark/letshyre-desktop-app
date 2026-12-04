@@ -2,7 +2,7 @@ import { Eye } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CameraHint as Hint } from "@shared/vision/camera-incidents";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/notice";
 import { subscribe } from "@/lib/ipc-client";
 
 const SHOWN_MS = 4000;

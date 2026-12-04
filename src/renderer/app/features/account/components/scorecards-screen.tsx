@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import { bandOf, type ScorecardItem } from "@shared/scorecard/scorecard.schema";
 import { profileQuery } from "@/features/profile";
 import { BAND_SOLID, BAND_TEXT } from "@/lib/bands";
-import { Reveal, RevealItem, useFirstTime } from "@/components/ui/motion";
+import { Reveal, RevealItem, useFirstTime } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
 import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
@@ -14,7 +14,7 @@ import { dateOf, shortDateOf } from "../lib/format";
 import { changeSince } from "../lib/history";
 import { ScoreChange } from "./score-change";
 import { Block, LoadFailed, PageHeader } from "./page-state";
-import { MiniScale, ScoreScale } from "@/components/ui/score-scale";
+import { MiniScale, ScoreScale } from "@/components/score-scale";
 
 const SKILLS = 5;
 const HISTORY = 12;

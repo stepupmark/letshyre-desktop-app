@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Fill } from "@/components/ui/motion";
+import { Fill } from "@/components/motion";
 import { FORGOT_STEPS, type ForgotStep } from "../../lib/forgot";
-import { PageTitle } from "@/components/ui/page-title";
+import { PageTitle } from "@/components/page-title";
 
 export function Frame({ step, children }: { step: ForgotStep; children: ReactNode }) {
   const { t } = useTranslation();

@@ -3,9 +3,10 @@ import i18next from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, type LanguageCode } from "@shared/i18n/languages";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
+import { RadioCard } from "@/components/radio-card";
+import { RadioGroup } from "@/components/ui/radio-group";
 import { languageMutation } from "../mutations/setup.mutations";
 import { useAdvance } from "../hooks/use-advance";
 import { SetupStep } from "./setup-step";
@@ -47,7 +48,11 @@ export function LanguageScreen() {
           </RadioCard>
         ))}
       </RadioGroup>
-      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
+      {refusalKey && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(refusalKey)}</AlertDescription>
+        </Alert>
+      )}
     </SetupStep>
   );
 }

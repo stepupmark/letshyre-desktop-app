@@ -13,8 +13,6 @@ import { buildIssues } from "../lib/build-issues";
 import { useGuardStore } from "../stores/guard.store";
 import { IssuePanel } from "./issue-panel";
 
-const keepOpen = (event: Event) => event.preventDefault();
-
 // The guard's issues read like a scan, so the same rows can show them.
 const asVerdicts = (guard: GuardState): Verdict[] =>
   guard.issues.map((issue) => ({
@@ -47,13 +45,8 @@ export function GuardModal() {
         : (["securityGuard.titleFix", "securityGuard.descFix"] as const);
 
   return (
-    <Dialog open={isOpen}>
-      <DialogContent
-        className="max-w-lg"
-        onEscapeKeyDown={keepOpen}
-        onPointerDownOutside={keepOpen}
-        onInteractOutside={keepOpen}
-      >
+    <Dialog open={isOpen} disablePointerDismissal>
+      <DialogContent className="max-w-lg" showCloseButton={false}>
         {isLeaving ? (
           <>
             <DialogTitle>{t("securityGuard.leaveTitle")}</DialogTitle>

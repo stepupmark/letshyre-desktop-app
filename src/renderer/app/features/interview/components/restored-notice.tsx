@@ -1,5 +1,5 @@
 import { CircleCheck } from "lucide-react";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/notice";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { wasRestored } from "../queries/interview.queries";

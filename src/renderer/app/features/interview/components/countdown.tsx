@@ -2,7 +2,7 @@ import { Clock } from "lucide-react";
 import { useAnimate } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/notice";
 import { cn } from "@/lib/cn";
 import { formatClock } from "@/lib/format-clock";
 import { milestoneFor } from "../lib/time-milestones";

@@ -12,9 +12,9 @@ import { changeSince } from "../lib/history";
 import { Answers } from "./answers";
 import { Block, LoadFailed } from "./page-state";
 import { ScoreChange } from "./score-change";
-import { Fill } from "@/components/ui/motion";
-import { ScoreScale } from "@/components/ui/score-scale";
-import { PageTitle } from "@/components/ui/page-title";
+import { Fill } from "@/components/motion";
+import { ScoreScale } from "@/components/score-scale";
+import { PageTitle } from "@/components/page-title";
 
 // The server said no, or the link was never a card: trying again won't help.
 const isMissing = (error: Error | null) =>

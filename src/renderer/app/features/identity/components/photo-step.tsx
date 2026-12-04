@@ -7,11 +7,11 @@ import type { PhotoResult } from "@shared/setup/setup.schema";
 import { useDevicesStore } from "@/features/permissions";
 import { SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
-import { FaceOval } from "@/components/ui/face-oval";
-import { DoneMark } from "@/components/ui/motion";
+import { FaceOval } from "@/components/face-oval";
+import { DoneMark } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { submitPhoto } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
@@ -187,7 +187,11 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
         </p>
       </section>
 
-      {errorKey && <Alert>{t(errorKey)}</Alert>}
+      {errorKey && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(errorKey)}</AlertDescription>
+        </Alert>
+      )}
       <DeviceRecovery errorKey={cameraError} />
     </SetupStep>
   );

@@ -6,11 +6,9 @@ import type { InterviewView } from "@shared/interview/interview-machine";
 import { VIOLATION_COOLDOWN_MS } from "@shared/interview/violation-policy";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { DoneMark, Fill } from "@/components/ui/motion";
+import { DoneMark, Fill } from "@/components/motion";
 import { dismissWarningMutation } from "../mutations/interview.mutations";
 import { IDENTITY_COPY, OBJECT_NAMES, VIOLATION_COPY } from "../lib/interview-copy";
-
-const keepOpen = (event: Event) => event.preventDefault();
 
 // Seconds until a problem left in place counts again, from when the warning opened.
 function useRestrikeIn(): number {
@@ -66,14 +64,8 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
     : "";
 
   return (
-    <Dialog open>
-      <DialogContent
-        role="alertdialog"
-        className="max-w-lg gap-5"
-        onEscapeKeyDown={keepOpen}
-        onPointerDownOutside={keepOpen}
-        onInteractOutside={keepOpen}
-      >
+    <Dialog open disablePointerDismissal>
+      <DialogContent role="alertdialog" className="max-w-lg gap-5" showCloseButton={false}>
         <div className="flex items-start gap-4">
           <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-destructive-muted text-destructive">
             <TriangleAlert aria-hidden className="size-5" />

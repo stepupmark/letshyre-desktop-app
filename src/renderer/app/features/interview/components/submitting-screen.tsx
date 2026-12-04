@@ -3,7 +3,7 @@ import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Button } from "@/components/ui/button";
-import { PageTitle } from "@/components/ui/page-title";
+import { PageTitle } from "@/components/page-title";
 import { retrySubmitMutation } from "../mutations/interview.mutations";
 import { TERMINATION_COPY } from "../lib/interview-copy";
 

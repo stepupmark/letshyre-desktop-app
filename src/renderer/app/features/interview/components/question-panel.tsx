@@ -3,7 +3,7 @@ import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnswerInput, Question } from "@shared/interview/interview.schema";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
@@ -137,13 +137,19 @@ export function QuestionPanel({
           />
         )}
 
-        {missing && <Alert>{t(missingKey)}</Alert>}
+        {missing && (
+          <Alert variant="destructive">
+            <AlertDescription>{t(missingKey)}</AlertDescription>
+          </Alert>
+        )}
         {send.isError && (
-          <Alert>
-            {t("shell.submitFailed")}{" "}
-            <button type="button" className="font-medium underline" onClick={submit}>
-              {t("shell.retry")}
-            </button>
+          <Alert variant="destructive">
+            <AlertDescription>
+              {t("shell.submitFailed")}{" "}
+              <button type="button" className="font-medium underline" onClick={submit}>
+                {t("shell.retry")}
+              </button>
+            </AlertDescription>
           </Alert>
         )}
       </section>

@@ -3,7 +3,8 @@ import type { SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
+import { RadioCard } from "@/components/radio-card";
+import { RadioGroup } from "@/components/ui/radio-group";
 
 // What each role stage shows; RoleScreen keeps the state and the buttons.
 

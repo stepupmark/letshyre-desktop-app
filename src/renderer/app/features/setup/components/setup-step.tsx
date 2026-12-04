@@ -1,6 +1,6 @@
 import { AnimatePresence, m } from "motion/react";
 import type { ReactNode } from "react";
-import { PageTitle } from "@/components/ui/page-title";
+import { PageTitle } from "@/components/page-title";
 import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
 

@@ -3,7 +3,7 @@ import { Camera, LoaderCircle, Mic } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SetupStep, useAdvance } from "@/features/setup";
 import { LevelMeter } from "@/features/voice";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { screenAccessQuery } from "../queries/permissions.queries";
 import { useDeviceCheck } from "../hooks/use-device-check";
@@ -110,7 +110,11 @@ export function PermissionsScreen() {
         </ul>
       </div>
 
-      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
+      {refusalKey && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(refusalKey)}</AlertDescription>
+        </Alert>
+      )}
     </SetupStep>
   );
 }

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
-import { Fill, Swap } from "@/components/ui/motion";
+import { Fill, Swap } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { identityProgressQuery } from "../queries/identity.queries";
 import { PhotoStep, type CapturedPhoto } from "./photo-step";

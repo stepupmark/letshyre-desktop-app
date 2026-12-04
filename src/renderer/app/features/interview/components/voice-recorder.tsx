@@ -3,7 +3,7 @@ import { Mic, RotateCcw, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { hasSpeech } from "@shared/voice/speech";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LevelMeter, listenForSpeech } from "@/features/voice";
 import { formatClock } from "@/lib/format-clock";
@@ -166,7 +166,11 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
           className="w-full"
         />
       )}
-      {error && <Alert>{t(error)}</Alert>}
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(error)}</AlertDescription>
+        </Alert>
+      )}
     </div>
   );
 }

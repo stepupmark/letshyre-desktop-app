@@ -18,7 +18,7 @@ backend fields.
 ## Stack
 
 Electron 45 · React 19.3 · React Router 8 (SPA served from `app://bundle`) · TypeScript 7 · Vite 8 +
-electron-vite · TanStack Query 5 · zod 4 · zustand · Tailwind 4 (CSS-first) · radix-ui · motion ·
+electron-vite · TanStack Query 5 · zod 4 · zustand · Tailwind 4 (CSS-first) · shadcn/ui (base-nova on Base UI) · motion ·
 i18next + ICU · koffi (native calls in the sentinel) · Vitest · Playwright + axe · oxlint ·
 Prettier · pnpm 10 · Node 24.
 
@@ -56,7 +56,8 @@ Aliases: `@/` is `src/renderer/app`, `@shared/` is `src/shared`, `@main/` is `sr
 
 ```
 src/renderer/app/
-  components/ui/          shared building blocks (button, dialog, notice, motion/, …)
+  components/ui/          shadcn components, CLI-owned, never edited by hand
+  components/             the app's own blocks (notice, page-title, radio-card, motion/, …)
   features/<name>/
     components/                    React components
     loaders/                       route-loader helpers (session only)
@@ -76,7 +77,7 @@ src/renderer/app/
 - Inside a feature, layers import downwards only, in the order listed above (lint): a service never
   imports a query, a hook never imports a component.
 - Import a feature only through its `index.ts` (lint). Features never import each other's
-  internals; a shared part goes in `components/ui` or `lib`. `import/no-cycle` catches cycles.
+  internals; a shared part goes in `components` or `lib`. `import/no-cycle` catches cycles.
 - Named exports only, except where React Router needs a default (routes, `root.tsx`).
 
 ## Data
@@ -107,7 +108,7 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
 - Logical properties only (`ms-4`, `pe-2`, `text-start`, `start-0`); Arabic and Urdu are among the
   locales (lint). Directional icons flip with `rtl:-scale-x-100`.
 - Classes stay inline on the element, or in `cn()` / `cva()`. Never collect them into a constant
-  or object (lint; `components/ui` may use `cva` variants).
+  or object (lint).
 - Depth comes from a 1px border; shadows are for dialogs only. One card level. Grey `background`
   canvas with white cards.
 - Widths: sign-in `max-w-sm`, notices `max-w-md`, setup `max-w-3xl`, interview `max-w-4xl`,
@@ -116,6 +117,22 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
   warnings and confirmations use `Notice`; times use `formatClock`.
 - Icons are lucide, `aria-hidden` next to text; icon-only buttons need an `aria-label`.
 - Check layouts at 960×640 (the minimum window) and 1280×800.
+
+## shadcn/ui
+
+`src/renderer/app/components/ui` is owned by the shadcn CLI (base-nova, neutral, lucide, RTL on;
+see `components.json`), as in the web apps. Never edit a file in it by hand, including to fix a
+bug or a style: `pnpm ui:drift` fails CI when one no longer matches the registry. Change a
+component by composing it in `components/`, or by passing classes where it is used.
+
+```bash
+pnpm exec shadcn add <name>              # a new component
+pnpm exec shadcn add <name> --overwrite  # pick up a registry change, then review the diff
+```
+
+Prettier and the app's own lint rules skip `components/ui`, so the files stay byte-identical to
+the registry. Base UI composes with `render={<Button />}`, not `asChild`; open state is
+`data-open`, and a controlled dialog without `onOpenChange` cannot be dismissed.
 
 ## Accessibility
 
@@ -129,7 +146,7 @@ Motion explains a change; it doesn't decorate.
 
 - `motion/react` for things that enter, leave, resize or count; CSS transitions for hover, press and
   colour; React's `<ViewTransition>` for page changes.
-- Use `m.*`, never `motion.*` (`LazyMotion strict` throws). Reach for `components/ui/motion` first:
+- Use `m.*`, never `motion.*` (`LazyMotion strict` throws). Reach for `components/motion` first:
   `Reveal`, `Swap`, `CheckDraw`, `CountUp`, `Fill`.
 - Values come from `lib/motion.ts` or the matching `--duration-*` / `--ease-*` in `app.css`:
   `fast` 100, `base` 180, `slow` 240, `page` 300 ms, named as on the web.
@@ -203,6 +220,7 @@ pnpm test:e2e tests/e2e/screens.spec.ts
 | `pnpm typecheck`     | Route types, then main and renderer                                                          |
 | `pnpm lint`          | oxlint plus `scripts/lint/local-plugin.js`                                                   |
 | `pnpm knip`          | Unused files, exports and dependencies                                                       |
+| `pnpm ui:drift`      | Fails if a `components/ui` file differs from the registry                                    |
 | `pnpm test`          | Vitest                                                                                       |
 | `pnpm test:e2e`      | Build, then Playwright                                                                       |
 | `pnpm format`        | Prettier, which also sorts Tailwind classes                                                  |
@@ -220,7 +238,7 @@ without running it.
 - No mention of AI tools in commits or PRs, and no `Co-Authored-By` trailers for them.
 - lefthook formats staged files before a commit, runs commitlint on the message, and runs
   `typecheck` and `lint` before a push.
-- CI (`.github/workflows/ci.yml`) runs format, typecheck, lint, knip, unit tests and the build on
+- CI (`.github/workflows/ci.yml`) runs format, typecheck, lint, knip, `ui:drift`, unit tests and the build on
   Windows and macOS, `pnpm audit` and gitleaks, then e2e on Windows. Tags `v*` build a draft release.
 - Record a significant decision in `docs/decisions/` and add it to the index.
 
@@ -234,6 +252,7 @@ without running it.
 - importing a feature's internals instead of its `index.ts`
 - inline query keys, or server data copied into a store
 - `motion.*` instead of `m.*`, or animating layout properties
+- editing anything in `components/ui` by hand
 - glassmorphism, gradients, pastel pill badges, `window.confirm` or `alert`
 - literal strings in JSX
 - tests written for coverage numbers, or running the whole suite to check one change

@@ -1,6 +1,6 @@
 import { AnimatePresence, m } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { CheckDraw } from "@/components/ui/motion";
+import { CheckDraw } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, easeOut, successSpring } from "@/lib/motion";
 import { INDICATOR_STEPS, type IndicatorStepId } from "../lib/setup-steps";

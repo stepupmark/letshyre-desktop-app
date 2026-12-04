@@ -5,7 +5,7 @@ import { AnimatePresence, m } from "motion/react";
 import { useTranslation } from "react-i18next";
 import type { Scorecard } from "@shared/scorecard/scorecard.schema";
 import { CodeBlock, QuestionContent } from "@/features/interview";
-import { useLeavingProps } from "@/components/ui/motion";
+import { useLeavingProps } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, spring } from "@/lib/motion";
 import { spokenAnswerQuery } from "../queries/account.queries";

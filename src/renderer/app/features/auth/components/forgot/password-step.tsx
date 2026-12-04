@@ -3,7 +3,7 @@ import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ResetError } from "@shared/auth/password-reset.schema";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,7 +58,11 @@ export function PasswordStep({
       }}
     >
       <Heading title={t("forgot.passwordTitle")} lead={t("forgot.passwordLead")} />
-      {failure && failure !== "sessionLost" && <Alert>{t(errorKey(failure))}</Alert>}
+      {failure && failure !== "sessionLost" && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(errorKey(failure))}</AlertDescription>
+        </Alert>
+      )}
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-password`}>{t("forgot.newPassword")}</Label>
         <div className="relative">

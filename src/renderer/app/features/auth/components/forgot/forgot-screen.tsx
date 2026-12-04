@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { ResetError } from "@shared/auth/password-reset.schema";
-import { Swap } from "@/components/ui/motion";
+import { Swap } from "@/components/motion";
 import { FORGOT_STEPS, type ForgotStep } from "../../lib/forgot";
 import { CodeStep } from "./code-step";
 import { EmailStep } from "./email-step";

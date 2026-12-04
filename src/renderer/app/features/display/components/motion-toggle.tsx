@@ -22,7 +22,7 @@ export function MotionToggle() {
         id={id}
         checked={preference.data === "reduced"}
         disabled={!preference.data || save.isPending}
-        onCheckedChange={(checked) => save.mutate(checked === true ? "reduced" : "system")}
+        onCheckedChange={(checked) => save.mutate(checked ? "reduced" : "system")}
         className="size-4"
       />
       <label htmlFor={id} className="whitespace-nowrap text-muted-foreground">

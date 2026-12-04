@@ -2,7 +2,7 @@ import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,7 +32,11 @@ export function LoginForm({ onSuccess, defaultEmail }: LoginFormProps) {
 
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
-      {failureMessage && <Alert>{failureMessage}</Alert>}
+      {failureMessage && (
+        <Alert variant="destructive">
+          <AlertDescription>{failureMessage}</AlertDescription>
+        </Alert>
+      )}
 
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-email`}>{t("login.emailLabel")}</Label>

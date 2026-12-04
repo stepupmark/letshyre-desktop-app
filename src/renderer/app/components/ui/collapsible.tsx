@@ -1,22 +1,19 @@
-import { Collapsible as CollapsiblePrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
-import { cn } from "@/lib/cn";
+import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible"
 
-export const Collapsible = CollapsiblePrimitive.Root;
-export const CollapsibleTrigger = CollapsiblePrimitive.Trigger;
-
-// Opens to its content's height and folds back, instead of jumping.
-export function CollapsibleContent({
-  className,
-  ...props
-}: ComponentProps<typeof CollapsiblePrimitive.Content>) {
-  return (
-    <CollapsiblePrimitive.Content
-      className={cn(
-        "overflow-hidden duration-(--duration-slow) ease-out data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down",
-        className,
-      )}
-      {...props}
-    />
-  );
+function Collapsible({ ...props }: CollapsiblePrimitive.Root.Props) {
+  return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />
 }
+
+function CollapsibleTrigger({ ...props }: CollapsiblePrimitive.Trigger.Props) {
+  return (
+    <CollapsiblePrimitive.Trigger data-slot="collapsible-trigger" {...props} />
+  )
+}
+
+function CollapsibleContent({ ...props }: CollapsiblePrimitive.Panel.Props) {
+  return (
+    <CollapsiblePrimitive.Panel data-slot="collapsible-content" {...props} />
+  )
+}
+
+export { Collapsible, CollapsibleTrigger, CollapsibleContent }

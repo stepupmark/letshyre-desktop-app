@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { ScoreBand } from "@shared/scorecard/scorecard.schema";
 import { BAND_SOLID } from "@/lib/bands";
-import { Fill } from "@/components/ui/motion";
+import { Fill } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { passwordStrength, type Strength } from "../../lib/password";
 

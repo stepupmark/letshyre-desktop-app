@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { z } from "zod";
 import type { ResetError } from "@shared/auth/password-reset.schema";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,7 +46,11 @@ export function EmailStep({
       }}
     >
       <Heading title={t("forgot.emailTitle")} lead={t("forgot.emailLead")} />
-      {shown && <Alert>{t(errorKey(shown))}</Alert>}
+      {shown && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(errorKey(shown))}</AlertDescription>
+        </Alert>
+      )}
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-email`}>{t("forgot.emailLabel")}</Label>
         <Input
