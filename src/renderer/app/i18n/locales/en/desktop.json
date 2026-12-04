@@ -9,6 +9,7 @@
     "home": "Back to start"
   },
   "login": {
+    "product": "Secure interview",
     "title": "Sign in",
     "subtitle": "Log in to access your dashboard and start your interview.",
     "emailLabel": "Email",

@@ -13,7 +13,7 @@ export function RemoveLocalData() {
 
   if (remove.data) {
     return (
-      <p className="text-center text-xs text-muted-foreground" role="status">
+      <p className="text-sm text-muted-foreground" role="status">
         {remove.data.keptUploads > 0
           ? t("login.removeDataKept", { count: remove.data.keptUploads })
           : t("login.removeDataDone")}
@@ -24,7 +24,7 @@ export function RemoveLocalData() {
     <>
       <button
         type="button"
-        className="rounded-sm text-center text-xs text-muted-foreground underline outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        className="min-h-8 rounded-sm text-start text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring"
         disabled={remove.isPending}
         onClick={() => setIsConfirming(true)}
       >

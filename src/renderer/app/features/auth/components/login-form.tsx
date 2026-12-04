@@ -45,6 +45,7 @@ export function LoginForm({ onSuccess, defaultEmail }: LoginFormProps) {
           name="email"
           type="email"
           autoComplete="username"
+          className="h-11 px-3"
           defaultValue={defaultEmail}
           autoFocus={!defaultEmail}
           aria-invalid={Boolean(emailError)}
@@ -62,7 +63,7 @@ export function LoginForm({ onSuccess, defaultEmail }: LoginFormProps) {
           <Label htmlFor={`${id}-password`}>{t("login.passwordLabel")}</Label>
           <Link
             to="/forgot-password"
-            className="text-sm text-primary underline-offset-4 hover:underline"
+            className="rounded-sm text-sm font-medium text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
           >
             {t("login.forgot")}
           </Link>
@@ -73,7 +74,7 @@ export function LoginForm({ onSuccess, defaultEmail }: LoginFormProps) {
             name="password"
             type={isPasswordVisible ? "text" : "password"}
             autoComplete="current-password"
-            className="pe-11"
+            className="h-11 px-3 pe-11"
             autoFocus={Boolean(defaultEmail)}
             aria-invalid={Boolean(passwordError)}
             aria-describedby={passwordError ? `${id}-password-error` : undefined}
@@ -82,7 +83,7 @@ export function LoginForm({ onSuccess, defaultEmail }: LoginFormProps) {
             type="button"
             variant="ghost"
             size="icon"
-            className="absolute inset-y-0 end-0 h-full"
+            className="absolute end-1 top-1/2 size-8 -translate-y-1/2 text-muted-foreground"
             aria-label={t("login.showPassword")}
             aria-pressed={isPasswordVisible}
             onClick={() => setIsPasswordVisible((visible) => !visible)}
@@ -97,7 +98,12 @@ export function LoginForm({ onSuccess, defaultEmail }: LoginFormProps) {
         )}
       </div>
 
-      <Button type="submit" size="lg" disabled={isPending || secondsLeft > 0}>
+      <Button
+        type="submit"
+        size="lg"
+        className="mt-1 h-11 text-base hover:bg-primary-hover"
+        disabled={isPending || secondsLeft > 0}
+      >
         {isPending && <LoaderCircle aria-hidden className="animate-spin" />}
         {isPending ? t("login.loading") : t("login.submit")}
       </Button>

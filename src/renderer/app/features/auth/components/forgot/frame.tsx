@@ -10,7 +10,7 @@ export function Frame({ step, children }: { step: ForgotStep; children: ReactNod
   const index = FORGOT_STEPS.indexOf(step);
   return (
     <AuthLayout>
-      <section className="flex flex-col gap-6 rounded-xl border bg-card p-6">
+      <section className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <div aria-hidden className="grid grid-cols-3 gap-1.5">
             {FORGOT_STEPS.map((each, i) => (
