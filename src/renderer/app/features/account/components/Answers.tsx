@@ -79,8 +79,8 @@ function Response({ q, id, index }: { q: Question; id: string; index: number }) 
               key={option}
               className={cn(
                 "flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm",
-                chosen && q.isCorrect && "border-band-strong/35 bg-band-strong-soft",
-                chosen && q.isCorrect === false && "border-band-low/35 bg-band-low-soft",
+                chosen && q.isCorrect && "border-band-strong/35 bg-band-strong-muted",
+                chosen && q.isCorrect === false && "border-band-low/35 bg-band-low-muted",
                 correct && !chosen && "border-band-strong/35",
               )}
             >

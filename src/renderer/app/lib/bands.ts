@@ -8,9 +8,9 @@ export const BAND_SOLID: Record<ScoreBand, string> = {
 };
 
 export const BAND_SOFT: Record<ScoreBand, string> = {
-  low: "bg-band-low-soft",
-  partial: "bg-band-partial-soft",
-  strong: "bg-band-strong-soft",
+  low: "bg-band-low-muted",
+  partial: "bg-band-partial-muted",
+  strong: "bg-band-strong-muted",
 };
 
 export const BAND_TEXT: Record<ScoreBand, string> = {

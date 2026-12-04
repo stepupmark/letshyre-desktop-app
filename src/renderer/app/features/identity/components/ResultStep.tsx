@@ -64,7 +64,7 @@ export function ResultStep({ progress, photo, result, onRetry }: ResultStepProps
           role="status"
           className={cn(
             "flex items-start gap-3 border-b px-6 py-4",
-            match ? "bg-success-soft" : "bg-destructive-soft",
+            match ? "bg-success-muted" : "bg-destructive-muted",
           )}
         >
           {match ? (

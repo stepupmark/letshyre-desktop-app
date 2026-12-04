@@ -75,7 +75,7 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
         onInteractOutside={keepOpen}
       >
         <div className="flex items-start gap-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-destructive-soft text-destructive">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-destructive-muted text-destructive">
             <TriangleAlert aria-hidden className="size-5" />
           </span>
           <div className="flex flex-col gap-1.5">

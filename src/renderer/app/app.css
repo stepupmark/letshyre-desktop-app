@@ -1,8 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
 
-/* Colours follow v1's design tokens (assets/css/base.css). */
+/* Brand and primary match letshyre-frontends (decision 0013). */
 :root {
   --background: #f7f8fa;
   --foreground: #111111;
@@ -10,53 +10,59 @@
   --card-foreground: #111111;
   --popover: #ffffff;
   --popover-foreground: #111111;
-  --primary: #0055ff;
-  --primary-hover: #0044cc;
+  --brand: #266fff;
+  --brand-text: #1d5ce0;
+  --brand-muted: color-mix(in oklab, var(--brand) 10%, white);
+  /* brand is under 4.5:1 with white text, so primary is a step darker */
+  --primary: #2266f5;
+  --primary-hover: color-mix(in oklab, var(--primary), black 12%);
   --primary-foreground: #ffffff;
-  --secondary: #e8f0ff;
-  --secondary-foreground: #0044cc;
+  --secondary: var(--brand-muted);
+  --secondary-foreground: var(--brand-text);
   --muted: #f1f2f4;
   --muted-foreground: #5c5c5c;
   --faint-foreground: #6b6b6b;
-  --accent: #e8f0ff;
-  --accent-foreground: #0044cc;
+  --accent: var(--brand-muted);
+  --accent-foreground: var(--brand-text);
   --destructive: #c8291d;
   --destructive-hover: #b42318;
-  --destructive-soft: #fef3f2;
+  --destructive-muted: #fef3f2;
   --destructive-border: #fecdca;
   --border: #e5e7eb;
-  /* Field borders meet WCAG 1.4.11 (3:1) on white and on the page background. */
+  /* 3:1 on white and on the page background (WCAG 1.4.11) */
   --input: #868b94;
-  --ring: #4d84ff;
-  /* Score bands: weak, mixed, strong. Text colours pass AA on white and on their soft tint. */
+  --ring: var(--brand);
+  /* band text passes AA on white and on its own muted tint */
   --band-low: #c0352b;
-  --band-low-soft: #fdeeec;
+  --band-low-muted: #fdeeec;
   --band-partial: #9a5b00;
-  --band-partial-soft: #fdf3e1;
+  --band-partial-muted: #fdf3e1;
   --band-strong: #0a7350;
-  --band-strong-soft: #e6f4ee;
+  --band-strong-muted: #e6f4ee;
   --success: var(--band-strong);
-  --success-soft: var(--band-strong-soft);
+  --success-muted: var(--band-strong-muted);
   --warning: var(--band-partial);
-  --warning-soft: var(--band-partial-soft);
+  --warning-muted: var(--band-partial-muted);
   --radius: 0.75rem;
 }
 
-/* Two tiers past Tailwind's 2xl: full HD desktops, then 2K and 4K screens at 100% scale. */
+/* full HD, then 2K and 4K at 100% scale */
 @theme {
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 160rem;
 }
 
 @theme inline {
-  /* A script font loaded per language (i18n/fonts.ts) goes after Inter here. */
-  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-muted: var(--brand-muted);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
@@ -69,33 +75,32 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-hover: var(--destructive-hover);
-  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-muted: var(--destructive-muted);
   --color-destructive-border: var(--destructive-border);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-band-low: var(--band-low);
-  --color-band-low-soft: var(--band-low-soft);
+  --color-band-low-muted: var(--band-low-muted);
   --color-band-partial: var(--band-partial);
-  --color-band-partial-soft: var(--band-partial-soft);
+  --color-band-partial-muted: var(--band-partial-muted);
   --color-band-strong: var(--band-strong);
-  --color-band-strong-soft: var(--band-strong-soft);
+  --color-band-strong-muted: var(--band-strong-muted);
   --color-success: var(--success);
-  --color-success-soft: var(--success-soft);
+  --color-success-muted: var(--success-muted);
   --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
+  --color-warning-muted: var(--warning-muted);
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.33);
-  /* Motion tokens, the same values as lib/motion.ts. */
+  /* same values as lib/motion.ts */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --duration-instant: 100ms;
   --duration-quick: 180ms;
   --duration-base: 240ms;
   --duration-page: 300ms;
-  /* The score card's one entrance: the marker travels up the scale to the score. */
   --animate-scale-sweep: scale-sweep 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
   @keyframes scale-sweep {
@@ -109,22 +114,24 @@
   * {
     @apply border-border outline-ring;
   }
-  /* Text and spacing are in rem, so this grows the whole layout a little on wide screens
-     (16px up to 18px from 1536px to 2304px wide) and leaves laptops as they are. */
+  /* 16px up to 18px between 1536px and 2304px wide; laptops stay at 16px */
   html {
     font-size: clamp(100%, 0.75rem + 0.26vw, 112.5%);
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
-  /* Headings take focus only to announce a new page. */
+  /* Schibsted's tabular figures widen the full stop in "1." */
+  ::marker {
+    font-variant-numeric: normal;
+  }
+  /* headings take focus only to announce a new page */
   h1:focus {
     outline: none;
   }
 }
 
-/* Windows' "Animation effects" off, or the candidate's own "Reduce motion" (data-reduce-motion,
-   set by MotionProvider). Motion's own animations follow the same two through MotionConfig. */
+/* Windows' animation setting, or the candidate's own "Reduce motion" (data-reduce-motion) */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -154,10 +161,7 @@
   }
 }
 
-/* Page changes (React's <ViewTransition>, see AccountShell and the setup layout). The old page
-   leaves quickly; the new one rises a little into place. */
-/* Only the named parts are captured, not the whole window: a full-window snapshot stalls page
-   changes on 4K screens, and the bars around the content do not change anyway. */
+/* only named parts are captured; a full-window snapshot stalls page changes on 4K screens */
 :root {
   view-transition-name: none;
 }
@@ -202,8 +206,6 @@
   }
 }
 
-/* <details> opens and closes to its content's height instead of jumping (the score card's
-   answers). */
 :root {
   interpolate-size: allow-keywords;
 }

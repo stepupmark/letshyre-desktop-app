@@ -83,8 +83,8 @@ export function Countdown(props: CountdownProps) {
       className={cn(
         "flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-semibold tabular-nums transition-colors duration-(--duration-page)",
         tone === "calm" && "bg-card text-foreground",
-        tone === "warn" && "border-warning/40 bg-warning-soft text-warning",
-        tone === "urgent" && "border-destructive-border bg-destructive-soft text-destructive",
+        tone === "warn" && "border-warning/40 bg-warning-muted text-warning",
+        tone === "urgent" && "border-destructive-border bg-destructive-muted text-destructive",
       )}
       role="timer"
       aria-label={t("interviewWindow.timeLeft")}
