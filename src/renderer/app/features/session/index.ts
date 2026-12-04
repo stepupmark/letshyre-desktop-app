@@ -1,5 +1,5 @@
-export { useSessionSync } from "./hooks/useSessionSync";
-export { requireStep } from "./lib/require-step";
+export { useSessionSync } from "./hooks/use-session-sync";
+export { requireStep } from "./loaders/require-step";
 export { routeForStep } from "./lib/route-for-step";
-export { getSession } from "./api/session.api";
+export { getSession } from "./services/session.service";
 export { useSessionStore } from "./stores/session.store";

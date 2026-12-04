@@ -19,3 +19,4 @@ record that supersedes the old one; old records stay as written.
 | [0012](./0012-phase-6-release.md)           | Phase 6: fuses, signing and updating from 1.4.x                 |
 | [0013](./0013-web-brand-and-typeface.md)    | The web apps' brand colours and typeface; the grey canvas stays |
 | [0014](./0014-conventional-commits.md)      | Conventional Commits with process scopes                        |
+| [0015](./0015-feature-layer-folders.md)     | Feature layer folders and kebab-case files, as on the web       |

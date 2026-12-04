@@ -1,1 +1,1 @@
-export { UpdateBanner } from "./components/UpdateBanner";
+export { UpdateBanner } from "./components/update-banner";

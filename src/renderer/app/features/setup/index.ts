@@ -1,6 +1,6 @@
-export { LanguageScreen } from "./components/LanguageScreen";
-export { SetupStep } from "./components/SetupStep";
-export { StepIndicator } from "./components/StepIndicator";
-export { useAdvance } from "./hooks/useAdvance";
-export { leaveMutation } from "./api/setup.queries";
+export { LanguageScreen } from "./components/language-screen";
+export { SetupStep } from "./components/setup-step";
+export { StepIndicator } from "./components/step-indicator";
+export { useAdvance } from "./hooks/use-advance";
+export { leaveMutation } from "./mutations/setup.mutations";
 export { HAS_LANGUAGE_CHOICE, isIndicatorStep } from "./lib/setup-steps";

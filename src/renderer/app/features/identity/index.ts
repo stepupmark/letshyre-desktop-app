@@ -1,1 +1,1 @@
-export { IdentityScreen } from "./components/IdentityScreen";
+export { IdentityScreen } from "./components/identity-screen";

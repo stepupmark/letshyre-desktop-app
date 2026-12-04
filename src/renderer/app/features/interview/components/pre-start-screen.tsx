@@ -1,0 +1,148 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Gauge, LoaderCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { InterviewView } from "@shared/interview/interview-machine";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { EmergencyNote } from "@/features/rules";
+import { useFramingCheck } from "@/features/vision";
+import { FaceOval } from "@/components/ui/face-oval";
+import { DoneMark } from "@/components/ui/motion";
+import { Notice } from "@/components/ui/notice";
+import { cn } from "@/lib/cn";
+import { beginMutation, exitMutation } from "../mutations/interview.mutations";
+import { diskSpaceQuery, visionTierQuery } from "../queries/interview.queries";
+import { PageTitle } from "@/components/ui/page-title";
+
+const FAILURE_COPY = {
+  network: { title: "startFailed.network.title", description: "startFailed.network.description" },
+  server: { title: "startFailed.server.title", description: "startFailed.server.description" },
+  unavailable: {
+    title: "startFailed.rejected.title",
+    description: "startFailed.rejected.description",
+  },
+} as const;
+
+// After this long without passing, the candidate may start anyway.
+const SKIP_AFTER_MS = 30_000;
+
+// The last screen before the clock starts. Leaving here uses no attempt.
+export function PreStartScreen({ view }: { view: InterviewView }) {
+  const { t } = useTranslation("interview");
+  const { t: tDesktop } = useTranslation();
+  const { t: tCommon } = useTranslation("common");
+  const begin = useMutation(beginMutation());
+  const leave = useMutation(exitMutation());
+  const starting = view.phase === "starting" || begin.isPending;
+  const failure = view.startFailure ? FAILURE_COPY[view.startFailure] : null;
+  const { videoRef: cameraRef, status: framing } = useFramingCheck(!starting);
+  const [canSkip, setCanSkip] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setCanSkip(true), SKIP_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const disk = useQuery(diskSpaceQuery());
+  const tier = useQuery(visionTierQuery());
+  const framed = framing === "ready" || framing === "unavailable";
+  const statusText =
+    framing === "checking"
+      ? t("preStart.camera.starting")
+      : framing === "ready"
+        ? t("preStart.camera.passed")
+        : framing === "unavailable"
+          ? t("preStart.camera.unavailable")
+          : t(`preStart.camera.status.${framing}`);
+
+  if (starting) {
+    return (
+      <div className="grid min-h-screen place-items-center px-6">
+        <div className="flex max-w-md flex-col items-center gap-4 text-center" role="status">
+          <LoaderCircle aria-hidden className="size-7 animate-spin text-primary" />
+          <PageTitle size="notice">{tCommon("initialLoading.heading")}</PageTitle>
+          <p className="text-pretty text-muted-foreground">{t("preStart.preparing")}</p>
+          <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
+            {t("preStart.cancel")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      {/* The rules were read and accepted in setup; this screen only checks the camera. */}
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-6 pt-10">
+        <header className="flex flex-col gap-2">
+          <PageTitle>{t("preStart.camera.title")}</PageTitle>
+          <p className="text-pretty text-muted-foreground">{t("preStart.camera.description")}</p>
+        </header>
+
+        <section className="flex flex-col overflow-hidden rounded-xl border bg-card">
+          <div className="relative aspect-4/3 overflow-hidden bg-foreground">
+            <video
+              ref={cameraRef}
+              muted
+              playsInline
+              aria-hidden
+              onPlaying={(event) => {
+                event.currentTarget.dataset.playing = "";
+              }}
+              className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-base) data-playing:opacity-100"
+            />
+            <FaceOval ready={framing === "ready"} />
+          </div>
+          <div className="flex flex-col gap-1 px-5 py-4">
+            <p
+              role="status"
+              className={cn(
+                "flex items-center gap-2 text-sm",
+                framing === "ready" ? "font-medium text-success" : "text-muted-foreground",
+              )}
+            >
+              {framing === "ready" && <DoneMark className="size-4" />}
+              {framing === "checking" && (
+                <LoaderCircle aria-hidden className="size-4 animate-spin" />
+              )}
+              {statusText}
+            </p>
+            {!framed && canSkip && (
+              <p className="text-sm text-pretty text-muted-foreground">
+                {t("preStart.camera.stillFailing")}
+              </p>
+            )}
+          </div>
+        </section>
+
+        {disk.data?.enough === false && <Alert>{t("preStart.lowDisk")}</Alert>}
+        {tier.data?.tier === "C" && (
+          <Notice tone="warning" icon={Gauge}>
+            {t("preStart.slowDevice")}
+          </Notice>
+        )}
+        <EmergencyNote />
+
+        {failure && (
+          <Alert>
+            <strong className="block">{tCommon(failure.title)}</strong>
+            {tCommon(failure.description)}
+          </Alert>
+        )}
+      </div>
+
+      <footer className="sticky bottom-0 border-t bg-background">
+        <div className="mx-auto flex max-w-xl items-center gap-3 px-6 py-4">
+          <p className="me-auto text-sm text-muted-foreground">
+            {tDesktop("interviewWindow.beginNote")}
+          </p>
+          <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
+            {tDesktop("interviewWindow.leave")}
+          </Button>
+          <Button size="lg" disabled={!framed && !canSkip} onClick={() => begin.mutate()}>
+            {failure ? tCommon("startFailed.retry") : tDesktop("interviewWindow.begin")}
+          </Button>
+        </div>
+      </footer>
+    </div>
+  );
+}

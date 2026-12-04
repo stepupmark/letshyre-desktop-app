@@ -1,0 +1,146 @@
+import { useMutation } from "@tanstack/react-query";
+import { Info, LoaderCircle, RefreshCw } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
+import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { SetupStep, useAdvance } from "@/features/setup";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/cn";
+import { duration, easeOut } from "@/lib/motion";
+import { runPreflightMutation } from "../mutations/preflight.mutations";
+import { useCloseApps } from "../hooks/use-close-apps";
+import { buildIssues } from "../lib/build-issues";
+import { IssuePanel } from "./issue-panel";
+import { PassedChecks } from "./passed-checks";
+
+// Coming back to the window usually means they quit something, so check again.
+const FOCUS_RESCAN_AFTER_MS = 4000;
+
+export function SecurityScreen() {
+  const { t } = useTranslation();
+  const scan = useMutation(runPreflightMutation());
+  const { advance, refusalKey, isPending: isAdvancing } = useAdvance("permissions");
+  const { mutate: rescan } = scan;
+
+  useEffect(() => rescan(), [rescan]);
+
+  const result = scan.data;
+  const issues = useMemo(() => buildIssues(result?.verdicts ?? []), [result]);
+  const closer = useCloseApps(result, () => rescan());
+
+  const isBusy = scan.isPending || closer.isClosing;
+  const isBlocked = Boolean(result && !result.canProceed);
+  useEffect(() => {
+    if (!isBlocked || isBusy) return undefined;
+    const onFocus = () => {
+      if (Date.now() - scan.submittedAt > FOCUS_RESCAN_AFTER_MS) rescan();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [isBlocked, isBusy, rescan, scan.submittedAt]);
+
+  const toFix = issues.apps.length + issues.manual.length;
+  const status = scan.isPending
+    ? t(result ? "preflightResults.checkingAgain" : "preflight.runningDiagnostics")
+    : scan.isError
+      ? t("preflightResults.unknownError")
+      : !result
+        ? ""
+        : result.canProceed
+          ? t("preflightResults.allPassed")
+          : toFix === 0
+            ? t("preflightResults.someUnverified", { rescan: t("preflight.rescan") })
+            : issues.manual.length === 0
+              ? t("preflightIssues.closeToContinue", { count: toFix })
+              : t("preflightIssues.fixToContinue", { count: toFix });
+
+  return (
+    <SetupStep
+      title={t("preflight.title")}
+      lead={t("preflight.sub")}
+      statusTone={scan.isError ? "error" : result?.canProceed ? "success" : "muted"}
+      status={
+        <>
+          {scan.isPending && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
+          {status}
+        </>
+      }
+      actions={
+        <>
+          <Button variant="outline" disabled={isBusy} onClick={() => rescan()}>
+            <RefreshCw aria-hidden />
+            {t("preflight.rescan")}
+          </Button>
+          <Button
+            disabled={!result?.canProceed || isAdvancing || isBusy}
+            onClick={() => advance(() => rescan())}
+          >
+            {t("languageSelection.continue")}
+          </Button>
+        </>
+      }
+    >
+      {!result && scan.isPending && (
+        <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+          <p className="text-sm text-muted-foreground">{t("preflight.firstRunHint")}</p>
+          {[0, 1, 2].map((row) => (
+            <div key={row} className="flex items-center gap-4">
+              <Skeleton className="size-9 rounded-lg" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-3.5 w-40" />
+                <Skeleton className="h-3 w-64" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* The panel folds away once nothing is left to fix. */}
+      <AnimatePresence initial={false}>
+        {result && toFix + issues.unverified.length > 0 && (
+          <m.div
+            key="issues"
+            className="overflow-hidden"
+            exit={{
+              opacity: 0,
+              height: 0,
+              transition: { duration: duration.base, ease: easeOut },
+            }}
+          >
+            <IssuePanel
+              heading={t("preflightIssues.needsAttention")}
+              apps={issues.apps}
+              manual={issues.manual}
+              unverified={issues.unverified}
+              rows={closer.rows}
+              isClosing={closer.isClosing}
+              onClose={closer.close}
+              className={cn("transition-opacity", scan.isPending && "opacity-60")}
+            />
+          </m.div>
+        )}
+      </AnimatePresence>
+
+      {issues.notices.map((notice) => (
+        <p
+          key={notice}
+          className="flex items-start gap-2 text-sm text-pretty text-muted-foreground"
+        >
+          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <span className="font-medium text-foreground">
+              {t("preflightResults.noticeVirtualCamera")}: {notice}.
+            </span>{" "}
+            {t("preflightResults.noticeVirtualCameraHint")}
+          </span>
+        </p>
+      ))}
+
+      {result && <PassedChecks passed={issues.passed} open={result.canProceed} />}
+
+      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
+    </SetupStep>
+  );
+}

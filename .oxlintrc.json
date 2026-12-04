@@ -136,6 +136,216 @@
       "rules": {
         "import/no-default-export": "off"
       }
+    },
+    {
+      "files": ["src/renderer/app/features/*/hooks/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/features/[^/]+/.+",
+                "message": "Import a feature through its index.ts."
+              },
+              {
+                "regex": "^(@main/|electron$|node:)",
+                "message": "The renderer cannot use main-process or Node modules."
+              },
+              {
+                "regex": "^\\.\\./(components)(/|$)",
+                "message": "Feature layers import downwards: components, hooks, stores, queries/mutations, services, lib."
+              }
+            ],
+            "paths": [
+              {
+                "name": "framer-motion",
+                "message": "Use m from motion/react."
+              },
+              {
+                "name": "motion/react",
+                "importNames": ["motion"],
+                "message": "Use m.*; LazyMotion strict throws on motion.*."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/renderer/app/features/*/stores/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/features/[^/]+/.+",
+                "message": "Import a feature through its index.ts."
+              },
+              {
+                "regex": "^(@main/|electron$|node:)",
+                "message": "The renderer cannot use main-process or Node modules."
+              },
+              {
+                "regex": "^\\.\\./(components|hooks)(/|$)",
+                "message": "Feature layers import downwards: components, hooks, stores, queries/mutations, services, lib."
+              }
+            ],
+            "paths": [
+              {
+                "name": "framer-motion",
+                "message": "Use m from motion/react."
+              },
+              {
+                "name": "motion/react",
+                "importNames": ["motion"],
+                "message": "Use m.*; LazyMotion strict throws on motion.*."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/renderer/app/features/*/queries/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/features/[^/]+/.+",
+                "message": "Import a feature through its index.ts."
+              },
+              {
+                "regex": "^(@main/|electron$|node:)",
+                "message": "The renderer cannot use main-process or Node modules."
+              },
+              {
+                "regex": "^\\.\\./(components|hooks|stores)(/|$)",
+                "message": "Feature layers import downwards: components, hooks, stores, queries/mutations, services, lib."
+              }
+            ],
+            "paths": [
+              {
+                "name": "framer-motion",
+                "message": "Use m from motion/react."
+              },
+              {
+                "name": "motion/react",
+                "importNames": ["motion"],
+                "message": "Use m.*; LazyMotion strict throws on motion.*."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/renderer/app/features/*/mutations/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/features/[^/]+/.+",
+                "message": "Import a feature through its index.ts."
+              },
+              {
+                "regex": "^(@main/|electron$|node:)",
+                "message": "The renderer cannot use main-process or Node modules."
+              },
+              {
+                "regex": "^\\.\\./(components|hooks|stores)(/|$)",
+                "message": "Feature layers import downwards: components, hooks, stores, queries/mutations, services, lib."
+              }
+            ],
+            "paths": [
+              {
+                "name": "framer-motion",
+                "message": "Use m from motion/react."
+              },
+              {
+                "name": "motion/react",
+                "importNames": ["motion"],
+                "message": "Use m.*; LazyMotion strict throws on motion.*."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/renderer/app/features/*/services/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/features/[^/]+/.+",
+                "message": "Import a feature through its index.ts."
+              },
+              {
+                "regex": "^(@main/|electron$|node:)",
+                "message": "The renderer cannot use main-process or Node modules."
+              },
+              {
+                "regex": "^\\.\\./(components|hooks|stores|queries|mutations)(/|$)",
+                "message": "Feature layers import downwards: components, hooks, stores, queries/mutations, services, lib."
+              }
+            ],
+            "paths": [
+              {
+                "name": "framer-motion",
+                "message": "Use m from motion/react."
+              },
+              {
+                "name": "motion/react",
+                "importNames": ["motion"],
+                "message": "Use m.*; LazyMotion strict throws on motion.*."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/renderer/app/features/*/lib/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/features/[^/]+/.+",
+                "message": "Import a feature through its index.ts."
+              },
+              {
+                "regex": "^(@main/|electron$|node:)",
+                "message": "The renderer cannot use main-process or Node modules."
+              },
+              {
+                "regex": "^\\.\\./(components|hooks|stores|queries|mutations|services)(/|$)",
+                "message": "Feature layers import downwards: components, hooks, stores, queries/mutations, services, lib."
+              }
+            ],
+            "paths": [
+              {
+                "name": "framer-motion",
+                "message": "Use m from motion/react."
+              },
+              {
+                "name": "motion/react",
+                "importNames": ["motion"],
+                "message": "Use m.*; LazyMotion strict throws on motion.*."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "ignorePatterns": ["out", "dist", ".react-router"],

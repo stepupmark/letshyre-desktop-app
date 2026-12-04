@@ -1,1 +1,1 @@
-export { useRecorder } from "./hooks/useRecorder";
+export { useRecorder } from "./hooks/use-recorder";

@@ -1,2 +1,2 @@
-export { RulesScreen } from "./components/RulesScreen";
-export { EmergencyNote } from "./components/RuleParts";
+export { RulesScreen } from "./components/rules-screen";
+export { EmergencyNote } from "./components/rule-parts";

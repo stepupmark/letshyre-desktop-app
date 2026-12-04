@@ -1,0 +1,104 @@
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { PhotoResult } from "@shared/setup/setup.schema";
+import { Fill, Swap } from "@/components/ui/motion";
+import { cn } from "@/lib/cn";
+import { identityProgressQuery } from "../queries/identity.queries";
+import { PhotoStep, type CapturedPhoto } from "./photo-step";
+import { ResultStep } from "./result-step";
+import { VoiceStep } from "./voice-step";
+
+type Stage =
+  | { name: "voice" }
+  | { name: "photo" }
+  | { name: "result"; photo: CapturedPhoto | null; result: PhotoResult };
+
+const STAGES = [
+  { name: "voice", label: "identity.stepVoice" },
+  { name: "photo", label: "identity.stepPhoto" },
+  { name: "result", label: "identity.stepResult" },
+] as const;
+
+// Main already holds what was done, so a reload resumes where the candidate was.
+const resumeAt = (progress: { voiceSubmitted: boolean; faceMatched: boolean }): Stage => {
+  if (progress.faceMatched) {
+    return { name: "result", photo: null, result: { match: true, reason: null, attemptsLeft: 0 } };
+  }
+  return progress.voiceSubmitted ? { name: "photo" } : { name: "voice" };
+};
+
+export function IdentityScreen() {
+  const { t } = useTranslation();
+  const progress = useQuery(identityProgressQuery());
+  const [chosen, setChosenState] = useState<Stage | null>(null);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const setChosen = (next: Stage) => {
+    // Retrying the photo is the one move backwards.
+    setDirection(next.name === "photo" && chosen?.name === "result" ? -1 : 1);
+    setChosenState(next);
+  };
+  const stage = chosen ?? (progress.data ? resumeAt(progress.data) : null);
+
+  const photoUrl = stage?.name === "result" ? (stage.photo?.url ?? null) : null;
+  useEffect(
+    () => () => {
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+    },
+    [photoUrl],
+  );
+
+  // A failed progress read starts at the beginning; nothing is lost but a step's time.
+  if (!stage && progress.isPending) return null;
+  const current = stage ?? { name: "voice" as const };
+
+  const position = STAGES.findIndex((item) => item.name === current.name);
+  const stageBar = (
+    <ol className="grid grid-cols-3 gap-3" aria-label={t("identity.progressLabel")}>
+      {STAGES.map((item, index) => (
+        <li
+          key={item.name}
+          aria-current={index === position ? "step" : undefined}
+          className="flex flex-col gap-2"
+        >
+          <Fill
+            amount={index <= position ? 1 : 0}
+            play={false}
+            className="h-1 rounded-full bg-border"
+            fillClassName="bg-primary"
+          />
+          <span
+            className={cn(
+              "text-sm",
+              index === position ? "font-medium text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {t(item.label)}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+
+  return (
+    <Swap id={current.name} direction={direction}>
+      {current.name === "voice" && (
+        <VoiceStep progress={stageBar} onSubmitted={() => setChosen({ name: "photo" })} />
+      )}
+      {current.name === "photo" && (
+        <PhotoStep
+          progress={stageBar}
+          onChecked={(photo, result) => setChosen({ name: "result", photo, result })}
+        />
+      )}
+      {current.name === "result" && (
+        <ResultStep
+          progress={stageBar}
+          photo={current.photo}
+          result={current.result}
+          onRetry={() => setChosen({ name: "photo" })}
+        />
+      )}
+    </Swap>
+  );
+}

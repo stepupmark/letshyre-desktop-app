@@ -58,17 +58,23 @@ Aliases: `@/` is `src/renderer/app`, `@shared/` is `src/shared`, `@main/` is `sr
 src/renderer/app/
   components/ui/          shared building blocks (button, dialog, notice, motion/, …)
   features/<name>/
-    api/<name>.api.ts     plain IPC calls, one function per channel
-    api/<name>.queries.ts query keys, queryOptions and mutationOptions
-    components/           React components
-    hooks/                use* hooks that are not query or mutation options
-    lib/                  pure helpers, with their *.test.ts next to them
-    stores/               zustand, only for state that is not server data
-    index.ts              the feature's public surface
+    components/                    React components
+    loaders/                       route-loader helpers (session only)
+    hooks/                         use* hooks that are not query or mutation options
+    stores/                        zustand, only for state that is not server data
+    queries/<name>.queries.ts      the key factory and queryOptions
+    mutations/<name>.mutations.ts  mutationOptions, keyed from the factory
+    services/<name>.service.ts     plain IPC calls, one function per channel
+    lib/                           pure helpers, with their *.test.ts next to them
+    index.ts                       the feature's public surface
   lib/                    app-wide helpers (ipc-client, query-client, motion, …)
   routes/                 thin route files; loaders guard the step and prefetch
 ```
 
+- A feature uses only the folders it needs. Files are kebab-case (`interview-screen.tsx`,
+  `use-answer-draft.ts`).
+- Inside a feature, layers import downwards only, in the order listed above (lint): a service never
+  imports a query, a hook never imports a component.
 - Import a feature only through its `index.ts` (lint). Features never import each other's
   internals; a shared part goes in `components/ui` or `lib`. `import/no-cycle` catches cycles.
 - Named exports only, except where React Router needs a default (routes, `root.tsx`).
@@ -77,8 +83,8 @@ src/renderer/app/
 
 - Every key comes from the feature's factory (`featureKeys.all`, then functions built on it).
   No inline keys; invalidate only what changed.
-- `queryOptions` and `mutationOptions` live in `<name>.queries.ts`. Components spread them and add
-  only local behaviour, such as moving to the next step in `onSuccess`.
+- `queryOptions` live in `queries/`, `mutationOptions` in `mutations/`. Components spread them and
+  add only local behaviour, such as moving to the next step in `onSuccess`.
 - Queries and mutations run with `networkMode: "always"`: main answers over IPC even offline.
 - Data main pushes (`interview.changed`, `update.changed`) uses `staleTime: "static"` and lands in
   the cache through `setQueryData`.

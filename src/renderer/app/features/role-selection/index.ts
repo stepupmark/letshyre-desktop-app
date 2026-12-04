@@ -1,1 +1,1 @@
-export { RoleScreen } from "./components/RoleScreen";
+export { RoleScreen } from "./components/role-screen";

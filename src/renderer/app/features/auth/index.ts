@@ -1,3 +1,3 @@
-export { ForgotScreen } from "./components/forgot/ForgotScreen";
-export { LoginScreen } from "./components/LoginScreen";
-export { logoutMutation } from "./api/auth.queries";
+export { ForgotScreen } from "./components/forgot/forgot-screen";
+export { LoginScreen } from "./components/login-screen";
+export { logoutMutation } from "./mutations/auth.mutations";

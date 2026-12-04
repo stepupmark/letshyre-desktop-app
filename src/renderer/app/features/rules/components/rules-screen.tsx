@@ -1,0 +1,119 @@
+import { useQuery } from "@tanstack/react-query";
+import { Clock } from "lucide-react";
+import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { SetupStep, useAdvance } from "@/features/setup";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Reveal, RevealItem, Spinner } from "@/components/ui/motion";
+import { Skeleton } from "@/components/ui/skeleton";
+import { invokeQuietly } from "@/lib/ipc-client";
+import { rulesQuery } from "../queries/rules.queries";
+import { EmergencyNote, Limit, RuleList, STRIKE_RULES, WARNING_RULES } from "./rule-parts";
+
+export function RulesScreen() {
+  const { t } = useTranslation();
+  const agreeId = useId();
+  const rules = useQuery(rulesQuery());
+  const [hasAgreed, setHasAgreed] = useState(false);
+  const { advance, refusalKey, isPending } = useAdvance("locked");
+  const limits = rules.data;
+
+  return (
+    <SetupStep
+      title={t("rules.title")}
+      lead={t("rules.intro")}
+      leading={
+        <div className="flex items-center gap-3">
+          <Checkbox
+            id={agreeId}
+            checked={hasAgreed}
+            onCheckedChange={(checked) => setHasAgreed(checked === true)}
+          />
+          <Label htmlFor={agreeId} className="text-sm leading-snug font-medium text-foreground">
+            {t("rules.agree")}
+          </Label>
+        </div>
+      }
+      actions={
+        <Button disabled={!hasAgreed || isPending} onClick={() => advance()}>
+          <Spinner show={isPending} />
+          {t("rules.start")}
+        </Button>
+      }
+    >
+      {/* The rules come in one after another the first time, so each gets read. */}
+      <Reveal id="rules" each={0.08} className="grid gap-4 md:grid-cols-2">
+        <RevealItem>
+          <RuleList
+            title={t("rules.strikesTitle")}
+            tone="strike"
+            items={STRIKE_RULES.map((rule) => ({ ...rule, text: t(`rules.strikes.${rule.key}`) }))}
+          />
+        </RevealItem>
+        <RevealItem>
+          <RuleList
+            title={t("rules.warningsTitle")}
+            tone="warning"
+            items={WARNING_RULES.map((rule) => ({
+              ...rule,
+              text: t(`rules.warnings.${rule.key}`),
+            }))}
+          />
+        </RevealItem>
+      </Reveal>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-semibold">{t("rules.limitsTitle")}</h2>
+        {limits ? (
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Limit value={limits.strikes}>
+              {t("rules.limits.strikes", { max: limits.strikes })}
+            </Limit>
+            <Limit value={`${limits.heldSeconds}s`}>
+              {t("rules.limits.held", { seconds: limits.heldSeconds })}
+            </Limit>
+            <Limit value={`${limits.faceInARow} / ${limits.faceTotal}`}>
+              {t("rules.limits.face", { inARow: limits.faceInARow, total: limits.faceTotal })}
+            </Limit>
+            <Limit value={limits.disconnects}>
+              {t("rules.limits.network", { max: limits.disconnects })}
+            </Limit>
+          </ul>
+        ) : rules.isPending ? (
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="status">
+            <span className="sr-only">{t("rules.loading")}</span>
+            {[0, 1, 2, 3].map((tile) => (
+              <Skeleton key={tile} className="h-28 rounded-lg" />
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">{t("rules.limitsLater")}</p>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-xl border bg-card px-5 py-4">
+        <h2 className="text-sm font-semibold">{t("rules.goodToKnow")}</h2>
+        <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
+          <Clock aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {t("rules.timerNote")}
+        </p>
+        <EmergencyNote />
+        <p className="text-sm text-pretty text-muted-foreground">
+          {t("rules.consent")}{" "}
+          <button
+            type="button"
+            className="rounded-sm font-medium text-foreground underline underline-offset-2 outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring"
+            onClick={() => invokeQuietly("app.privacy")}
+          >
+            {t("rules.privacyLink")}
+          </button>
+        </p>
+      </section>
+
+      {refusalKey && <Alert>{t(refusalKey)}</Alert>}
+    </SetupStep>
+  );
+}

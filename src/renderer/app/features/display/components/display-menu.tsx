@@ -1,0 +1,30 @@
+import { useQuery } from "@tanstack/react-query";
+import { SlidersHorizontal } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { textSizeQuery } from "../queries/display.queries";
+import { MotionToggle } from "./motion-toggle";
+import { TextSizeSelect } from "./text-size-select";
+
+// How the app looks on this computer, kept behind one button so the bar stays short at any
+// text size.
+export function DisplayMenu() {
+  const { t } = useTranslation();
+  // Loaded before the menu opens, so its first control is ready to take focus.
+  useQuery(textSizeQuery());
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+          <SlidersHorizontal aria-hidden />
+          {t("account.nav.display")}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent aria-label={t("account.nav.display")} className="flex flex-col gap-4">
+        <TextSizeSelect className="justify-between" />
+        <MotionToggle />
+      </PopoverContent>
+    </Popover>
+  );
+}

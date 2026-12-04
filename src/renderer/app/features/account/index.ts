@@ -1,5 +1,5 @@
-export { AccountShell } from "./components/AccountShell";
-export { ProfileScreen } from "./components/ProfileScreen";
-export { ScorecardScreen } from "./components/ScorecardScreen";
-export { ScorecardsScreen } from "./components/ScorecardsScreen";
-export { scorecardQuery, scorecardsQuery } from "./api/account.queries";
+export { AccountShell } from "./components/account-shell";
+export { ProfileScreen } from "./components/profile-screen";
+export { ScorecardScreen } from "./components/scorecard-screen";
+export { ScorecardsScreen } from "./components/scorecards-screen";
+export { scorecardQuery, scorecardsQuery } from "./queries/account.queries";

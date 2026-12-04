@@ -4,6 +4,9 @@ Plan for bringing the web monorepo's theme, type, structure, rules and security 
 app, and for writing this repo's `CLAUDE.md`. The web repo (`../letshyre-frontends`) is read-only
 for this work: nothing there is edited, moved or deleted.
 
+Status (2026-12-04): Phases 0 to 3 are done. Phase 3 uses `queries/` and `mutations/` files of
+options rather than one hook per mutation; see decision 0015.
+
 ## Starting point
 
 This app is not a blank slate. A survey of both repos at `79a01b6` (desktop) and `9c9a4797` (web):

@@ -1,3 +1,3 @@
-export { GuardModal } from "./components/GuardModal";
-export { SecurityScreen } from "./components/SecurityScreen";
-export { useGuardSync } from "./hooks/useGuardSync";
+export { GuardModal } from "./components/guard-modal";
+export { SecurityScreen } from "./components/security-screen";
+export { useGuardSync } from "./hooks/use-guard-sync";
