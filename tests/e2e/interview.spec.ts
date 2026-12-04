@@ -72,7 +72,7 @@ const throughSetup = async (app: ElectronApplication, practice: boolean): Promis
   await button(setup, "Continue").click();
 
   await button(setup, "Yes, continue").click();
-  await setup.getByLabel("I have read and understand these rules").check();
+  await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
 
   const opened = app.waitForEvent("window", (page) => page.url().endsWith("/interview"));
   await button(setup, "Start Interview").click();
