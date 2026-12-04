@@ -6,7 +6,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
 
   return (
-    <main className="grid min-h-screen content-start bg-card min-[44rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[44rem]:content-stretch">
+    <main className="grid min-h-screen content-start bg-card min-[44rem]:grid-cols-2 min-[44rem]:content-stretch">
       <div className="bg-surface-tint px-6 py-5 min-[44rem]:grid min-[44rem]:grid-rows-[auto_1fr_auto] min-[44rem]:gap-6 min-[44rem]:px-[clamp(1.5rem,3.5vw,5rem)] min-[44rem]:py-8">
         <img src="/logo.png" alt="LetsHyre" className="h-7 min-[44rem]:h-8" />
         <div className="hidden w-full max-w-3xl flex-col gap-5 place-self-center min-[44rem]:flex">
@@ -17,8 +17,8 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             src="/candidate-interview.webp"
             alt=""
             width={1320}
-            height={990}
-            className="aspect-4/3 max-h-[49vh] w-full rounded-xl bg-interview-panel object-cover"
+            height={880}
+            className="max-h-[50vh] w-full object-contain"
           />
         </div>
         <p className="hidden items-start gap-2.5 text-sm text-pretty text-muted-foreground min-[44rem]:flex">
