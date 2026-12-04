@@ -15,14 +15,18 @@ function Loaded({ profile }: { profile: CandidateProfile }) {
     n === null ? null : t("profilePage.lpa", { value: lakhsOf(n) });
 
   return (
-    <article className="flex flex-col gap-8">
-      <ProfileHeader profile={profile} />
-      <p className="max-w-[70ch] text-sm text-pretty text-muted-foreground">
-        {t("profilePage.fromResume")} {t("profilePage.editOnWeb")}
-      </p>
-      <div className="grid gap-10 border-t pt-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-14">
-        <ProfileBackground profile={profile} />
-        <aside className="flex flex-col gap-5 self-start rounded-xl border bg-card p-6">
+    <article className="@container flex flex-col gap-6">
+      <div className="flex flex-col gap-5 rounded-xl border bg-card p-6 lg:p-7">
+        <ProfileHeader profile={profile} />
+        <p className="max-w-[70ch] border-t pt-4 text-sm text-pretty text-muted-foreground">
+          {t("profilePage.fromResume")} {t("profilePage.editOnWeb")}
+        </p>
+      </div>
+      <div className="grid gap-6 @3xl:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="min-w-0 rounded-xl border bg-card p-6">
+          <ProfileBackground profile={profile} />
+        </div>
+        <aside className="flex flex-col gap-5 self-start rounded-xl border bg-surface-tint p-6">
           {profile.attempts && <ProfileInterviews attempts={profile.attempts} />}
           <Panel title={t("profilePage.pay")} list="grid grid-cols-3 gap-3">
             <Fact label={t("profilePage.currentPay")}>{pay(profile.pay.current)}</Fact>

@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-// page: the signed-in pages. step: setup and interview steps. notice: short centred states.
 export function PageTitle({
   size = "step",
   className,
@@ -12,8 +11,8 @@ export function PageTitle({
     <h1
       className={cn(
         "font-semibold text-balance",
-        size === "page" && "text-[1.75rem] leading-tight tracking-[-0.02em]",
-        size === "step" && "text-2xl tracking-tight",
+        size === "page" && "text-[2.125rem] leading-[1.1] tracking-[-0.035em]",
+        size === "step" && "text-[1.75rem] leading-tight tracking-[-0.025em]",
         size === "notice" && "text-xl tracking-tight",
         className,
       )}

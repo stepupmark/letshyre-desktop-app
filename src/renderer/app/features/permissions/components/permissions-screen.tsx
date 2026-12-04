@@ -62,12 +62,12 @@ export function PermissionsScreen() {
         </>
       }
     >
-      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <section
           aria-label={t("perm.previewLabel")}
           className="flex flex-col overflow-hidden rounded-xl border bg-card"
         >
-          <div className="relative grid aspect-video place-items-center bg-foreground/90 text-background">
+          <div className="relative grid aspect-video place-items-center bg-interview-panel text-background">
             {cameraOn ? (
               <video
                 ref={videoRef}
@@ -86,7 +86,7 @@ export function PermissionsScreen() {
               </span>
             )}
           </div>
-          <div className="flex min-h-12 items-center gap-3 px-4 text-sm">
+          <div className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 border-t bg-surface-tint px-4 py-2 text-sm">
             <Mic aria-hidden className="size-4 shrink-0 text-muted-foreground" />
             {micOn ? (
               <>
@@ -99,7 +99,7 @@ export function PermissionsScreen() {
           </div>
         </section>
 
-        <ul className="flex flex-col rounded-xl border bg-card">
+        <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
           <DeviceRow kind="camera" state={camera.state} onRequest={() => void camera.request()} />
           <DeviceRow
             kind="microphone"

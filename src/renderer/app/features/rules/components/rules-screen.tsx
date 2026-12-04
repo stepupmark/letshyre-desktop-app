@@ -7,7 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Reveal, RevealItem, Spinner } from "@/components/motion";
+import { Spinner } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { invokeQuietly } from "@/lib/ipc-client";
 import { rulesQuery } from "../queries/rules.queries";
@@ -44,31 +44,26 @@ export function RulesScreen() {
         </Button>
       }
     >
-      {/* The rules come in one after another the first time, so each gets read. */}
-      <Reveal id="rules" each={0.08} className="grid gap-4 md:grid-cols-2">
-        <RevealItem>
-          <RuleList
-            title={t("rules.strikesTitle")}
-            tone="strike"
-            items={STRIKE_RULES.map((rule) => ({ ...rule, text: t(`rules.strikes.${rule.key}`) }))}
-          />
-        </RevealItem>
-        <RevealItem>
-          <RuleList
-            title={t("rules.warningsTitle")}
-            tone="warning"
-            items={WARNING_RULES.map((rule) => ({
-              ...rule,
-              text: t(`rules.warnings.${rule.key}`),
-            }))}
-          />
-        </RevealItem>
-      </Reveal>
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <RuleList
+          title={t("rules.strikesTitle")}
+          tone="strike"
+          items={STRIKE_RULES.map((rule) => ({ ...rule, text: t(`rules.strikes.${rule.key}`) }))}
+        />
+        <RuleList
+          title={t("rules.warningsTitle")}
+          tone="warning"
+          items={WARNING_RULES.map((rule) => ({
+            ...rule,
+            text: t(`rules.warnings.${rule.key}`),
+          }))}
+        />
+      </div>
 
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">{t("rules.limitsTitle")}</h2>
         {limits ? (
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
             <Limit value={limits.strikes}>
               {t("rules.limits.strikes", { max: limits.strikes })}
             </Limit>
@@ -83,10 +78,10 @@ export function RulesScreen() {
             </Limit>
           </ul>
         ) : rules.isPending ? (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="status">
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4" role="status">
             <span className="sr-only">{t("rules.loading")}</span>
             {[0, 1, 2, 3].map((tile) => (
-              <Skeleton key={tile} className="h-28 rounded-lg" />
+              <Skeleton key={tile} className="h-24 rounded-lg" />
             ))}
           </div>
         ) : (

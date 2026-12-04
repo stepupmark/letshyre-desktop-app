@@ -1,5 +1,4 @@
 import { Clock } from "lucide-react";
-import { useAnimate } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Notice } from "@/components/notice";
@@ -54,11 +53,7 @@ export function TimeWarning(props: CountdownProps) {
   const left = useTimeLeft(props);
   if (!props.running || left > WARN_FROM_MS || left <= WARN_UNTIL_MS) return null;
   return (
-    <Notice
-      tone="warning"
-      icon={Clock}
-      className="pointer-events-auto max-w-xl animate-in duration-(--duration-slow) ease-out fade-in-0 slide-in-from-top-2"
-    >
+    <Notice tone="warning" icon={Clock} className="max-w-xl">
       {t("interviewWindow.twoMinutes")}
     </Notice>
   );
@@ -68,17 +63,8 @@ export function Countdown(props: CountdownProps) {
   const { t } = useTranslation();
   const left = useTimeLeft(props);
   const tone = left <= URGENT_MS ? "urgent" : left <= WARN_FROM_MS ? "warn" : "calm";
-  const [clock, animate] = useAnimate<HTMLDivElement>();
-  const toneWas = useRef(tone);
-  useEffect(() => {
-    if (toneWas.current === tone) return;
-    toneWas.current = tone;
-    void animate(clock.current, { scale: [1, 1.06, 1] }, { duration: 0.4, ease: "easeInOut" });
-  }, [tone, animate, clock]);
-
   return (
     <div
-      ref={clock}
       className={cn(
         "flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-semibold tabular-nums transition-colors duration-(--duration-page)",
         tone === "calm" && "bg-card text-foreground",

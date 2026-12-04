@@ -13,7 +13,6 @@ const LINKS = [
   { to: "/profile", key: "account.nav.profile" },
 ] as const;
 
-// The signed-in pages: Home, score cards and profile under one quiet bar.
 export function AccountShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const logout = useMutation(logoutMutation());
@@ -27,8 +26,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
         {t("account.nav.skip")}
       </a>
       <header className="sticky top-0 z-20 border-b bg-card">
-        {/* Equal outer columns keep the links centred whatever the sides hold. */}
-        <div className="mx-auto grid h-14 max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-8 px-8 3xl:max-w-6xl">
+        <div className="mx-auto grid min-h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-8 px-8 3xl:max-w-7xl">
           <img src="/logo.png" alt="LetsHyre" className="h-6 w-auto justify-self-start" />
           <nav aria-label={t("account.nav.label")} className="flex h-full items-stretch gap-1">
             {LINKS.map((link) => (
@@ -42,7 +40,6 @@ export function AccountShell({ children }: { children: ReactNode }) {
                     <span className="rounded-sm px-1 py-0.5 group-focus-visible:ring-3 group-focus-visible:ring-ring">
                       {t(link.key)}
                     </span>
-                    {/* One underline that slides to the page you open. */}
                     {isActive && (
                       <ViewTransition name="nav-underline" share="slide-across">
                         <span
@@ -74,7 +71,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto max-w-5xl px-8 pt-10 pb-16 outline-none 3xl:max-w-6xl"
+        className="mx-auto max-w-6xl px-8 pt-9 pb-16 outline-none 3xl:max-w-7xl"
       >
         {/* The bar stays put; only the page underneath changes. */}
         <ViewTransition default="page-change">{children}</ViewTransition>

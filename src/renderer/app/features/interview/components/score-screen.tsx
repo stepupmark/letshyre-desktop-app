@@ -5,7 +5,6 @@ import type { EndReason } from "@shared/interview/termination";
 import { ScoreScale } from "@/components/score-scale";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/page-title";
-import { Reveal, RevealItem } from "@/components/motion";
 import { finishMutation } from "../mutations/interview.mutations";
 import { List, Metrics, QuestionRow, isAnswered } from "./score-parts";
 import { UploadStatus } from "./upload-status";
@@ -32,11 +31,10 @@ export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps
   const questions = scorecard?.question_breakdown ?? [];
   const overall = scorecard?.overall_score ?? null;
 
-  // Practice and pending results have no score card, so they end on a short notice.
   if (!scorecard) {
     return (
       <div className="grid min-h-screen place-items-center px-6">
-        <div className="flex w-full max-w-md flex-col items-start gap-5 rounded-xl border bg-card p-8">
+        <div className="flex w-full max-w-md flex-col items-start gap-5 rounded-xl border border-t-4 border-t-primary bg-card p-8">
           <div className="flex flex-col gap-2">
             <PageTitle size="notice">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
             <p className="text-pretty text-muted-foreground">
@@ -81,7 +79,7 @@ export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps
               {overall === null ? (
                 <p className="text-4xl font-semibold">—</p>
               ) : (
-                <ScoreScale score={Math.round(overall)} />
+                <ScoreScale score={Math.round(overall)} animationId="completion" />
               )}
             </div>
             <div className="flex flex-col gap-4">
@@ -90,18 +88,18 @@ export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps
             </div>
           </section>
 
-          <Reveal id="score-details" each={0.08} wait={0.9} className="flex flex-col gap-6">
-            <RevealItem className="grid gap-4 md:grid-cols-3">
+          <div className="flex flex-col gap-6">
+            <div className="grid gap-4 md:grid-cols-3">
               <List title={t("scoreCard.keyStrengths")} items={scorecard.strengths} />
               <List
                 title={t("scoreCard.needsImprovement")}
                 items={scorecard.areas_for_improvement}
               />
               <List title={t("scoreCard.recommendations")} items={scorecard.recommendations} />
-            </RevealItem>
+            </div>
 
             {questions.length > 0 && (
-              <RevealItem as="section" className="flex flex-col gap-3">
+              <section className="flex flex-col gap-3">
                 <h2 className="flex items-baseline gap-2 font-semibold">
                   {t("scoreCard.questionBreakdown")}
                   <span className="text-sm font-normal text-muted-foreground tabular-nums">
@@ -121,9 +119,9 @@ export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps
                     />
                   ))}
                 </ul>
-              </RevealItem>
+              </section>
             )}
-          </Reveal>
+          </div>
         </>
       )}
     </div>

@@ -40,7 +40,7 @@ export function LanguageScreen() {
           setSelected(language.code);
           choose.mutate(language.code);
         }}
-        className="grid-cols-2 sm:grid-cols-3"
+        className="max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3"
       >
         {LANGUAGES.map(({ code }) => (
           <RadioCard key={code} value={code} lang={code} disabled={choose.isPending}>

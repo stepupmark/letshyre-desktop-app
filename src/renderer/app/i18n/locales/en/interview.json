@@ -276,50 +276,50 @@
     "violationLimit": {
       "title": "Interview Ended",
       "pill": "Policy violations",
-      "description": "You reached {violations} compliance violations. Your interview has been submitted with the answers you completed.",
+      "description": "You reached {violations} compliance violations.",
       "finalReason": "Violation {count} of {total} · Ended the interview",
       "allViolations": "All violations"
     },
     "faceMismatch": {
       "title": "Interview Ended",
       "pill": "Identity check failed",
-      "description": "Identity verification failed repeatedly, so we could not confirm it was still you on camera. Your interview has been submitted with the answers you completed."
+      "description": "Identity verification failed repeatedly, so we could not confirm it was still you on camera."
     },
     "networkDisconnects": {
       "title": "Interview Ended",
       "pill": "Connection lost",
-      "description": "Your connection dropped {disconnects} times. Your interview has been submitted with the answers you completed."
+      "description": "Your connection dropped {disconnects} times."
     },
     "timeExpired": {
       "title": "Time's Up",
       "pill": "Time limit reached",
-      "description": "Your interview time has ended. Your answers have been submitted."
+      "description": "Your interview time has ended."
     },
     "electronSecurity": {
       "title": "Interview Ended",
       "pill": "Security violation",
-      "description": "A security policy violation ended your interview. It has been submitted with the answers you completed.",
+      "description": "A security policy violation ended your interview.",
       "detected": "Detected"
     },
     "generic": {
       "title": "Interview Ended",
       "pill": "Auto-submitted",
-      "description": "Your interview has been submitted with the answers you completed."
+      "description": "Your interview has ended."
     },
     "rendererCrash": {
       "title": "Interview Ended",
       "pill": "App problem",
-      "description": "The interview page stopped working several times, so your interview was submitted with the answers you completed. This was not your fault."
+      "description": "The interview page stopped working several times."
     },
     "systemShutdown": {
       "title": "Interview Ended",
       "pill": "Computer shut down",
-      "description": "Your computer was shutting down or signing out, so your interview was submitted with the answers you completed."
+      "description": "Your computer was shutting down or signing out."
     },
     "questionUnavailable": {
       "title": "Interview Ended",
       "pill": "Question unavailable",
-      "description": "We could not load your next question, so your interview was submitted with the answers you completed. This was not your fault."
+      "description": "We could not load your next question."
     }
   },
   "desktopUpdate": {

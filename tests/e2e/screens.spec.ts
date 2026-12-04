@@ -7,9 +7,7 @@ import {
   type Page,
 } from "@playwright/test";
 
-// The signed-in pages at the smallest window, a full HD screen and 4K, compared with the
-// saved images in screens.spec.ts-snapshots. After an intended change to a layout, refresh
-// them with: pnpm exec playwright test screens --update-snapshots
+// Refresh after an intentional redesign with Playwright's --update-snapshots flag.
 const ROOT = join(import.meta.dirname, "../..");
 
 const SIZES = [
@@ -34,7 +32,7 @@ const shot = (page: Page, name: string) =>
     animations: "disabled",
     caret: "hide",
     scale: "css",
-    maxDiffPixelRatio: 0.01,
+    maxDiffPixelRatio: 0.002,
   });
 
 test("the signed-in pages keep their layout at each screen size", async () => {

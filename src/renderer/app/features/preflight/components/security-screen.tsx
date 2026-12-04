@@ -97,7 +97,6 @@ export function SecurityScreen() {
         </div>
       )}
 
-      {/* The panel folds away once nothing is left to fix. */}
       <AnimatePresence initial={false}>
         {result && toFix + issues.unverified.length > 0 && (
           <m.div
@@ -105,7 +104,6 @@ export function SecurityScreen() {
             className="overflow-hidden"
             exit={{
               opacity: 0,
-              height: 0,
               transition: { duration: duration.slow, ease: easeOut },
             }}
           >
@@ -138,7 +136,7 @@ export function SecurityScreen() {
         </p>
       ))}
 
-      {result && <PassedChecks passed={issues.passed} open={result.canProceed} />}
+      {result && <PassedChecks passed={issues.passed} />}
 
       {refusalKey && (
         <Alert variant="destructive">

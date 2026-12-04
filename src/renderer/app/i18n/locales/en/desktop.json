@@ -236,7 +236,7 @@
   },
   "rules": {
     "title": "Before you begin",
-    "intro": "This interview is proctored through your camera and screen. Here is what the proctoring looks for.",
+    "intro": "Your camera and screen are monitored during the interview.",
     "strikesTitle": "These count as a strike",
     "strikes": {
       "window": "Leaving the interview window, switching tabs or exiting fullscreen",
@@ -260,7 +260,7 @@
     "limitsLater": "The exact limits will be shown when the interview opens.",
     "loading": "Loading the limits…",
     "agree": "I have read and understand these rules",
-    "timerNote": "Your interview timer starts as soon as the interview opens.",
+    "timerNote": "The timer starts when your first question appears.",
     "start": "Start Interview",
     "starting": "Starting…",
     "startUnavailable": "Unable to start the interview. Please restart the app.",
@@ -360,7 +360,7 @@
     "voiceReady": "Recording saved. Listen back, or continue.",
     "voiceNeeded": "Record yourself reading the statement to continue.",
     "photoReady": "Check the photo, then submit it.",
-    "photoNeeded": "Follow the prompt on the camera to take your photo.",
+    "photoNeeded": "Follow the guidance beside the camera.",
     "turnLeft": "Turn left",
     "turnRight": "Turn right",
     "faceInFrame": "Face in frame",

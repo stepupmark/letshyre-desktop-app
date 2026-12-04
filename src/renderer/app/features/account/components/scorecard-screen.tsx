@@ -62,31 +62,37 @@ function Meter({ label, value }: { label: string; value: number | null }) {
   );
 }
 
-function Summary({ report }: { report: Scorecard }) {
+function Summary({ report, id }: { report: Scorecard; id: string }) {
   const { t } = useTranslation();
   const strength = report.strengths[0] ?? null;
   const gap = report.improve[0] ?? null;
+  const hasFeedback = Boolean(strength || gap);
 
   return (
-    <section className="rounded-xl border bg-card">
-      <div className="flex flex-col gap-6 p-8">
+    <section
+      className={cn(
+        "grid overflow-hidden rounded-xl border bg-card",
+        hasFeedback && "md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]",
+      )}
+    >
+      <div className="flex min-w-0 flex-col justify-center gap-4 p-6 lg:p-8">
         {report.score === null ? (
           <p className="text-muted-foreground">{t("scorecard.notScored")}</p>
         ) : (
-          <ScoreScale score={report.score} />
+          <ScoreScale score={report.score} animationId={id} />
         )}
       </div>
-      {(strength ?? gap) && (
-        <dl className="grid border-t sm:grid-cols-2 sm:divide-x">
+      {hasFeedback && (
+        <dl className="flex flex-col justify-center divide-y border-t bg-surface-tint md:border-s md:border-t-0">
           {strength && (
             <div className="flex flex-col gap-1.5 p-6">
-              <dt className="text-xs font-medium text-band-strong">{t("scorecard.strength")}</dt>
+              <dt className="text-sm font-semibold text-band-strong">{t("scorecard.strength")}</dt>
               <dd className="text-sm text-pretty">{strength}</dd>
             </div>
           )}
           {gap && (
-            <div className="flex flex-col gap-1.5 border-t p-6 sm:border-t-0">
-              <dt className="text-xs font-medium text-band-partial">{t("scorecard.workOn")}</dt>
+            <div className="flex flex-col gap-1.5 p-6">
+              <dt className="text-sm font-semibold text-band-partial">{t("scorecard.workOn")}</dt>
               <dd className="text-sm text-pretty">{gap}</dd>
             </div>
           )}
@@ -99,7 +105,6 @@ function Summary({ report }: { report: Scorecard }) {
 function Report({ id, report }: { id: string; report: Scorecard }) {
   const { t } = useTranslation();
   const date = dateOf(report.takenAt);
-  // Usually cached from the list; if not, the comparison simply appears a moment later.
   const list = useQuery(scorecardsQuery()).data;
   const change = list ? changeSince(list, id) : null;
   const hasMetrics = METRIC_KEYS.some((key) => report.metrics[key] != null);
@@ -117,7 +122,7 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
         </p>
       </header>
 
-      <Summary report={report} />
+      <Summary key={id} report={report} id={id} />
 
       {hasMetrics && (
         <Chapter
@@ -176,7 +181,6 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
         </Chapter>
       )}
 
-      {/* The summary already leads with the first of each. */}
       {(report.strengths.length > 1 || report.improve.length > 1) && (
         <Chapter id="insights" title={t("scorecard.insights")}>
           <div className="grid gap-8 md:grid-cols-2">

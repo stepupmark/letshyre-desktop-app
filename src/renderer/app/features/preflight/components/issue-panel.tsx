@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import type { Verdict } from "@shared/policy/scan.schema";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { CheckDraw, CountUp, useLeavingProps } from "@/components/motion";
+import { CheckDraw, useLeavingProps } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, fadeRise, spring, stagger } from "@/lib/motion";
 import type { AppIssue, ManualIssue } from "../lib/build-issues";
@@ -182,7 +182,7 @@ export function IssuePanel({
         <header className="flex min-h-14 items-center justify-between gap-4 border-b px-5 py-2">
           <h2 className="flex items-baseline gap-2 text-sm font-semibold">
             {heading}
-            <CountUp value={total} seconds={0.3} className="font-normal text-muted-foreground" />
+            <span className="font-normal text-muted-foreground tabular-nums">{total}</span>
           </h2>
           {apps.length > 1 && (
             <Button

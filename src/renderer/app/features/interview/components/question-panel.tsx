@@ -101,13 +101,16 @@ export function QuestionPanel({
       <section
         aria-busy={busy}
         inert={busy}
-        className={cn("flex flex-col gap-6 transition-opacity", busy && "opacity-50")}
+        className={cn(
+          "flex animate-in flex-col gap-5 rounded-xl border bg-card p-5 duration-(--duration-base) ease-out fade-in-0 sm:p-6",
+          busy && "opacity-60",
+        )}
       >
         <div ref={headingRef} tabIndex={-1} className="flex flex-col gap-3 rounded-sm outline-none">
           <p className="text-sm text-muted-foreground">{badge}</p>
           <QuestionContent
             source={question.text}
-            className="max-w-[70ch] text-xl leading-relaxed text-pretty"
+            className="max-w-[70ch] text-xl leading-snug font-medium text-pretty"
           />
           {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
         </div>
@@ -154,7 +157,7 @@ export function QuestionPanel({
         )}
       </section>
 
-      <footer className="sticky bottom-0 -mx-6 mt-auto flex items-center gap-6 border-t bg-background px-6 py-4">
+      <footer className="sticky bottom-0 z-10 -mx-6 mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 border-t bg-background px-6 py-3">
         <div className="me-auto min-w-0">
           {busy ? (
             <p role="status" className="flex items-center gap-2 text-sm font-medium">
@@ -167,7 +170,7 @@ export function QuestionPanel({
             status
           )}
         </div>
-        <p className="hidden text-sm text-muted-foreground lg:block">{t("shell.answersFinal")}</p>
+        <p className="hidden text-sm text-muted-foreground xl:block">{t("shell.answersFinal")}</p>
         <Button
           size="lg"
           disabled={busy}
@@ -178,7 +181,7 @@ export function QuestionPanel({
             : isLast
               ? t("shell.submitInterview")
               : t("shell.nextQuestion")}
-          {!busy && <ArrowRight aria-hidden />}
+          {!busy && <ArrowRight aria-hidden className="rtl:-scale-x-100" />}
         </Button>
       </footer>
 

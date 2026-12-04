@@ -6,20 +6,18 @@ import { Label } from "@/components/ui/label";
 import { RadioCard } from "@/components/radio-card";
 import { RadioGroup } from "@/components/ui/radio-group";
 
-// What each role stage shows; RoleScreen keeps the state and the buttons.
-
 export type RoleInputError = "role.roleRequired" | "role.invalidRole";
 
 export function ConfirmStage({ role, canChange }: { role: string; canChange: boolean }) {
   const { t } = useTranslation();
   return (
     <section className="flex items-start gap-4 rounded-xl border bg-card p-6">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-muted text-brand-text">
         <BriefcaseBusiness aria-hidden className="size-5" />
       </span>
       <div className="flex min-w-0 flex-col gap-1">
         <p className="text-sm text-muted-foreground">{t("role.interviewingFor")}</p>
-        <p className="text-xl font-semibold tracking-tight text-balance">{role}</p>
+        <p className="text-2xl font-semibold tracking-tight text-balance">{role}</p>
         {!canChange && (
           <p className="mt-2 flex items-start gap-2 text-sm text-pretty text-muted-foreground">
             <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />

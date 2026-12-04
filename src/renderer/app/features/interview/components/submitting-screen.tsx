@@ -9,7 +9,6 @@ import { TERMINATION_COPY } from "../lib/interview-copy";
 
 type SubmittingScreenProps = { view: InterviewView };
 
-// Why the interview stopped, while main submits it (and retries on its own if that fails).
 export function SubmittingScreen({ view }: SubmittingScreenProps) {
   const { t } = useTranslation("interview");
   const retry = useMutation(retrySubmitMutation());
@@ -18,7 +17,7 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
 
   return (
     <div className="grid min-h-screen place-items-center px-6">
-      <div className="flex w-full max-w-md flex-col gap-5 rounded-xl border bg-card p-8">
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-xl border border-t-4 border-t-primary bg-card p-8">
         {copy && (
           <div className="flex flex-col gap-2">
             <PageTitle size="notice">{t(copy.title)}</PageTitle>

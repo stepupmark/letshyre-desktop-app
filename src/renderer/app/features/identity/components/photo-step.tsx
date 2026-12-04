@@ -132,29 +132,18 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
       }
     >
       {progress}
-      <section className="flex flex-col items-center gap-4 rounded-xl border bg-card p-6">
-        <div className="relative aspect-4/3 w-full max-w-md overflow-hidden rounded-xl bg-foreground">
+      <section className="grid items-center gap-5 rounded-xl border bg-card p-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="relative aspect-4/3 w-full max-w-md overflow-hidden rounded-lg bg-interview-panel">
           {photo ? (
-            <>
-              {/* The frame settles in place under a short shutter flash. */}
-              <m.img
-                key={photo.url}
-                src={photo.url}
-                alt={t("identity.altCaptured")}
-                className="size-full -scale-x-100 object-cover"
-                initial={{ scale: 1.03 }}
-                animate={{ scale: 1 }}
-                transition={{ duration: duration.page, ease: easeOut }}
-              />
-              <m.span
-                key={`flash:${photo.url}`}
-                aria-hidden
-                className="pointer-events-none absolute inset-0 bg-on-media"
-                initial={{ opacity: 0.7 }}
-                animate={{ opacity: 0 }}
-                transition={{ duration: 0.25, ease: easeOut }}
-              />
-            </>
+            <m.img
+              key={photo.url}
+              src={photo.url}
+              alt={t("identity.altCaptured")}
+              className="size-full -scale-x-100 object-cover"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: duration.base, ease: easeOut }}
+            />
           ) : (
             <>
               <video
@@ -167,24 +156,20 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
                 className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
               />
               <FaceOval ready={isFramed && alive} />
-              {guidance && (
-                <p className="absolute inset-x-0 bottom-0 bg-scrim/65 px-4 py-2.5 text-center text-sm font-medium text-on-media">
-                  {guidance}
-                </p>
-              )}
             </>
           )}
         </div>
-        {!photo && !watch.unavailable && (
-          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <LivenessCheck done={turned.left}>{t("identity.turnLeft")}</LivenessCheck>
-            <LivenessCheck done={turned.right}>{t("identity.turnRight")}</LivenessCheck>
-            <LivenessCheck done={isFramed}>{t("identity.faceInFrame")}</LivenessCheck>
-          </ul>
-        )}
-        <p className="text-center text-sm text-pretty text-muted-foreground">
-          {t("identity.proTip")}
-        </p>
+        <div className="flex flex-col gap-4 rounded-lg bg-surface-tint p-4">
+          {!photo && guidance && <p className="text-sm font-semibold">{guidance}</p>}
+          {!photo && !watch.unavailable && (
+            <ul className="flex flex-col gap-2.5">
+              <LivenessCheck done={turned.left}>{t("identity.turnLeft")}</LivenessCheck>
+              <LivenessCheck done={turned.right}>{t("identity.turnRight")}</LivenessCheck>
+              <LivenessCheck done={isFramed}>{t("identity.faceInFrame")}</LivenessCheck>
+            </ul>
+          )}
+          <p className="text-sm text-pretty text-muted-foreground">{t("identity.proTip")}</p>
+        </div>
       </section>
 
       {errorKey && (

@@ -3,7 +3,7 @@ import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { useCameraVision } from "@/features/vision";
-import { Fill, Swap } from "@/components/motion";
+import { Fill } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
 import { CameraHint } from "./camera-hint";
@@ -50,7 +50,7 @@ function QuestionProgress({ number, total }: { number: number; total: number }) 
           play={false}
           className="h-1 flex-1 rounded-full bg-border"
           fillClassName={cn(
-            "transition-colors duration-(--duration-page)",
+            "transition-colors duration-(--duration-base)",
             index < number - 1 ? "bg-primary" : "bg-primary/40",
           )}
         />
@@ -68,7 +68,7 @@ function TopBar({ view, clock, cameraRef }: TopBarProps) {
 
   return (
     <header className="sticky top-0 z-20 border-b bg-card">
-      <div className="mx-auto flex h-16 max-w-4xl items-center gap-8 px-6">
+      <div className="mx-auto flex min-h-16 max-w-5xl items-center gap-6 px-6 py-2">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <p className="flex items-baseline gap-2 text-sm">
             <span className="font-semibold">
@@ -92,13 +92,13 @@ function TopBar({ view, clock, cameraRef }: TopBarProps) {
             <QuestionProgress number={view.questionNumber} total={view.totalQuestions} />
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="flex shrink-0 items-center gap-3">
           <video
             ref={cameraRef}
             muted
             playsInline
             aria-hidden
-            className="h-10 w-14 -scale-x-100 rounded-md bg-foreground object-cover"
+            className="h-11 w-16 -scale-x-100 rounded-md bg-foreground object-cover"
           />
           <p
             className={cn(
@@ -148,29 +148,26 @@ function Body() {
   const clock = { remainingMs: view.remainingMs, receivedAt, running: view.phase === "active" };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col" data-interview>
       <TopBar view={view} clock={clock} cameraRef={cameraRef} />
       <TimeAnnouncer {...clock} />
-      {/* Notices float under the bar, so the question never moves when one comes or goes. */}
-      <div className="pointer-events-none fixed inset-x-0 top-20 z-30 flex flex-col items-center gap-2 px-6">
-        <RestoredNotice />
-        <TimeWarning {...clock} />
-        <CameraHint suppressed={view.warning !== null} />
-      </div>
-      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 pt-8">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6">
+        <div className="flex min-h-13 flex-col items-start justify-center gap-2 py-2">
+          <RestoredNotice />
+          <TimeWarning {...clock} />
+          <CameraHint suppressed={view.warning !== null} />
+        </div>
         {view.question && (
-          <Swap id={view.questionNumber} className="flex flex-1 flex-col">
-            <QuestionPanel
-              key={view.questionNumber}
-              question={view.question}
-              questionNumber={view.questionNumber}
-              isLast={isLast}
-              isSending={view.phase === "answering"}
-              initialDraft={view.draft}
-              remainingMs={view.remainingMs}
-              status={<StatusLine {...health} />}
-            />
-          </Swap>
+          <QuestionPanel
+            key={view.questionNumber}
+            question={view.question}
+            questionNumber={view.questionNumber}
+            isLast={isLast}
+            isSending={view.phase === "answering"}
+            initialDraft={view.draft}
+            remainingMs={view.remainingMs}
+            status={<StatusLine {...health} />}
+          />
         )}
       </div>
       {view.warning && <ViolationWarning warning={view.warning} />}

@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
+import { CircleAlert, CircleCheck, LoaderCircle, MonitorCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BITRATE_LADDER } from "@shared/recording/bitrate";
@@ -33,7 +33,6 @@ function Row({ label, value, ok, fix }: RowProps) {
   );
 }
 
-// "Check my computer": upload speed, device speed, camera and microphone, each with a fix.
 export function CheckupCard() {
   const { t } = useTranslation();
   const check = useMutation(checkupMutation());
@@ -61,21 +60,14 @@ export function CheckupCard() {
   };
 
   return (
-    <section
-      className="flex flex-col gap-4 rounded-xl border bg-card p-6"
-      aria-busy={check.isPending}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
+    <section className="flex flex-col gap-4 border-t px-5 py-4" aria-busy={check.isPending}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <MonitorCheck aria-hidden className="size-5 shrink-0 text-primary" />
+        <div className="flex min-w-44 flex-1 flex-col gap-1">
           <h2 className="font-semibold">{t("checkup.title")}</h2>
           <p className="text-sm text-pretty text-muted-foreground">{t("checkup.sub")}</p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={check.isPending}
-          onClick={() => check.mutate()}
-        >
+        <Button variant="outline" disabled={check.isPending} onClick={() => check.mutate()}>
           {check.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
           {check.isPending ? t("checkup.running") : result ? t("checkup.again") : t("checkup.run")}
         </Button>

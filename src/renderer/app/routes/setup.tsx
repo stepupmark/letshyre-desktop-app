@@ -19,22 +19,21 @@ export default function SetupLayout() {
   const current = step === "authenticated" ? "language" : step;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" data-setup>
       {isIndicatorStep(current) && (
         <header className="border-b bg-card">
-          <div className="mx-auto flex h-16 max-w-4xl items-center px-6">
+          <div className="mx-auto flex min-h-16 max-w-5xl items-center px-6 py-2">
             <StepIndicator current={current} />
           </div>
         </header>
       )}
-      <main className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
+      <main className="mx-auto flex max-w-4xl flex-col gap-5 px-6 pt-6 pb-4">
         {practice && (
           <p className="rounded-lg border bg-accent p-3 text-sm text-accent-foreground">
             <strong className="me-1.5">{t("practice.badge")}</strong>
             {t("practice.setupNote")}
           </p>
         )}
-        {/* Each step moves on in reading direction; the step bar above stays still. */}
         <ViewTransition default="step-forward">
           <Outlet />
         </ViewTransition>

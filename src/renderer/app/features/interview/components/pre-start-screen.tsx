@@ -71,15 +71,14 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* The rules were read and accepted in setup; this screen only checks the camera. */}
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-6 pt-10">
+      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-6 py-6">
         <header className="flex flex-col gap-2">
           <PageTitle>{t("preStart.camera.title")}</PageTitle>
           <p className="text-pretty text-muted-foreground">{t("preStart.camera.description")}</p>
         </header>
 
-        <section className="flex flex-col overflow-hidden rounded-xl border bg-card">
-          <div className="relative aspect-4/3 overflow-hidden bg-foreground">
+        <section className="grid items-center gap-4 rounded-xl border bg-card p-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          <div className="relative aspect-4/3 max-h-[45vh] overflow-hidden rounded-lg bg-interview-panel">
             <video
               ref={cameraRef}
               muted
@@ -92,7 +91,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
             />
             <FaceOval ready={framing === "ready"} />
           </div>
-          <div className="flex flex-col gap-1 px-5 py-4">
+          <div className="flex flex-col gap-3 rounded-lg bg-surface-tint p-4">
             <p
               role="status"
               className={cn(
@@ -111,6 +110,9 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
                 {t("preStart.camera.stillFailing")}
               </p>
             )}
+            <p className="text-sm text-pretty text-muted-foreground">
+              {tDesktop("interviewWindow.beginNote")}
+            </p>
           </div>
         </section>
 
@@ -134,11 +136,8 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
         )}
       </div>
 
-      <footer className="sticky bottom-0 border-t bg-background">
-        <div className="mx-auto flex max-w-xl items-center gap-3 px-6 py-4">
-          <p className="me-auto text-sm text-muted-foreground">
-            {tDesktop("interviewWindow.beginNote")}
-          </p>
+      <footer className="sticky bottom-0 z-10 border-t bg-card">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-end gap-3 px-6 py-3">
           <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
             {tDesktop("interviewWindow.leave")}
           </Button>

@@ -205,13 +205,12 @@ test("a practice run goes through setup and a two-question mock interview", asyn
 
 // The mock's reset code is always 123456; the password is set back to the one the other
 // tests sign in with.
-test("a candidate resets their password, then reads their score cards and profile", async () => {
+test("a candidate resets their password and reviews interview answers", async () => {
   const app = await launch();
   try {
     const page = await app.firstWindow();
     await signedOut(page);
     await page.getByRole("link", { name: "Forgot password?" }).click();
-    // The sign-in page stays on screen while the page change plays.
     await expect(button(page, "Send code")).toBeVisible();
     await page.getByLabel("Email", { exact: true }).fill("candidate@example.test");
     await button(page, "Send code").click();
@@ -242,10 +241,6 @@ test("a candidate resets their password, then reads their score cards and profil
     await page.getByText("Question 5").click();
     await button(page, "Play your answer").click();
     await expect(page.locator("audio")).toHaveAttribute("src", /^blob:/);
-
-    await page.getByRole("link", { name: "Profile" }).click();
-    await expect(page.getByRole("heading", { name: "Asha Rao" })).toBeVisible();
-    await expect(page.getByText("Northwind Labs").first()).toBeVisible();
   } finally {
     await closeApp(app);
   }

@@ -57,11 +57,11 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
           <h2 className="font-semibold">{t("identity.voiceLabel")}</h2>
           <p className="text-sm text-pretty text-muted-foreground">{t("identity.voiceSub")}</p>
         </div>
-        <blockquote className="rounded-lg border-s-4 border-primary bg-muted/60 px-5 py-4 text-lg leading-relaxed text-pretty">
+        <blockquote className="rounded-lg border-s-4 border-primary bg-surface-tint px-5 py-4 text-lg leading-relaxed text-pretty">
           {statement}
         </blockquote>
 
-        <div className="flex min-h-11 flex-wrap items-center gap-4">
+        <div className="flex min-h-12 flex-wrap items-center gap-4">
           {recorder.state === "recording" ? (
             <Button variant="destructive" disabled={!recorder.canStop} onClick={recorder.stop}>
               <Square aria-hidden />
@@ -89,7 +89,7 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
                 className="flex items-center gap-2 text-sm font-medium tabular-nums"
                 role="timer"
               >
-                <span aria-hidden className="size-2 animate-pulse rounded-full bg-destructive" />
+                <span aria-hidden className="size-2 rounded-full bg-destructive" />
                 {formatClock(recorder.elapsedMs, { round: Math.floor })} /{" "}
                 {formatClock(MAX_RECORDING_MS)}
               </span>

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { bandOf, type ScoreBand } from "@shared/scorecard/scorecard.schema";
 import { BAND_SOFT, BAND_SOLID, BAND_TEXT } from "@/lib/bands";
 import { cn } from "@/lib/cn";
-import { CountUp } from "./motion";
+import { useFirstTime } from "./motion";
 
 const ZONES: { band: ScoreBand; width: string }[] = [
   { band: "low", width: "40%" },
@@ -13,12 +13,11 @@ const ZONES: { band: ScoreBand; width: string }[] = [
 const TICKS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const LABELLED = new Set([0, 40, 70, 100]);
 
-// The score read off a graduated rule with the three bands employers see, instead of a ring.
-export function ScoreScale({ score }: { score: number }) {
+export function ScoreScale({ score, animationId }: { score: number; animationId: string }) {
   const { t } = useTranslation();
   const band = bandOf(score);
-  // The verdict sits on the side the score leaves empty.
-  const captionEnd = score < 45;
+  const first = useFirstTime(`score:${animationId}`);
+  const position = Math.min(100, Math.max(0, score));
 
   return (
     <figure
@@ -29,44 +28,40 @@ export function ScoreScale({ score }: { score: number }) {
       })}
       className="flex flex-col gap-2"
     >
-      <div aria-hidden className="relative h-[4.75rem]">
+      <div aria-hidden className="mb-3 flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+        <span className="flex items-baseline gap-2">
+          <span className="text-5xl leading-none font-semibold tracking-tight tabular-nums">
+            {score}
+          </span>
+          <span className="text-sm text-muted-foreground">{t("scorecard.outOf")}</span>
+        </span>
+        <span className={cn("text-sm font-semibold", BAND_TEXT[band])}>
+          {t(`scorecard.verdict.${band}`)}
+        </span>
+      </div>
+      <div aria-hidden dir="ltr" className="relative">
+        <div className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+          {ZONES.map((zone) => (
+            <span
+              key={zone.band}
+              style={{ width: zone.width }}
+              className={zone.band === band ? BAND_SOLID[zone.band] : BAND_SOFT[zone.band]}
+            />
+          ))}
+        </div>
         <span
           className={cn(
-            "absolute bottom-1 flex flex-col gap-0.5",
-            captionEnd ? "end-0 items-end text-end" : "start-0",
+            "absolute -top-1 h-4 w-0.5 -translate-x-1/2 rounded-full bg-foreground ring-2 ring-card",
+            first && "animate-score-marker",
           )}
-        >
-          <span className={cn("text-sm font-semibold", BAND_TEXT[band])}>
-            {t(`scorecard.verdict.${band}`)}
-          </span>
-          <span className="text-xs text-muted-foreground">{t("scorecard.outOf")}</span>
-        </span>
-        <span
-          className="absolute bottom-0 flex -translate-x-1/2 animate-scale-sweep flex-col items-center"
-          style={{ left: `clamp(1.5rem, ${score}%, calc(100% - 1.5rem))` }}
-        >
-          {/* Counts up while the marker travels, both landing on the score together. */}
-          <CountUp
-            value={score}
-            seconds={0.9}
-            className="text-[3.25rem] leading-none font-semibold tracking-[-0.04em] tabular-nums"
-          />
-        </span>
-        <span
-          className="absolute -bottom-[1.125rem] z-10 h-6 w-0.5 -translate-x-1/2 animate-scale-sweep rounded-full bg-foreground ring-2 ring-card"
-          style={{ left: `${score}%` }}
+          style={{ left: `${position}%` }}
         />
       </div>
-      <div aria-hidden className="mt-2 flex h-2 gap-0.5 overflow-hidden rounded-full">
-        {ZONES.map((zone) => (
-          <span
-            key={zone.band}
-            style={{ width: zone.width }}
-            className={zone.band === band ? BAND_SOLID[zone.band] : BAND_SOFT[zone.band]}
-          />
-        ))}
-      </div>
-      <div aria-hidden className="relative h-5 text-xs text-muted-foreground tabular-nums">
+      <div
+        aria-hidden
+        dir="ltr"
+        className="relative h-5 text-xs text-muted-foreground tabular-nums"
+      >
         {TICKS.map((tick) => (
           <span
             key={tick}
@@ -78,7 +73,7 @@ export function ScoreScale({ score }: { score: number }) {
           </span>
         ))}
       </div>
-      <div aria-hidden className="flex text-xs">
+      <div aria-hidden dir="ltr" className="flex text-xs">
         {ZONES.map((zone) => (
           <span
             key={zone.band}
@@ -100,7 +95,11 @@ export function ScoreScale({ score }: { score: number }) {
 export function MiniScale({ score }: { score: number | null }) {
   const band = score === null ? null : bandOf(score);
   return (
-    <span aria-hidden className="relative flex h-1.5 w-24 gap-px overflow-hidden rounded-full">
+    <span
+      aria-hidden
+      dir="ltr"
+      className="relative flex h-1.5 w-24 min-w-0 gap-px overflow-hidden rounded-full"
+    >
       {ZONES.map((zone) => (
         <span
           key={zone.band}
