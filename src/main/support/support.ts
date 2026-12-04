@@ -1,9 +1,10 @@
 import { readdir, readFile, rm } from "node:fs/promises";
 import { release } from "node:os";
 import { join } from "node:path";
-import { app, clipboard, safeStorage, shell } from "electron";
+import { app, clipboard, safeStorage } from "electron";
 import { getConfig } from "@main/config/app-config";
 import { record } from "@main/journal/event-journal";
+import { openExternal } from "@main/security/external-links";
 
 const LOG_LINES = 200;
 
@@ -32,10 +33,7 @@ export const copyDiagnostics = async (): Promise<void> => {
 
 export const keystoreAvailable = (): Promise<boolean> => safeStorage.isAsyncEncryptionAvailable();
 
-export const openPrivacyNotice = async (): Promise<void> => {
-  const url = import.meta.env.MAIN_VITE_PRIVACY_URL;
-  if (url?.startsWith("https://")) await shell.openExternal(url);
-};
+export const openPrivacyNotice = (): Promise<void> => openExternal("privacyNotice");
 
 // Clears what a past interview left on a shared computer: strike frames, earlier journals
 // and a saved sign-in. A recording or a submission the server has not taken yet is kept,

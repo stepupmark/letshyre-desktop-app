@@ -154,6 +154,8 @@ Read docs/threat-model.md before touching anything in it, and update it when a d
 
 - The CSP is hash-based. Don't add inline scripts.
 - Windows deny new windows, navigation off `app://bundle`, webviews and downloads. Keep it so.
+- Links open only through `openExternal(target)` in `src/main/security/external-links.ts`; a new
+  link is a new named target with a build-time URL, never a URL from the renderer (lint).
 - The API address is compiled in and validated in `src/main/config/app-config.ts`; packaged builds
   refuse plain `http`. A new `MAIN_VITE_*` variable means updating that schema, `.env.example` and
   the `env` block in `.github/workflows/ci.yml`.
@@ -191,19 +193,19 @@ pnpm test:e2e tests/e2e/screens.spec.ts
 
 ## Commands
 
-| Command              | Does                                                |
-| -------------------- | --------------------------------------------------- |
-| `pnpm mock:backend`  | Local API stand-in; test accounts are in the script |
-| `pnpm dev`           | Vite dev server + Electron with reload              |
-| `pnpm build`         | Renderer, main and preload into `out/`              |
-| `pnpm package:dir`   | Unpacked app in `dist/`                             |
-| `pnpm typecheck`     | Route types, then main and renderer                 |
-| `pnpm lint`          | oxlint plus `scripts/lint/local-plugin.js`          |
-| `pnpm knip`          | Unused files, exports and dependencies              |
-| `pnpm test`          | Vitest                                              |
-| `pnpm test:e2e`      | Build, then Playwright                              |
-| `pnpm format`        | Prettier, which also sorts Tailwind classes         |
-| `pnpm check:locales` | Missing keys per language                           |
+| Command              | Does                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `pnpm mock:backend`  | Local API stand-in; test accounts are in the script                                          |
+| `pnpm dev`           | Vite dev server + Electron with reload                                                       |
+| `pnpm build`         | Renderer, main and preload into `out/`; fails if the renderer's first load passes its budget |
+| `pnpm package:dir`   | Unpacked app in `dist/`                                                                      |
+| `pnpm typecheck`     | Route types, then main and renderer                                                          |
+| `pnpm lint`          | oxlint plus `scripts/lint/local-plugin.js`                                                   |
+| `pnpm knip`          | Unused files, exports and dependencies                                                       |
+| `pnpm test`          | Vitest                                                                                       |
+| `pnpm test:e2e`      | Build, then Playwright                                                                       |
+| `pnpm format`        | Prettier, which also sorts Tailwind classes                                                  |
+| `pnpm check:locales` | Missing keys per language                                                                    |
 
 `PROCTOR_FAKE_SCAN=clean pnpm dev` skips the process scan in development. Don't claim a check passes
 without running it.

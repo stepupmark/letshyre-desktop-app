@@ -10,6 +10,7 @@ const configSchema = z.strictObject({
   // The face verification and detection service, on its own origin.
   aiDetectionUrl: httpUrl,
   supportUrl: z.url({ protocol: /^https$/ }).optional(),
+  privacyUrl: z.url({ protocol: /^https$/ }).optional(),
 });
 
 export type AppConfig = z.infer<typeof configSchema>;
@@ -21,6 +22,7 @@ export const loadConfig = (): AppConfig => {
     apiBaseUrl: import.meta.env.MAIN_VITE_API_BASE_URL,
     aiDetectionUrl: import.meta.env.MAIN_VITE_AI_DETECTION_URL,
     supportUrl: import.meta.env.MAIN_VITE_SUPPORT_URL || undefined,
+    privacyUrl: import.meta.env.MAIN_VITE_PRIVACY_URL || undefined,
   });
   if (
     app.isPackaged &&

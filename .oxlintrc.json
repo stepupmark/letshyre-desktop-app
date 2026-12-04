@@ -36,6 +36,11 @@
             "name": "motion/react",
             "importNames": ["motion"],
             "message": "Use m.*; LazyMotion strict throws on motion.*."
+          },
+          {
+            "name": "electron",
+            "importNames": ["shell"],
+            "message": "Open links through openExternal in security/external-links.ts."
           }
         ]
       }
@@ -330,6 +335,33 @@
               {
                 "regex": "^\\.\\./(components|hooks|stores|queries|mutations|services)(/|$)",
                 "message": "Feature layers import downwards: components, hooks, stores, queries/mutations, services, lib."
+              }
+            ],
+            "paths": [
+              {
+                "name": "framer-motion",
+                "message": "Use m from motion/react."
+              },
+              {
+                "name": "motion/react",
+                "importNames": ["motion"],
+                "message": "Use m.*; LazyMotion strict throws on motion.*."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/main/security/external-links.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@/features/[^/]+/.+",
+                "message": "Import a feature through its index.ts."
               }
             ],
             "paths": [

@@ -49,3 +49,6 @@ the codes in `api-error.ts`, and keep tokens inside `auth/auth-manager.ts`.
 Each window is created in `windows/`, registered with its role, sandboxed, context-isolated, and
 denies new windows and navigation. Screen capture is allowed only in the recorder window. Don't
 relax a `webPreferences` flag or a permission without updating the threat model.
+
+External links go through `openExternal(target)` in `security/external-links.ts`. Importing
+`shell` anywhere else fails lint.

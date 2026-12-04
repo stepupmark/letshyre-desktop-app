@@ -51,6 +51,11 @@ goes quiet for 10 seconds, and treats every check as unverified meanwhile. Close
 blocklisted names or PIDs from the latest scan, and never touches this app's own processes.
 
 **Configuration (built).** The API address is compiled in. A packaged build refuses plain `http`.
+The support and privacy links are compiled in and must be `https`.
+
+**External links (built).** Main opens links only through `security/external-links.ts`, by a
+named target with a URL fixed at build time, so nothing the renderer sends can be opened. Lint
+blocks importing `shell` anywhere else.
 
 **Evidence (journal built; server decisions planned, needs backend work).** The journal is
 append-only, encrypted per line and authenticated, with the key in the OS keystore. The server,

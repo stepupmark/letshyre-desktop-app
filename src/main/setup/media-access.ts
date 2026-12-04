@@ -1,5 +1,6 @@
-import { desktopCapturer, shell, systemPreferences } from "electron";
+import { desktopCapturer, systemPreferences } from "electron";
 import type { MediaAccess } from "@shared/setup/setup.schema";
+import { openExternal } from "@main/security/external-links";
 
 const isMac = process.platform === "darwin";
 
@@ -19,9 +20,7 @@ export const readScreenAccess = () => ({
 export const openScreenSettings = async (): Promise<void> => {
   if (!isMac) return;
   await desktopCapturer.getSources({ types: ["screen"] }).catch(() => []);
-  await shell.openExternal(
-    "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
-  );
+  await openExternal("macScreenSettings");
 };
 
 // Only macOS shows its own prompt; Windows answers from its privacy settings.
