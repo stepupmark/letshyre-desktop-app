@@ -1,6 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
-import { useAnimate } from "motion/react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ResetError } from "@shared/auth/password-reset.schema";
@@ -36,7 +35,6 @@ export function CodeStep({
   const [resent, setResent] = useState(false);
   const wait = useCountdown(resendAt);
   const verify = useMutation(verifyResetCodeMutation());
-  const [field, shake] = useAnimate<HTMLDivElement>();
   const resend = useMutation(sendResetCodeMutation());
   const locked = error === "tooManyCodes";
 
@@ -49,10 +47,7 @@ export function CodeStep({
         if (result.ok) return onVerified();
         if (result.error === "sessionLost") return onLost(result.error);
         setError(result.error);
-        if (result.error === "incorrect") {
-          setCode("");
-          void shake(field.current, { x: [0, -6, 6, -4, 4, 0] }, { duration: 0.3 });
-        }
+        if (result.error === "incorrect") setCode("");
       },
       onError: () => setError("network"),
     });
@@ -81,7 +76,7 @@ export function CodeStep({
           {t("forgot.resent")}
         </p>
       )}
-      <div ref={field} className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-code`}>{t("forgot.codeLabel")}</Label>
         <Input
           id={`${id}-code`}
@@ -91,9 +86,10 @@ export function CodeStep({
           maxLength={CODE_LENGTH}
           autoFocus
           disabled={locked}
+          readOnly={verify.isPending}
           aria-invalid={error === "incorrect"}
           aria-describedby={error ? `${id}-error` : `${id}-hint`}
-          className="h-14 text-center text-2xl font-semibold tracking-[0.6em] tabular-nums"
+          className="h-14 text-center font-mono text-2xl font-semibold tracking-[0.4em] md:text-2xl"
           onChange={(event) => {
             const next = event.target.value.replaceAll(/\D/g, "").slice(0, CODE_LENGTH);
             setCode(next);
@@ -104,11 +100,16 @@ export function CodeStep({
           {t("forgot.spamHint")}
         </p>
       </div>
-      <Button type="submit" size="lg" disabled={verify.isPending || locked}>
+      <Button
+        type="submit"
+        size="lg"
+        className="h-11 hover:bg-primary-hover"
+        disabled={verify.isPending || locked}
+      >
         {verify.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
         {verify.isPending ? t("forgot.verifying") : t("forgot.verify")}
       </Button>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3 text-sm">
         {wait > 0 ? (
           <span className="text-muted-foreground tabular-nums">
             {t("forgot.resendIn", { seconds: wait })}
@@ -116,7 +117,7 @@ export function CodeStep({
         ) : (
           <button
             type="button"
-            className="font-medium text-primary underline-offset-4 hover:underline disabled:opacity-50"
+            className="min-h-8 rounded-sm font-medium text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50"
             disabled={resend.isPending}
             onClick={() =>
               resend.mutate(email, {
@@ -136,7 +137,7 @@ export function CodeStep({
         )}
         <button
           type="button"
-          className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          className="min-h-8 rounded-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring"
           onClick={onChangeEmail}
         >
           {t("forgot.change")}

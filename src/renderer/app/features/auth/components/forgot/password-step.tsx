@@ -72,15 +72,18 @@ export function PasswordStep({
             autoComplete="new-password"
             autoFocus
             value={password}
-            className="pe-11"
+            className="h-11 px-3 pe-11"
             aria-invalid={problem === "passwordMin" || problem === "passwordMax"}
+            aria-describedby={
+              problem === "passwordMin" || problem === "passwordMax" ? `${id}-problem` : undefined
+            }
             onChange={(event) => setPassword(event.target.value)}
           />
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="absolute inset-y-0 end-0 h-full"
+            className="absolute end-1 top-1/2 size-8 -translate-y-1/2 text-muted-foreground"
             aria-label={t("login.showPassword")}
             aria-pressed={visible}
             onClick={() => setVisible((shown) => !shown)}
@@ -97,15 +100,22 @@ export function PasswordStep({
           name="confirm"
           type={visible ? "text" : "password"}
           autoComplete="new-password"
+          className="h-11 px-3"
           aria-invalid={problem === "passwordsDiffer"}
+          aria-describedby={problem === "passwordsDiffer" ? `${id}-problem` : undefined}
         />
       </div>
       {problem && (
-        <p role="alert" className="text-sm text-destructive">
+        <p id={`${id}-problem`} role="alert" className="text-sm text-destructive">
           {t(`forgot.${problem}`)}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={save.isPending}>
+      <Button
+        type="submit"
+        size="lg"
+        className="h-11 hover:bg-primary-hover"
+        disabled={save.isPending}
+      >
         {save.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
         {save.isPending ? t("forgot.saving") : t("forgot.save")}
       </Button>

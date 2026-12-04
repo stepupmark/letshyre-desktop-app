@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { z } from "zod";
 import type { ResetError } from "@shared/auth/password-reset.schema";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -58,6 +57,7 @@ export function EmailStep({
           name="email"
           type="email"
           autoComplete="email"
+          className="h-11 px-3"
           defaultValue={initial}
           autoFocus
           aria-invalid={invalid}
@@ -69,16 +69,15 @@ export function EmailStep({
           </p>
         )}
       </div>
-      <Button type="submit" size="lg" disabled={send.isPending}>
+      <Button
+        type="submit"
+        size="lg"
+        className="h-11 hover:bg-primary-hover"
+        disabled={send.isPending}
+      >
         {send.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
         {send.isPending ? t("forgot.sending") : t("forgot.send")}
       </Button>
-      <Link
-        to="/login"
-        className="self-start text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-      >
-        {t("forgot.backToSignIn")}
-      </Link>
     </form>
   );
 }
