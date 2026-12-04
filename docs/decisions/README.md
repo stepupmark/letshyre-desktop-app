@@ -1,0 +1,21 @@
+# Decisions
+
+One file per decision: what we chose, why, and what it costs. A decision that changes gets a new
+record that supersedes the old one; old records stay as written.
+
+| #                                           | Decision                                                        |
+| ------------------------------------------- | --------------------------------------------------------------- |
+| [0001](./0001-phase-0-spike-results.md)     | Phase 0 spikes: React Router in Electron, bytecode, capture     |
+| [0002](./0002-phase-1-platform-core.md)     | Phase 1: config baked in, ICU strings, state flow, journal      |
+| [0003](./0003-phase-2-setup-flow.md)        | Phase 2: setup steps move only on evidence main collected       |
+| [0004](./0004-phase-3-sentinel.md)          | Phase 3: the sentinel utility process and koffi                 |
+| [0005](./0005-phase-4-interview.md)         | Phase 4: main runs the interview; violations and lockdown       |
+| [0006](./0006-phase-5-face-verification.md) | Phase 5: face verification                                      |
+| [0007](./0007-phase-5-camera-checks.md)     | Phase 5: camera checks                                          |
+| [0008](./0008-phase-5-recording.md)         | Phase 5: screen recording and upload                            |
+| [0009](./0009-phase-5-voice-activity.md)    | Phase 5: voice activity detection                               |
+| [0010](./0010-phase-5-vision-worker.md)     | Phase 5: vision worker and device tiers                         |
+| [0011](./0011-phase-5-soak.md)              | Phase 5: 60-minute soak                                         |
+| [0012](./0012-phase-6-release.md)           | Phase 6: fuses, signing and updating from 1.4.x                 |
+| [0013](./0013-web-brand-and-typeface.md)    | The web apps' brand colours and typeface; the grey canvas stays |
+| [0014](./0014-conventional-commits.md)      | Conventional Commits with process scopes                        |
