@@ -11,7 +11,7 @@
   "login": {
     "product": "Secure interview",
     "title": "Sign in",
-    "subtitle": "Log in to access your dashboard and start your interview.",
+    "subtitle": "This desktop app is for candidates only. Employers sign in through their own portal.",
     "emailLabel": "Email",
     "passwordLabel": "Password",
     "showPassword": "Show password",
