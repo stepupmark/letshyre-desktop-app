@@ -17,6 +17,7 @@ const isWrong = (q: Question) => q.kind === "mcq" && q.isCorrect === false;
 function SpokenAnswer({ id, index }: { id: string; index: number }) {
   const { t } = useTranslation();
   const [wanted, setWanted] = useState(false);
+  const [playbackFailed, setPlaybackFailed] = useState(false);
   const audio = useQuery({ ...spokenAnswerQuery(id, index), enabled: wanted });
   const src = useMemo(
     () =>
@@ -32,9 +33,16 @@ function SpokenAnswer({ id, index }: { id: string; index: number }) {
     [src],
   );
 
-  if (src) {
+  if (src && !playbackFailed) {
     return (
-      <audio controls autoPlay src={src} className="w-full max-w-md">
+      <audio
+        controls
+        autoPlay
+        src={src}
+        className="w-full max-w-md"
+        aria-label={t("scorecard.playbackLabel")}
+        onError={() => setPlaybackFailed(true)}
+      >
         {t("scorecard.audioUnsupported")}
       </audio>
     );
@@ -44,7 +52,13 @@ function SpokenAnswer({ id, index }: { id: string; index: number }) {
       <button
         type="button"
         disabled={audio.isFetching}
-        onClick={() => (audio.isError ? void audio.refetch() : setWanted(true))}
+        onClick={() => {
+          if (audio.isError || playbackFailed) {
+            void audio
+              .refetch()
+              .then((result) => setPlaybackFailed(result.isError && playbackFailed));
+          } else setWanted(true);
+        }}
         className="inline-flex h-9 items-center gap-2 rounded-full border bg-card ps-2 pe-4 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
       >
         <span className="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
@@ -54,9 +68,13 @@ function SpokenAnswer({ id, index }: { id: string; index: number }) {
             <Play aria-hidden className="size-3 translate-x-px fill-current" />
           )}
         </span>
-        {audio.isFetching ? t("scorecard.audioLoading") : t("scorecard.play")}
+        {audio.isFetching
+          ? t("scorecard.audioLoading")
+          : audio.isError || playbackFailed
+            ? t("account.retry")
+            : t("scorecard.play")}
       </button>
-      {audio.isError && (
+      {(audio.isError || playbackFailed) && (
         <p role="alert" className="text-sm text-destructive">
           {t("scorecard.audioFailed")}
         </p>
@@ -84,7 +102,7 @@ function Response({ q, id, index }: { q: Question; id: string; index: number }) 
                 correct && !chosen && "border-band-strong/35",
               )}
             >
-              <span className="flex items-center gap-2">
+              <span className="flex min-w-0 items-center gap-2 wrap-anywhere">
                 {chosen && q.isCorrect && <Check aria-hidden className="size-4 text-band-strong" />}
                 {chosen && q.isCorrect === false && (
                   <X aria-hidden className="size-4 text-band-low" />
@@ -110,7 +128,9 @@ function Response({ q, id, index }: { q: Question; id: string; index: number }) 
   }
   if (!q.answer) return <p className="text-sm text-muted-foreground">{t("scorecard.noAnswer")}</p>;
   if (q.kind === "coding") return <CodeBlock code={q.answer} />;
-  return <p className="max-w-prose text-sm text-pretty whitespace-pre-line">{q.answer}</p>;
+  return (
+    <p className="max-w-prose text-sm text-pretty wrap-anywhere whitespace-pre-line">{q.answer}</p>
+  );
 }
 
 // Moves when rows above it leave; position only, so its text is never stretched.

@@ -29,6 +29,8 @@ import {
 import type { TerminationReason } from "@shared/interview/termination";
 import type { RoleChoice } from "@shared/setup/setup.schema";
 import type { InterviewApi, InterviewIds } from "@main/api/interview.api";
+import { isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
+import { IpcError } from "@shared/ipc/result";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { dispatchSession, getSession } from "@main/session/session-store";
@@ -56,6 +58,7 @@ type ControllerOptions = {
   durationMs: number;
   // A practice run leaves nothing to send at the next sign-in.
   practice: boolean;
+  isOwnerActive?: () => boolean;
   getRoleChoice: () => RoleChoice | null;
   isReachable: () => Promise<boolean>;
   // The server's heartbeat; until it exists, the probe above counts disconnects.
@@ -78,11 +81,6 @@ const startFailureOf = (error: unknown): StartFailure => {
 
 const isRetryable = (failure: StartFailure): boolean => failure !== "unavailable";
 
-const isRefused = (error: unknown): boolean => {
-  const status = isAxiosError(error) ? error.response?.status : undefined;
-  return status !== undefined && status >= 400 && status < 500;
-};
-
 const LOCKED_STEPS = ["locked", "interviewing", "submitting", "done"] as const;
 
 // Walks the session forward one step at a time, as the session machine only allows.
@@ -97,6 +95,8 @@ const advanceTo = (step: (typeof LOCKED_STEPS)[number]): void => {
 
 export const createInterviewController = (options: ControllerOptions) => {
   const { api, limits, durationMs } = options;
+  const userId = getSession().user?.id;
+  const isOwnerActive = options.isOwnerActive ?? (() => true);
   let state: InterviewState = initialInterview;
   let ledger: ViolationLedger = emptyLedger;
   let ids: InterviewIds | null = null;
@@ -123,8 +123,13 @@ export const createInterviewController = (options: ControllerOptions) => {
   const startKey = randomUUID();
   let submitFailures = 0;
   let firstFailureAt: number | null = null;
+  let submitRetryDelay = AUTO_SUBMIT_RETRY_MS;
+  let serverRetryAt = 0;
+  let submissionRefused = false;
+  let pendingOnDisk: boolean | null = null;
   // Saving and clearing the pending submission run in order, never interleaved.
   let storage: Promise<void> = Promise.resolve();
+  let submission: Promise<void> | null = null;
 
   const draftText = (): string =>
     draft && draft.questionNumber === state.questionNumber ? draft.text : "";
@@ -154,6 +159,9 @@ export const createInterviewController = (options: ControllerOptions) => {
     startFailure: state.startFailure,
     draft: draftText(),
     practice: options.practice,
+    pendingOnDisk,
+    submissionRefused,
+    canRetrySubmission: Date.now() >= serverRetryAt,
   });
 
   const store = (task: () => Promise<void>) => {
@@ -164,15 +172,36 @@ export const createInterviewController = (options: ControllerOptions) => {
 
   // Written while live too, so a killed app still sends the draft at the next sign-in.
   const savePending = (reason: TerminationReason) => {
-    const user = getSession().user;
-    if (!ids || !user || options.practice) return;
-    const entry = { userId: user.id, ...ids, reason, draft: draftText() };
-    store(() => savePendingSubmission(entry));
+    if (!ids || !userId || options.practice) return;
+    const take = voice?.questionNumber === state.questionNumber ? voice : null;
+    const entry = {
+      userId,
+      ...ids,
+      reason,
+      draft: draftText(),
+      ...(take && {
+        voice: {
+          audio: Buffer.from(take.audio).toString("base64"),
+          mimeType: take.mimeType,
+          questionNumber: take.questionNumber,
+        },
+      }),
+      ...(lastCounted && { violation: lastCounted }),
+      ...(serverRetryAt > Date.now() && { retryAfter: serverRetryAt }),
+    };
+    pendingOnDisk = null;
+    store(async () => {
+      pendingOnDisk = await savePendingSubmission(entry);
+      if (state.endReason === "pending") options.onChange(view());
+    });
   };
 
   const clearPending = () => {
     const sessionId = ids?.sessionId;
-    if (sessionId) store(() => clearPendingSubmission(sessionId));
+    if (sessionId && userId)
+      store(async () => {
+        await clearPendingSubmission(userId, sessionId);
+      });
   };
 
   const stopTimers = () => {
@@ -239,26 +268,26 @@ export const createInterviewController = (options: ControllerOptions) => {
   // A recorded voice answer the candidate had not sent yet still counts.
   const sendUnsentVoice = async () => {
     const take = voice;
+    if (!ids || !take || take.questionNumber !== state.questionNumber) return undefined;
+    const result = await api.answer(
+      ids,
+      { kind: "audio", audio: take.audio, mimeType: take.mimeType },
+      take.questionNumber,
+    );
     voice = null;
-    if (!ids || !take || take.questionNumber !== state.questionNumber) return;
-    try {
-      await api.answer(
-        ids,
-        { kind: "audio", audio: take.audio, mimeType: take.mimeType },
-        take.questionNumber,
-      );
-      record({ type: "interview.voiceSentOnSubmit" });
-    } catch (error) {
-      logger.warn("unsent voice answer failed", error);
-    }
+    if (state.reason && !result.completed) savePending(state.reason);
+    record({ type: "interview.voiceSentOnSubmit" });
+    return result;
   };
 
   const sendAutoSubmit = async () => {
-    if (!ids || !state.reason) return;
-    await sendUnsentVoice();
+    if (!ids || !state.reason || !isOwnerActive()) return;
     try {
-      const result = await api.autoSubmit(ids, state.reason, draftText(), lastCounted);
-      clearPending();
+      const voiceResult = await sendUnsentVoice();
+      if (!isOwnerActive()) return;
+      const result = voiceResult?.completed
+        ? { scorecard: voiceResult.scorecard, terminated: false }
+        : await api.autoSubmit(ids, state.reason, draftText(), lastCounted);
       dispatch({
         type: "autoSubmitted",
         scorecard: result.scorecard,
@@ -268,10 +297,15 @@ export const createInterviewController = (options: ControllerOptions) => {
       logger.warn("auto-submit failed", error);
       submitFailures += 1;
       firstFailureAt ??= Date.now();
+      const serverDelay = retryAfterMs(error);
+      serverRetryAt = Date.now() + serverDelay;
+      submitRetryDelay = Math.max(AUTO_SUBMIT_RETRY_MS, serverDelay);
+      submissionRefused = isPermanentRefusal(error);
+      if (serverDelay > 0 && state.reason) savePending(state.reason);
       const giveUp =
-        isRefused(error) ||
+        submissionRefused ||
         submitFailures >= AUTO_SUBMIT_ATTEMPTS ||
-        Date.now() - firstFailureAt >= AUTO_SUBMIT_GIVE_UP_MS;
+        Date.now() - firstFailureAt + submitRetryDelay >= AUTO_SUBMIT_GIVE_UP_MS;
       dispatch({ type: giveUp ? "autoSubmitDeferred" : "autoSubmitFailed" });
     }
   };
@@ -308,15 +342,15 @@ export const createInterviewController = (options: ControllerOptions) => {
           options.onLiveChange(false);
           if (state.reason) savePending(state.reason);
         }
-        void sendAutoSubmit();
+        submission = sendAutoSubmit();
         return;
       case "autoSubmitFailed":
-        retry = setTimeout(() => dispatch({ type: "autoSubmitRetried" }), AUTO_SUBMIT_RETRY_MS);
+        retry = setTimeout(() => dispatch({ type: "autoSubmitRetried" }), submitRetryDelay);
         return;
       case "ended":
         stopTimers();
         if (state.endReason !== "pending") clearPending();
-        else record({ type: "interview.submissionSaved", failures: submitFailures });
+        else record({ type: "interview.submissionDeferred", failures: submitFailures });
         options.onLiveChange(false);
         advanceTo("done");
         return;
@@ -332,6 +366,7 @@ export const createInterviewController = (options: ControllerOptions) => {
     if (event.type === "answerAccepted") {
       draft = null;
       voice = null;
+      if (isLive(state.phase)) savePending("system_shutdown");
     }
     onEnter(previous);
     options.onChange(view());
@@ -341,8 +376,9 @@ export const createInterviewController = (options: ControllerOptions) => {
     try {
       return await api.start(options.getRoleChoice(), startKey);
     } catch (error) {
-      if (!isRetryable(startFailureOf(error))) throw error;
+      if (cancelled || !isOwnerActive() || !isRetryable(startFailureOf(error))) throw error;
       await new Promise((resolve) => setTimeout(resolve, START_RETRY_DELAY_MS));
+      if (cancelled || !isOwnerActive()) throw new IpcError("WRONG_STATE");
       return api.start(options.getRoleChoice(), startKey);
     }
   };
@@ -396,7 +432,7 @@ export const createInterviewController = (options: ControllerOptions) => {
         const started = await requestStart();
         // The candidate left while the questions were being prepared. The server may have
         // counted it; a reviewer can see that here.
-        if (cancelled) {
+        if (cancelled || !isOwnerActive()) {
           record({ type: "interview.startCancelledLate", sessionId: started.sessionId });
           return;
         }
@@ -413,7 +449,8 @@ export const createInterviewController = (options: ControllerOptions) => {
         endIfNoQuestion();
       } catch (error) {
         logger.warn("interview start failed", error);
-        if (!cancelled) dispatch({ type: "startFailed", failure: startFailureOf(error) });
+        if (!cancelled && isOwnerActive())
+          dispatch({ type: "startFailed", failure: startFailureOf(error) });
       }
     },
 
@@ -458,6 +495,7 @@ export const createInterviewController = (options: ControllerOptions) => {
     saveVoice: ({ questionNumber, take }: VoiceDraftInput): void => {
       if (!isLive(state.phase) || questionNumber !== state.questionNumber) return;
       voice = take ? { ...take, questionNumber } : null;
+      savePending("system_shutdown");
     },
 
     report,
@@ -486,7 +524,9 @@ export const createInterviewController = (options: ControllerOptions) => {
 
     dismissWarning: (): void => dispatch({ type: "warningDismissed" }),
 
-    retrySubmit: (): void => dispatch({ type: "autoSubmitRetried" }),
+    retrySubmit: (): void => {
+      if (Date.now() >= serverRetryAt) dispatch({ type: "autoSubmitRetried" });
+    },
 
     exit: (): void => dispatch({ type: "terminate", reason: "candidate_exit" }),
 
@@ -511,7 +551,15 @@ export const createInterviewController = (options: ControllerOptions) => {
       await storage;
     },
 
-    dispose: (): void => stopTimers(),
+    recoveryReady: async (): Promise<void> => {
+      await submission;
+      await storage;
+    },
+
+    dispose: (): void => {
+      cancelled = true;
+      stopTimers();
+    },
   };
 };
 

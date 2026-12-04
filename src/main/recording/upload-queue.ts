@@ -1,4 +1,4 @@
-import { isAxiosError } from "axios";
+import { httpStatus, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
 import type { RecordingApi } from "@main/api/recording.api";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
@@ -18,11 +18,10 @@ export type UploadFailure = "retry" | "signedOut" | "sessionLost" | "refused";
 // Network trouble, timeouts, 5xx and 429 pass; a lost upload session starts a new one; any
 // other 4xx will fail the same way every time.
 export const classifyUploadError = (error: unknown): UploadFailure => {
-  const status = isAxiosError(error) ? error.response?.status : undefined;
-  if (status === undefined || status >= 500 || status === 429 || status === 408) return "retry";
+  const status = httpStatus(error);
   if (status === 401) return "signedOut";
   if (status === 404 || status === 410) return "sessionLost";
-  return "refused";
+  return isPermanentRefusal(error) ? "refused" : "retry";
 };
 
 type QueueOptions = {
@@ -53,7 +52,11 @@ export const createUploadQueue = ({
   let starting: Promise<string> | null = null;
   let completing = false;
   let done = false;
+  let failed = manifest.incomplete === true;
   let restarting = false;
+  let uploadGeneration = 0;
+  let chunkWrites = Promise.resolve();
+  let retryDelay = PARK_MS;
 
   const uploadId = (): Promise<string> => {
     if (manifest.uploadId) return Promise.resolve(manifest.uploadId);
@@ -80,43 +83,62 @@ export const createUploadQueue = ({
   const restart = async () => {
     if (restarting) return;
     restarting = true;
+    uploadGeneration += 1;
     record({ type: "recording.sessionLost" });
-    manifest.uploadId = null;
-    manifest.sent = [];
-    await store.saveManifest(manifest);
-    queue.splice(0, queue.length, ...(await store.waiting(manifest.id)));
-    restarting = false;
+    try {
+      manifest.uploadId = null;
+      manifest.sent = [];
+      await store.saveManifest(manifest);
+      queue.splice(0, queue.length, ...(await store.waiting(manifest.id)));
+    } finally {
+      restarting = false;
+    }
   };
 
-  const stop = (status: number | undefined) => {
-    done = true;
-    record({ type: "recording.uploadRefused", status: status ?? null });
+  const stop = async (status?: number) => {
+    failed = true;
+    manifest.incomplete = true;
+    onPark?.();
+    await store
+      .saveManifest(manifest)
+      .catch((error: unknown) => logger.warn("Recording status could not be saved", error));
+    record({ type: "recording.uploadIncomplete", status: status ?? null });
   };
 
-  const send = async (index: number): Promise<UploadFailure | null> => {
+  const send = async (index: number, generation: number): Promise<UploadFailure | null> => {
     let bytes: Buffer;
     try {
       bytes = await store.get(manifest.id, index);
     } catch {
-      // Tampered or truncated on disk: it can never upload, so it must not block the rest.
       record({ type: "recording.chunkUnreadable", index });
-      await store.drop(manifest.id, index);
-      return null;
+      await stop();
+      return "refused";
     }
     let failure: UploadFailure = "retry";
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       try {
-        await api.chunk(await uploadId(), index, bytes);
-        await markSent(index);
+        if (generation !== uploadGeneration) return null;
+        if (!isSignedIn()) return "signedOut";
+        const id = await uploadId();
+        if (generation !== uploadGeneration) return null;
+        if (!isSignedIn() || failed) return "signedOut";
+        await api.chunk(id, index, bytes);
+        if (generation === uploadGeneration) await markSent(index);
         return null;
       } catch (error) {
+        if (generation !== uploadGeneration) return null;
         failure = classifyUploadError(error);
         logger.warn(`chunk ${index} upload failed (attempt ${attempt + 1}, ${failure})`, error);
         if (failure === "refused") {
-          stop(isAxiosError(error) ? error.response?.status : undefined);
+          await stop(httpStatus(error));
           return failure;
         }
         if (failure !== "retry") return failure;
+        const delay = retryAfterMs(error);
+        if (delay > 0) {
+          retryDelay = Math.max(retryDelay, delay);
+          return failure;
+        }
         await sleep(Math.min(BACKOFF_BASE_MS * 2 ** attempt, BACKOFF_CAP_MS));
       }
     }
@@ -124,20 +146,36 @@ export const createUploadQueue = ({
   };
 
   const park = () => {
-    if (parked || done) return;
+    if (parked || done || failed) return;
     record({ type: "recording.parked", backlog: queue.length, signedIn: isSignedIn() });
     onPark?.();
-    parked = setTimeout(() => {
-      parked = null;
-      pump();
-    }, PARK_MS);
+    parked = setTimeout(
+      () => {
+        parked = null;
+        pump();
+      },
+      Math.min(retryDelay, 2_147_483_647),
+    );
+    retryDelay = PARK_MS;
   };
 
   const complete = async () => {
-    if (done || completing || !manifest.finished || queue.length > 0 || active > 0) return;
+    if (
+      done ||
+      failed ||
+      completing ||
+      restarting ||
+      !manifest.finished ||
+      queue.length > 0 ||
+      active > 0
+    )
+      return;
     completing = true;
     try {
-      await api.complete(await uploadId());
+      if (!isSignedIn()) return;
+      const id = await uploadId();
+      if (!isSignedIn() || failed) return;
+      await api.complete(id);
       await store.remove(manifest.id);
       done = true;
       record({ type: "recording.uploaded", chunks: manifest.nextIndex });
@@ -145,18 +183,19 @@ export const createUploadQueue = ({
       logger.warn("recording complete failed", error);
       const failure = classifyUploadError(error);
       if (failure === "sessionLost") await restart();
-      else if (failure === "refused")
-        stop(isAxiosError(error) ? error.response?.status : undefined);
+      else if (failure === "refused") await stop(httpStatus(error));
+      retryDelay = Math.max(retryDelay, retryAfterMs(error));
       park();
     } finally {
       completing = false;
+      pump();
     }
   };
 
-  const settle = (index: number) => async (failure: UploadFailure | null) => {
+  const settle = (index: number, generation: number) => async (failure: UploadFailure | null) => {
     active -= 1;
-    if (failure === "sessionLost") await restart();
-    if (failure && failure !== "refused") {
+    if (failure === "sessionLost" && generation === uploadGeneration) await restart();
+    if (generation === uploadGeneration && failure && failure !== "refused") {
       if (!queue.includes(index)) queue.unshift(index);
       park();
     }
@@ -165,46 +204,63 @@ export const createUploadQueue = ({
   };
 
   function pump(): void {
-    if (done || parked) return;
+    if (done || failed || parked || restarting) return;
     // Every call would only try to refresh a session that is gone.
     if (!isSignedIn()) {
-      park();
       return;
     }
     while (active < PARALLEL && queue.length > 0) {
       const index = queue.shift();
       if (index === undefined) break;
       active += 1;
-      void send(index).then(settle(index));
+      const generation = uploadGeneration;
+      void send(index, generation)
+        .then(settle(index, generation))
+        .catch((error: unknown) => {
+          logger.warn("Recording queue could not continue", error);
+          return stop();
+        });
     }
-    void complete();
+    void complete().catch((error: unknown) => {
+      logger.warn("Recording could not be completed", error);
+      return stop();
+    });
   }
 
   return {
     // Throws when the chunk could not be written; the index only moves on after a write.
-    add: async (bytes: Uint8Array): Promise<void> => {
-      const index = manifest.nextIndex;
-      await store.put(manifest.id, index, bytes);
-      manifest.nextIndex += 1;
-      await store.saveManifest(manifest);
-      queue.push(index);
-      onBacklog?.(queue.length + active);
-      pump();
+    add: (bytes: Uint8Array): Promise<void> => {
+      const write = chunkWrites.then(async () => {
+        const index = manifest.nextIndex;
+        await store.put(manifest.id, index, bytes);
+        manifest.nextIndex += 1;
+        await store.saveManifest(manifest);
+        queue.push(index);
+        onBacklog?.(queue.length + active);
+        pump();
+        return undefined;
+      });
+      chunkWrites = write.catch(() => stop());
+      return write;
     },
 
     finish: async (): Promise<void> => {
+      await chunkWrites;
+      if (manifest.nextIndex === 0) await stop();
       manifest.finished = true;
       await store.saveManifest(manifest);
       pump();
     },
 
     resume: pump,
+    fail: stop,
 
     // Chunks still to send; never zero until the upload is complete, as a recording still
     // running or the closing call are work left too.
-    progress: (): { pending: number; total: number } => ({
-      pending: done ? 0 : Math.max(queue.length + active, 1),
+    progress: () => ({
+      pending: done || failed ? 0 : Math.max(queue.length + active, 1),
       total: manifest.nextIndex,
+      failed,
     }),
   };
 };

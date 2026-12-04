@@ -20,6 +20,7 @@ export type Manifest = {
   // Chunks the server has taken; they stay on disk until the upload is complete.
   sent?: number[];
   finished: boolean;
+  incomplete?: boolean;
   createdAt: number;
 };
 

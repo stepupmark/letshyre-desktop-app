@@ -39,15 +39,21 @@
     },
     "removeData": "Remove my data from this computer",
     "removeDataTitle": "Remove your data from this computer?",
-    "removeDataConfirm": "This removes saved strike photos, earlier activity logs and your saved sign-in from this computer. Anything still waiting to upload is kept.",
+    "removeDataConfirm": "This removes your saved sign-in and earlier activity from this computer. Interview files still waiting to upload are kept.",
     "removeDataCancel": "Keep my data",
     "removeDataAction": "Remove data",
+    "removeDataWorking": "Removing data…",
+    "removeDataFailed": "Some data couldn’t be removed. Try again before leaving this computer.",
     "removeDataDone": "Removed.",
-    "removeDataKept": "Removed. {count, plural, one {# interview is} other {# interviews are}} still waiting to upload and was kept; open the app and sign in to finish sending it.",
+    "removeDataKept": "Removed. Interview files waiting to upload were kept. Sign in on this computer to finish sending them.",
     "forgot": "Forgot password?",
     "passwordChanged": "Password changed. Sign in with your new password."
   },
   "dashboard": {
+    "attemptsUnavailable": "We couldn’t confirm your interview attempts. Check again or try a practice interview.",
+    "checkingAttempts": "Checking interview attempts…",
+    "retryAttempts": "Check again",
+    "startFailed": "Setup couldn’t start. Check your connection and try again.",
     "logout": "Log out",
     "loggingOut": "Logging out…",
     "welcome": "Welcome",
@@ -100,6 +106,8 @@
     "ctaBtn": "Let's go"
   },
   "perm": {
+    "retryScreenCheck": "Check screen access again",
+    "screenCheckFailed": "We couldn’t check screen access. Check again to continue.",
     "title": "Grant access",
     "sub": "Allow the following so your interviewer can see and hear you, and verify your environment is secure.",
     "cameraName": "Camera",
@@ -585,6 +593,8 @@
     "twoMinutes": "2 minutes left. Finish your current answer.",
     "uploading": "Uploading your recording. Keep the app open until it finishes: {count, plural, one {# part} other {# parts}} left.",
     "uploaded": "Your recording has been uploaded.",
+    "uploadIncomplete": "A recording could not be uploaded in full. Contact support if you need help with your interview.",
+    "uploadProgress": "Recording upload",
     "strikes": "{count} of {max} strikes",
     "progressLabel": "Interview progress",
     "minutesLeft": "{minutes, plural, one {# minute left} other {# minutes left}}",
@@ -675,7 +685,8 @@
       "textSizes": {
         "default": "Default",
         "large": "Large",
-        "larger": "Larger"
+        "larger": "Larger",
+        "double": "200%"
       }
     },
     "loadFailed": "This didn't load. Check your connection and try again.",
@@ -738,6 +749,7 @@
     }
   },
   "scorecard": {
+    "playbackLabel": "Recorded answer",
     "back": "Score cards",
     "taken": "Interviewed {date}",
     "answered": "{count, plural, one {# answered question} other {# answered questions}}",

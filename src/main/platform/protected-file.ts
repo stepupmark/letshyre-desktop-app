@@ -13,15 +13,17 @@ export const protectedFile = (path: string) => {
   };
 
   return {
-    read: async (): Promise<string | null> => {
-      if (!(await safeStorage.isAsyncEncryptionAvailable())) return null;
+    read: async (strict = false): Promise<string | null> => {
       try {
-        const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(
-          await readFile(path),
-        );
+        const bytes = await readFile(path);
+        if (!(await safeStorage.isAsyncEncryptionAvailable()))
+          throw new Error("Keystore unavailable");
+        const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(bytes);
         if (shouldReEncrypt) await write(result);
         return result;
-      } catch {
+      } catch (error) {
+        if (strict && !(error instanceof Error && "code" in error && error.code === "ENOENT"))
+          throw error;
         return null;
       }
     },

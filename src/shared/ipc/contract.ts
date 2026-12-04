@@ -423,7 +423,11 @@ export const contract = {
   },
   "recording.progress": {
     input: z.void(),
-    output: z.strictObject({ pending: z.number().int().min(0), total: z.number().int().min(0) }),
+    output: z.strictObject({
+      pending: z.number().int().nonnegative(),
+      total: z.number().int().nonnegative(),
+      failed: z.number().int().nonnegative(),
+    }),
     roles: ["setup", "interview"],
     states: SESSION_STEPS,
   },

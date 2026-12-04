@@ -21,13 +21,32 @@ type ScoreScreenProps = {
   scorecard: Scorecard | null;
   endReason: EndReason | null;
   practice: boolean;
+  pendingOnDisk: boolean | null;
+  submissionRefused: boolean;
 };
 
-export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps) {
+export function ScoreScreen({
+  scorecard,
+  endReason,
+  practice,
+  pendingOnDisk,
+  submissionRefused,
+}: ScoreScreenProps) {
   const { t } = useTranslation("interview");
   const { t: tDesktop } = useTranslation();
   const finish = useMutation(finishMutation());
-  const ending = practice ? "practice" : ENDINGS[endReason ?? "completed"];
+  const pendingEnding = submissionRefused
+    ? "refused"
+    : pendingOnDisk === true
+      ? "pending"
+      : pendingOnDisk === false
+        ? "temporary"
+        : "saving";
+  const ending = practice
+    ? "practice"
+    : endReason === "pending"
+      ? pendingEnding
+      : ENDINGS[endReason ?? "completed"];
   const questions = scorecard?.question_breakdown ?? [];
   const overall = scorecard?.overall_score ?? null;
 
@@ -35,7 +54,7 @@ export function ScoreScreen({ scorecard, endReason, practice }: ScoreScreenProps
     return (
       <div className="grid min-h-screen place-items-center px-6">
         <div className="flex w-full max-w-md flex-col items-start gap-5 rounded-xl border border-t-4 border-t-primary bg-card p-8">
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2" aria-live="polite">
             <PageTitle size="notice">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
             <p className="text-pretty text-muted-foreground">
               {t(`scoreCard.ending.${ending}.subtitle`)}

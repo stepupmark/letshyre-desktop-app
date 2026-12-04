@@ -26,6 +26,9 @@ export function useFaceWatch(videoRef: RefObject<HTMLVideoElement | null>, enabl
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const vision = createVisionClient();
+    const onUnavailable = () => {
+      if (!stopped) setUnavailable(true);
+    };
 
     const run = async () => {
       if ((await vision.load(false)) === null) throw new Error("model unavailable");
@@ -44,7 +47,8 @@ export function useFaceWatch(videoRef: RefObject<HTMLVideoElement | null>, enabl
           const now = performance.now();
           at = Math.max(now, at + 1);
           const result = await vision.watch(frame, at, false);
-          if (result && !stopped) {
+          if (!result) throw new Error("Model did not return a frame");
+          if (!stopped) {
             const framing = framingOf(result);
             okSince = framing === "ok" ? (okSince ?? now) : null;
             if (result.yaw !== null) {
@@ -54,13 +58,11 @@ export function useFaceWatch(videoRef: RefObject<HTMLVideoElement | null>, enabl
             setSample({ framing, at: now, okSince, minYaw, maxYaw });
           }
         }
-        timer = setTimeout(() => void step(), SAMPLE_MS);
+        if (!stopped) timer = setTimeout(() => void step().catch(onUnavailable), SAMPLE_MS);
       };
       await step();
     };
-    run().catch(() => {
-      if (!stopped) setUnavailable(true);
-    });
+    void run().catch(onUnavailable);
 
     return () => {
       stopped = true;

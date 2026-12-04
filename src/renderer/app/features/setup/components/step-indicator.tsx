@@ -14,7 +14,7 @@ export function StepIndicator({ current }: StepIndicatorProps) {
 
   return (
     <nav
-      className="w-full"
+      className="min-w-0 flex-1"
       aria-label={
         step &&
         t("flowSteps.progress", {
@@ -24,7 +24,7 @@ export function StepIndicator({ current }: StepIndicatorProps) {
         })
       }
     >
-      <ol className="flex items-center">
+      <ol className="flex flex-wrap items-center gap-y-2">
         {INDICATOR_STEPS.map((item, position) => {
           const isDone = position < index;
           const isCurrent = position === index;
@@ -53,7 +53,7 @@ export function StepIndicator({ current }: StepIndicatorProps) {
               </AnimatePresence>
               <span
                 className={cn(
-                  "text-sm whitespace-nowrap",
+                  "text-sm sm:whitespace-nowrap",
                   isCurrent ? "font-medium text-foreground" : "text-muted-foreground",
                   isDone && "text-foreground",
                 )}

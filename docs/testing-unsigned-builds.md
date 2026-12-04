@@ -17,6 +17,10 @@ Unsigned builds are for test machines only. Never give one to a candidate.
 The Windows installer holds both x64 and ARM builds and installs the one that matches the
 machine. macOS has separate `arm64` and `x64` disk images.
 
+If profile photos or scorecard audio come from a separate host, set `TEST_MEDIA_ORIGINS`
+for staging and `MEDIA_ORIGINS` for releases. Use a comma-separated list of HTTPS origins.
+The API's own origin is already trusted.
+
 ## Installing on Windows
 
 1. **Smart App Control** blocks unsigned apps, and its blocks cannot be overridden per app. Use a
@@ -53,6 +57,15 @@ Run once on a low-end Windows laptop (4 cores or fewer, 8 GB) and once on a Mac.
 2. Without uninstalling, run the new test build's installer.
 3. Pass: one copy of the app in Start and in Apps & features, it opens on the sign-in page or
    the dashboard, and an interview runs through to the score page.
+
+## Candidate recovery before release
+
+Use signed staging builds on Windows and macOS. Check that disconnecting and reconnecting
+the camera or mic, sleeping and waking the device, and changing displays leaves a clear
+recovery action. Verify emergency exit restores the OS controls during a stalled submission.
+Complete a setup and interview with keyboard only, enlarged text, and NVDA or VoiceOver.
+With two staging candidates on the same device, start a pending upload, switch accounts,
+and check that the original candidate resumes it after signing back in.
 
 ## What to send back
 

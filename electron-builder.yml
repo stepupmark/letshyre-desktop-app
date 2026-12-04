@@ -37,6 +37,7 @@ publish:
     repo: letshre-electron-app
     releaseType: draft
 win:
+  artifactName: LetsHyre-Secure-Interview-Setup-${version}.${ext}
   target:
     # arm64 runs the sentinel natively on ARM laptops instead of under emulation.
     - target: nsis
@@ -50,6 +51,7 @@ nsis:
   shortcutName: LetsHyre Secure Interview
   include: resources/installer.nsh
 mac:
+  artifactName: LetsHyre-Secure-Interview-${version}-${arch}.${ext}
   category: public.app-category.education
   hardenedRuntime: true
   gatekeeperAssess: false

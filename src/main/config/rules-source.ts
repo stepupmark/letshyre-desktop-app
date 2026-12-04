@@ -35,11 +35,11 @@ export const mergeRules = (server: ServerRules | null, isPackaged: boolean): Eff
     : interviewDurationMs(isPackaged);
   const multiplier = server?.accommodations?.time_multiplier ?? 1;
   const modes: Partial<Record<ViolationCode, RuleMode>> = {};
-  if (server?.accommodations?.assistive_technology) {
-    for (const code of ASSISTIVE_CODES) modes[code] = "flag";
-  }
   for (const [code, mode] of Object.entries(server?.rule_modes ?? {})) {
     if (isCode(code)) modes[code] = mode;
+  }
+  if (server?.accommodations?.assistive_technology) {
+    for (const code of ASSISTIVE_CODES) modes[code] = "flag";
   }
   return {
     rules,
@@ -51,24 +51,34 @@ export const mergeRules = (server: ServerRules | null, isPackaged: boolean): Eff
 
 // The server's thresholds when it has them, the built-in ones when it does not. Read on
 // the rules step, so the numbers shown are the ones the interview enforces.
-export const createRulesSource = (api: ContractApi, isPackaged: boolean) => {
-  let server: ServerRules | null = null;
-  let supported = true;
+export const createRulesSource = (
+  api: ContractApi,
+  isPackaged: boolean,
+  getSessionId: () => number,
+) => {
+  let cached: { sessionId: number; policy: ServerRules | typeof UNSUPPORTED } | null = null;
+  let request = 0;
   return {
     refresh: async (): Promise<void> => {
-      if (!supported) return;
+      const sessionId = getSessionId();
+      if (cached?.sessionId === sessionId && cached.policy === UNSUPPORTED) return;
+      const id = ++request;
       try {
         const fetched = await api.rules();
-        if (fetched === UNSUPPORTED) supported = false;
-        else {
-          server = fetched;
-          record({ type: "rules.loaded" });
-        }
+        if (sessionId !== getSessionId() || id !== request) return;
+        cached = { sessionId, policy: fetched };
+        if (fetched !== UNSUPPORTED) record({ type: "rules.loaded" });
       } catch (error) {
         logger.warn("rules fetch failed; using the last known rules", error);
       }
     },
-    current: (): EffectiveRules => mergeRules(server, isPackaged),
+    current: (): EffectiveRules =>
+      mergeRules(
+        cached?.sessionId === getSessionId() && cached.policy !== UNSUPPORTED
+          ? cached.policy
+          : null,
+        isPackaged,
+      ),
   };
 };
 

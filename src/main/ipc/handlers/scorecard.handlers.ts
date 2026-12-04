@@ -23,7 +23,7 @@ export const createScorecardHandlers = (
   auth: AuthManager,
 ): Pick<IpcHandlers, ScorecardChannel> => {
   // Recording URLs by card, for the candidate who opened them; the page asks by question number.
-  let recordings = { owner: "", cards: new Map<string, (string | null)[]>() };
+  let recordings = { sessionId: -1, cards: new Map<string, (string | null)[]>() };
 
   const signedIn = () => {
     const user = auth.getUser();
@@ -31,8 +31,8 @@ export const createScorecardHandlers = (
     return user;
   };
 
-  const remember = (owner: string, id: string, audio: (string | null)[]) => {
-    if (recordings.owner !== owner) recordings = { owner, cards: new Map() };
+  const remember = (sessionId: number, id: string, audio: (string | null)[]) => {
+    if (recordings.sessionId !== sessionId) recordings = { sessionId, cards: new Map() };
     const { cards } = recordings;
     cards.delete(id);
     cards.set(id, audio);
@@ -41,9 +41,11 @@ export const createScorecardHandlers = (
   };
 
   const card = async (id: string) => {
-    const owner = signedIn().id;
+    signedIn();
+    const sessionId = auth.getSessionId();
     const parsed = await orIpcError(api.get(id));
-    remember(owner, id, parsed.audio);
+    if (sessionId !== auth.getSessionId()) throw new IpcError("WRONG_STATE");
+    remember(sessionId, id, parsed.audio);
     return parsed;
   };
 
@@ -56,14 +58,16 @@ export const createScorecardHandlers = (
     "scorecards.get": async ({ id }) => (await card(id)).report,
 
     "scorecards.audio": async ({ id, index }) => {
-      const owner = signedIn().id;
-      const known = recordings.owner === owner ? recordings.cards.get(id) : undefined;
+      signedIn();
+      const sessionId = auth.getSessionId();
+      const known = recordings.sessionId === sessionId ? recordings.cards.get(id) : undefined;
       const url = (known ?? (await card(id)).audio)[index];
       if (!url) throw new IpcError("BAD_INPUT");
       const audio = await api.audio(url).catch((error: unknown) => {
         logger.warn("spoken answer failed to load", error);
         return null;
       });
+      if (sessionId !== auth.getSessionId()) throw new IpcError("WRONG_STATE");
       if (!audio) throw new IpcError("SERVER");
       return audio;
     },

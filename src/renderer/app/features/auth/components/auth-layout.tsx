@@ -1,6 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { DisplayMenu } from "@/features/display";
 
 export function AuthLayout({ children, reset = false }: { children: ReactNode; reset?: boolean }) {
   const { t } = useTranslation();
@@ -8,7 +9,10 @@ export function AuthLayout({ children, reset = false }: { children: ReactNode; r
   return (
     <main className="grid min-h-screen content-start bg-card min-[44rem]:grid-cols-2 min-[44rem]:content-stretch">
       <div className="bg-surface-tint px-6 py-5 min-[44rem]:grid min-[44rem]:grid-rows-[auto_1fr_auto] min-[44rem]:gap-6 min-[44rem]:px-[clamp(1.5rem,3.5vw,5rem)] min-[44rem]:py-8">
-        <img src="/logo.png" alt="LetsHyre" className="h-7 min-[44rem]:h-8" />
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <img src="/logo.png" alt="LetsHyre" className="h-7 min-[44rem]:h-8" />
+          <DisplayMenu />
+        </header>
         <img
           src={reset ? "/password-recovery.webp" : "/candidate-interview.webp"}
           alt=""

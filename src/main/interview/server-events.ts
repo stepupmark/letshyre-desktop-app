@@ -17,7 +17,7 @@ const FORWARDED = new Set([
   "interview.printScreen",
   "interview.startCancelledLate",
   "recording.failed",
-  "recording.uploadRefused",
+  "recording.uploadIncomplete",
   "recording.sessionLost",
   "camera.visionOutage",
   "camera.state",
@@ -34,46 +34,42 @@ const FORWARDED = new Set([
 // Sends those entries to the server's events endpoint as they happen, in batches. A server
 // without the endpoint switches it off; the journal upload after submit still has them.
 export const createServerEvents = (api: ContractApi) => {
-  let ids: InterviewIds | null = null;
-  let queue: JournalEvent[] = [];
-  let supported = true;
-  let sending = false;
-  let timer: NodeJS.Timeout | null = null;
-
-  const flush = async () => {
-    if (!ids || !supported || sending || queue.length === 0) return;
-    sending = true;
-    const batch = queue.slice(0, BATCH);
-    try {
-      if ((await api.events(ids, batch)) === UNSUPPORTED) {
-        supported = false;
-        queue = [];
-      } else {
-        queue = queue.slice(batch.length);
-      }
-    } catch (error) {
-      logger.warn("events upload failed; retrying", error);
-    } finally {
-      sending = false;
-    }
-  };
-
-  onRecord((event) => {
-    if (!ids || !supported || !FORWARDED.has(event.type)) return;
-    queue = [...queue, event].slice(-MAX_QUEUED);
-  });
+  let stop: (() => Promise<void>) | null = null;
 
   return {
-    start: (current: InterviewIds) => {
-      ids = current;
-      timer ??= setInterval(() => void flush(), FLUSH_MS);
+    start: (ids: InterviewIds, isActive: () => boolean) => {
+      void stop?.();
+      let queue: JournalEvent[] = [];
+      let supported = true;
+      let sending = false;
+      const flush = async () => {
+        if (!isActive() || !supported || sending || queue.length === 0) return;
+        sending = true;
+        const batch = queue.slice(0, BATCH);
+        try {
+          supported = (await api.events(ids, batch)) !== UNSUPPORTED;
+          const acknowledged = new Set(batch);
+          queue = supported ? queue.filter((event) => !acknowledged.has(event)) : [];
+        } catch (error) {
+          logger.warn("Interview events could not be sent", error);
+        } finally {
+          sending = false;
+        }
+      };
+      const off = onRecord((event) => {
+        if (supported && FORWARDED.has(event.type)) queue = [...queue, event].slice(-MAX_QUEUED);
+      });
+      const timer = setInterval(() => void flush(), FLUSH_MS);
+      stop = async () => {
+        off();
+        clearInterval(timer);
+        await flush();
+      };
     },
     stop: async () => {
-      if (timer) clearInterval(timer);
-      timer = null;
-      await flush();
-      ids = null;
-      queue = [];
+      const finish = stop;
+      stop = null;
+      await finish?.();
     },
   };
 };

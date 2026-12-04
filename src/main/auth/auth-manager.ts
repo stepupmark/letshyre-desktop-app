@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import { app } from "electron";
 import { z } from "zod";
 import type { LoginInput, LoginResult } from "@shared/auth/auth.schema";
+import { IpcError } from "@shared/ipc/result";
 import { authUserSchema, type AuthUser, type SessionStep } from "@shared/session/session-machine";
 import type { AuthApi, Tokens } from "@main/api/auth.api";
 import { record } from "@main/journal/event-journal";
@@ -42,35 +43,57 @@ const parseStored = (text: string): StoredSession | null => {
 export const createAuthManager = (api: AuthApi) => {
   const vault = protectedFile(join(app.getPath("userData"), "session.enc"));
   let current: StoredSession | null = null;
+  let sessionId = 0;
   let signOutPending = false;
+  let writes = Promise.resolve();
 
-  const persist = async (): Promise<void> => {
-    if (!current) return vault.remove();
-    if (!(await vault.write(JSON.stringify(current)))) {
-      logger.warn("OS keystore unavailable; the session will not survive a restart");
-    }
+  const persist = (): Promise<void> => {
+    const snapshot = current;
+    const next = writes.then(async () => {
+      if (!snapshot) await vault.remove();
+      else if (!(await vault.write(JSON.stringify(snapshot)))) {
+        logger.warn("OS keystore unavailable; the session will not survive a restart");
+      }
+      return undefined;
+    });
+    writes = next.catch(() => undefined);
+    return next;
   };
 
   const start = async (user: AuthUser, tokens: Tokens): Promise<void> => {
+    const id = ++sessionId;
+    signOutPending = false;
     current = { ...tokens, user };
-    await persist();
-    dispatchSession({ type: "loggedIn", user });
+    await persist().catch((error: unknown) => logger.warn("Sign-in could not be saved", error));
+    if (id === sessionId) dispatchSession({ type: "loggedIn", user });
   };
 
   const clear = async (): Promise<void> => {
+    const id = ++sessionId;
     current = null;
     signOutPending = false;
-    await persist();
-    dispatchSession({ type: "loggedOut" });
+    try {
+      await persist();
+    } finally {
+      if (id === sessionId) dispatchSession({ type: "loggedOut" });
+    }
   };
 
   onSessionChange(({ step }) => {
-    if (signOutPending && !LIVE_STEPS.includes(step)) setImmediate(() => void clear());
+    if (!signOutPending || LIVE_STEPS.includes(step)) return;
+    const id = sessionId;
+    setImmediate(() => {
+      if (id === sessionId && signOutPending)
+        void clear().catch((error: unknown) =>
+          logger.warn("Saved sign-in could not be removed", error),
+        );
+    });
   });
 
   return {
     getAccessToken: (): string | null => current?.accessToken ?? null,
     getUser: (): AuthUser | null => current?.user ?? null,
+    getSessionId: (): number => sessionId,
 
     restore: async (): Promise<void> => {
       const text = await vault.read();
@@ -85,7 +108,9 @@ export const createAuthManager = (api: AuthApi) => {
     },
 
     login: async (input: LoginInput): Promise<LoginResult> => {
+      const id = sessionId;
       const outcome = await api.login(input);
+      if (id !== sessionId || current) throw new IpcError("WRONG_STATE");
       record({
         type: outcome.ok ? "auth.loggedIn" : "auth.loginFailed",
         ...(outcome.ok ? {} : { code: outcome.code }),
@@ -109,6 +134,7 @@ export const createAuthManager = (api: AuthApi) => {
     // Resolves to the new access token or null when the session is over; throws when the
     // server could not be reached, so the caller sees a network error and retries.
     refresh: async (): Promise<string | null> => {
+      const id = sessionId;
       const refreshToken = current?.refreshToken;
       let tokens: Tokens | null = null;
       let failure: unknown = null;
@@ -119,10 +145,13 @@ export const createAuthManager = (api: AuthApi) => {
           failure = error;
         }
       }
+      if (id !== sessionId) return null;
       if (tokens && current) {
         current = { ...current, ...tokens };
-        await persist();
-        return tokens.accessToken;
+        await persist().catch((error: unknown) =>
+          logger.warn("Refreshed sign-in could not be saved", error),
+        );
+        return id === sessionId ? tokens.accessToken : null;
       }
 
       const action = refreshFailureAction(failure, getSession().step);

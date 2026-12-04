@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import type { InterviewApi, InterviewIds } from "@main/api/interview.api";
 import { savePendingSubmission, sendPendingSubmission } from "./pending-submission";
 
-const disk = vi.hoisted(() => ({ text: null as string | null }));
+const disk = vi.hoisted(() => ({ text: null as string | null, writable: true }));
 
 vi.mock("electron", () => ({ app: { getPath: () => "" } }));
 vi.mock("@main/journal/event-journal", () => ({ record: () => undefined }));
@@ -11,7 +11,11 @@ vi.mock("@main/platform/logger", () => ({ logger: { warn: () => undefined } }));
 vi.mock("@main/platform/protected-file", () => ({
   protectedFile: () => ({
     read: async () => disk.text,
-    write: async (text: string) => ((disk.text = text), true),
+    write: async (text: string) => {
+      if (!disk.writable) return false;
+      disk.text = text;
+      return true;
+    },
     remove: async () => void (disk.text = null),
   }),
 }));
@@ -37,6 +41,7 @@ const entry = (sessionId: string) => ({
 
 beforeEach(async () => {
   disk.text = null;
+  disk.writable = true;
   await savePendingSubmission(entry("s1"));
 });
 
@@ -53,29 +58,63 @@ test("only the account that took the interview sends it, once", async () => {
     expect.objectContaining({ sessionId: "s1" }),
     "system_shutdown",
     "half an answer",
+    undefined,
   );
 });
 
-test("a network failure keeps it, a refusal drops it", async () => {
+test("timeout, rate limit and permanent refusal retain the pending record", async () => {
   await sendPendingSubmission(
     apiWith(() => Promise.reject(new AxiosError("offline"))),
     "u1",
   );
   expect(disk.text).not.toBeNull();
 
+  for (const status of [408, 429]) {
+    await sendPendingSubmission(
+      apiWith(() => Promise.reject(refused(status))),
+      "u1",
+    );
+    expect(disk.text).not.toBeNull();
+  }
+  await savePendingSubmission({ ...entry("refused"), userId: "u2" });
   await sendPendingSubmission(
     apiWith(() => Promise.reject(refused(409))),
-    "u1",
+    "u2",
+  );
+  expect(disk.text).toContain('"sessionId":"refused"');
+});
+
+test("a recovered voice take is acknowledged before finalization", async () => {
+  await savePendingSubmission({
+    ...entry("s2"),
+    draft: "",
+    voice: { audio: "AQ==", mimeType: "audio/webm", questionNumber: 2 },
+  });
+  const answer = vi
+    .fn<InterviewApi["answer"]>()
+    .mockRejectedValueOnce(refused(408))
+    .mockResolvedValue({ next: null, questionNumber: 3, completed: false, scorecard: null });
+  const autoSubmit = vi.fn(async (_ids: InterviewIds) => ({ scorecard: null, terminated: false }));
+  const api = { ...apiWith(autoSubmit), answer };
+
+  await sendPendingSubmission(api, "u1");
+  expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1"]);
+  await sendPendingSubmission(api, "u1");
+
+  expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1", "s2"]);
+  expect(answer).toHaveBeenLastCalledWith(
+    expect.objectContaining({ sessionId: "s2" }),
+    { kind: "audio", audio: new Uint8Array([1]), mimeType: "audio/webm" },
+    2,
   );
   expect(disk.text).toBeNull();
 });
 
-test("a later interview's save keeps an earlier one that is still unsent", async () => {
-  await savePendingSubmission(entry("s2"));
+test("a failed disk write is reported while the app keeps the draft in memory", async () => {
+  disk.writable = false;
+  expect(await savePendingSubmission(entry("s3"))).toBe(false);
   const autoSubmit = vi.fn(async (_ids: InterviewIds) => ({ scorecard: null, terminated: false }));
-
   await sendPendingSubmission(apiWith(autoSubmit), "u1");
-
-  expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1", "s2"]);
+  expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1", "s3"]);
   expect(disk.text).toBeNull();
 });

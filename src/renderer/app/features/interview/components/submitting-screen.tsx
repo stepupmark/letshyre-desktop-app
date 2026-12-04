@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/page-title";
-import { retrySubmitMutation } from "../mutations/interview.mutations";
+import { exitMutation, retrySubmitMutation } from "../mutations/interview.mutations";
 import { TERMINATION_COPY } from "../lib/interview-copy";
 
 type SubmittingScreenProps = { view: InterviewView };
@@ -12,6 +12,7 @@ type SubmittingScreenProps = { view: InterviewView };
 export function SubmittingScreen({ view }: SubmittingScreenProps) {
   const { t } = useTranslation("interview");
   const retry = useMutation(retrySubmitMutation());
+  const leave = useMutation(exitMutation());
   const failed = view.phase === "autoSubmitFailed";
   const copy = view.reason ? TERMINATION_COPY[view.reason] : null;
 
@@ -36,14 +37,18 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
                 {t("autoSubmitLoader.waitingOffline")}
               </p>
             </div>
-            <Button
-              className="self-start"
-              disabled={retry.isPending}
-              onClick={() => retry.mutate()}
-            >
-              {retry.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
-              {t("autoSubmitLoader.tryAgain")}
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                disabled={retry.isPending || !view.canRetrySubmission}
+                onClick={() => retry.mutate()}
+              >
+                {retry.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {t("autoSubmitLoader.tryAgain")}
+              </Button>
+              <Button variant="outline" disabled={leave.isPending} onClick={() => leave.mutate()}>
+                {t("autoSubmitLoader.leave")}
+              </Button>
+            </div>
           </div>
         ) : (
           <p

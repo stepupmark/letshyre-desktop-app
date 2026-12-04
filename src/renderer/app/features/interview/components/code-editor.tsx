@@ -135,12 +135,15 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEdit
           className="flex-1 resize-none overflow-auto bg-transparent px-4 py-3 font-mono text-sm leading-6 whitespace-pre [tab-size:2] focus:outline-none"
         />
       </div>
-      <p id={statusId} className="flex justify-between text-sm text-muted-foreground tabular-nums">
+      <p
+        id={statusId}
+        className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums"
+      >
         <span>
           {t("code.position", { line, column })} ·{" "}
           {t("code.characters", { count: value.length, max: CODE_ANSWER_MAX })}
         </span>
-        <span className="sr-only">{t("code.leaveHint")}</span>
+        <span>{t("code.leaveHint")}</span>
         {pasteBlocked && <span role="status">{t("code.pasteDisabled")}</span>}
       </p>
     </div>

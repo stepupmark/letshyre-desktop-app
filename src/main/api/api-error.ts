@@ -1,6 +1,31 @@
 import { isAxiosError } from "axios";
 import { IpcError } from "@shared/ipc/result";
 
+export const httpStatus = (error: unknown): number | undefined =>
+  isAxiosError(error) ? error.response?.status : undefined;
+
+export const isPermanentRefusal = (error: unknown): boolean => {
+  const status = httpStatus(error);
+  return (
+    status !== undefined &&
+    status >= 400 &&
+    status < 500 &&
+    status !== 401 &&
+    status !== 408 &&
+    status !== 425 &&
+    status !== 429
+  );
+};
+
+export const retryAfterMs = (error: unknown): number => {
+  if (!isAxiosError(error)) return 0;
+  const header = error.response?.headers["retry-after"];
+  if (typeof header !== "string" || !header.trim()) return 0;
+  const seconds = Number(header);
+  const delay = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header) - Date.now();
+  return Number.isFinite(delay) ? Math.max(0, delay) : 0;
+};
+
 export const toIpcError = (error: unknown): IpcError => {
   if (error instanceof IpcError) return error;
   if (!isAxiosError(error)) return new IpcError("INTERNAL");

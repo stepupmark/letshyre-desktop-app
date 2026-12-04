@@ -31,6 +31,7 @@ jobs:
           MAIN_VITE_AI_DETECTION_URL: ${{ vars.TEST_AI_DETECTION_URL || vars.AI_DETECTION_URL }}
           MAIN_VITE_SUPPORT_URL: ${{ vars.SUPPORT_URL }}
           MAIN_VITE_PRIVACY_URL: ${{ vars.PRIVACY_URL }}
+          MAIN_VITE_MEDIA_ORIGINS: ${{ vars.TEST_MEDIA_ORIGINS || vars.MEDIA_ORIGINS }}
 
       # No certificate: Windows is left unsigned, macOS is signed ad hoc so it launches on
       # Apple silicon. Nothing is notarized.

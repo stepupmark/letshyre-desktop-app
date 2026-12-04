@@ -21,11 +21,13 @@ export function DashboardScreen() {
   const user = useSessionStore((state) => state.snapshot.user);
   const navigate = useNavigate();
   const profile = useQuery(profileQuery());
-  const isExhausted = (profile.data?.attempts?.remaining ?? 1) <= 0;
+  const attempts = profile.data?.attempts;
+  const canInterview = (attempts?.remaining ?? 0) > 0 && !profile.isError;
   const { advance, refusalKey, isPending: isAdvancing } = useAdvance("security");
   const start = useMutation({
     ...practiceModeMutation(),
-    onSuccess: () => {
+    onSuccess: (_result, practice) => {
+      if (!practice && !canInterview) return;
       if (HAS_LANGUAGE_CHOICE) void navigate("/setup/language");
       else advance(undefined, () => void navigate("/setup/security"));
     },
@@ -63,7 +65,7 @@ export function DashboardScreen() {
               <Button
                 size="lg"
                 className="justify-self-start bg-card text-interview-panel hover:bg-interview-panel-muted focus-visible:ring-interview-panel-foreground @3xl:justify-self-end"
-                disabled={isExhausted || isStarting}
+                disabled={!canInterview || isStarting}
                 onClick={() => start.mutate(false)}
               >
                 {spinner(false)}
@@ -71,21 +73,35 @@ export function DashboardScreen() {
                 <ArrowUpRight aria-hidden className="rtl:-scale-x-100" />
               </Button>
               <div className="border-t border-interview-panel-line/70 pt-4 @3xl:col-span-2">
-                {profile.data?.attempts ? (
-                  <AttemptTracker attempts={profile.data.attempts} />
+                {profile.isError || (!attempts && !profile.isPending) ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                    <p role="status">{t("dashboard.attemptsUnavailable")}</p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="bg-transparent text-interview-panel-foreground hover:bg-card hover:text-interview-panel"
+                      disabled={profile.isFetching}
+                      onClick={() => void profile.refetch()}
+                    >
+                      {t(
+                        profile.isFetching
+                          ? "dashboard.checkingAttempts"
+                          : "dashboard.retryAttempts",
+                      )}
+                    </Button>
+                  </div>
+                ) : attempts ? (
+                  <AttemptTracker attempts={attempts} />
                 ) : (
-                  profile.isPending && (
-                    <div
-                      aria-hidden
-                      className="h-10 max-w-sm animate-pulse rounded-md bg-interview-panel-line/50"
-                    />
-                  )
+                  <p role="status" className="text-sm text-interview-panel-muted">
+                    {t("dashboard.checkingAttempts")}
+                  </p>
                 )}
               </div>
             </div>
-            {refusalKey && (
+            {(refusalKey || start.isError) && (
               <Alert variant="destructive" className="m-4 w-auto">
-                <AlertDescription>{t(refusalKey)}</AlertDescription>
+                <AlertDescription>{t(refusalKey ?? "dashboard.startFailed")}</AlertDescription>
               </Alert>
             )}
           </section>

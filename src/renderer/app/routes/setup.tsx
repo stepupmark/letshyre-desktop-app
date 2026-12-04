@@ -2,6 +2,7 @@ import { ViewTransition } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { SETUP_STEPS } from "@shared/session/session-machine";
+import { DisplayMenu } from "@/features/display";
 import { GuardModal, useGuardSync } from "@/features/preflight";
 import { requireStep, useSessionStore } from "@/features/session";
 import { isIndicatorStep, StepIndicator } from "@/features/setup";
@@ -22,8 +23,9 @@ export default function SetupLayout() {
     <div className="min-h-screen" data-setup>
       {isIndicatorStep(current) && (
         <header className="border-b bg-card">
-          <div className="mx-auto flex min-h-16 max-w-5xl items-center px-6 py-2">
+          <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-2 sm:flex-nowrap">
             <StepIndicator current={current} />
+            <DisplayMenu />
           </div>
         </header>
       )}

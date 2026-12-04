@@ -1,4 +1,4 @@
-import { readdir, readFile, rm } from "node:fs/promises";
+import { readdir, readFile, rm, stat } from "node:fs/promises";
 import { release } from "node:os";
 import { join } from "node:path";
 import { app, clipboard, safeStorage } from "electron";
@@ -35,30 +35,34 @@ export const keystoreAvailable = (): Promise<boolean> => safeStorage.isAsyncEncr
 
 export const openPrivacyNotice = (): Promise<void> => openExternal("privacyNotice");
 
-// Clears what a past interview left on a shared computer: strike frames, earlier journals
-// and a saved sign-in. A recording or a submission the server has not taken yet is kept,
-// because deleting it would lose the interview; those are counted instead.
 export const removeLocalData = async (): Promise<{ keptUploads: number }> => {
   const data = app.getPath("userData");
-  await rm(join(data, "evidence"), { recursive: true, force: true });
+  const hasSubmission = await stat(join(data, "pending-submission.enc")).then(
+    () => true,
+    (error: unknown) => {
+      if (error instanceof Error && "code" in error && error.code === "ENOENT") return false;
+      throw error;
+    },
+  );
+  const reviews = await count(join(data, "review"), ".enc");
+  const keepEvidence = hasSubmission || reviews > 0;
+  if (!keepEvidence) await rm(join(data, "evidence"), { recursive: true, force: true });
   await rm(join(data, "session.enc"), { force: true });
   const journals = join(data, "journal");
   const names = await readdir(journals).catch((): string[] => []);
   const newest = names
-    .filter((name) => name.endsWith(".journal"))
+    .filter((name) => name.endsWith(".journal") && !name.startsWith("interview-"))
     .toSorted()
     .at(-1);
   for (const name of names) {
     if (name === newest || name === "journal.key") continue;
+    if (keepEvidence && name.startsWith("interview-")) continue;
     await rm(join(journals, name), { force: true });
   }
   const recordings = (await readdir(join(data, "recordings")).catch((): string[] => [])).filter(
     (name) => name !== "recording.key",
   ).length;
-  const submission = (await readdir(data).catch((): string[] => [])).includes(
-    "pending-submission.enc",
-  );
-  const keptUploads = recordings + (submission ? 1 : 0);
+  const keptUploads = recordings + reviews + (hasSubmission ? 1 : 0);
   record({ type: "support.localDataRemoved", keptUploads });
   return { keptUploads };
 };

@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { removeLocalDataMutation } from "../mutations/auth.mutations";
@@ -30,22 +31,39 @@ export function RemoveLocalData() {
       >
         {t("login.removeData")}
       </button>
-      <Dialog open={isConfirming} onOpenChange={setIsConfirming}>
-        <DialogContent role="alertdialog">
+      <Dialog
+        open={isConfirming}
+        onOpenChange={(open) => {
+          if (remove.isPending) return;
+          if (!open) remove.reset();
+          setIsConfirming(open);
+        }}
+      >
+        <DialogContent role="alertdialog" aria-busy={remove.isPending}>
           <DialogTitle>{t("login.removeDataTitle")}</DialogTitle>
           <DialogDescription>{t("login.removeDataConfirm")}</DialogDescription>
+          {remove.isError && (
+            <Alert variant="destructive">
+              <AlertDescription>{t("login.removeDataFailed")}</AlertDescription>
+            </Alert>
+          )}
           <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setIsConfirming(false)}>
+            <Button
+              variant="outline"
+              disabled={remove.isPending}
+              onClick={() => {
+                remove.reset();
+                setIsConfirming(false);
+              }}
+            >
               {t("login.removeDataCancel")}
             </Button>
             <Button
               variant="destructive"
-              onClick={() => {
-                setIsConfirming(false);
-                remove.mutate();
-              }}
+              disabled={remove.isPending}
+              onClick={() => remove.mutate(undefined, { onSuccess: () => setIsConfirming(false) })}
             >
-              {t("login.removeDataAction")}
+              {t(remove.isPending ? "login.removeDataWorking" : "login.removeDataAction")}
             </Button>
           </div>
         </DialogContent>

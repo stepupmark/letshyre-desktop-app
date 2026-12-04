@@ -10,8 +10,8 @@ vi.mock("@main/session/session-store", () => ({
   dispatchSession: () => false,
 }));
 vi.mock("./pending-submission", () => ({
-  savePendingSubmission: async () => undefined,
-  clearPendingSubmission: async () => undefined,
+  savePendingSubmission: async () => true,
+  clearPendingSubmission: async () => true,
 }));
 
 const started = {
@@ -67,5 +67,9 @@ test("a submission that keeps failing is saved and the candidate let out", async
   await vi.advanceTimersByTimeAsync(30_000);
 
   expect(autoSubmit).toHaveBeenCalledTimes(3);
-  expect(controller.view()).toMatchObject({ phase: "ended", endReason: "pending" });
+  expect(controller.view()).toMatchObject({
+    phase: "ended",
+    endReason: "pending",
+    pendingOnDisk: true,
+  });
 });

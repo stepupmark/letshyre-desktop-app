@@ -14,7 +14,7 @@ import { getLanguage } from "@main/platform/locale";
 import { logger } from "@main/platform/logger";
 import { isThreatPid } from "@main/scanners/scanners";
 import { closeWithSentinel } from "@main/sentinel/sentinel-client";
-import { dispatchSession, getSession } from "@main/session/session-store";
+import { dispatchSession, getSession, onSessionChange } from "@main/session/session-store";
 import {
   openScreenSettings,
   readMediaAccess,
@@ -65,6 +65,13 @@ let photoLockedUntil = 0;
 // The last lookup main made itself; a chosen role and skills must come from it.
 let lastLookup: Extract<RoleLookupResult, { kind: "skills" }> | null = null;
 
+onSessionChange(({ step }) => {
+  if (step !== "idle" && step !== "authenticated") return;
+  photoAttempts = 0;
+  photoLockedUntil = 0;
+  lastLookup = null;
+});
+
 export const createSetupHandlers = (
   identity: IdentityApi,
   role: RoleApi,
@@ -79,6 +86,7 @@ export const createSetupHandlers = (
     // An app older than the server allows may not start setup at all.
     if (to === "security" && isUpdateRequired()) return { ok: false, refusal: "updateRequired" };
     if (GUARDED_DOORS.includes(to)) await doorCheck();
+    if (getSession() !== current) return { ok: false, refusal: "outOfOrder" };
     if (to === "identity") updateEvidence({ media: readMediaAccess() });
 
     // Practice uses no attempt, so it is open with none left.
@@ -124,7 +132,9 @@ export const createSetupHandlers = (
   },
 
   "permissions.request": async () => {
+    const candidate = getSession().user;
     const media = await requestMediaAccess();
+    if (getSession().user !== candidate) throw new IpcError("WRONG_STATE");
     updateEvidence({ media });
     return media;
   },
@@ -179,6 +189,7 @@ export const createSetupHandlers = (
   },
 
   "role.choose": async (choice) => {
+    const current = getSession();
     if (!choice.custom) {
       if (!(await orIpcError(assignedRole()))) throw new IpcError("REJECTED");
     } else {
@@ -193,6 +204,7 @@ export const createSetupHandlers = (
         choice.skills.every((skill) => known.has(skill));
       if (!valid) throw new IpcError("BAD_INPUT");
     }
+    if (getSession() !== current) throw new IpcError("WRONG_STATE");
     updateEvidence({ roleChoice: choice });
     record({ type: "role.chosen", custom: choice.custom });
   },

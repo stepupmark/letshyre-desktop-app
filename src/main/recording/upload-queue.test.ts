@@ -15,7 +15,7 @@ const refused = (status: number) =>
     data: null,
   });
 
-const setup = (chunk: RecordingApi["chunk"], signedIn = true) => {
+const setup = (chunk: RecordingApi["chunk"], isSignedIn = () => true) => {
   const api = {
     start: vi.fn(async () => "upload-1"),
     chunk: vi.fn(chunk),
@@ -39,7 +39,7 @@ const setup = (chunk: RecordingApi["chunk"], signedIn = true) => {
     finished: false,
     createdAt: 0,
   };
-  const queue = createUploadQueue({ api, store, manifest, isSignedIn: () => signedIn });
+  const queue = createUploadQueue({ api, store, manifest, isSignedIn });
   return { api, store, queue };
 };
 
@@ -63,9 +63,22 @@ test("chunks stay on disk until the upload is complete", async () => {
   expect(api.complete).toHaveBeenCalledWith("upload-1");
 });
 
-test("nothing is sent while signed out", async () => {
-  const { api, queue } = setup(async () => undefined, false);
+test("an upload only sends chunks and completes while its owner is signed in", async () => {
+  let user = "other";
+  const { api, queue } = setup(
+    async () => {
+      user = "other";
+    },
+    () => user === "u1",
+  );
   await queue.add(new Uint8Array([1]));
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await queue.finish();
   expect(api.chunk).not.toHaveBeenCalled();
+  user = "u1";
+  queue.resume();
+  await vi.waitFor(() => expect(api.chunk).toHaveBeenCalledTimes(1));
+  expect(api.complete).not.toHaveBeenCalled();
+  user = "u1";
+  queue.resume();
+  await vi.waitFor(() => expect(api.complete).toHaveBeenCalledTimes(1));
 });

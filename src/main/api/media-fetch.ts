@@ -1,6 +1,12 @@
 import type { FetchFn } from "./backend-client";
 
-type MediaOptions = { allowHttp: boolean; maxBytes: number; types: RegExp; timeoutMs: number };
+type MediaOptions = {
+  allowHttp: boolean;
+  origins?: ReadonlySet<string>;
+  maxBytes: number;
+  types: RegExp;
+  timeoutMs: number;
+};
 
 // Stops at the cap, since a chunked reply has no length to check up front.
 const readCapped = async (
@@ -35,19 +41,29 @@ const readCapped = async (
 export const fetchMedia = async (
   fetch: FetchFn,
   url: string,
-  { allowHttp, maxBytes, types, timeoutMs }: MediaOptions,
+  { allowHttp, origins, maxBytes, types, timeoutMs }: MediaOptions,
 ): Promise<{ type: string; bytes: Uint8Array<ArrayBuffer> } | null> => {
-  const parsed = URL.parse(url);
-  if (!parsed || !(parsed.protocol === "https:" || (allowHttp && parsed.protocol === "http:"))) {
-    return null;
+  let parsed = URL.parse(url);
+  const signal = AbortSignal.timeout(timeoutMs);
+  for (let redirects = 0; parsed && redirects <= 3; redirects++) {
+    const allowed = parsed.protocol === "https:" || (allowHttp && parsed.protocol === "http:");
+    if (!allowed || parsed.username || parsed.password || (origins && !origins.has(parsed.origin)))
+      return null;
+    const response = await fetch(parsed.href, { credentials: "omit", redirect: "manual", signal });
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const next = response.headers.get("location");
+      await response.body?.cancel();
+      parsed = next ? URL.parse(next, parsed) : null;
+      continue;
+    }
+    const type = (response.headers.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
+    const size = Number(response.headers.get("content-length") ?? 0);
+    if (!response.ok || !types.test(type) || size > maxBytes) {
+      await response.body?.cancel();
+      return null;
+    }
+    const bytes = await readCapped(response, maxBytes);
+    return bytes ? { type, bytes } : null;
   }
-  const response = await fetch(parsed.href, {
-    credentials: "omit",
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  const type = (response.headers.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
-  const size = Number(response.headers.get("content-length") ?? 0);
-  if (!response.ok || !types.test(type) || size > maxBytes) return null;
-  const bytes = await readCapped(response, maxBytes);
-  return bytes ? { type, bytes } : null;
+  return null;
 };

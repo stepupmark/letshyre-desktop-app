@@ -1,14 +1,5 @@
-import { join } from "node:path";
-import {
-  _electron as electron,
-  expect,
-  test,
-  type ElectronApplication,
-  type Page,
-} from "@playwright/test";
-
-// Refresh after an intentional redesign with Playwright's --update-snapshots flag.
-const ROOT = join(import.meta.dirname, "../..");
+import { expect, test, type ElectronApplication, type Page } from "@playwright/test";
+import { launchDesktop } from "./desktop";
 
 const SIZES = [
   { name: "960", width: 960, height: 640, pages: "all" },
@@ -37,10 +28,7 @@ const shot = (page: Page, name: string) =>
 
 test("the signed-in pages keep their layout at each screen size", async () => {
   test.setTimeout(240_000);
-  const app = await electron.launch({
-    args: [ROOT],
-    env: { ...process.env, PROCTOR_FAKE_SCAN: "clean" },
-  });
+  const app = await launchDesktop();
   try {
     const page = await app.firstWindow();
     // Still frames: no entrances, counting or page changes to catch half way.

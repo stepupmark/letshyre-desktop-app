@@ -17,9 +17,9 @@ export function Fact({ label, children }: { label: string; children: ReactNode }
   const empty =
     children === null || children === undefined || children === "" || children === false;
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="flex min-w-0 flex-col gap-0.5">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={empty ? "text-sm text-faint-foreground" : "text-sm break-words"}>
+      <dd className={empty ? "text-sm text-faint-foreground" : "text-sm wrap-anywhere"}>
         {empty ? t("profilePage.notGiven") : children}
       </dd>
     </div>

@@ -8,6 +8,9 @@ ignoredBuiltDependencies:
   # Only prints a notice; onnxruntime-web pulls it in.
   - protobufjs
 minimumReleaseAge: 1440
+overrides:
+  tar: "^8.0.2"
+  cross-spawn@7: "^7.1.0"
 # Both CPUs' native packages (koffi's), so one runner can build x64 and arm64 packages.
 supportedArchitectures:
   os: [current]

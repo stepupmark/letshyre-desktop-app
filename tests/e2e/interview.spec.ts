@@ -1,26 +1,20 @@
 import { join } from "node:path";
-import {
-  _electron as electron,
-  expect,
-  test,
-  type ElectronApplication,
-  type Page,
-} from "@playwright/test";
+import { expect, test, type ElectronApplication, type Page } from "@playwright/test";
+import { launchDesktop } from "./desktop";
 
 // The whole candidate path through the real UI, against the mock backend. The fake camera
 // and a recorded voice stand in for the candidate.
 const ROOT = join(import.meta.dirname, "../..");
 
 const launch = () =>
-  electron.launch({
-    args: [
-      ROOT,
+  launchDesktop(
+    [
       "--use-fake-device-for-media-stream",
       "--use-fake-ui-for-media-stream",
       `--use-file-for-fake-audio-capture=${join(ROOT, "tests/fixtures/speech.wav")}`,
     ],
-    env: { ...process.env, PROCTOR_FAKE_SCAN: "clean", PROCTOR_FAKE_VISION: "off" },
-  });
+    { PROCTOR_FAKE_VISION: "off" },
+  );
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 

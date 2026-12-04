@@ -12,7 +12,13 @@ import type { VisionApi } from "@main/api/vision.api";
 import type { ScreenRecorder } from "@main/recording/screen-recorder";
 import { UNSUPPORTED, type ContractApi } from "@main/api/contract.api";
 import type { EffectiveRules, RulesSource } from "@main/config/rules-source";
-import { record } from "@main/journal/event-journal";
+import {
+  beginInterviewJournal,
+  endInterviewJournal,
+  record,
+  type InterviewScope,
+} from "@main/journal/event-journal";
+import { logger } from "@main/platform/logger";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
 import { isCaptureCard, isVirtualAudio, isVirtualCamera } from "@shared/sentinel/deep-rules";
 import {
@@ -36,7 +42,7 @@ import {
 } from "./camera-monitor";
 import { startDetection } from "./detection-engine";
 import { saveEvidence } from "./evidence-store";
-import { uploadAfterSubmit } from "./review-upload";
+import type { ReviewUploads } from "./review-upload";
 import { createServerEvents } from "./server-events";
 import { createFaceMonitor, type FaceMonitor } from "./face-monitor";
 import { createInterviewController, type InterviewController } from "./interview-controller";
@@ -74,6 +80,8 @@ type FlowOptions = {
   isReachable: () => Promise<boolean>;
   contract: ContractApi;
   rules: RulesSource;
+  reviews: ReviewUploads;
+  candidateIsActive: (userId: string) => () => boolean;
   openSetupWindow: () => void;
 };
 
@@ -100,6 +108,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
   let practice = false;
   let lastFrameAt = 0;
   let health = "";
+  let scope: InterviewScope | null = null;
+  let evidenceWrites = new Set<Promise<void>>();
 
   const onSuspend = () => controller?.suspend();
   const onResume = () => controller?.resume();
@@ -125,7 +135,9 @@ export const createInterviewFlow = (options: FlowOptions) => {
     for (const off of liveListeners) off();
     liveListeners = [];
     clipboard.clear();
-    void recorder.stop();
+    void recorder
+      .stop()
+      .catch((error: unknown) => logger.warn("Recording could not be stopped", error));
     void events.stop();
     void setLockdown(false);
   };
@@ -213,6 +225,17 @@ export const createInterviewFlow = (options: FlowOptions) => {
   };
 
   const startLive = (current: InterviewController) => {
+    const sessionId = current.sessionId();
+    const interviewId = current.interviewId();
+    const userId = getSession().user?.id;
+    scope =
+      !practice && sessionId && interviewId && userId ? { sessionId, interviewId, userId } : null;
+    if (scope) {
+      beginInterviewJournal(scope);
+      record({ type: "interview.live", sessionId: scope.sessionId });
+    }
+    const interviewScope = scope;
+    const writes = evidenceWrites;
     stopDetection ??= startDetection((found) => current.report(found.code, found.apps));
     camera ??= createCameraMonitor({
       api: vision,
@@ -224,8 +247,11 @@ export const createInterviewFlow = (options: FlowOptions) => {
       onFallback: (on) => broadcast("vision.fallback", { on }),
       seen: current.noteSeen,
       evidence: (code, jpeg) => {
-        const sessionId = current.sessionId();
-        if (sessionId && !practice) void saveEvidence(sessionId, code, jpeg);
+        if (!interviewScope || scope !== interviewScope) return;
+        const write = saveEvidence(interviewScope, code, jpeg)
+          .catch((error: unknown) => logger.warn("Interview evidence could not be saved", error))
+          .finally(() => writes.delete(write));
+        writes.add(write);
       },
       localOnly: practice,
     });
@@ -240,11 +266,13 @@ export const createInterviewFlow = (options: FlowOptions) => {
     ];
     watchSignals(current);
     if (practice) return;
-    const sessionId = current.sessionId();
-    const interviewId = current.interviewId();
-    if (sessionId && interviewId) events.start({ sessionId, interviewId });
-    const userId = getSession().user?.id;
-    if (interviewId && userId) void recorder.start(interviewId, userId);
+    if (scope) events.start(scope, options.candidateIsActive(scope.userId));
+    if (interviewId && userId) {
+      void recorder.start(interviewId, userId).catch((error: unknown) => {
+        recorder.failed("Recording could not start");
+        logger.warn("Recording could not start", error);
+      });
+    }
     if (sessionId) {
       faces ??= createFaceMonitor({
         api: vision,
@@ -267,24 +295,34 @@ export const createInterviewFlow = (options: FlowOptions) => {
     clipboard.clear();
     rules = options.rules.current();
     practice = getSession().practice;
-    let reviewUploaded = practice;
+    const owner = getSession().user?.id;
+    evidenceWrites = new Set<Promise<void>>();
     const current = createInterviewController({
       api: practice ? practiceApi : api,
       limits: { strikes: rules.rules.strikes, disconnects: rules.rules.disconnects },
       durationMs: practice ? PRACTICE_DURATION_MS : rules.durationMs,
       practice,
+      isOwnerActive: owner ? options.candidateIsActive(owner) : () => false,
       getRoleChoice: () => getEvidence().roleChoice,
       isReachable: options.isReachable,
       heartbeat: practice ? async () => UNSUPPORTED : options.contract.heartbeat,
       modeOf: (code) => rules.modes[code],
       onVisionToken: vision.setToken,
       onChange: (view) => {
+        if (controller !== current) return;
         broadcast("interview.changed", view);
-        const sessionId = current.sessionId();
-        const interviewId = current.interviewId();
-        if (view.phase === "ended" && !reviewUploaded && sessionId && interviewId) {
-          reviewUploaded = true;
-          void uploadAfterSubmit(options.contract, sessionId, interviewId);
+        const completedScope = scope;
+        if (view.phase === "ended" && completedScope) {
+          scope = null;
+          endInterviewJournal();
+          if (view.endReason !== "pending") {
+            const isActive = options.candidateIsActive(completedScope.userId);
+            void Promise.all(evidenceWrites)
+              .then(() => options.reviews.enqueue(completedScope, isActive))
+              .catch((error: unknown) =>
+                logger.warn("Interview review could not be queued", error),
+              );
+          }
         }
       },
       onLiveChange: (live) => (live ? startLive(current) : release()),
@@ -310,9 +348,13 @@ export const createInterviewFlow = (options: FlowOptions) => {
     );
   };
 
-  const leave = () => {
-    if (!window) return;
+  const leave = (): Promise<void> => {
+    if (!window) return Promise.resolve();
     release();
+    if (scope) {
+      scope = null;
+      endInterviewJournal();
+    }
     stopGuard?.();
     stopGuard = null;
     watchPower(false);
@@ -320,13 +362,15 @@ export const createInterviewFlow = (options: FlowOptions) => {
     blocker = null;
     if (exitAck) clearTimeout(exitAck);
     exitAck = null;
-    controller?.dispose();
+    const closingController = controller;
+    closingController?.dispose();
     controller = null;
     openSetupWindow();
     const closing = window;
     window = null;
     if (!closing.isDestroyed()) closing.destroy();
     record({ type: "lockdown.off" });
+    return closingController?.recoveryReady() ?? Promise.resolve();
   };
 
   // Every camera frame goes to both checks.

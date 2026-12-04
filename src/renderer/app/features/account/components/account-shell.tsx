@@ -25,15 +25,18 @@ export function AccountShell({ children }: { children: ReactNode }) {
       >
         {t("account.nav.skip")}
       </a>
-      <header className="sticky top-0 z-20 border-b bg-card">
-        <div className="mx-auto grid min-h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-8 px-8 3xl:max-w-7xl">
+      <header className="top-0 z-20 border-b bg-card sm:sticky">
+        <div className="mx-auto grid max-w-6xl grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-2 sm:min-h-16 sm:grid-cols-[1fr_auto_1fr] sm:gap-8 sm:px-8 sm:py-0 3xl:max-w-7xl">
           <img src="/logo.png" alt="LetsHyre" className="h-6 w-auto justify-self-start" />
-          <nav aria-label={t("account.nav.label")} className="flex h-full items-stretch gap-1">
+          <nav
+            aria-label={t("account.nav.label")}
+            className="flex h-full flex-wrap items-stretch justify-end gap-1 sm:flex-nowrap"
+          >
             {LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
-                className="group relative flex items-center px-2.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+                className="group relative flex min-h-8 items-center px-1 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground sm:px-2.5"
               >
                 {({ isActive }) => (
                   <>
@@ -53,7 +56,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
               </NavLink>
             ))}
           </nav>
-          <div className="flex items-center gap-1 justify-self-end">
+          <div className="col-span-2 flex flex-wrap items-center gap-1 justify-self-end sm:col-span-1 sm:flex-nowrap">
             <DisplayMenu />
             <Button
               variant="ghost"
@@ -71,7 +74,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto max-w-6xl px-8 pt-9 pb-16 outline-none 3xl:max-w-7xl"
+        className="mx-auto max-w-6xl px-4 pt-7 pb-16 outline-none sm:px-8 sm:pt-9 3xl:max-w-7xl"
       >
         {/* The bar stays put; only the page underneath changes. */}
         <ViewTransition default="page-change">{children}</ViewTransition>

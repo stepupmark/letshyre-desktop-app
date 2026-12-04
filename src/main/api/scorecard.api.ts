@@ -125,7 +125,12 @@ export const parseScorecard = (body: unknown): { report: Scorecard; audio: (stri
 
 export const toScorecard = (body: unknown): Scorecard => parseScorecard(body).report;
 
-export const createScorecardApi = (backend: AxiosInstance, fetch: FetchFn, allowHttp: boolean) => ({
+export const createScorecardApi = (
+  backend: AxiosInstance,
+  fetch: FetchFn,
+  allowHttp: boolean,
+  origins?: ReadonlySet<string>,
+) => ({
   // No interviews yet comes back as a 404.
   list: async (): Promise<ScorecardItem[]> => {
     try {
@@ -145,6 +150,7 @@ export const createScorecardApi = (backend: AxiosInstance, fetch: FetchFn, allow
   audio: (url: string) =>
     fetchMedia(fetch, url, {
       allowHttp,
+      ...(origins && { origins }),
       maxBytes: AUDIO_MAX_BYTES,
       types: AUDIO_TYPES,
       timeoutMs: AUDIO_TIMEOUT_MS,

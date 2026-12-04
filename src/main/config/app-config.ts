@@ -11,6 +11,9 @@ const configSchema = z.strictObject({
   aiDetectionUrl: httpUrl,
   supportUrl: z.url({ protocol: /^https$/ }).optional(),
   privacyUrl: z.url({ protocol: /^https$/ }).optional(),
+  mediaOrigins: z
+    .array(z.url({ protocol: /^https$/ }))
+    .transform((urls) => urls.map((url) => new URL(url).origin)),
 });
 
 export type AppConfig = z.infer<typeof configSchema>;
@@ -23,6 +26,10 @@ export const loadConfig = (): AppConfig => {
     aiDetectionUrl: import.meta.env.MAIN_VITE_AI_DETECTION_URL,
     supportUrl: import.meta.env.MAIN_VITE_SUPPORT_URL || undefined,
     privacyUrl: import.meta.env.MAIN_VITE_PRIVACY_URL || undefined,
+    mediaOrigins: (import.meta.env.MAIN_VITE_MEDIA_ORIGINS ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean),
   });
   if (
     app.isPackaged &&

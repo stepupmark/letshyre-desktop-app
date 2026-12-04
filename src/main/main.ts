@@ -39,13 +39,14 @@ import { followTextSize } from "./platform/text-size";
 import { logger, setLogDirectory } from "./platform/logger";
 import { GUARDED_STEPS, startGuard, stopGuard } from "./guard/flow-guard";
 import { createInterviewFlow, type InterviewFlow } from "./interview/interview-flow";
-import { sendPendingSubmission } from "./interview/pending-submission";
+import { hasUnsavedSubmission, sendPendingSubmission } from "./interview/pending-submission";
+import { createReviewUploads } from "./interview/review-upload";
 import { createScreenRecorder } from "./recording/screen-recorder";
 import { startAppUpdater } from "./update/app-updater";
 import { registerAppScheme, serveApp } from "./security/app-protocol";
 import { startSentinel, stopSentinel } from "./sentinel/sentinel-client";
 import { guardAllContents, restrictPermissions } from "./security/permissions";
-import { onSessionChange } from "./session/session-store";
+import { getSession, onSessionChange } from "./session/session-store";
 import { resetEvidence } from "./setup/setup-evidence";
 import { createSetupWindow } from "./windows/setup-window";
 import { broadcast, registerWindow, windowsWithRole } from "./windows/window-registry";
@@ -86,14 +87,16 @@ const start = async (): Promise<void> => {
       baseURL: config.apiBaseUrl,
       fetch,
       getAccessToken: auth.getAccessToken,
+      getSessionId: auth.getSessionId,
       getLanguage,
       refreshTokens: auth.refresh,
     });
-    const profile = createProfileApi(backend, fetch, !app.isPackaged);
+    const mediaOrigins = new Set([new URL(config.apiBaseUrl).origin, ...config.mediaOrigins]);
+    const profile = createProfileApi(backend, fetch, !app.isPackaged, mediaOrigins);
     const interviewApi = createInterviewApi(backend);
     const recorder = createScreenRecorder(
       createRecordingApi(backend),
-      () => auth.getUser() !== null,
+      () => auth.getUser()?.id ?? null,
     );
     // Closing while the recording still uploads asks first; otherwise it resumes at the next
     // sign-in, within seven days.
@@ -102,16 +105,20 @@ const start = async (): Promise<void> => {
       registerWindow(window, "setup");
       followTextSize(window);
       let confirmed = false;
-      const ask = async () => {
+      const ask = async (unsaved: boolean) => {
+        const title = unsaved
+          ? "Some answers are only held while the app is open"
+          : "Your recording is still uploading";
         const { response } = await dialog.showMessageBox(window, {
           type: "warning",
           buttons: ["Keep the app open", "Quit anyway"],
           defaultId: 0,
           cancelId: 0,
-          title: "Your recording is still uploading",
-          message: "Your recording is still uploading",
-          detail:
-            "Keep the app open until it finishes. If you quit, it continues the next time you sign in on this computer, within 7 days.",
+          title,
+          message: title,
+          detail: unsaved
+            ? "Keep the app open to retry the submission. Quitting may lose the answers that haven’t reached the server."
+            : "Keep the app open until it finishes. If you quit, it continues the next time you sign in on this computer, within 7 days.",
         });
         record({ type: "app.quitWhileUploading", quit: response === 1 });
         if (response !== 1 || window.isDestroyed()) return;
@@ -119,18 +126,49 @@ const start = async (): Promise<void> => {
         window.close();
       };
       window.on("close", (event) => {
-        if (confirmed || recorder.progress().pending === 0) return;
+        const userId = auth.getUser()?.id;
+        const unsaved = !!userId && hasUnsavedSubmission(userId);
+        if (confirmed || (!unsaved && recorder.progress().pending === 0)) return;
         event.preventDefault();
-        void ask();
+        void ask(unsaved);
       });
     };
     const updater = startAppUpdater((state) => broadcast("update.changed", state));
     const contract = createContractApi(backend);
-    const rules = createRulesSource(contract, app.isPackaged);
+    const rules = createRulesSource(contract, app.isPackaged, auth.getSessionId);
+    const reviews = createReviewUploads(contract);
+    const candidateIsActive = (userId: string) => {
+      const id = auth.getSessionId();
+      return () => id === auth.getSessionId() && auth.getUser()?.id === userId;
+    };
+    let recovering = false;
+    let recoveryReady = Promise.resolve();
+    const recover = async () => {
+      const { user, step } = getSession();
+      if (!user || step !== "authenticated" || recovering) return;
+      const isCurrent = candidateIsActive(user.id);
+      const isActive = () => isCurrent() && getSession().step === "authenticated";
+      recovering = true;
+      try {
+        await recoveryReady;
+        if (!isActive()) return;
+        await sendPendingSubmission(interviewApi, user.id, isActive, (entry) =>
+          reviews.enqueue(entry, isActive),
+        );
+        if (isActive()) await reviews.resume(user.id, isActive);
+      } catch (error) {
+        logger.warn("Interview recovery failed", error);
+      } finally {
+        recovering = false;
+      }
+    };
+    setInterval(() => void recover(), 30_000).unref();
     const interview = createInterviewFlow({
       api: interviewApi,
       contract,
       rules,
+      reviews,
+      candidateIsActive,
       vision: createVisionApi(createHttp(config.aiDetectionUrl, fetch)),
       recorder,
       isReachable: createReachability(config.apiBaseUrl, fetch),
@@ -143,7 +181,10 @@ const start = async (): Promise<void> => {
       ...createAuthHandlers(auth),
       ...createProfileHandlers(profile, auth),
       ...createPasswordResetHandlers(createPasswordResetApi(http)),
-      ...createScorecardHandlers(createScorecardApi(backend, fetch, !app.isPackaged), auth),
+      ...createScorecardHandlers(
+        createScorecardApi(backend, fetch, !app.isPackaged, mediaOrigins),
+        auth,
+      ),
       ...localeHandlers,
       ...displayHandlers,
       ...createSetupHandlers(
@@ -168,13 +209,19 @@ const start = async (): Promise<void> => {
       if (GUARDED_STEPS.includes(step)) startGuard();
       else stopGuard();
       if (step === "locked") interview.enter();
-      if (step === "authenticated" && user) {
-        void recorder.resumeLeftovers(user.id);
-        void sendPendingSubmission(interviewApi, user.id);
-      }
       if (step === "idle" || step === "authenticated") {
-        interview.leave();
+        recoveryReady = Promise.all([recoveryReady, interview.leave()])
+          .then(() => undefined)
+          .catch((error: unknown) =>
+            logger.warn("Previous interview did not finish recovery", error),
+          );
         resetEvidence(step === "authenticated");
+      }
+      if (step === "authenticated" && user) {
+        void recorder
+          .resumeLeftovers(user.id)
+          .catch((error: unknown) => logger.warn("Recording recovery failed", error));
+        void recover();
       }
     });
     await auth.restore();

@@ -21,8 +21,12 @@ const TROUBLE_SHOWN_MS = 30_000;
 
 const loadKey = async (dir: string): Promise<Buffer> => {
   const file = protectedFile(join(dir, "recording.key"));
-  const stored = await file.read();
-  if (stored) return Buffer.from(stored, "base64");
+  const stored = await file.read(true);
+  if (stored) {
+    const key = Buffer.from(stored, "base64");
+    if (key.length !== 32) throw new Error("Recording key is invalid");
+    return key;
+  }
   const key = randomBytes(32);
   // Without the keystore the key lives in memory only: chunks stay sealed but cannot resume.
   if (!(await file.write(key.toString("base64"))))
@@ -32,8 +36,8 @@ const loadKey = async (dir: string): Promise<Buffer> => {
 
 // Records the screen and the interview window side by side for the whole interview.
 // Recording trouble is logged and never blocks the interview.
-export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolean) => {
-  let store: SpillStore | null = null;
+export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => string | null) => {
+  let store: Promise<SpillStore> | null = null;
   let window: BrowserWindow | null = null;
   let queue: UploadQueue | null = null;
   let captures: ("screen" | "interview")[] = [];
@@ -42,25 +46,28 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
   // Uploads with a queue in this run, so a leftover scan never starts a second one.
   const queued = new Set<string>();
   // Every queue still sending, this interview's and leftovers alike.
-  const sending = new Set<UploadQueue>();
+  const sending = new Map<UploadQueue, string>();
   let troubleAt = -Infinity;
   const trouble = () => {
     troubleAt = Date.now();
   };
   const bitrate = createBitrateController();
 
-  const ready = async (): Promise<SpillStore> => {
-    if (store) return store;
+  const ready = (): Promise<SpillStore> => {
     const dir = join(app.getPath("userData"), "recordings");
-    store = createSpillStore(dir, await loadKey(dir));
-    return store;
+    return (store ??= loadKey(dir).then(
+      (key) => createSpillStore(dir, key),
+      (error: unknown) => {
+        store = null;
+        throw error;
+      },
+    ));
   };
 
   // The page asks twice: the screen first, then the interview window's own frame, which the
   // screen capture shows black because of content protection.
   const answer = async (frame: Electron.WebFrameMain | null): Promise<Electron.Streams> => {
-    const next =
-      window && frame?.top === window.webContents.mainFrame ? captures.shift() : undefined;
+    const next = window && frame === window.webContents.mainFrame ? captures.shift() : undefined;
     if (next === "interview") {
       const [interview] = windowsWithRole("interview");
       return interview ? { video: interview.webContents.mainFrame } : {};
@@ -123,7 +130,8 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
 
     start: async (interviewId: string, userId: string): Promise<void> => {
       await stopping;
-      if (queue) return;
+      const prepared = window;
+      if (!prepared || queue || getCandidateId() !== userId) return;
       const spill = await ready();
       const manifest = {
         id: `${interviewId}-${Date.now()}`,
@@ -135,11 +143,15 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
         createdAt: Date.now(),
       };
       await spill.saveManifest(manifest);
+      if (window !== prepared || getCandidateId() !== userId) {
+        await spill.remove(manifest.id);
+        return;
+      }
       queue = createUploadQueue({
         api,
         store: spill,
         manifest,
-        isSignedIn,
+        isSignedIn: () => getCandidateId() === userId,
         onPark: trouble,
         onBacklog: (backlog) => {
           const changed = bitrate.observe(backlog, performance.now());
@@ -150,7 +162,7 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
         },
       });
       queued.add(manifest.id);
-      sending.add(queue);
+      sending.set(queue, userId);
       open();
       record({ type: "recording.started" });
     },
@@ -186,25 +198,35 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
     healthy: (): boolean => Date.now() - troubleAt > TROUBLE_SHOWN_MS,
 
     // What is still to upload across every queue; a finished one drops out.
-    progress: (): { pending: number; total: number } => {
+    progress: (): { pending: number; total: number; failed: number } => {
       let pending = 0;
       let total = 0;
-      for (const each of sending) {
+      let failed = 0;
+      const candidate = getCandidateId();
+      for (const [each, owner] of sending) {
+        if (candidate !== owner) continue;
         const progress = each.progress();
-        if (progress.pending === 0) sending.delete(each);
-        pending += progress.pending;
-        total += progress.total;
+        if (progress.failed) failed += 1;
+        else if (progress.pending === 0) sending.delete(each);
+        else {
+          pending += progress.pending;
+          total += progress.total;
+        }
       }
-      return { pending, total };
+      return { pending, total, failed };
     },
 
     stopped: (): void => stopped?.(),
 
     stop: async (): Promise<void> => {
+      if (stopping) return stopping;
       const current = stop();
       stopping = current;
-      await current;
-      if (stopping === current) stopping = null;
+      try {
+        await current;
+      } finally {
+        if (stopping === current) stopping = null;
+      }
     },
 
     // Below this, a full disk would lose chunks partway through the interview.
@@ -221,20 +243,32 @@ export const createScreenRecorder = (api: RecordingApi, isSignedIn: () => boolea
 
     // Uploads an earlier run left behind, picked up when the same user signs in again.
     resumeLeftovers: async (userId: string): Promise<void> => {
+      if (getCandidateId() !== userId) return;
+      for (const [item, owner] of sending) if (owner === userId) item.resume();
       const spill = await ready();
       const { found, expired } = await spill.leftovers(Date.now(), queued);
       for (const manifest of expired) {
         record({ type: "recording.expired", interviewId: manifest.interviewId });
       }
       for (const manifest of found) {
+        if (getCandidateId() !== userId) return;
         if (queued.has(manifest.id) || manifest.userId !== userId) continue;
         queued.add(manifest.id);
         manifest.finished = true;
         const sent = new Set(manifest.sent ?? []);
-        const waiting = (await spill.waiting(manifest.id)).filter((index) => !sent.has(index));
+        const indexes = await spill.waiting(manifest.id);
+        const available = new Set([...indexes, ...sent]);
+        if (!manifest.nextIndex || available.size < manifest.nextIndex) manifest.incomplete = true;
+        const waiting = indexes.filter((index) => !sent.has(index));
         record({ type: "recording.resumed", chunks: waiting.length });
-        const leftover = createUploadQueue({ api, store: spill, manifest, waiting, isSignedIn });
-        sending.add(leftover);
+        const leftover = createUploadQueue({
+          api,
+          store: spill,
+          manifest,
+          waiting,
+          isSignedIn: () => getCandidateId() === userId,
+        });
+        sending.set(leftover, userId);
         leftover.resume();
       }
     },

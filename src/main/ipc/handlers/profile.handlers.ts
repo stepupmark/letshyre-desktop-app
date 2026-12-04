@@ -11,15 +11,17 @@ export const createProfileHandlers = (
   auth: AuthManager,
 ): Pick<IpcHandlers, "profile.get" | "profile.photo"> => {
   // Only a URL the backend gave us is ever fetched; the renderer cannot pass one.
-  let photoUrl: string | null = null;
+  let photo: { sessionId: number; url: string | null } | null = null;
 
   return {
     "profile.get": async () => {
       const user = auth.getUser();
       if (!user) throw new IpcError("UNAUTHENTICATED");
+      const sessionId = auth.getSessionId();
       try {
         const profile = await api.get(user.name);
-        photoUrl = profile.photoUrl;
+        if (sessionId !== auth.getSessionId()) throw new IpcError("WRONG_STATE");
+        photo = { sessionId, url: profile.photoUrl };
         updateEvidence({ attemptsRemaining: profile.attempts?.remaining ?? null });
         return profile;
       } catch (error) {
@@ -28,11 +30,13 @@ export const createProfileHandlers = (
     },
 
     "profile.photo": async () => {
-      if (!photoUrl) return null;
-      return api.photo(photoUrl).catch((error: unknown) => {
+      const sessionId = auth.getSessionId();
+      if (!photo?.url || photo.sessionId !== sessionId) return null;
+      const result = await api.photo(photo.url).catch((error: unknown) => {
         logger.warn("profile photo failed", error);
         return null;
       });
+      return sessionId === auth.getSessionId() ? result : null;
     },
   };
 };

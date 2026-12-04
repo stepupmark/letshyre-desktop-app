@@ -138,6 +138,8 @@ function Body() {
           scorecard={view.scorecard}
           endReason={view.endReason}
           practice={view.practice}
+          pendingOnDisk={view.pendingOnDisk}
+          submissionRefused={view.submissionRefused}
         />
       );
     default:

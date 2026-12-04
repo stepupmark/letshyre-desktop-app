@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { appendFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { app } from "electron";
@@ -7,9 +7,19 @@ import { protectedFile } from "@main/platform/protected-file";
 import { decodeRecord, encodeRecord } from "./journal-codec";
 
 export type JournalEvent = { type: string } & Record<string, unknown>;
+export type InterviewScope = { userId: string; sessionId: string; interviewId: string };
+
+export const interviewFileKey = ({ userId, sessionId, interviewId }: InterviewScope): string =>
+  createHash("sha256")
+    .update(JSON.stringify([userId, sessionId, interviewId]))
+    .digest("hex");
+
+const interviewPath = (scope: InterviewScope): string =>
+  join(app.getPath("userData"), "journal", `interview-${interviewFileKey(scope)}.journal`);
 
 let key: Buffer | null = null;
 let filePath = "";
+let activePath: string | null = null;
 let seq = 0;
 let writes = Promise.resolve();
 const listeners = new Set<(event: JournalEvent) => void>();
@@ -37,14 +47,20 @@ export const openJournal = async (): Promise<void> => {
   await mkdir(dir, { recursive: true });
 
   const keyFile = protectedFile(join(dir, "journal.key"));
-  const stored = await keyFile.read();
-  if (stored) {
-    key = Buffer.from(stored, "base64");
-  } else {
-    key = randomBytes(32);
-    if (!(await keyFile.write(key.toString("base64")))) {
-      logger.warn("OS keystore unavailable; journal key lives in memory only");
-    }
+  const stored = await keyFile.read(true).catch((error: unknown) => {
+    logger.warn("Journal key could not be read", error);
+    return undefined;
+  });
+  const existing = stored ? Buffer.from(stored, "base64") : null;
+  key = existing?.length === 32 ? existing : randomBytes(32);
+  if (existing?.length !== 32) {
+    const saved =
+      stored === null &&
+      (await keyFile.write(key.toString("base64")).catch((error: unknown) => {
+        logger.warn("Journal key could not be saved", error);
+        return false;
+      }));
+    if (!saved) logger.warn("Journal key lives in memory only");
   }
   await prune(dir).catch((error: unknown) => logger.warn("journal prune failed", error));
   filePath = join(dir, `${new Date().toISOString().replaceAll(":", "-")}.journal`);
@@ -56,34 +72,46 @@ export const onRecord = (listener: (event: JournalEvent) => void): (() => void) 
 };
 
 // This run's journal as plain JSON lines, for the upload after submit.
-export const readJournal = async (): Promise<string> => {
+export const beginInterviewJournal = (scope: InterviewScope): void => {
+  activePath = interviewPath(scope);
+};
+
+export const endInterviewJournal = (): void => {
+  activePath = null;
+};
+
+export const readJournal = async (scope: InterviewScope): Promise<string> => {
   await writes;
-  if (!key || !filePath) return "";
+  if (!key) return "";
   const current = key;
-  const text = await readFile(filePath, "utf8").catch(() => "");
+  const path = interviewPath(scope);
+  const text = await readFile(path, "utf8").catch((error: unknown) => {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return "";
+    throw error;
+  });
   return text
     .split("\n")
     .filter(Boolean)
-    .map((line) => {
-      try {
-        return JSON.stringify(decodeRecord(current, line));
-      } catch {
-        return null;
-      }
-    })
-    .filter((line): line is string => line !== null)
+    .map((line) => JSON.stringify(decodeRecord(current, line)))
     .join("\n");
 };
 
-export const markJournalUploaded = (): Promise<void> =>
-  filePath ? writeFile(`${filePath}${UPLOADED}`, "") : Promise.resolve();
+export const journalUploaded = (scope: InterviewScope): Promise<boolean> =>
+  stat(`${interviewPath(scope)}${UPLOADED}`).then(
+    () => true,
+    () => false,
+  );
+
+export const markJournalUploaded = (scope: InterviewScope): Promise<void> =>
+  writeFile(`${interviewPath(scope)}${UPLOADED}`, "");
 
 // Appends are serialised so records land in the order they were raised.
 export const record = (event: JournalEvent): void => {
   if (!key) throw new Error("Journal written before openJournal()");
+  const path = activePath ?? filePath;
   const line = encodeRecord(key, { seq: ++seq, at: Date.now(), ...event });
   writes = writes
-    .then(() => appendFile(filePath, `${line}\n`))
+    .then(() => appendFile(path, `${line}\n`))
     .catch((error: unknown) => logger.error("journal write failed", error));
   for (const listener of listeners) listener(event);
 };

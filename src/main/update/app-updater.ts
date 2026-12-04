@@ -1,5 +1,5 @@
 import { app } from "electron";
-import electronUpdater from "electron-updater";
+import electronUpdater, { type CancellationToken } from "electron-updater";
 import type { UpdateState } from "@shared/update/update.schema";
 import type { SessionStep } from "@shared/session/session-machine";
 import { record } from "@main/journal/event-journal";
@@ -29,13 +29,14 @@ export const startAppUpdater = (onChange: (state: UpdateState) => void) => {
   autoUpdater.logger = logger;
 
   let state: UpdateState = idle;
+  let download: CancellationToken | null = null;
   const set = (next: UpdateState) => {
     state = next;
     onChange(state);
   };
 
   const check = () => {
-    if (!isQuiet() || state.status !== "idle") return;
+    if (!isQuiet() || state.status !== "idle" || download) return;
     autoUpdater
       .checkForUpdates()
       .catch((error: unknown) => logger.warn("update check failed", error));
@@ -43,16 +44,25 @@ export const startAppUpdater = (onChange: (state: UpdateState) => void) => {
 
   autoUpdater.on("update-available", (info) => {
     record({ type: "update.available", version: info.version });
-    if (!isQuiet()) return;
+    if (!isQuiet() || download) return;
+    const token = new electronUpdater.CancellationToken();
+    download = token;
     set({ status: "downloading", version: info.version, percent: 0 });
-    autoUpdater.downloadUpdate().catch((error: unknown) => {
-      logger.warn("update download failed", error);
-      set(idle);
-    });
+    void autoUpdater
+      .downloadUpdate(token)
+      .catch((error: unknown) => {
+        if (!token.cancelled) logger.warn("update download failed", error);
+        if (state.status !== "ready") set(idle);
+      })
+      .finally(() => {
+        download = null;
+        if (token.cancelled) check();
+      });
   });
-  autoUpdater.on("download-progress", ({ percent }) =>
-    set({ ...state, status: "downloading", percent: Math.round(percent) }),
-  );
+  autoUpdater.on("download-progress", ({ percent }) => {
+    if (download && !download.cancelled)
+      set({ ...state, status: "downloading", percent: Math.round(percent) });
+  });
   autoUpdater.on("update-downloaded", (info) => {
     record({ type: "update.downloaded", version: info.version });
     set({ status: "ready", version: info.version, percent: 100 });
@@ -67,6 +77,7 @@ export const startAppUpdater = (onChange: (state: UpdateState) => void) => {
   setInterval(check, CHECK_EVERY_MS);
   onSessionChange(({ step }) => {
     if (QUIET_STEPS.includes(step)) check();
+    else download?.cancel();
   });
 
   return {

@@ -34,11 +34,43 @@ test("concurrent 401s trigger one refresh and every request is replayed", async 
   expect(refreshTokens).toHaveBeenCalledTimes(1);
 });
 
-test("a failed refresh surfaces the 401 without looping", async () => {
-  const { client, refreshTokens } = setup(null);
+test("a persistent 401 stops after one refresh and one replay", async () => {
+  const fetch = vi.fn(async () => json(401, {}));
+  const refreshTokens = vi
+    .fn<() => Promise<string | null>>()
+    .mockResolvedValueOnce("fresh")
+    .mockResolvedValue(null);
+  const client = createBackendClient({
+    baseURL: "http://api.test",
+    fetch,
+    getAccessToken: () => "token",
+    getLanguage: () => "en",
+    refreshTokens,
+  });
 
   await expect(client.get("/a")).rejects.toMatchObject({ response: { status: 401 } });
   expect(refreshTokens).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+test("an outstanding request does not deliver data after the candidate switches", async () => {
+  let session = 1;
+  const response = Promise.withResolvers<Response>();
+  const fetch = vi.fn(() => response.promise);
+  const client = createBackendClient({
+    baseURL: "http://api.test",
+    fetch,
+    getAccessToken: () => "token",
+    getSessionId: () => session,
+    getLanguage: () => "en",
+    refreshTokens: async () => null,
+  });
+
+  const request = client.get("/profile");
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+  session += 1;
+  response.resolve(json(200, { name: "Previous candidate" }));
+  await expect(request).rejects.toMatchObject({ code: "WRONG_STATE" });
 });
 
 test("a request with no response keeps its id and transport cause for the log", async () => {

@@ -1,8 +1,22 @@
-import { app, session } from "electron";
+import { app, session, type WebContents } from "electron";
 import { roleOf } from "@main/windows/window-registry";
+import { getSession } from "@main/session/session-store";
 import { isTrustedUrl } from "./trusted-origin";
 
 const ALLOWED_MEDIA = new Set(["audio", "video"]);
+const SETUP_MEDIA_STEPS = new Set(["authenticated", "permissions", "identity"]);
+const INTERVIEW_MEDIA_STEPS = new Set(["locked", "interviewing"]);
+
+const canUseMedia = (contents: WebContents | null): boolean => {
+  if (!contents) return false;
+  const role = roleOf(contents);
+  const { step } = getSession();
+  if (role === "setup") return SETUP_MEDIA_STEPS.has(step);
+  return (role === "interview" || role === "recorder") && INTERVIEW_MEDIA_STEPS.has(step);
+};
+
+const canCaptureDisplay = (contents: WebContents | null): boolean =>
+  contents !== null && roleOf(contents) === "recorder" && canUseMedia(contents);
 
 const stayHome = (event: Electron.Event, url: string) => {
   if (!isTrustedUrl(url)) event.preventDefault();
@@ -26,17 +40,18 @@ export const restrictPermissions = (): void => {
   session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => {
     const isMedia =
       permission === "media" &&
+      canUseMedia(contents) &&
       "mediaTypes" in details &&
+      (details.mediaTypes?.length ?? 0) > 0 &&
       (details.mediaTypes ?? []).every((type) => ALLOWED_MEDIA.has(type));
-    const isRecorder = permission === "display-capture" && roleOf(contents) === "recorder";
-    callback((isMedia || isRecorder) && isTrustedUrl(details.requestingUrl));
+    const isRecorder = permission === "display-capture" && canCaptureDisplay(contents);
+    callback(details.isMainFrame && (isMedia || isRecorder) && isTrustedUrl(details.requestingUrl));
   });
   session.defaultSession.setPermissionCheckHandler(
-    (contents, permission, requestingOrigin) =>
-      (permission === "media" ||
-        (permission === "display-capture" &&
-          contents !== null &&
-          roleOf(contents) === "recorder")) &&
+    (contents, permission, requestingOrigin, details) =>
+      details.isMainFrame &&
+      ((permission === "media" && canUseMedia(contents)) ||
+        (permission === "display-capture" && canCaptureDisplay(contents))) &&
       isTrustedUrl(requestingOrigin),
   );
   // A media player's download item would open a file browser inside the kiosk.

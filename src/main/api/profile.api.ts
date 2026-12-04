@@ -80,7 +80,12 @@ export const toProfile = (body: unknown, fallbackName: string): CandidateProfile
   };
 };
 
-export const createProfileApi = (backend: AxiosInstance, fetch: FetchFn, allowHttp: boolean) => ({
+export const createProfileApi = (
+  backend: AxiosInstance,
+  fetch: FetchFn,
+  allowHttp: boolean,
+  origins?: ReadonlySet<string>,
+) => ({
   get: async (fallbackName: string): Promise<CandidateProfile> => {
     const response = await backend.get<unknown>(PROFILE_PATH);
     return toProfile(response.data, fallbackName);
@@ -89,6 +94,7 @@ export const createProfileApi = (backend: AxiosInstance, fetch: FetchFn, allowHt
   photo: async (url: string): Promise<string | null> => {
     const media = await fetchMedia(fetch, url, {
       allowHttp,
+      ...(origins && { origins }),
       maxBytes: PHOTO_MAX_BYTES,
       types: PHOTO_TYPES,
       timeoutMs: PHOTO_TIMEOUT_MS,

@@ -12,6 +12,7 @@ test("a spoken answer plays on a card opened before the last one", async () => {
   } as unknown as ScorecardApi;
   const auth = {
     getUser: () => ({ id: "1", name: "A", email: "a@test", role: "candidate" }),
+    getSessionId: () => 1,
   } as unknown as AuthManager;
   const handlers = createScorecardHandlers(api, auth);
   const event = {} as IpcMainInvokeEvent;

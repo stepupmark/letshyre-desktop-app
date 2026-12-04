@@ -48,7 +48,19 @@
       },
       "pending": {
         "title": "Interview saved",
-        "subtitle": "We could not reach the server, so your interview is saved on this computer and will be sent automatically the next time you open the app and sign in."
+        "subtitle": "Your interview is saved on this computer and waiting to upload. Keep the app open or sign in again on this computer to continue."
+      },
+      "saving": {
+        "title": "Finishing up",
+        "subtitle": "The upload hasn’t finished. We’re checking whether this computer can keep a copy."
+      },
+      "temporary": {
+        "title": "Interview couldn’t be saved on this device",
+        "subtitle": "Keep the app open so it can retry. Closing it now could lose answers that haven’t reached the server."
+      },
+      "refused": {
+        "title": "Interview couldn’t be submitted",
+        "subtitle": "Contact support before using another attempt. Keep the app open so any answers held temporarily stay available."
       },
       "practice": {
         "title": "Practice complete",
@@ -74,6 +86,7 @@
     "resolved": "Resolved"
   },
   "autoSubmitLoader": {
+    "leave": "Review submission status",
     "noInternet": "No Internet Connection",
     "submissionFailed": "Submission Failed",
     "interviewSubmitted": "Interview Submitted!",

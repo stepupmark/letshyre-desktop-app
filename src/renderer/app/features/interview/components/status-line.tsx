@@ -9,13 +9,6 @@ type Health = IpcEventPayload<"interview.health">;
 
 const SAVED_SHOWN_MS = 4000;
 
-const problemOf = (health: Health) => {
-  if (!health.online) return "interviewWindow.statusOffline";
-  if (!health.camera) return "interviewWindow.statusCamera";
-  if (!health.recording) return "interviewWindow.statusRecording";
-  return null;
-};
-
 export type InterviewHealth = { health: Health; saved: number | null };
 
 // Main's view of the connection, camera and recording, plus a tick when an answer is taken.
@@ -41,22 +34,36 @@ export function useInterviewHealth(questionNumber: number): InterviewHealth {
 
 export function StatusLine({ health, saved }: InterviewHealth) {
   const { t } = useTranslation();
-  const problem = problemOf(health);
+  const problems = (
+    [
+      !health.online && "interviewWindow.statusOffline",
+      !health.camera && "interviewWindow.statusCamera",
+      !health.recording && "interviewWindow.statusRecording",
+    ] as const
+  ).filter((problem) => problem !== false);
   return (
     <div className="flex min-w-0 flex-col gap-0.5 text-sm">
-      <p
+      <div
         role="status"
         className={cn(
-          "flex items-center gap-2",
-          problem ? "font-medium text-warning" : "text-muted-foreground",
+          "flex flex-wrap items-baseline gap-x-3 gap-y-0.5",
+          problems.length ? "font-medium text-warning" : "text-muted-foreground",
         )}
       >
-        <span
-          aria-hidden
-          className={cn("size-2 shrink-0 rounded-full", problem ? "bg-warning" : "bg-success")}
-        />
-        {problem ? t(problem) : t("interviewWindow.statusGood")}
-      </p>
+        {problems.length ? (
+          problems.map((problem) => (
+            <span className="inline-flex items-baseline gap-1.5" key={problem}>
+              <span aria-hidden className="size-1.5 shrink-0 self-center rounded-full bg-warning" />
+              {t(problem)}
+            </span>
+          ))
+        ) : (
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden className="size-1.5 rounded-full bg-success" />
+            {t("interviewWindow.statusGood")}
+          </span>
+        )}
+      </div>
       <p role="status" className="flex items-center gap-1.5 text-success empty:hidden">
         {saved !== null && (
           <>

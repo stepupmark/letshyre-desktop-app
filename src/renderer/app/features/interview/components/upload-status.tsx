@@ -10,9 +10,16 @@ export function UploadStatus() {
   const [hadPending, setHadPending] = useState(false);
   const pending = progress.data?.pending ?? 0;
   const total = progress.data?.total ?? 0;
+  const failed = progress.data?.failed ?? 0;
   if (pending > 0 && !hadPending) setHadPending(true);
 
   if (pending === 0) {
+    if (failed > 0)
+      return (
+        <p role="status" className="text-sm text-destructive">
+          {t("interviewWindow.uploadIncomplete")}
+        </p>
+      );
     return hadPending ? (
       <p role="status" className="text-sm text-muted-foreground">
         {t("interviewWindow.uploaded")}
@@ -22,8 +29,10 @@ export function UploadStatus() {
   return (
     <div role="status" className="flex flex-col gap-2 rounded-xl border bg-card p-4 text-sm">
       <p>{t("interviewWindow.uploading", { count: pending })}</p>
+      {failed > 0 && <p className="text-destructive">{t("interviewWindow.uploadIncomplete")}</p>}
       {total > 0 && (
         <progress
+          aria-label={t("interviewWindow.uploadProgress")}
           className="h-2 w-full accent-primary [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-(--duration-page)"
           max={total}
           value={Math.max(0, total - pending)}

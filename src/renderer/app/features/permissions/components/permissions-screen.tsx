@@ -46,11 +46,17 @@ export function PermissionsScreen() {
       status={isReady ? t("perm.allGranted") : t("perm.missing", { count: missing })}
       actions={
         <>
-          {untouched.length > 0 && (
-            <Button disabled={isRequesting} onClick={() => void requestAll()}>
-              {isRequesting && <LoaderCircle aria-hidden className="animate-spin" />}
-              {t("perm.allowBoth")}
+          {screen.isError ? (
+            <Button disabled={screen.isFetching} onClick={() => void screen.refetch()}>
+              {t("perm.retryScreenCheck")}
             </Button>
+          ) : (
+            untouched.length > 0 && (
+              <Button disabled={isRequesting} onClick={() => void requestAll()}>
+                {isRequesting && <LoaderCircle aria-hidden className="animate-spin" />}
+                {t("perm.allowBoth")}
+              </Button>
+            )
           )}
           <Button
             variant={untouched.length > 0 ? "outline" : "default"}
@@ -113,6 +119,11 @@ export function PermissionsScreen() {
       {refusalKey && (
         <Alert variant="destructive">
           <AlertDescription>{t(refusalKey)}</AlertDescription>
+        </Alert>
+      )}
+      {screen.isError && (
+        <Alert variant="destructive">
+          <AlertDescription>{t("perm.screenCheckFailed")}</AlertDescription>
         </Alert>
       )}
     </SetupStep>
