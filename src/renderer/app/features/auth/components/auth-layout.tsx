@@ -9,18 +9,13 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     <main className="grid min-h-screen content-start bg-card min-[44rem]:grid-cols-2 min-[44rem]:content-stretch">
       <div className="bg-surface-tint px-6 py-5 min-[44rem]:grid min-[44rem]:grid-rows-[auto_1fr_auto] min-[44rem]:gap-6 min-[44rem]:px-[clamp(1.5rem,3.5vw,5rem)] min-[44rem]:py-8">
         <img src="/logo.png" alt="LetsHyre" className="h-7 min-[44rem]:h-8" />
-        <div className="hidden w-full max-w-3xl flex-col gap-5 place-self-center min-[44rem]:flex">
-          <p className="text-[clamp(1.875rem,3.3vw,4rem)] leading-none font-semibold tracking-[-0.045em] text-balance text-interview-panel">
-            {t("login.product")}
-          </p>
-          <img
-            src="/candidate-interview.webp"
-            alt=""
-            width={1320}
-            height={880}
-            className="max-h-[50vh] w-full object-contain"
-          />
-        </div>
+        <img
+          src="/candidate-interview.webp"
+          alt=""
+          width={1320}
+          height={880}
+          className="hidden max-h-[50vh] w-full max-w-3xl place-self-center object-contain min-[44rem]:block"
+        />
         <p className="hidden items-start gap-2.5 text-sm text-pretty text-muted-foreground min-[44rem]:flex">
           <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-text" />
           {t("login.footSecured")}
