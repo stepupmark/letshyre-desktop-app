@@ -2,8 +2,18 @@ import { ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { DisplayMenu } from "@/features/display";
+import type { ForgotStep } from "../lib/forgot";
+import { CandidateScene } from "./art/candidate-scene";
+import { ResetScene } from "./art/reset-scene";
+import "./art/auth-art.css";
 
-export function AuthLayout({ children, reset = false }: { children: ReactNode; reset?: boolean }) {
+export function AuthLayout({
+  children,
+  resetStep,
+}: {
+  children: ReactNode;
+  resetStep?: ForgotStep;
+}) {
   const { t } = useTranslation();
 
   return (
@@ -13,13 +23,13 @@ export function AuthLayout({ children, reset = false }: { children: ReactNode; r
           <img src="/logo.png" alt="LetsHyre" className="h-7 min-[44rem]:h-8" />
           <DisplayMenu />
         </header>
-        <img
-          src={reset ? "/password-recovery.webp" : "/candidate-interview.webp"}
-          alt=""
-          width={1320}
-          height={880}
-          className="hidden max-h-[50vh] w-full max-w-3xl place-self-center object-contain min-[44rem]:block"
-        />
+        <div
+          aria-hidden="true"
+          data-slot="auth-art"
+          className="hidden w-full max-w-xl place-self-center min-[44rem]:block"
+        >
+          {resetStep ? <ResetScene step={resetStep} /> : <CandidateScene />}
+        </div>
         <p className="hidden items-start gap-2.5 text-sm text-pretty text-muted-foreground min-[44rem]:flex">
           <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-text" />
           {t("login.footSecured")}

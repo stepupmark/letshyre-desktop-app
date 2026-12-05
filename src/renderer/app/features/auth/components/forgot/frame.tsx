@@ -18,7 +18,7 @@ export function Frame({ step, children }: { step: ForgotStep; children: ReactNod
   const { t } = useTranslation();
   const index = FORGOT_STEPS.indexOf(step);
   return (
-    <AuthLayout reset>
+    <AuthLayout resetStep={step}>
       <section className="flex flex-col gap-6">
         <Link
           to="/login"

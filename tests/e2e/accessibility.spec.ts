@@ -38,24 +38,38 @@ test("the sign-in and signed-in screens have no axe violations", async () => {
     await expect(display).toBeFocused();
     await display.press("Enter");
     const textSize = page.getByLabel("Text size");
-    await textSize.selectOption("double");
-    await expect
-      .poll(() =>
-        app.evaluate(({ BrowserWindow }) =>
-          BrowserWindow.getAllWindows()[0]?.webContents.getZoomFactor(),
-        ),
-      )
-      .toBe(2);
+    const applyTextSize = async (size: "default" | "double") => {
+      await textSize.selectOption(size);
+      await expect
+        .poll(() =>
+          app.evaluate(({ BrowserWindow }) =>
+            BrowserWindow.getAllWindows()[0]?.webContents.getZoomFactor(),
+          ),
+        )
+        .toBe(size === "double" ? 2 : 1);
+      await textSize.press("Escape");
+      await expect(textSize).toBeHidden();
+      await expect
+        .poll(() => page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+        .toBe(true);
+    };
+
+    await applyTextSize("double");
     await scan(page, "sign in at 200% text size");
-    expect(await page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")).toBe(
-      true,
-    );
-    await textSize.selectOption("default");
-    await textSize.press("Escape");
+    const art = page.locator('[data-slot="auth-art"]');
+    await expect(art).toBeHidden();
+    await display.click();
+    await applyTextSize("default");
 
     await page.getByRole("link", { name: "Forgot password?" }).click();
     await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
     await scan(page, "forgot password");
+    await display.click();
+    await applyTextSize("double");
+    await expect(art).toBeHidden();
+    await scan(page, "forgot password at 200% text size");
+    await display.click();
+    await applyTextSize("default");
     await page.getByRole("link", { name: "Back to sign in" }).click();
 
     await email.fill("candidate@example.test");
@@ -63,18 +77,7 @@ test("the sign-in and signed-in screens have no axe violations", async () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("button", { name: "Take interview" })).toBeVisible();
     await display.click();
-    await textSize.selectOption("double");
-    await expect
-      .poll(() =>
-        app.evaluate(({ BrowserWindow }) =>
-          BrowserWindow.getAllWindows()[0]?.webContents.getZoomFactor(),
-        ),
-      )
-      .toBe(2);
-    await textSize.press("Escape");
-    expect(await page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")).toBe(
-      true,
-    );
+    await applyTextSize("double");
     await scan(page, "dashboard");
 
     await page.getByRole("link", { name: "Score cards" }).click();
