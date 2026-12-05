@@ -1,3 +1,4 @@
+import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { app } from "electron";
 import { z } from "zod";
@@ -16,6 +17,8 @@ const pendingSchema = z.strictObject({
   reason: z.enum(TERMINATION_REASONS),
   draft: z.string(),
   retryAfter: z.number().optional(),
+  storedAt: z.number().optional(),
+  refused: z.boolean().optional(),
   voice: z
     .strictObject({
       audio: z.base64(),
@@ -35,14 +38,18 @@ export type PendingSubmission = z.infer<typeof pendingSchema>;
 
 // Submissions the server has not taken yet, one per interview, kept so the candidate can
 // leave the lockdown and each is sent at the next sign-in.
-const vault = () => protectedFile(join(app.getPath("userData"), "pending-submission.enc"));
+const vaultPath = () => join(app.getPath("userData"), "pending-submission.enc");
+const vault = () => protectedFile(vaultPath());
+const RETENTION_MS = 7 * 24 * 60 * 60_000;
+const expired = (entry: PendingSubmission): boolean =>
+  entry.storedAt !== undefined && Date.now() - entry.storedAt >= RETENTION_MS;
 
 // The first build kept a single entry rather than a list.
 const storedSchema = z.union([z.array(pendingSchema), pendingSchema.transform((entry) => [entry])]);
 
 const volatile = new Map<string, PendingSubmission | null>();
 export const hasUnsavedSubmission = (userId: string): boolean =>
-  [...volatile.values()].some((entry) => entry?.userId === userId);
+  [...volatile.values()].some((entry) => entry?.userId === userId && !expired(entry));
 
 const keyOf = ({ userId, sessionId }: PendingSubmission): string =>
   JSON.stringify([userId, sessionId]);
@@ -50,7 +57,10 @@ const keyOf = ({ userId, sessionId }: PendingSubmission): string =>
 const readDisk = async (): Promise<PendingSubmission[]> => {
   const text = await vault().read(true);
   if (!text) return [];
-  return storedSchema.parse(JSON.parse(text));
+  const entries = storedSchema.parse(JSON.parse(text));
+  if (entries.every((entry) => entry.storedAt !== undefined)) return entries;
+  const { mtimeMs } = await stat(vaultPath());
+  return entries.map((entry) => ({ ...entry, storedAt: entry.storedAt ?? mtimeMs }));
 };
 
 const overlay = (disk: PendingSubmission[]): PendingSubmission[] => {
@@ -63,11 +73,13 @@ const overlay = (disk: PendingSubmission[]): PendingSubmission[] => {
 };
 
 let queue: Promise<unknown> = Promise.resolve();
-const update = (key: string, entry: PendingSubmission | null): Promise<boolean> => {
+const update = (change?: { key: string; entry: PendingSubmission | null }): Promise<boolean> => {
   const next = queue.then(async () => {
-    volatile.set(key, entry);
+    if (change) volatile.set(change.key, change.entry);
     try {
-      const entries = overlay(await readDisk());
+      const disk = await readDisk();
+      const entries = overlay(disk).filter((entry) => !expired(entry));
+      if (!change && !volatile.size && disk.length === entries.length) return true;
       if (entries.length) {
         if (!(await vault().write(JSON.stringify(entries)))) return false;
       } else await vault().remove();
@@ -83,10 +95,14 @@ const update = (key: string, entry: PendingSubmission | null): Promise<boolean> 
 };
 
 export const savePendingSubmission = (entry: PendingSubmission): Promise<boolean> =>
-  update(keyOf(entry), entry);
+  update({ key: keyOf(entry), entry: { ...entry, storedAt: entry.storedAt ?? Date.now() } });
 
 export const clearPendingSubmission = (userId: string, sessionId: string): Promise<boolean> =>
-  update(JSON.stringify([userId, sessionId]), null);
+  update({ key: JSON.stringify([userId, sessionId]), entry: null });
+
+export const prunePendingSubmissions = async (): Promise<void> => {
+  await update();
+};
 
 const sending = new Set<string>();
 const retryAt = new Map<string, number>();
@@ -102,11 +118,15 @@ export const sendPendingSubmission = async (
     logger.warn("Pending submissions could not be read", error);
     return [];
   });
-  const mine = overlay(disk).filter((entry) => entry.userId === userId);
+  const mine = overlay(disk).filter((entry) => entry.userId === userId && !expired(entry));
   for (const pending of mine) {
     if (!isActive()) return;
     const key = keyOf(pending);
-    if (sending.has(key) || Math.max(retryAt.get(key) ?? 0, pending.retryAfter ?? 0) > Date.now())
+    if (
+      pending.refused ||
+      sending.has(key) ||
+      Math.max(retryAt.get(key) ?? 0, pending.retryAfter ?? 0) > Date.now()
+    )
       continue;
     sending.add(key);
     let remaining = pending;
@@ -137,8 +157,9 @@ export const sendPendingSubmission = async (
     } catch (error) {
       const refused = isPermanentRefusal(error);
       const delay = retryAfterMs(error);
-      if (refused) retryAt.set(key, Number.POSITIVE_INFINITY);
-      else if (delay > 0) {
+      if (refused) {
+        await savePendingSubmission({ ...remaining, refused: true });
+      } else if (delay > 0) {
         const retryAfter = Date.now() + delay;
         retryAt.set(key, retryAfter);
         await savePendingSubmission({ ...remaining, retryAfter });

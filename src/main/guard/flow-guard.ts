@@ -17,11 +17,11 @@ import { broadcast } from "@main/windows/window-registry";
 // The steps after the security check, where the machine keeps being watched.
 export const GUARDED_STEPS: readonly SessionStep[] = ["permissions", "identity", "role", "rules"];
 
-const DOOR_DEADLINE_MS = 2500;
-
 let machine: GuardMachine = initialGuard;
 let timer: NodeJS.Timeout | null = null;
 let running = false;
+let generation = 0;
+let latestScan = 0;
 
 const toPublic = ({ status, issues }: GuardMachine): GuardState => ({ status, issues });
 
@@ -35,16 +35,28 @@ const apply = (next: GuardMachine): void => {
   if (changed) broadcast("guard.changed", toPublic(machine));
 };
 
-const tick = async (door: boolean): Promise<void> => {
+const tick = async (door: boolean): Promise<GuardState["status"]> => {
+  const run = generation;
+  const sequence = ++latestScan;
   const check = await scanMachine();
-  apply(nextGuard(machine, classifyTick(check), door));
+  if (run !== generation) return "unverified";
+
+  const result = classifyTick(check);
+  if (check.deep.status === "indeterminate") {
+    result.unanswered = [{ check: "deep", apps: [] }];
+  }
+  const next = nextGuard(machine, result, door);
+  if (sequence === latestScan) apply(next);
+  // A superseded door check must not advance the candidate.
+  return sequence === latestScan ? next.status : "unverified";
 };
 
 let nudging = false;
+let doorPending = 0;
 
 // A blocked app that just started is checked now rather than on the next tick.
 onProcessStarted((name) => {
-  if (!running || nudging || !isSuspiciousStart(name)) return;
+  if (!running || doorPending || nudging || !isSuspiciousStart(name)) return;
   nudging = true;
   void tick(false).finally(() => {
     nudging = false;
@@ -53,8 +65,9 @@ onProcessStarted((name) => {
 
 const loop = async (): Promise<void> => {
   if (!running) return;
-  await tick(false);
-  if (running) timer = setTimeout(() => void loop(), GUARD_INTERVAL_MS);
+  const run = generation;
+  if (!doorPending) await tick(false);
+  if (running && run === generation) timer = setTimeout(() => void loop(), GUARD_INTERVAL_MS);
 };
 
 export const getGuard = (): GuardState => toPublic(machine);
@@ -67,6 +80,7 @@ export const startGuard = (): void => {
 
 export const stopGuard = (): void => {
   running = false;
+  generation += 1;
   if (timer) clearTimeout(timer);
   timer = null;
   apply(initialGuard);
@@ -74,14 +88,10 @@ export const stopGuard = (): void => {
 
 // A fresh check right before a step change. A scan that misses the deadline blocks.
 export const doorCheck = async (): Promise<GuardState["status"]> => {
-  let deadline: NodeJS.Timeout | undefined;
-  const late = new Promise<"late">((resolve) => {
-    deadline = setTimeout(() => resolve("late"), DOOR_DEADLINE_MS);
-  });
-  const outcome = await Promise.race([tick(true).then(() => "done" as const), late]);
-  clearTimeout(deadline);
-  if (outcome === "late") {
-    apply({ ...machine, status: "unverified", issues: [{ check: "hdmi", apps: [] }] });
+  doorPending += 1;
+  try {
+    return await tick(true);
+  } finally {
+    doorPending -= 1;
   }
-  return machine.status;
 };

@@ -60,10 +60,20 @@ Run once on a low-end Windows laptop (4 cores or fewer, 8 GB) and once on a Mac.
 
 ## Candidate recovery before release
 
+For the Windows native scan smoke test, set `PROCTOR_NATIVE_SMOKE=1` and run
+`pnpm test:e2e --grep "native sentinel"`. The smoke test stops at preflight.
+
 Use signed staging builds on Windows and macOS. Check that disconnecting and reconnecting
 the camera or mic, sleeping and waking the device, and changing displays leaves a clear
 recovery action. Verify emergency exit restores the OS controls during a stalled submission.
-Complete a setup and interview with keyboard only, enlarged text, and NVDA or VoiceOver.
+Complete setup and an interview at 200% zoom with keyboard only. Repeat with Narrator or
+NVDA on Windows and VoiceOver on macOS. Enable a screen reader during the interview and
+confirm it does not add a strike. Verify approved extra time against the staging clock.
+Measure a cold native preflight and a recheck, then interrupt the sentinel during a real
+staging interview. Verify the warning clears on recovery and shows no strike. On Windows,
+confirm the taskbar and keyboard are usable after normal exit, emergency exit, and app
+restart following a crash. On macOS, check denied screen permission, System Settings,
+restart, and successful capture.
 With two staging candidates on the same device, start a pending upload, switch accounts,
 and check that the original candidate resumes it after signing back in.
 
@@ -73,5 +83,5 @@ For any failure, send:
 
 - The steps, the time it happened, and the machine (Windows or macOS version, CPU, memory).
 - **Copy diagnostics for support** from the dashboard, pasted into your report. It has the
-  versions, the crash count and the end of the log, and no answers or passwords.
+  versions, crash count, and recent HTTP outcomes with request IDs.
 - A screenshot or a short screen recording of what you saw, when you can.

@@ -22,8 +22,13 @@ export const windowsWithRole = (role: WindowRole): BrowserWindow[] =>
 
 export const roleOf = (contents: WebContents): WindowRole | undefined => roles.get(contents.id);
 
-export const broadcast = <E extends IpcEvent>(event: E, payload: IpcEventPayload<E>): void => {
+export const broadcast = <E extends IpcEvent>(
+  event: E,
+  payload: IpcEventPayload<E>,
+  exclude?: WindowRole,
+): void => {
   for (const window of windows) {
-    if (!window.isDestroyed()) window.webContents.send(IPC_EVENT, event, payload);
+    if (window.isDestroyed() || (exclude && roleOf(window.webContents) === exclude)) continue;
+    window.webContents.send(IPC_EVENT, event, payload);
   }
 };

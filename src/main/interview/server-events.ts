@@ -25,6 +25,8 @@ const FORWARDED = new Set([
   "media.captureCard",
   "face.registerOverdue",
   "detection.flag",
+  "detection.scanHealth",
+  "interview.protectionInterrupted",
   "evidence.saved",
   "audio.speech",
   "answer.typing",

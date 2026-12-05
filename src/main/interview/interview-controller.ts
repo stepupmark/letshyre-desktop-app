@@ -317,7 +317,7 @@ export const createInterviewController = (options: ControllerOptions) => {
       case "active":
         clock.run();
         if (previous.phase === "starting") {
-          startNetworkProbe();
+          if (!options.practice) startNetworkProbe();
           // Pushes the warning again when its problem goes away or comes back.
           presence = setInterval(() => {
             const warning = state.warning;

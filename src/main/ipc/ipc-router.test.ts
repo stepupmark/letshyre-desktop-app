@@ -43,6 +43,18 @@ const call = (event = eventFrom("app://bundle/"), input: unknown = { id: "card-1
 test.each([
   ["an untrusted page", () => call(eventFrom("https://evil.test/")), "FORBIDDEN_SENDER"],
   ["a subframe", () => call(eventFrom("app://bundle/", true)), "FORBIDDEN_SENDER"],
+  [
+    "a frame disposed during a window handoff",
+    () =>
+      call(
+        Object.defineProperty(eventFrom("app://bundle/"), "senderFrame", {
+          get() {
+            throw new Error("Render frame was disposed");
+          },
+        }),
+      ),
+    "FORBIDDEN_SENDER",
+  ],
   ["the wrong window", () => ((state.role = "interview"), call()), "FORBIDDEN_SENDER"],
   ["the wrong session step", () => ((state.step = "idle"), call()), "WRONG_STATE"],
   ["input outside the schema", () => call(undefined, { id: "../etc" }), "BAD_INPUT"],

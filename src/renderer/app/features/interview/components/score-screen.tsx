@@ -21,6 +21,8 @@ type ScoreScreenProps = {
   scorecard: Scorecard | null;
   endReason: EndReason | null;
   practice: boolean;
+  cameraChecked: boolean;
+  voiceChecked: boolean;
   pendingOnDisk: boolean | null;
   submissionRefused: boolean;
 };
@@ -29,6 +31,8 @@ export function ScoreScreen({
   scorecard,
   endReason,
   practice,
+  cameraChecked,
+  voiceChecked,
   pendingOnDisk,
   submissionRefused,
 }: ScoreScreenProps) {
@@ -43,7 +47,9 @@ export function ScoreScreen({
         ? "temporary"
         : "saving";
   const ending = practice
-    ? "practice"
+    ? endReason === "completed"
+      ? "practice"
+      : "practiceEnded"
     : endReason === "pending"
       ? pendingEnding
       : ENDINGS[endReason ?? "completed"];
@@ -60,7 +66,17 @@ export function ScoreScreen({
               {t(`scoreCard.ending.${ending}.subtitle`)}
             </p>
           </div>
-          {!practice && <UploadStatus />}
+          {practice ? (
+            <section className="flex flex-col gap-2 border-t pt-4">
+              <h2 className="font-semibold">{t("rehearsal.checklist")}</h2>
+              <ul className="list-disc space-y-2 ps-5 text-sm text-muted-foreground">
+                <li>{t(cameraChecked ? "rehearsal.cameraReady" : "rehearsal.cameraHelp")}</li>
+                <li>{t(voiceChecked ? "rehearsal.voiceReady" : "rehearsal.voiceHelp")}</li>
+              </ul>
+            </section>
+          ) : (
+            <UploadStatus />
+          )}
           <Button disabled={finish.isPending} onClick={() => finish.mutate()}>
             {tDesktop("interviewWindow.leave")}
           </Button>

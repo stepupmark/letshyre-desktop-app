@@ -1,4 +1,4 @@
-import { expect, test, type ElectronApplication, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { launchDesktop } from "./desktop";
 
 const SIZES = [
@@ -7,15 +7,12 @@ const SIZES = [
   { name: "4k", width: 3840, height: 2160, pages: "main" },
 ] as const;
 
-const resize = async (app: ElectronApplication, width: number, height: number) => {
-  await app.evaluate(
-    ({ BrowserWindow }, [w, h]) => {
-      const window = BrowserWindow.getAllWindows()[0];
-      window?.unmaximize();
-      window?.setContentSize(w, h);
-    },
-    [width, height] as const,
-  );
+// Use a renderer viewport so a runner's physical display cannot clamp the 4K case.
+const resize = async (page: Page, width: number, height: number) => {
+  await page.setViewportSize({ width, height });
+  await expect
+    .poll(() => page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight })))
+    .toEqual({ width, height });
 };
 
 const shot = (page: Page, name: string) =>
@@ -42,19 +39,18 @@ test("the signed-in pages keep their layout at each screen size", async () => {
     }).toPass();
 
     for (const size of SIZES) {
-      await resize(app, size.width, size.height);
-      await page.waitForTimeout(300);
+      await resize(page, size.width, size.height);
       if (size.pages === "all") await shot(page, `sign-in-${size.name}`);
     }
 
-    await resize(app, 960, 640);
+    await resize(page, 960, 640);
     await email.fill("candidate@example.test");
     await page.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("button", { name: "Take interview" })).toBeVisible();
 
     for (const size of SIZES) {
-      await resize(app, size.width, size.height);
+      await resize(page, size.width, size.height);
       await page.getByRole("link", { name: "Home" }).click();
       await expect(page.getByText("2 of 3 remaining")).toBeVisible();
       await shot(page, `dashboard-${size.name}`);

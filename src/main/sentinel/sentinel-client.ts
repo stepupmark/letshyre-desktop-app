@@ -43,6 +43,8 @@ let startedAt = 0;
 let lastHeard = 0;
 let nextId = 1;
 let heartbeat: NodeJS.Timeout | null = null;
+let restart: NodeJS.Timeout | null = null;
+let scanning: Promise<MachineScan | null> | null = null;
 // Whether the machine should be locked; re-applied when a restarted sentinel says ready.
 let lockdownWanted = false;
 const pending = new Map<number, Pending>();
@@ -111,7 +113,7 @@ const spawn = (): void => {
     if (Date.now() - startedAt > STABLE_AFTER_MS) restarts = 0;
     const delay = RESTART_DELAYS_MS[Math.min(restarts, RESTART_DELAYS_MS.length - 1)];
     restarts += 1;
-    setTimeout(spawn, delay);
+    restart = setTimeout(spawn, delay);
   });
 };
 
@@ -132,6 +134,7 @@ export const startSentinel = (): void => {
 export const stopSentinel = (): void => {
   stopping = true;
   if (heartbeat) clearInterval(heartbeat);
+  if (restart) clearTimeout(restart);
   child?.kill();
 };
 
@@ -159,8 +162,12 @@ const validated = <T>(schema: z.ZodType<T>, data: unknown): T | null => {
 };
 
 // Null means unverified to every caller.
-export const scanWithSentinel = async (): Promise<MachineScan | null> =>
-  validated(machineScanSchema, await ask({ op: "scan" }));
+export const scanWithSentinel = (): Promise<MachineScan | null> =>
+  (scanning ??= ask({ op: "scan" })
+    .then((result) => validated(machineScanSchema, result))
+    .finally(() => {
+      scanning = null;
+    }));
 
 export const closeWithSentinel = async (target: CloseTarget): Promise<CloseOutcome | null> =>
   validated(closeOutcomeSchema, await ask({ op: "close", input: target }));

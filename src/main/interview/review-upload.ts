@@ -1,7 +1,8 @@
-import { readdir } from "node:fs/promises";
+import { readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { app } from "electron";
 import { z } from "zod";
+import { isPermanentRefusal } from "@main/api/api-error";
 import { UNSUPPORTED, type ContractApi } from "@main/api/contract.api";
 import {
   interviewFileKey,
@@ -23,15 +24,48 @@ const scopeSchema = z.strictObject({
 const directory = () => join(app.getPath("userData"), "review");
 const reviewFile = (key: string) => protectedFile(join(directory(), `${key}.enc`));
 const REVIEW_RETRY_MS = 5 * 60_000;
+const RETENTION_MS = 7 * 24 * 60 * 60_000;
+const evidenceDirectory = () => join(app.getPath("userData"), "evidence");
 
 export const createReviewUploads = (contract: ContractApi) => {
-  const queued = new Map<string, InterviewScope>();
+  const queued = new Map<string, { scope: InterviewScope; createdAt: number }>();
   const sending = new Set<string>();
   const retryAfter = new Map<string, number>();
 
+  const prune = async (): Promise<void> => {
+    const paths = [directory(), evidenceDirectory()];
+    for (const root of paths) {
+      for (const name of await readdir(root).catch(() => [])) {
+        if (!/^[a-f0-9]{64}(\.enc)?$/.test(name)) continue;
+        const key = name.slice(0, 64);
+        if (sending.has(key)) continue;
+        const path = join(root, name);
+        const details = await stat(path).catch(() => null);
+        const createdAt = queued.get(key)?.createdAt ?? details?.mtimeMs;
+        if (sending.has(key) || createdAt === undefined || Date.now() - createdAt < RETENTION_MS)
+          continue;
+        await rm(path, { force: true, recursive: root === paths[1] });
+        if (root === paths[0]) {
+          queued.delete(key);
+          retryAfter.delete(key);
+        }
+        record({ type: "interview.reviewExpired" });
+      }
+    }
+  };
+
   const send = async (scope: InterviewScope, isActive: () => boolean) => {
     const key = interviewFileKey(scope);
-    if (!isActive() || sending.has(key) || (retryAfter.get(key) ?? 0) > Date.now()) return;
+    const now = Date.now();
+    const job = queued.get(key);
+    if (
+      !job ||
+      now - job.createdAt >= RETENTION_MS ||
+      !isActive() ||
+      sending.has(key) ||
+      (retryAfter.get(key) ?? 0) > now
+    )
+      return;
     sending.add(key);
     try {
       const results = await Promise.allSettled([
@@ -39,15 +73,15 @@ export const createReviewUploads = (contract: ContractApi) => {
           if (await journalUploaded(scope)) return true;
           const lines = await readJournal(scope);
           if (!lines) return true;
-          if (!isActive() || (await contract.uploadJournal(scope, lines)) === UNSUPPORTED)
-            return false;
+          if (!isActive()) return null;
+          if ((await contract.uploadJournal(scope, lines)) === UNSUPPORTED) return false;
           await markJournalUploaded(scope);
           return true;
         })(),
         (async () => {
           for (const frame of await listEvidence(scope)) {
             const jpeg = await frame.read();
-            if (!isActive()) return false;
+            if (!isActive()) return null;
             if (!jpeg) continue;
             if ((await contract.uploadEvidence(scope.sessionId, frame.name, jpeg)) === UNSUPPORTED)
               return false;
@@ -65,20 +99,26 @@ export const createReviewUploads = (contract: ContractApi) => {
         queued.delete(key);
         retryAfter.delete(key);
         record({ type: "interview.reviewUploaded" });
-      } else retryAfter.set(key, Date.now() + REVIEW_RETRY_MS);
+      } else {
+        const terminal = results.every((result) =>
+          result.status === "fulfilled" ? result.value !== null : isPermanentRefusal(result.reason),
+        );
+        retryAfter.set(key, terminal ? Number.POSITIVE_INFINITY : Date.now() + REVIEW_RETRY_MS);
+      }
     } finally {
       sending.delete(key);
     }
   };
 
   return {
+    prune,
     enqueue: async (
       { userId, sessionId, interviewId }: InterviewScope,
       isActive: () => boolean,
     ): Promise<void> => {
       const scope = { userId, sessionId, interviewId };
       const key = interviewFileKey(scope);
-      queued.set(key, scope);
+      queued.set(key, { scope, createdAt: Date.now() });
       if (
         !(await reviewFile(key)
           .write(JSON.stringify(scope))
@@ -100,12 +140,14 @@ export const createReviewUploads = (contract: ContractApi) => {
         if (!text) continue;
         try {
           const scope = scopeSchema.parse(JSON.parse(text));
-          if (interviewFileKey(scope) === key) queued.set(key, scope);
+          if (interviewFileKey(scope) !== key) continue;
+          const details = await stat(join(directory(), name));
+          queued.set(key, { scope, createdAt: details.mtimeMs });
         } catch (error) {
           logger.warn("Invalid saved review job", error);
         }
       }
-      for (const scope of queued.values()) {
+      for (const { scope } of queued.values()) {
         if (!isActive()) return;
         if (scope.userId === userId) await send(scope, isActive);
       }

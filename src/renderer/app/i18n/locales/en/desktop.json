@@ -75,7 +75,7 @@
     "diagnosticsCopied": "Copied. Paste it into your message to support.",
     "keystoreUnavailable": "This computer cannot store your sign-in securely, so you'll need to sign in again next time you open the app.",
     "practice": "Practice first",
-    "practiceNote": "Try the setup and a two-question mock interview. It uses no attempt and sends nothing.",
+    "practiceNote": "Try the setup and a short interview with voice playback. You can practise without using an attempt.",
     "interviewTitle": "Your interview",
     "practiceTitle": "Practice run"
   },
@@ -566,7 +566,8 @@
   },
   "practice": {
     "badge": "Practice",
-    "setupNote": "This is a practice run. It uses no attempt, and nothing you do is sent or scored."
+    "statusReady": "Camera ready for practice",
+    "setupNote": "Practice uses no interview attempt. Your practice answers, camera preview, and voice playback stay on this device."
   },
   "interviewWindow": {
     "begin": "Start interview",
@@ -587,6 +588,7 @@
     "statusGood": "Connection, camera and recording are working",
     "statusOffline": "Reconnecting to the server. Keep going; your answers are kept.",
     "statusCamera": "Camera needed. Check that it is connected and nothing covers it.",
+    "statusScanner": "A security check is temporarily unavailable. The app will retry while you continue.",
     "statusRecording": "The recording hit a problem and is retrying. Keep going.",
     "restored": "We restored your interview. Your answers are safe.",
     "saved": "Answer {number} saved",
@@ -613,7 +615,11 @@
     "uplinkValue": "{mbps} Mbps",
     "uplinkSlow": "Too slow for the recording. Move closer to your router, use a cable, or pause other uploads and downloads.",
     "uplinkFailed": "We couldn't reach our servers. Check your internet connection.",
-    "uplinkUnavailable": "This test isn't available yet.",
+    "notChecked": "Not checked",
+    "results": "Computer check results",
+    "failed": "Some checks couldn’t run. Try again.",
+    "permissionNeeded": "Permission needed",
+    "screenSettingsFailed": "Open System Settings and allow LetsHyre to record your screen.",
     "speed": "Computer speed",
     "tierA": "Good",
     "tierB": "Fair",

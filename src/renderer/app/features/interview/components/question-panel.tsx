@@ -20,6 +20,8 @@ type QuestionPanelProps = {
   question: Question;
   questionNumber: number;
   isLast: boolean;
+  practice: boolean;
+  onPracticeVoice: () => void;
   isSending: boolean;
   initialDraft: string;
   remainingMs: number;
@@ -41,6 +43,8 @@ export function QuestionPanel({
   question,
   questionNumber,
   isLast,
+  practice,
+  onPracticeVoice,
   isSending,
   initialDraft,
   remainingMs,
@@ -52,8 +56,7 @@ export function QuestionPanel({
   const headingRef = useRef<HTMLDivElement>(null);
   // A new question replaces the old one, focus included, so screen readers start on it.
   useEffect(() => {
-    if (document.activeElement === document.body)
-      headingRef.current?.focus({ preventScroll: true });
+    if (document.activeElement === document.body) headingRef.current?.focus();
   }, []);
   const draft = useAnswerDraft(questionNumber, initialDraft, remainingMs);
   const { answer } = draft;
@@ -66,6 +69,10 @@ export function QuestionPanel({
   // Main keeps the take too, so time running out before "Next" still sends it.
   const onRecorded = (take: Recording | null) => {
     setRecording(take);
+    if (practice) {
+      if (take) onPracticeVoice();
+      return;
+    }
     const kept = take ? { audio: take.audio, mimeType: take.mimeType } : null;
     void saveVoice({ questionNumber, take: kept }).catch(() => undefined);
   };
@@ -106,7 +113,11 @@ export function QuestionPanel({
           busy && "opacity-60",
         )}
       >
-        <div ref={headingRef} tabIndex={-1} className="flex flex-col gap-3 rounded-sm outline-none">
+        <div
+          ref={headingRef}
+          tabIndex={-1}
+          className="flex scroll-mt-40 flex-col gap-3 rounded-sm outline-none"
+        >
           <p className="text-sm text-muted-foreground">{badge}</p>
           <QuestionContent
             source={question.text}
@@ -130,7 +141,11 @@ export function QuestionPanel({
             questionNumber={questionNumber}
           />
         ) : question.kind === "voice" ? (
-          <VoiceRecorder recording={recording} onRecorded={onRecorded} />
+          <VoiceRecorder
+            recording={recording}
+            onRecorded={onRecorded}
+            maxTakeMs={practice ? 30_000 : undefined}
+          />
         ) : (
           <TextAnswer
             value={answer}

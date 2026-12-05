@@ -30,6 +30,6 @@ export const dispatchSession = (event: SessionEvent): boolean => {
   state = next;
   record({ type: `session.${event.type}`, step: next.step });
   for (const listener of listeners) listener(next, prev);
-  broadcast("session.changed", next);
+  broadcast("session.changed", next, next.step === "locked" ? "setup" : undefined);
   return true;
 };

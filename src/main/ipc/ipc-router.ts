@@ -17,8 +17,13 @@ const isChannel = (value: unknown): value is IpcChannel =>
   typeof value === "string" && (IPC_CHANNELS as readonly string[]).includes(value);
 
 const isTrustedSender = (event: IpcMainInvokeEvent): boolean => {
-  const frame = event.senderFrame;
-  return frame !== null && frame === event.sender.mainFrame && isTrustedUrl(frame.url);
+  try {
+    const frame = event.senderFrame;
+    return frame !== null && frame === event.sender.mainFrame && isTrustedUrl(frame.url);
+  } catch {
+    // Electron may dispose the invoking frame during a window handoff.
+    return false;
+  }
 };
 
 export const registerIpcRouter = (handlers: IpcHandlers): void => {

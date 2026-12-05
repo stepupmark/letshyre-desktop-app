@@ -67,8 +67,6 @@ const SHUTDOWN_WAIT_MS = 5000;
 // IME and on-screen keyboards inject a few keys; more than this in a minute is a program typing.
 const INJECTED_LIMIT = 30;
 const INJECTED_WINDOW_MS = 60_000;
-// Our own crashes are restarted quietly (F1); this many exits in one interview is not chance.
-const SENTINEL_EXIT_LIMIT = 3;
 const HEALTH_MS = 2000;
 // Frames come every few seconds; a gap this long shows "camera needed" well before it counts.
 const CAMERA_QUIET_MS = FRAME_GAP_MS / 2;
@@ -99,15 +97,19 @@ export const createInterviewFlow = (options: FlowOptions) => {
   let liveListeners: (() => void)[] = [];
   let exitAck: NodeJS.Timeout | null = null;
   let blocker: number | null = null;
-  const watchdog = createFrameWatchdog(() => controller?.report("camera_lost", []));
+  const watchdog = createFrameWatchdog(() => {
+    if (!practice) controller?.report("camera_lost", []);
+  });
   const governor = createDeviceGovernor();
   const events = createServerEvents(options.contract);
   // The rules in force for this interview, fixed when the window locks.
   let rules: EffectiveRules = options.rules.current();
   // Fixed when the window locks too: practice sends nothing anywhere.
   let practice = false;
+  const nativeLockdown = app.isPackaged || import.meta.env.MODE !== "e2e";
   let lastFrameAt = 0;
   let health = "";
+  let scannerReady = true;
   let scope: InterviewScope | null = null;
   let evidenceWrites = new Set<Promise<void>>();
 
@@ -134,12 +136,13 @@ export const createInterviewFlow = (options: FlowOptions) => {
     liveTimers = [];
     for (const off of liveListeners) off();
     liveListeners = [];
-    clipboard.clear();
+    if (practice) return;
+    if (nativeLockdown) clipboard.clear();
     void recorder
       .stop()
       .catch((error: unknown) => logger.warn("Recording could not be stopped", error));
     void events.stop();
-    void setLockdown(false);
+    if (nativeLockdown) void setLockdown(false);
   };
 
   // Every way out of the window ends up here: the page's dialog, the native fallback.
@@ -205,7 +208,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     let exits = 0;
     const offExit = onSentinelExit(() => {
       exits += 1;
-      if (exits >= SENTINEL_EXIT_LIMIT) current.report("protection_stopped", []);
+      record({ type: "interview.protectionInterrupted", exits });
     });
 
     liveListeners = [() => app.off("accessibility-support-changed", onReader), offInput, offExit];
@@ -217,6 +220,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
       online: current.isOnline(),
       camera: Date.now() - lastFrameAt < CAMERA_QUIET_MS,
       recording: practice || recorder.healthy(),
+      scanner: scannerReady,
     };
     const key = JSON.stringify(next);
     if (key === health) return;
@@ -236,11 +240,19 @@ export const createInterviewFlow = (options: FlowOptions) => {
     }
     const interviewScope = scope;
     const writes = evidenceWrites;
-    stopDetection ??= startDetection((found) => current.report(found.code, found.apps));
+    scannerReady = true;
+    if (!practice)
+      stopDetection ??= startDetection(
+        (found) => current.report(found.code, found.apps),
+        (ready) => {
+          scannerReady = ready;
+          pushHealth(current);
+        },
+      );
     camera ??= createCameraMonitor({
       api: vision,
       heldMs: rules.rules.heldSeconds * 1000,
-      report: current.report,
+      report: practice ? () => null : current.report,
       requestFrame,
       hint: (hint) => broadcast("interview.hint", { hint }),
       apiUp: current.isOnline,
@@ -260,12 +272,11 @@ export const createInterviewFlow = (options: FlowOptions) => {
     health = "";
     liveTimers = [
       setInterval(() => watchdog.check(), WATCHDOG_MS),
-      // Cloud clipboard sync could carry text off the machine.
-      setInterval(() => clipboard.clear(), CLIPBOARD_CLEAR_MS),
       setInterval(() => pushHealth(current), HEALTH_MS),
     ];
-    watchSignals(current);
     if (practice) return;
+    if (nativeLockdown) liveTimers.push(setInterval(() => clipboard.clear(), CLIPBOARD_CLEAR_MS));
+    watchSignals(current);
     if (scope) events.start(scope, options.candidateIsActive(scope.userId));
     if (interviewId && userId) {
       void recorder.start(interviewId, userId).catch((error: unknown) => {
@@ -292,9 +303,9 @@ export const createInterviewFlow = (options: FlowOptions) => {
   const enter = () => {
     if (window) return;
     governor.reset();
-    clipboard.clear();
     rules = options.rules.current();
     practice = getSession().practice;
+    if (!practice && nativeLockdown) clipboard.clear();
     const owner = getSession().user?.id;
     evidenceWrites = new Set<Promise<void>>();
     const current = createInterviewController({
@@ -306,7 +317,14 @@ export const createInterviewFlow = (options: FlowOptions) => {
       getRoleChoice: () => getEvidence().roleChoice,
       isReachable: options.isReachable,
       heartbeat: practice ? async () => UNSUPPORTED : options.contract.heartbeat,
-      modeOf: (code) => rules.modes[code],
+      modeOf: (code) => {
+        if (
+          code === "screen_reader" ||
+          (code === "injected_input" && app.isAccessibilitySupportEnabled())
+        )
+          return "flag";
+        return rules.modes[code];
+      },
       onVisionToken: vision.setToken,
       onChange: (view) => {
         if (controller !== current) return;
@@ -329,23 +347,35 @@ export const createInterviewFlow = (options: FlowOptions) => {
     });
     controller = current;
 
-    const opened = createInterviewWindow(() => current.endFor("renderer_crash"), dropSetup);
+    const opened = createInterviewWindow(
+      () => current.endFor("renderer_crash"),
+      dropSetup,
+      practice,
+    );
     window = opened;
     registerWindow(opened, "interview");
     followTextSize(opened);
-    stopGuard = startLockdownGuard(opened, {
-      onViolation: (code) => current.report(code, []),
-      onEmergency,
-      foregroundOwner: foregroundWithSentinel,
-    });
-    watchPower(true);
+    if (!practice && nativeLockdown) {
+      stopGuard = startLockdownGuard(opened, {
+        onViolation: (code) => current.report(code, []),
+        onEmergency,
+        foregroundOwner: foregroundWithSentinel,
+      });
+      watchPower(true);
+    }
+    if (practice || !nativeLockdown) {
+      opened.on("close", (event) => {
+        event.preventDefault();
+        onEmergency();
+      });
+    }
     blocker = powerSaveBlocker.start("prevent-display-sleep");
     if (!practice) recorder.prepare();
     // Windows only: log-off or shutdown asks the window first.
     opened.on("session-end", () => void shutdown());
-    void setLockdown(true).then((keysBlocked) =>
-      record({ type: "lockdown.on", keysBlocked, practice }),
-    );
+    if (!practice && nativeLockdown) {
+      void setLockdown(true).then((keysBlocked) => record({ type: "lockdown.on", keysBlocked }));
+    }
   };
 
   const leave = (): Promise<void> => {
@@ -385,7 +415,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
   const mediaOpened = (kind: "camera" | "microphone", label: string) => {
     record({ type: "media.opened", kind, label });
     const current = controller;
-    if (!current) return;
+    if (!current || practice) return;
     if (kind === "camera" && isVirtualCamera(label)) current.report("virtual_camera", [label]);
     if (kind === "camera" && isCaptureCard(label)) record({ type: "media.captureCard", label });
     if (kind === "microphone" && isVirtualAudio(label)) current.report("virtual_audio", [label]);
@@ -393,6 +423,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
 
   const cameraState = (state: CameraState) => {
     record({ type: "camera.state", state });
+    if (practice) return;
     if (state === "frozen") controller?.report("camera_frozen", []);
     if (state === "covered") controller?.report("camera_covered", []);
   };
@@ -413,7 +444,11 @@ export const createInterviewFlow = (options: FlowOptions) => {
     const current = controller;
     if (!current) return;
     current.endFor("system_shutdown");
-    await current.settle(SHUTDOWN_WAIT_MS);
+    try {
+      await current.settle(SHUTDOWN_WAIT_MS);
+    } finally {
+      if (!practice && nativeLockdown) await setLockdown(false);
+    }
   };
 
   return {

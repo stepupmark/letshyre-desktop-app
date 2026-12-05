@@ -40,6 +40,8 @@
     "listen": "Listen",
     "pause": "Pause",
     "reRecord": "Re-record",
+    "processing": "Preparing playback…",
+    "playback": "Play your recorded answer",
     "recordedStatus": "Audio recorded successfully. You can listen or re-record.",
     "recordingStatus": "Recording in progress…",
     "readyStatus": "Ready to record when you are",

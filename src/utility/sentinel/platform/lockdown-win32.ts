@@ -126,19 +126,24 @@ export const createWin32Lockdown = (
       const current = new Worker(KEY_HOOK_SOURCE, { eval: true, workerData: { koffi } });
       worker = current;
       current.once("message", (message: { threadId: number; hooked: boolean }) => {
+        if (worker !== current) {
+          resolve(false);
+          return;
+        }
         threadId = message.threadId;
         resolve(message.hooked);
         current.on("message", onInput);
       });
       current.once("error", () => resolve(false));
+      current.once("exit", () => resolve(false));
     });
 
   return {
     start: async () => {
       if (active) return true;
-      active = true;
       // Written before anything changes, so a crash can always be undone.
       writeFileSync(restoreFile, JSON.stringify({ lockedAt: new Date().toISOString() }));
+      active = true;
       hideTaskbars();
       // Explorer brings the taskbar back on its own, for example after a display change.
       rehide = setInterval(hideTaskbars, 1000);

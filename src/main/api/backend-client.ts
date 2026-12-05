@@ -13,20 +13,25 @@ declare module "axios" {
 export type FetchFn = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
 export const REQUEST_TIMEOUT_MS = 15_000;
+const recentFailures: string[] = [];
+export const recentHttpFailures = (): readonly string[] => recentFailures.slice();
 
 // Requests run in main, so the window's DevTools never see them. Without a status the
 // cause (refused, DNS, certificate, proxy) lives only in error.cause; this keeps it.
 export const describeFailure = (error: unknown): string | null => {
   if (!isAxiosError(error) || error.response?.status === 401) return null;
-  const { method = "get", baseURL = "", url = "" } = error.config ?? {};
-  const full = /^https?:/.test(url)
-    ? url
-    : `${baseURL.replace(/\/$/, "")}/${url.replace(/^\//, "")}`;
+  const { method = "get", baseURL = "" } = error.config ?? {};
+  const origin = URL.parse(baseURL)?.origin ?? "service";
+  const verb = /^(get|post|put|patch|delete|head)$/i.test(method)
+    ? method.toUpperCase()
+    : "REQUEST";
   const id = error.config?.headers?.get?.("X-Request-Id");
-  const target = `${method.toUpperCase()} ${full.split("?")[0]}${id ? ` [${String(id)}]` : ""}`;
+  const correlation = typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id) ? ` [${id}]` : "";
+  const target = `${verb} ${origin}${correlation}`;
   if (error.response) return `${target} -> ${error.response.status}`;
   const cause = error.cause instanceof Error ? error.cause.message : "";
-  return [`${target} ->`, error.code, cause || error.message].filter(Boolean).join(" ");
+  const transportCode = /^net::ERR_[A-Z0-9_]+$/.test(cause) ? cause : error.code;
+  return `${target} -> ${transportCode && /^(net::)?E[A-Z0-9_]+$/.test(transportCode) ? transportCode : "network failure"}`;
 };
 
 export const createHttp = (baseURL: string, fetch: FetchFn): AxiosInstance => {
@@ -49,7 +54,11 @@ export const createHttp = (baseURL: string, fetch: FetchFn): AxiosInstance => {
   );
   http.interceptors.response.use(undefined, (error: unknown) => {
     const failure = describeFailure(error);
-    if (failure) logger.warn(`http ${failure}`);
+    if (failure) {
+      recentFailures.push(`${new Date().toISOString()} ${failure}`);
+      if (recentFailures.length > 30) recentFailures.shift();
+      logger.warn(`http ${failure}`);
+    }
     throw error;
   });
   return http;

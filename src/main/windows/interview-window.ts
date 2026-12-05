@@ -36,16 +36,18 @@ const homeBounds = (): Electron.Rectangle => {
 export const createInterviewWindow = (
   onCrashLimit: () => void,
   onRevealed: () => void,
+  practice: boolean,
 ): BrowserWindow => {
+  const locked = !practice && (app.isPackaged || import.meta.env.MODE !== "e2e");
   const window = new BrowserWindow({
     ...homeBounds(),
     show: false,
     opacity: isWin ? 0 : 1,
     frame: false,
-    kiosk: !isWin,
-    fullscreen: !isWin,
-    simpleFullscreen: isMac,
-    alwaysOnTop: true,
+    kiosk: locked && !isWin,
+    fullscreen: locked && !isWin,
+    simpleFullscreen: locked && isMac,
+    alwaysOnTop: locked,
     minimizable: false,
     maximizable: false,
     movable: false,
@@ -62,9 +64,11 @@ export const createInterviewWindow = (
     },
   });
 
-  window.setAlwaysOnTop(true, "screen-saver");
-  window.setContentProtection(true);
-  if (isMac) window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  if (locked) {
+    window.setAlwaysOnTop(true, "screen-saver");
+    window.setContentProtection(true);
+    if (isMac) window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  }
 
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event, url) => {
@@ -92,7 +96,7 @@ export const createInterviewWindow = (
   window.once("ready-to-show", () => {
     window.show();
     if (isWin) {
-      window.setKiosk(true);
+      if (locked) window.setKiosk(true);
       setTimeout(() => {
         if (window.isDestroyed()) return;
         window.setOpacity(1);

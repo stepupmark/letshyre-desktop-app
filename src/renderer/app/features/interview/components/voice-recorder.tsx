@@ -14,6 +14,7 @@ export type Recording = { audio: Uint8Array<ArrayBuffer>; mimeType: string; url:
 type VoiceRecorderProps = {
   recording: Recording | null;
   onRecorded: (recording: Recording | null) => void;
+  maxTakeMs?: number | undefined;
 };
 
 type RecorderError =
@@ -25,23 +26,22 @@ const MAX_TAKE_MS = 3 * 60 * 1000;
 
 // Records one answer at a time. The stream is opened per recording and always closed again.
 // A take with no speech in it is refused here, before it costs an upload.
-export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
+export function VoiceRecorder({
+  recording,
+  onRecorded,
+  maxTakeMs = MAX_TAKE_MS,
+}: VoiceRecorderProps) {
   const { t } = useTranslation("questions");
   const devices = useQuery(devicesQuery());
   const recorderRef = useRef<MediaRecorder | null>(null);
-  const [status, setStatus] = useState<"idle" | "starting" | "recording">("idle");
+  const takeRef = useRef<AbortController | null>(null);
+  const [status, setStatus] = useState<"idle" | "starting" | "recording" | "processing">("idle");
   const [startedAt, setStartedAt] = useState(0);
   const [now, setNow] = useState(0);
   const [level, setLevel] = useState(0);
   const [error, setError] = useState<RecorderError | null>(null);
 
-  useEffect(
-    () => () => {
-      const recorder = recorderRef.current;
-      if (recorder?.state === "recording") recorder.stop();
-    },
-    [],
-  );
+  useEffect(() => () => takeRef.current?.abort(), []);
 
   useEffect(
     () => () => {
@@ -55,13 +55,16 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
     const timer = setInterval(() => {
       const at = performance.now();
       setNow(at);
-      if (at - startedAt >= MAX_TAKE_MS) recorderRef.current?.stop();
+      if (at - startedAt >= maxTakeMs) recorderRef.current?.stop();
     }, 250);
     return () => clearInterval(timer);
-  }, [status, startedAt]);
+  }, [status, startedAt, maxTakeMs]);
 
   const start = async () => {
     if (status !== "idle") return;
+    const take = new AbortController();
+    takeRef.current = take;
+    const { signal } = take;
     setStatus("starting");
     setError(null);
     onRecorded(null);
@@ -72,43 +75,79 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
         audio: microphoneId ? { deviceId: { exact: microphoneId } } : true,
       });
     } catch {
+      if (!signal.aborted) {
+        setError("voice.errors.micUnavailable");
+        setStatus("idle");
+      }
+      return;
+    }
+    const release = () => stream.getTracks().forEach((track) => track.stop());
+    if (signal.aborted) {
+      release();
+      return;
+    }
+    signal.addEventListener("abort", release, { once: true });
+
+    const listener = await listenForSpeech(stream, (nextLevel) => {
+      if (!signal.aborted) setLevel(nextLevel);
+    }).catch(() => null);
+    const finishSpeech = async () => (await listener?.finish().catch(() => null)) ?? null;
+    if (signal.aborted) {
+      void finishSpeech();
+      return;
+    }
+
+    const chunks: Blob[] = [];
+    let lost = false;
+    try {
+      const recorder = new MediaRecorder(stream, { mimeType: MIME_TYPE });
+      recorder.ondataavailable = (event) => chunks.push(event.data);
+      const stop = () => {
+        if (recorder.state === "recording") recorder.stop();
+      };
+      const onLost = () => {
+        lost = true;
+        stop();
+      };
+      signal.addEventListener("abort", stop, { once: true });
+      recorder.addEventListener("error", onLost);
+      for (const track of stream.getAudioTracks()) track.addEventListener("ended", onLost);
+      recorder.onstop = async () => {
+        release();
+        if (!signal.aborted) {
+          setStatus("processing");
+          setLevel(0);
+        }
+        try {
+          const speech = await finishSpeech();
+          if (signal.aborted) return;
+          if (lost) {
+            setError("voice.errors.micLost");
+            return;
+          }
+          const blob = new Blob(chunks, { type: MIME_TYPE });
+          if (blob.size === 0 || (speech && !hasSpeech(speech))) {
+            setError("voice.errors.noSound");
+            return;
+          }
+          const audio = new Uint8Array(await blob.arrayBuffer());
+          if (!signal.aborted)
+            onRecorded({ audio, mimeType: MIME_TYPE, url: URL.createObjectURL(blob) });
+        } catch {
+          if (!signal.aborted) setError("voice.errors.micLost");
+        } finally {
+          if (!signal.aborted) setStatus("idle");
+        }
+      };
+      recorder.start();
+      recorderRef.current = recorder;
+    } catch {
+      release();
+      void finishSpeech();
       setError("voice.errors.micUnavailable");
       setStatus("idle");
       return;
     }
-    const listener = await listenForSpeech(stream, setLevel).catch(() => null);
-    const chunks: Blob[] = [];
-    let lost = false;
-    const recorder = new MediaRecorder(stream, { mimeType: MIME_TYPE });
-    recorder.ondataavailable = (event) => chunks.push(event.data);
-    const onLost = () => {
-      lost = true;
-      if (recorder.state === "recording") recorder.stop();
-    };
-    recorder.addEventListener("error", onLost);
-    for (const track of stream.getAudioTracks()) track.addEventListener("ended", onLost);
-    recorder.onstop = async () => {
-      stream.getTracks().forEach((track) => track.stop());
-      setStatus("idle");
-      setLevel(0);
-      const speech = (await listener?.finish()) ?? null;
-      if (lost) {
-        setError("voice.errors.micLost");
-        return;
-      }
-      const blob = new Blob(chunks, { type: MIME_TYPE });
-      if (blob.size === 0 || (speech && !hasSpeech(speech))) {
-        setError("voice.errors.noSound");
-        return;
-      }
-      onRecorded({
-        audio: new Uint8Array(await blob.arrayBuffer()),
-        mimeType: MIME_TYPE,
-        url: URL.createObjectURL(blob),
-      });
-    };
-    recorderRef.current = recorder;
-    recorder.start();
     const at = performance.now();
     setStartedAt(at);
     setNow(at);
@@ -145,7 +184,7 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
           <>
             <span className="flex items-center gap-2 text-sm font-medium tabular-nums" role="timer">
               <span aria-hidden className="size-2 animate-pulse rounded-full bg-destructive" />
-              {t("voice.timeLeft", { time: formatClock(MAX_TAKE_MS - (now - startedAt)) })}
+              {t("voice.timeLeft", { time: formatClock(maxTakeMs - (now - startedAt)) })}
             </span>
             <LevelMeter level={level} />
           </>
@@ -154,13 +193,16 @@ export function VoiceRecorder({ recording, onRecorded }: VoiceRecorderProps) {
       <p className="text-sm text-muted-foreground" role="status">
         {isRecording
           ? t("voice.recordingStatus")
-          : recording
-            ? t("voice.recordedStatus")
-            : t("voice.readyStatus")}
+          : status === "processing"
+            ? t("voice.processing")
+            : recording
+              ? t("voice.recordedStatus")
+              : t("voice.readyStatus")}
       </p>
       {recording && !isRecording && (
         <audio
           controls
+          aria-label={t("voice.playback")}
           controlsList="nodownload noplaybackrate"
           src={recording.url}
           className="w-full"

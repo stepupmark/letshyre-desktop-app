@@ -68,7 +68,11 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
   // screen capture shows black because of content protection.
   const answer = async (frame: Electron.WebFrameMain | null): Promise<Electron.Streams> => {
     const next = window && frame === window.webContents.mainFrame ? captures.shift() : undefined;
-    if (next === "interview") {
+    // The mock end-to-end suite records only its own interview content.
+    if (
+      next === "interview" ||
+      (next === "screen" && !app.isPackaged && import.meta.env.MODE === "e2e")
+    ) {
       const [interview] = windowsWithRole("interview");
       return interview ? { video: interview.webContents.mainFrame } : {};
     }

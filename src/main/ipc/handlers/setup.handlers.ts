@@ -44,6 +44,10 @@ type SetupChannel =
   | "role.policy"
   | "rules.get";
 
+const assertCurrent = (snapshot: ReturnType<typeof getSession>): void => {
+  if (getSession() !== snapshot) throw new IpcError("WRONG_STATE");
+};
+
 const GUARDED_DOORS: readonly SessionStep[] = ["identity", "role", "rules", "locked"];
 
 const orIpcError = async <T>(work: Promise<T>): Promise<T> => {
@@ -63,6 +67,7 @@ const PHOTO_COOLDOWN_MS = 10 * 60 * 1000;
 let photoAttempts = 0;
 let photoLockedUntil = 0;
 // The last lookup main made itself; a chosen role and skills must come from it.
+let lookupSequence = 0;
 let lastLookup: Extract<RoleLookupResult, { kind: "skills" }> | null = null;
 
 onSessionChange(({ step }) => {
@@ -85,8 +90,11 @@ export const createSetupHandlers = (
     }
     // An app older than the server allows may not start setup at all.
     if (to === "security" && isUpdateRequired()) return { ok: false, refusal: "updateRequired" };
-    if (GUARDED_DOORS.includes(to)) await doorCheck();
+    if (to === "locked" && !current.practice) await rules.prepare();
     if (getSession() !== current) return { ok: false, refusal: "outOfOrder" };
+    const guard = GUARDED_DOORS.includes(to) ? await doorCheck() : null;
+    if (getSession() !== current) return { ok: false, refusal: "outOfOrder" };
+    if (guard && guard !== "clear") return { ok: false, refusal: "guardBlocked" };
     if (to === "identity") updateEvidence({ media: readMediaAccess() });
 
     // Practice uses no attempt, so it is open with none left.
@@ -132,31 +140,35 @@ export const createSetupHandlers = (
   },
 
   "permissions.request": async () => {
-    const candidate = getSession().user;
+    const candidate = getSession();
     const media = await requestMediaAccess();
-    if (getSession().user !== candidate) throw new IpcError("WRONG_STATE");
+    assertCurrent(candidate);
     updateEvidence({ media });
     return media;
   },
 
   // Practice checks nothing on the server: the steps are the same, the answer always yes.
   "identity.submitVoice": async ({ deviceId, ...input }) => {
-    if (!getSession().practice) {
+    const current = getSession();
+    if (!current.practice) {
       await orIpcError(identity.submitVoice({ ...input, locale: getLanguage() }));
     }
+    assertCurrent(current);
     updateEvidence({ voiceSubmitted: true });
     chooseDevice({ microphoneId: deviceId });
     record({ type: "identity.voiceSubmitted", bytes: input.audio.byteLength });
   },
 
   "identity.submitPhoto": async ({ jpeg, deviceId }) => {
+    const current = getSession();
     const now = Date.now();
     if (now < photoLockedUntil) throw new IpcError("RATE_LIMITED");
     if (photoAttempts >= PHOTO_ATTEMPTS) photoAttempts = 0;
     photoAttempts += 1;
-    const { match, reason } = getSession().practice
+    const { match, reason } = current.practice
       ? { match: true, reason: null }
       : await orIpcError(identity.submitPhoto(jpeg));
+    assertCurrent(current);
     updateEvidence({ faceMatched: match });
     if (match) chooseDevice({ cameraId: deviceId });
     setReferencePhoto(match ? jpeg : null);
@@ -176,7 +188,11 @@ export const createSetupHandlers = (
   },
 
   "role.lookup": async (name) => {
+    const current = getSession();
+    const lookup = ++lookupSequence;
     const result = await orIpcError(role.lookup(name));
+    assertCurrent(current);
+    if (lookup !== lookupSequence) throw new IpcError("WRONG_STATE");
     lastLookup = result.kind === "skills" ? result : null;
     return result;
   },

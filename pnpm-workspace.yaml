@@ -11,6 +11,11 @@ minimumReleaseAge: 1440
 overrides:
   tar: "^8.0.2"
   cross-spawn@7: "^7.1.0"
+  # Release uses NSIS on Windows. Squirrel brings in an unsupported legacy glob stack.
+  electron-builder-squirrel-windows: "-"
+  "app-builder-lib>minimatch": "^11.0.8"
+  "@electron/universal>minimatch": "^11.0.8"
+  "@electron/asar>glob": "^14.0.6"
 # Both CPUs' native packages (koffi's), so one runner can build x64 and arm64 packages.
 supportedArchitectures:
   os: [current]

@@ -77,8 +77,11 @@ test("a request with no response keeps its id and transport cause for the log", 
   const http = createHttp("http://api.test/v1/", async () => {
     throw new Error("net::ERR_CONNECTION_REFUSED");
   });
-  const error: unknown = await http.post("/login/?next=x", {}).catch((caught: unknown) => caught);
+  const error: unknown = await http
+    .post("/scorecard/private-id/?next=private-query", {})
+    .catch((caught: unknown) => caught);
+  expect(describeFailure(error)).not.toContain("private");
   expect(describeFailure(error)).toMatch(
-    /^POST http:\/\/api\.test\/v1\/login\/ \[[\w-]{36}\] -> net::ERR_CONNECTION_REFUSED$/,
+    /^POST http:\/\/api\.test \[[\w-]{36}\] -> net::ERR_CONNECTION_REFUSED$/,
   );
 });

@@ -1,23 +1,18 @@
-import { readdir, readFile, rm, stat } from "node:fs/promises";
+import { readdir, rm, stat } from "node:fs/promises";
 import { release } from "node:os";
 import { join } from "node:path";
 import { app, clipboard, safeStorage } from "electron";
+import { recentHttpFailures } from "@main/api/backend-client";
 import { getConfig } from "@main/config/app-config";
 import { record } from "@main/journal/event-journal";
 import { openExternal } from "@main/security/external-links";
 
-const LOG_LINES = 200;
-
 const count = async (dir: string, suffix: string) =>
   (await readdir(dir).catch((): string[] => [])).filter((name) => name.endsWith(suffix)).length;
 
-// What support needs to look into a problem, copied for the candidate to paste: versions,
-// the hosts in use, crash and journal counts, and the end of the log. No answers, tokens or
-// personal details are in any of these.
+// Clipboard diagnostics use explicit fields. Raw application logs stay on the machine.
 export const copyDiagnostics = async (): Promise<void> => {
   const { apiBaseUrl, aiDetectionUrl } = getConfig();
-  const logs = app.getPath("logs");
-  const log = await readFile(join(logs, "main.log"), "utf8").catch(() => "");
   const lines = [
     `${app.getName()} ${app.getVersion()} (${app.isPackaged ? "packaged" : "development"})`,
     `${process.platform} ${release()} ${process.arch}, Electron ${process.versions.electron}`,
@@ -25,7 +20,7 @@ export const copyDiagnostics = async (): Promise<void> => {
     `crash dumps ${await count(app.getPath("crashDumps"), ".dmp")}`,
     `journals ${await count(join(app.getPath("userData"), "journal"), ".journal")}`,
     "",
-    ...log.trimEnd().split("\n").slice(-LOG_LINES),
+    ...recentHttpFailures(),
   ];
   await clipboard.writeText(lines.join("\n"));
   record({ type: "support.diagnosticsCopied" });

@@ -64,9 +64,20 @@
       },
       "practice": {
         "title": "Practice complete",
-        "subtitle": "Nothing was scored or sent, and no attempt was used. When you're ready, start the real interview from the dashboard."
+        "subtitle": "Your rehearsal stayed on this computer. You still have the same number of interview attempts."
+      },
+      "practiceEnded": {
+        "title": "Practice ended",
+        "subtitle": "You can start a new rehearsal from the dashboard."
       }
     }
+  },
+  "rehearsal": {
+    "checklist": "Rehearsal checks",
+    "cameraReady": "The camera preview worked.",
+    "cameraHelp": "If you couldn’t see yourself, check your camera on the dashboard.",
+    "voiceReady": "Your microphone recorded a sample. If playback was hard to hear, check your volume and microphone selection.",
+    "voiceHelp": "Run rehearsal again to finish the microphone check and hear a sample."
   },
   "terminated": {
     "heading": "Interview Terminated",

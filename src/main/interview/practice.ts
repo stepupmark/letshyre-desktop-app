@@ -19,6 +19,13 @@ const QUESTIONS: Question[] = [
     options: [],
     codeSnippet: null,
   },
+  {
+    kind: "voice",
+    type: "VOICE",
+    text: "Record a short answer about something you learned recently. Play it back to check that your voice is clear, then finish the rehearsal.",
+    options: [],
+    codeSnippet: null,
+  },
 ];
 
 // Served on this computer: nothing reaches the server, so no attempt is used and nothing is

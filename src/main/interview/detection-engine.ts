@@ -9,8 +9,6 @@ import { scanMachine } from "@main/scanners/scanners";
 import { closeWithSentinel, onProcessStarted } from "@main/sentinel/sentinel-client";
 
 const TICK_MS = 5000;
-// Checks in a row that could not answer before that itself is a violation.
-const UNVERIFIED_LIMIT = 3;
 
 const THREAT_CODES: Record<ThreatType, ViolationCode> = {
   aiTool: "ai_tool",
@@ -53,18 +51,12 @@ export const findingsOf = ({ display, processes, deep }: MachineCheck): Finding[
   return [...byCode].map(([code, apps]) => ({ code, apps: [...apps] }));
 };
 
-// A sentinel that is down, restarting or slow is our fault and never counts against the
-// candidate. One that answers while its checks keep failing looks like tampering.
-export const unverifiedTracker = () => {
-  let unanswered = 0;
-  return ({ display, deep }: MachineCheck): boolean => {
-    if (deep.status === "indeterminate") return false;
-    const failing =
-      display.status === "indeterminate" ||
-      (deep.result.failed.length > 0 && deep.result.threats.length === 0);
-    unanswered = failing ? unanswered + 1 : 0;
-    return unanswered >= UNVERIFIED_LIMIT;
-  };
+export const scanHealth = ({
+  display,
+  deep,
+}: MachineCheck): "unavailable" | "partial" | "ready" => {
+  if (deep.status === "indeterminate") return "unavailable";
+  return deep.result.failed.length > 0 || display.status === "indeterminate" ? "partial" : "ready";
 };
 
 const CLOSE_AGAIN_MS = 60_000;
@@ -85,12 +77,12 @@ const CONFIRM_RESCAN_MS = 3000;
 // app starts or a display is plugged in.
 export const startDetection = (
   report: (finding: Finding) => ViolationDecision | null,
+  onHealth: (ready: boolean) => void,
 ): (() => void) => {
   let stopped = false;
   let running = false;
-  let silent = 0;
+  let health = "ready";
   let flagged = new Set<string>();
-  const unverified = unverifiedTracker();
 
   const tick = async () => {
     if (stopped || running) return;
@@ -98,14 +90,13 @@ export const startDetection = (
     try {
       const check = await scanMachine();
       if (stopped) return;
-      if (check.deep.status === "indeterminate") {
-        if (silent++ === 0) record({ type: "detection.sentinelSilent" });
-      } else if (silent > 0) {
-        record({ type: "detection.sentinelBack", missed: silent });
-        silent = 0;
+      const nextHealth = scanHealth(check);
+      if (nextHealth !== health) {
+        health = nextHealth;
+        onHealth(health === "ready");
+        record({ type: "detection.scanHealth", status: health });
       }
       const decisions: (ViolationDecision | null)[] = [];
-      if (unverified(check)) decisions.push(report({ code: "check_unverified", apps: [] }));
       if (check.deep.status === "done") {
         const flags = new Set(check.deep.result.flags);
         for (const flag of flags) if (!flagged.has(flag)) record({ type: "detection.flag", flag });

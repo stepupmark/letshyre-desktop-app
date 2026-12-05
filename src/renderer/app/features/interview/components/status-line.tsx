@@ -14,7 +14,12 @@ export type InterviewHealth = { health: Health; saved: number | null };
 // Main's view of the connection, camera and recording, plus a tick when an answer is taken.
 // It lives above the question, which remounts for every new one.
 export function useInterviewHealth(questionNumber: number): InterviewHealth {
-  const [health, setHealth] = useState<Health>({ online: true, camera: true, recording: true });
+  const [health, setHealth] = useState<Health>({
+    online: true,
+    camera: true,
+    recording: true,
+    scanner: true,
+  });
   const [seen, setSeen] = useState(questionNumber);
   const [saved, setSaved] = useState<number | null>(null);
   useEffect(() => subscribe("interview.health", setHealth), []);
@@ -32,13 +37,14 @@ export function useInterviewHealth(questionNumber: number): InterviewHealth {
   return { health, saved };
 }
 
-export function StatusLine({ health, saved }: InterviewHealth) {
+export function StatusLine({ health, saved, practice }: InterviewHealth & { practice: boolean }) {
   const { t } = useTranslation();
   const problems = (
     [
       !health.online && "interviewWindow.statusOffline",
       !health.camera && "interviewWindow.statusCamera",
       !health.recording && "interviewWindow.statusRecording",
+      !health.scanner && "interviewWindow.statusScanner",
     ] as const
   ).filter((problem) => problem !== false);
   return (
@@ -60,7 +66,7 @@ export function StatusLine({ health, saved }: InterviewHealth) {
         ) : (
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden className="size-1.5 rounded-full bg-success" />
-            {t("interviewWindow.statusGood")}
+            {t(practice ? "practice.statusReady" : "interviewWindow.statusGood")}
           </span>
         )}
       </div>

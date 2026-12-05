@@ -1,7 +1,11 @@
 import { AxiosError, AxiosHeaders } from "axios";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { InterviewApi, InterviewIds } from "@main/api/interview.api";
-import { savePendingSubmission, sendPendingSubmission } from "./pending-submission";
+import {
+  prunePendingSubmissions,
+  savePendingSubmission,
+  sendPendingSubmission,
+} from "./pending-submission";
 
 const disk = vi.hoisted(() => ({ text: null as string | null, writable: true }));
 
@@ -19,6 +23,12 @@ vi.mock("@main/platform/protected-file", () => ({
     remove: async () => void (disk.text = null),
   }),
 }));
+
+test("expired drafts are removed without being uploaded", async () => {
+  await savePendingSubmission({ ...entry("old"), storedAt: Date.now() - 8 * 24 * 60 * 60_000 });
+  await prunePendingSubmissions();
+  expect(disk.text).not.toContain('"sessionId":"old"');
+});
 
 const refused = (status: number) =>
   new AxiosError("refused", "ERR", undefined, undefined, {

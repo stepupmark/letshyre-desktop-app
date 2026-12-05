@@ -7,7 +7,6 @@ import { fakeScanMode } from "./fake-scan";
 import { matchRunning } from "./process-list";
 
 const fakeScan = () => fakeScanMode(app.isPackaged, process.env["PROCTOR_FAKE_SCAN"]);
-const isFakeClean = (): boolean => fakeScan() === "clean";
 
 // "dirty" shows every kind of problem at once, so the screens that handle them can be seen.
 const DIRTY_DEEP: MachineScan["deep"] = {
@@ -47,26 +46,27 @@ const scanDisplays = (scan: MachineScan | null): DisplayScan => {
 };
 
 export const scanMachine = async (): Promise<MachineCheck> => {
-  const scan = await scanWithSentinel();
-  const isDirty = fakeScan() === "dirty";
+  const mode = fakeScan();
+  const fixture = {
+    processes: [],
+    monitors: 1,
+    windowed: [],
+    deep: { threats: [], notices: [], failed: [] },
+  } satisfies MachineScan;
+  const scan = mode ? fixture : await scanWithSentinel();
+  const isDirty = mode === "dirty";
   const display: DisplayScan = isDirty
     ? { status: "violation", count: 2, extra: ["DELL U2720Q"], duplicate: false }
-    : scanDisplays(scan);
+    : mode === "clean"
+      ? { status: "clear", count: 1 }
+      : scanDisplays(scan);
   if (!scan) {
     threatPids = new Set();
     return { display, processes: { status: "indeterminate" }, deep: { status: "indeterminate" } };
   }
-  const deep = isDirty
-    ? DIRTY_DEEP
-    : isFakeClean()
-      ? { ...scan.deep, threats: [], notices: [] }
-      : scan.deep;
+  const deep = isDirty ? DIRTY_DEEP : scan.deep;
   threatPids = new Set(deep.threats.flatMap((threat) => threat.pid ?? []));
-  const found = isDirty
-    ? DIRTY_FOUND
-    : isFakeClean()
-      ? []
-      : matchRunning(scan.processes, ALL_BLOCKED);
+  const found = isDirty ? DIRTY_FOUND : matchRunning(scan.processes, ALL_BLOCKED);
   const windowed = scan.windowed ? new Set(scan.windowed) : null;
   return {
     display,

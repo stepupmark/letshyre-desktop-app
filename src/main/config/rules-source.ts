@@ -34,7 +34,10 @@ export const mergeRules = (server: ServerRules | null, isPackaged: boolean): Eff
     ? server.duration_minutes * 60_000
     : interviewDurationMs(isPackaged);
   const multiplier = server?.accommodations?.time_multiplier ?? 1;
-  const modes: Partial<Record<ViolationCode, RuleMode>> = {};
+  const modes: Partial<Record<ViolationCode, RuleMode>> = {
+    screen_reader: "flag",
+    injected_input: "flag",
+  };
   for (const [code, mode] of Object.entries(server?.rule_modes ?? {})) {
     if (isCode(code)) modes[code] = mode;
   }
@@ -58,11 +61,13 @@ export const createRulesSource = (
 ) => {
   let cached: { sessionId: number; policy: ServerRules | typeof UNSUPPORTED } | null = null;
   let request = 0;
-  return {
-    refresh: async (): Promise<void> => {
-      const sessionId = getSessionId();
-      if (cached?.sessionId === sessionId && cached.policy === UNSUPPORTED) return;
-      const id = ++request;
+  let pending: { sessionId: number; work: Promise<void> } | null = null;
+  const refresh = (): Promise<void> => {
+    const sessionId = getSessionId();
+    if (pending?.sessionId === sessionId) return pending.work;
+    if (cached?.sessionId === sessionId && cached.policy === UNSUPPORTED) return Promise.resolve();
+    const id = ++request;
+    const work = (async () => {
       try {
         const fetched = await api.rules();
         if (sessionId !== getSessionId() || id !== request) return;
@@ -71,6 +76,18 @@ export const createRulesSource = (
       } catch (error) {
         logger.warn("rules fetch failed; using the last known rules", error);
       }
+    })().finally(() => {
+      if (id === request) pending = null;
+    });
+    pending = { sessionId, work };
+    return work;
+  };
+  return {
+    refresh,
+    prepare: (): Promise<void> => {
+      const sessionId = getSessionId();
+      if (pending?.sessionId === sessionId) return pending.work;
+      return cached?.sessionId === sessionId ? Promise.resolve() : refresh();
     },
     current: (): EffectiveRules =>
       mergeRules(

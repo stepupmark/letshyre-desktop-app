@@ -39,7 +39,6 @@
     "@mediapipe/tasks-vision": "1.0.1",
     "@playwright/test": "1.65.1",
     "@react-router/dev": "8.5.1",
-    "@react-router/fs-routes": "8.5.1",
     "@ricky0123/vad-web": "0.0.31",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-query": "5.107.1",

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { MachineCheck } from "@shared/policy/scan.schema";
-import { findingsOf, unverifiedTracker } from "./detection-engine";
+import { findingsOf, scanHealth } from "./detection-engine";
 
 const silent: MachineCheck = {
   display: { status: "clear", count: 1 },
@@ -14,14 +14,11 @@ const failing: MachineCheck = {
   deep: { status: "done", result: { threats: [], notices: [], failed: ["windows"] } },
 };
 
-test("a sentinel that stays down for 30 s raises nothing", () => {
-  const unverified = unverifiedTracker();
-  expect(Array.from({ length: 6 }, () => unverified(silent))).not.toContain(true);
-});
-
-test("checks that keep failing while the sentinel answers are unverified", () => {
-  const unverified = unverifiedTracker();
-  expect([failing, silent, failing, failing].map(unverified)).toEqual([false, false, false, true]);
+test("scanner outages and incomplete scans are reported as health states", () => {
+  expect(scanHealth(silent)).toBe("unavailable");
+  expect(scanHealth(failing)).toBe("partial");
+  expect(findingsOf(silent)).toEqual([]);
+  expect(findingsOf(failing)).toEqual([]);
 });
 
 test("a blocked app running only in the background is not reported", () => {

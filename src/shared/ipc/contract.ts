@@ -258,13 +258,13 @@ export const contract = {
     input: z.void(),
     output: screenAccessSchema,
     roles: SETUP,
-    states: ["permissions"],
+    states: ["authenticated", "permissions"],
   },
   "permissions.openScreenSettings": {
     input: z.void(),
     output: z.void(),
     roles: SETUP,
-    states: ["permissions"],
+    states: ["authenticated", "permissions"],
   },
   "identity.progress": {
     input: z.void(),
@@ -451,6 +451,7 @@ export const events = {
     online: z.boolean(),
     camera: z.boolean(),
     recording: z.boolean(),
+    scanner: z.boolean(),
   }),
   "update.changed": updateStateSchema,
   "motion.changed": z.strictObject({ preference: motionPreferenceSchema }),

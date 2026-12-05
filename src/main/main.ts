@@ -39,7 +39,11 @@ import { followTextSize } from "./platform/text-size";
 import { logger, setLogDirectory } from "./platform/logger";
 import { GUARDED_STEPS, startGuard, stopGuard } from "./guard/flow-guard";
 import { createInterviewFlow, type InterviewFlow } from "./interview/interview-flow";
-import { hasUnsavedSubmission, sendPendingSubmission } from "./interview/pending-submission";
+import {
+  hasUnsavedSubmission,
+  prunePendingSubmissions,
+  sendPendingSubmission,
+} from "./interview/pending-submission";
 import { createReviewUploads } from "./interview/review-upload";
 import { createScreenRecorder } from "./recording/screen-recorder";
 import { startAppUpdater } from "./update/app-updater";
@@ -137,6 +141,14 @@ const start = async (): Promise<void> => {
     const contract = createContractApi(backend);
     const rules = createRulesSource(contract, app.isPackaged, auth.getSessionId);
     const reviews = createReviewUploads(contract);
+    const pruneRecoveryFiles = async () => {
+      await prunePendingSubmissions();
+      await reviews.prune();
+    };
+    await pruneRecoveryFiles().catch(() => logger.warn("Recovery file cleanup failed"));
+    setInterval(() => {
+      void pruneRecoveryFiles().catch(() => logger.warn("Recovery file cleanup failed"));
+    }, 60 * 60_000).unref();
     const candidateIsActive = (userId: string) => {
       const id = auth.getSessionId();
       return () => id === auth.getSessionId() && auth.getUser()?.id === userId;

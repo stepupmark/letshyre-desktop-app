@@ -1,5 +1,5 @@
 import { ShieldAlert, ShieldCheck } from "lucide-react";
-import type { Ref } from "react";
+import { useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { useCameraVision } from "@/features/vision";
@@ -59,16 +59,21 @@ function QuestionProgress({ number, total }: { number: number; total: number }) 
   );
 }
 
-type TopBarProps = { view: InterviewView; clock: CountdownProps; cameraRef: Ref<HTMLVideoElement> };
+type TopBarProps = {
+  view: InterviewView;
+  clock: CountdownProps;
+  cameraRef: Ref<HTMLVideoElement>;
+  onCameraFrame: (() => void) | undefined;
+};
 
-function TopBar({ view, clock, cameraRef }: TopBarProps) {
+function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
   const { t } = useTranslation();
   const hasStrikes = view.strikes > 0;
   const Shield = hasStrikes ? ShieldAlert : ShieldCheck;
 
   return (
     <header className="sticky top-0 z-20 border-b bg-card">
-      <div className="mx-auto flex min-h-16 max-w-5xl items-center gap-6 px-6 py-2">
+      <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-2">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <p className="flex items-baseline gap-2 text-sm">
             <span className="font-semibold">
@@ -92,9 +97,10 @@ function TopBar({ view, clock, cameraRef }: TopBarProps) {
             <QuestionProgress number={view.questionNumber} total={view.totalQuestions} />
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <video
             ref={cameraRef}
+            onLoadedData={onCameraFrame}
             muted
             playsInline
             aria-hidden
@@ -119,6 +125,8 @@ function TopBar({ view, clock, cameraRef }: TopBarProps) {
 
 function Body() {
   const { view, isError, receivedAt } = useInterviewView();
+  const [cameraChecked, setCameraChecked] = useState(false);
+  const [voiceChecked, setVoiceChecked] = useState(false);
   const cameraRef = useCameraVision(view?.phase === "active" || view?.phase === "answering");
   const health = useInterviewHealth(view?.questionNumber ?? 0);
   if (isError) return <InterviewError />;
@@ -138,6 +146,8 @@ function Body() {
           scorecard={view.scorecard}
           endReason={view.endReason}
           practice={view.practice}
+          cameraChecked={cameraChecked}
+          voiceChecked={voiceChecked}
           pendingOnDisk={view.pendingOnDisk}
           submissionRefused={view.submissionRefused}
         />
@@ -151,7 +161,12 @@ function Body() {
 
   return (
     <div className="flex min-h-screen flex-col" data-interview>
-      <TopBar view={view} clock={clock} cameraRef={cameraRef} />
+      <TopBar
+        view={view}
+        clock={clock}
+        cameraRef={cameraRef}
+        onCameraFrame={view.practice ? () => setCameraChecked(true) : undefined}
+      />
       <TimeAnnouncer {...clock} />
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6">
         <div className="flex min-h-13 flex-col items-start justify-center gap-2 py-2">
@@ -165,10 +180,12 @@ function Body() {
             question={view.question}
             questionNumber={view.questionNumber}
             isLast={isLast}
+            practice={view.practice}
+            onPracticeVoice={() => setVoiceChecked(true)}
             isSending={view.phase === "answering"}
             initialDraft={view.draft}
             remainingMs={view.remainingMs}
-            status={<StatusLine {...health} />}
+            status={<StatusLine {...health} practice={view.practice} />}
           />
         )}
       </div>
@@ -179,7 +196,7 @@ function Body() {
 
 export function InterviewScreen() {
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-background pb-14">
       <Body />
       <ExitDialog />
     </main>
