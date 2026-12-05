@@ -11,7 +11,7 @@ const SIZES = [
 const resize = async (page: Page, width: number, height: number) => {
   await page.setViewportSize({ width, height });
   await expect
-    .poll(() => page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight })))
+    .poll(() => page.evaluate("({ width: window.innerWidth, height: window.innerHeight })"))
     .toEqual({ width, height });
 };
 
