@@ -1,73 +1,18 @@
-import { join } from "node:path";
-import { expect, test, type ElectronApplication, type Page } from "@playwright/test";
-import { axeViolations, launchDesktop, signIn } from "./desktop";
+import { expect, test } from "@playwright/test";
+import {
+  button,
+  closeApp,
+  launchDesktop,
+  launchWithMedia,
+  mockState,
+  recordFor,
+  signIn,
+  throughSetup,
+  type MockInterview,
+  type MockRecording,
+} from "./desktop";
 
-// The whole candidate path through the real UI, against the mock backend. The fake camera
-// and a recorded voice stand in for the candidate.
-const ROOT = join(import.meta.dirname, "../..");
-
-const launch = () =>
-  launchDesktop(
-    [
-      "--use-fake-device-for-media-stream",
-      "--use-fake-ui-for-media-stream",
-      `--use-file-for-fake-audio-capture=${join(ROOT, "tests/fixtures/speech.wav")}`,
-    ],
-    { PROCTOR_FAKE_VISION: "off" },
-  );
-
-const scanAccessibility = async (page: Page, screen: string) =>
-  expect(await axeViolations(page, screen)).toEqual([]);
-
-const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
-
-const recordFor = async (page: Page, ms: number) => {
-  await button(page, "Start Recording").click();
-  await page.waitForTimeout(ms);
-  await button(page, "Stop Recording").click();
-};
-
-// Sign-in and every setup step, up to the interview window opening.
-const throughSetup = async (app: ElectronApplication, practice: boolean): Promise<Page> => {
-  const setup = await app.firstWindow();
-  await signIn(setup);
-  await button(setup, practice ? "Practice first" : "Take interview").click();
-
-  await expect(button(setup, "Continue")).toBeEnabled({ timeout: 30_000 });
-  await button(setup, "Continue").click();
-
-  // Devices already granted in an earlier run show as allowed; Windows has no screen row.
-  const granted = setup.getByText("All permissions granted");
-  const allow = button(setup, "Allow camera and microphone");
-  await expect(allow.or(granted)).toBeVisible();
-  if (await allow.isVisible()) await allow.click();
-  await expect(granted).toBeVisible();
-  await button(setup, "Continue").click();
-
-  await recordFor(setup, 4000);
-  await button(setup, /Confirm & Submit|Continue/).click();
-  // A capture before the camera has a frame does nothing, so it is retried.
-  const capture = button(setup, "Capture Image");
-  const confirmPhoto = button(setup, "Confirm & Submit");
-  await expect(capture.or(confirmPhoto)).toBeVisible();
-  await expect(async () => {
-    if (await capture.isVisible()) await capture.click({ timeout: 1000 });
-    await expect(confirmPhoto).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 12_000 });
-  await confirmPhoto.click();
-  await button(setup, "Continue").click();
-
-  await button(setup, "Yes, continue").click();
-  await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
-
-  await button(setup, "Start Interview").click();
-  const interviewWindow = () =>
-    app.windows().find((page) => page !== setup && page.url().endsWith("/interview"));
-  await expect.poll(interviewWindow, { timeout: 15_000 }).toBeDefined();
-  const interview = interviewWindow();
-  if (!interview) throw new Error("Interview window closed before it was ready");
-  return interview;
-};
+// The real interview, which locks the machine while it runs. Practice is in practice.spec.
 
 test("the native sentinel can return a preflight result", async () => {
   test.skip(process.env["PROCTOR_NATIVE_SMOKE"] !== "1", "Run on a native test machine");
@@ -89,22 +34,6 @@ test("the native sentinel can return a preflight result", async () => {
   }
 });
 
-const MOCK = "http://127.0.0.1:4010/mock";
-
-type MockRecording = { id: string; completed: boolean; chunks: number[] };
-type MockInterview = { sessionId: string; answers: { audio: boolean }[] };
-
-const mockState = async <T>(what: "recordings" | "interviews"): Promise<T[]> =>
-  (await fetch(`${MOCK}/${what}`)).json() as Promise<T[]>;
-
-const closeApp = async (app: ElectronApplication) => {
-  const closed = await Promise.race([
-    app.close().then(() => true),
-    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 10_000)),
-  ]);
-  if (!closed) app.process().kill();
-};
-
 test("a candidate signs in, completes setup and an interview, and gets a score", async () => {
   const earlierRecordings = new Set(
     (await mockState<MockRecording>("recordings")).map((r) => r.id),
@@ -112,7 +41,7 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
   const earlierInterviews = new Set(
     (await mockState<MockInterview>("interviews")).map((i) => i.sessionId),
   );
-  const app = await launch();
+  const app = await launchWithMedia();
   try {
     const interview = await throughSetup(app, false);
 
@@ -174,87 +103,6 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
         { timeout: 60_000 },
       )
       .toEqual([true]);
-  } finally {
-    await closeApp(app);
-  }
-});
-
-test("a candidate sees which computer checks could run", async () => {
-  const app = await launch();
-  try {
-    const setup = await app.firstWindow();
-    await signIn(setup);
-    await button(setup, "Run the check").click();
-    const results = setup.getByRole("list", { name: "Computer check results" });
-    await expect(results.getByText("Not checked", { exact: true })).toBeVisible();
-    await expect(results.getByText("Working", { exact: true })).toHaveCount(2);
-    await expect(button(setup, "Check again")).toBeEnabled();
-  } finally {
-    await closeApp(app);
-  }
-});
-
-test("a candidate rehearses with local voice playback", async () => {
-  const earlierInterviews = await mockState<MockInterview>("interviews");
-  const earlierRecordings = await mockState<MockRecording>("recordings");
-  const app = await launch();
-  try {
-    const interview = await throughSetup(app, true);
-    await button(interview, "Start interview").click();
-    await expect(interview.getByText("Practice", { exact: true })).toBeVisible();
-    expect(
-      await app.evaluate(({ BrowserWindow }) =>
-        BrowserWindow.getAllWindows().some((window) => window.isKiosk()),
-      ),
-    ).toBe(false);
-    await app.evaluate(({ session }) => {
-      session.defaultSession.webRequest.onBeforeRequest(
-        { urls: ["http://127.0.0.1:4010/*"] },
-        (_details, callback) => callback({ cancel: true }),
-      );
-    });
-    await interview.getByText("A. Green").click();
-    await button(interview, "Next Question").click();
-    await interview.getByRole("textbox").fill("A small app that helps my family plan meals.");
-    await button(interview, "Next Question").click();
-    await recordFor(interview, 4000);
-    const playback = interview.locator("audio");
-    await expect(playback).toHaveAttribute("src", /^blob:/);
-    await scanAccessibility(interview, "interview");
-    await app.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()
-        .find((window) => window.webContents.getURL().endsWith("/interview"))
-        ?.webContents.setZoomFactor(2);
-    });
-    expect(
-      await interview.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),
-    ).toBe(true);
-    await button(interview, "Leave interview").focus();
-    await interview.keyboard.press("Enter");
-    await expect(interview.getByRole("dialog")).toBeVisible();
-    await scanAccessibility(interview, "leave dialog");
-    await interview.keyboard.press("Escape");
-    await playback.evaluate((audio) => (audio as unknown as { play: () => Promise<void> }).play());
-    await expect
-      .poll(() =>
-        playback.evaluate((audio) => (audio as unknown as { currentTime: number }).currentTime),
-      )
-      .toBeGreaterThan(0);
-    await button(interview, "Submit Interview").click();
-    await interview.getByRole("dialog").getByRole("button", { name: "Submit Interview" }).click();
-
-    await expect(interview.getByText("Practice complete")).toBeVisible({ timeout: 30_000 });
-    await expect(interview.getByText("Rehearsal checks")).toBeVisible();
-    await expect(interview.getByText("The camera preview worked.")).toBeVisible();
-    await expect(interview.getByText(/Your microphone recorded a sample/)).toBeVisible();
-    await expect(playback).toHaveCount(0);
-    await app.evaluate(({ session }) => {
-      session.defaultSession.webRequest.onBeforeRequest(null);
-    });
-    await button(interview, "Back to dashboard").click();
-    await expect(button(await app.firstWindow(), "Take interview")).toBeVisible();
-    expect(await mockState<MockInterview>("interviews")).toEqual(earlierInterviews);
-    expect(await mockState<MockRecording>("recordings")).toEqual(earlierRecordings);
   } finally {
     await closeApp(app);
   }

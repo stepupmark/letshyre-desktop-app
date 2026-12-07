@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
-import { _electron, expect, test, type Page } from "@playwright/test";
+import { _electron, expect, test, type ElectronApplication, type Page } from "@playwright/test";
 
 const root = join(import.meta.dirname, "../..");
 
@@ -9,6 +9,28 @@ export const launchDesktop = (args: string[] = [], env: NodeJS.ProcessEnv = {}) 
     args: [root, `--user-data-dir=${test.info().outputPath("profile")}`, ...args],
     env: { ...process.env, PROCTOR_FAKE_SCAN: "clean", ...env },
   });
+
+// The fake camera and a recorded voice stand in for the candidate.
+export const launchWithMedia = () =>
+  launchDesktop(
+    [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      `--use-file-for-fake-audio-capture=${join(root, "tests/fixtures/speech.wav")}`,
+    ],
+    { PROCTOR_FAKE_VISION: "off" },
+  );
+
+// A locked window can refuse to close, so it is killed after a while.
+export const closeApp = async (app: ElectronApplication) => {
+  const closed = await Promise.race([
+    app.close().then(() => true),
+    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 10_000)),
+  ]);
+  if (!closed) app.process().kill();
+};
+
+export const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
 // Home, Score cards, Profile and Log out live in the avatar menu; a timeout of 0 waits as long as
 // the test. Inside setup each item asks to leave setup first.
@@ -53,3 +75,65 @@ export const axeViolations = async (page: Page, screen: string) => {
       `${screen}: ${violation.id} (${violation.nodes.map((node) => node.target.join(" ")).join(", ")})`,
   );
 };
+
+// Retried because status text fades in, and axe reads a half-faded line as low contrast.
+export const expectAccessible = (page: Page, screen: string) =>
+  expect(async () => expect(await axeViolations(page, screen)).toEqual([])).toPass({
+    timeout: 5000,
+  });
+
+export const recordFor = async (page: Page, ms: number) => {
+  await button(page, "Start Recording").click();
+  await page.waitForTimeout(ms);
+  await button(page, "Stop Recording").click();
+};
+
+// Sign-in and every setup step, up to the interview window opening.
+export const throughSetup = async (app: ElectronApplication, practice: boolean): Promise<Page> => {
+  const setup = await app.firstWindow();
+  await signIn(setup);
+  await button(setup, practice ? "Practice first" : "Take interview").click();
+
+  await expect(button(setup, "Continue")).toBeEnabled({ timeout: 30_000 });
+  await button(setup, "Continue").click();
+
+  // Devices already granted in an earlier run show as allowed; Windows has no screen row.
+  const granted = setup.getByText("All permissions granted");
+  const allow = button(setup, "Allow camera and microphone");
+  await expect(allow.or(granted)).toBeVisible();
+  if (await allow.isVisible()) await allow.click();
+  await expect(granted).toBeVisible();
+  await button(setup, "Continue").click();
+
+  await recordFor(setup, 4000);
+  await button(setup, /Confirm & Submit|Continue/).click();
+  // A capture before the camera has a frame does nothing, so it is retried.
+  const capture = button(setup, "Capture Image");
+  const confirmPhoto = button(setup, "Confirm & Submit");
+  await expect(capture.or(confirmPhoto)).toBeVisible();
+  await expect(async () => {
+    if (await capture.isVisible()) await capture.click({ timeout: 1000 });
+    await expect(confirmPhoto).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 12_000 });
+  await confirmPhoto.click();
+  await button(setup, "Continue").click();
+
+  await button(setup, "Yes, continue").click();
+  await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
+
+  await button(setup, "Start Interview").click();
+  const interviewWindow = () =>
+    app.windows().find((page) => page !== setup && page.url().endsWith("/interview"));
+  await expect.poll(interviewWindow, { timeout: 15_000 }).toBeDefined();
+  const interview = interviewWindow();
+  if (!interview) throw new Error("Interview window closed before it was ready");
+  return interview;
+};
+
+const MOCK = "http://127.0.0.1:4010/mock";
+
+export type MockRecording = { id: string; completed: boolean; chunks: number[] };
+export type MockInterview = { sessionId: string; answers: { audio: boolean }[] };
+
+export const mockState = async <T>(what: "recordings" | "interviews"): Promise<T[]> =>
+  (await fetch(`${MOCK}/${what}`)).json() as Promise<T[]>;

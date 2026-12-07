@@ -1,28 +1,17 @@
-import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
-import { axeViolations, fromAccountMenu, launchDesktop, signIn } from "./desktop";
+import { expect, test } from "@playwright/test";
+import {
+  button,
+  closeApp,
+  expectAccessible as scan,
+  fromAccountMenu,
+  launchWithMedia,
+  signIn,
+} from "./desktop";
 
-// Walks practice setup up to the rules and leaves before the interview, so nothing is locked.
-const launch = () =>
-  launchDesktop(
-    [
-      "--use-fake-device-for-media-stream",
-      "--use-fake-ui-for-media-stream",
-      `--use-file-for-fake-audio-capture=${join(import.meta.dirname, "../fixtures/speech.wav")}`,
-    ],
-    { PROCTOR_FAKE_VISION: "off" },
-  );
-
-const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
-
-// Retried because status text fades in, and axe reads a half-faded line as low contrast.
-const scan = (page: Page, screen: string) =>
-  expect(async () => expect(await axeViolations(page, screen)).toEqual([])).toPass({
-    timeout: 5000,
-  });
+// Setup is walked up to the rules and left before the interview, so nothing is locked.
 
 test("each setup step is accessible, and going back keeps the devices allowed", async () => {
-  const app = await launch();
+  const app = await launchWithMedia();
   try {
     const page = await app.firstWindow();
     await signIn(page);
@@ -77,5 +66,20 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await expect(button(page, "Take interview")).toBeVisible();
   } finally {
     await app.close();
+  }
+});
+
+test("a candidate sees which computer checks could run", async () => {
+  const app = await launchWithMedia();
+  try {
+    const setup = await app.firstWindow();
+    await signIn(setup);
+    await button(setup, "Run the check").click();
+    const results = setup.getByRole("list", { name: "Computer check results" });
+    await expect(results.getByText("Not checked", { exact: true })).toBeVisible();
+    await expect(results.getByText("Working", { exact: true })).toHaveCount(2);
+    await expect(button(setup, "Check again")).toBeEnabled();
+  } finally {
+    await closeApp(app);
   }
 });
