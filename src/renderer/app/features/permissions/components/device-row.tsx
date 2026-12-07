@@ -31,7 +31,7 @@ export function PermissionRow({
   note,
 }: PermissionRowProps) {
   return (
-    <li className="flex flex-col gap-2 border-t px-5 py-4 first:border-t-0">
+    <li className="flex flex-col gap-2 border-t px-5 py-2.5 first:border-t-0">
       <div className="flex items-center gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border">
           <Icon aria-hidden className="size-4" />

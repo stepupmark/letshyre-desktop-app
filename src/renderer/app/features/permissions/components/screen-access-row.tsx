@@ -1,5 +1,5 @@
 import { useMutation, type UseQueryResult } from "@tanstack/react-query";
-import { MonitorUp } from "lucide-react";
+import { LoaderCircle, MonitorUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { openScreenSettingsMutation } from "../mutations/permissions.mutations";
@@ -7,22 +7,34 @@ import { AllowedMark, PermissionRow } from "./device-row";
 
 type ScreenAccess = { required: boolean; granted: boolean };
 
-// macOS only: the recording needs Screen Recording, which has no prompt of its own and
-// takes effect after a restart.
+// Windows records the screen without asking. macOS needs Screen Recording, which has no prompt
+// of its own and takes effect after a restart.
 export function ScreenAccessRow({ access }: { access: UseQueryResult<ScreenAccess> }) {
   const { t } = useTranslation();
   const open = useMutation(openScreenSettingsMutation());
-  if (!access.data?.required) return null;
+  const granted = access.data ? !access.data.required || access.data.granted : false;
+  const missing = access.data ? access.data.required && !access.data.granted : false;
 
   return (
     <PermissionRow
       icon={MonitorUp}
       name={t("perm.screenName")}
       desc={t("perm.screenDesc")}
-      state={access.data.granted ? <AllowedMark /> : null}
-      stateKey={access.data.granted ? "granted" : "missing"}
+      state={
+        granted ? (
+          <AllowedMark />
+        ) : access.isPending ? (
+          <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <LoaderCircle aria-hidden className="size-4 animate-spin" />
+            {t("perm.screenChecking")}
+          </span>
+        ) : missing ? (
+          <span className="text-sm text-muted-foreground">{t("perm.notYet")}</span>
+        ) : null
+      }
+      stateKey={granted ? "granted" : access.isPending ? "checking" : "missing"}
       note={
-        !access.data.granted && (
+        missing && (
           <div className="flex flex-col gap-3 ps-12">
             <p className="text-sm text-pretty text-muted-foreground">{t("perm.screenRestart")}</p>
             <div className="flex gap-2">

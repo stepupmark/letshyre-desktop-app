@@ -13,49 +13,62 @@ export function DevicePreview({ cameraOn, micOn }: { cameraOn: boolean; micOn: b
     { on: cameraOn, id: cameraId },
     { on: micOn, id: microphoneId },
   );
+  const showVideo = cameraOn && !cameraError;
 
   return (
-    <section
-      aria-label={t("perm.previewLabel")}
-      className="flex flex-col overflow-hidden rounded-xl border bg-card"
-    >
-      <div className="relative grid aspect-video place-items-center bg-interview-panel text-background">
-        {cameraOn && cameraError ? (
-          <span className="flex flex-col items-center gap-3 px-6 text-center text-sm text-background/80">
-            <span role="alert">{t(cameraError, { label: t("perm.cameraName") })}</span>
-            <Button size="sm" variant="secondary" onClick={retryCamera}>
-              {t("perm.tryAgain")}
-            </Button>
+    // The card grows with the window but stops at a 4:3 picture: 75cqw plus the inset and mic bar.
+    <div className="@container flex min-h-0 flex-col">
+      <section
+        aria-label={t("perm.previewLabel")}
+        className="flex max-h-[calc(75cqw+60px)] min-h-0 flex-1 flex-col gap-2 rounded-xl border bg-card p-2"
+      >
+        <div className="relative grid min-h-40 flex-1 place-items-center overflow-hidden rounded-lg bg-interview-panel text-background">
+          {cameraOn && cameraError ? (
+            <span className="flex flex-col items-center gap-3 px-6 text-center text-sm text-background/80">
+              <span role="alert">{t(cameraError, { label: t("perm.cameraName") })}</span>
+              <Button size="sm" variant="secondary" onClick={retryCamera}>
+                {t("perm.tryAgain")}
+              </Button>
+            </span>
+          ) : showVideo ? (
+            <>
+              <video
+                ref={videoRef}
+                autoPlay
+                muted
+                playsInline
+                onPlaying={(event) => {
+                  event.currentTarget.dataset.playing = "";
+                }}
+                className="absolute inset-0 size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
+              />
+              <p className="absolute inset-x-3 bottom-3 mx-auto w-fit rounded-md bg-scrim/60 px-3 py-1.5 text-center text-sm text-on-media">
+                {t("perm.framingHint")}
+              </p>
+            </>
+          ) : (
+            <span className="flex flex-col items-center gap-3 px-6 text-center text-sm text-background/80">
+              <span className="flex size-12 items-center justify-center rounded-full border border-background/30">
+                <Camera aria-hidden className="size-5" />
+              </span>
+              {t("perm.previewEmpty")}
+            </span>
+          )}
+        </div>
+        <div className="flex min-h-12 items-center gap-3 px-2 py-1">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border">
+            <Mic aria-hidden className="size-4" />
           </span>
-        ) : cameraOn ? (
-          <video
-            ref={videoRef}
-            autoPlay
-            muted
-            playsInline
-            onPlaying={(event) => {
-              event.currentTarget.dataset.playing = "";
-            }}
-            className="absolute inset-0 size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
-          />
-        ) : (
-          <span className="flex flex-col items-center gap-2 px-6 text-center text-sm text-background/80">
-            <Camera aria-hidden className="size-6" />
-            {t("perm.previewEmpty")}
-          </span>
-        )}
-      </div>
-      <div className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 border-t bg-surface-tint px-4 py-2 text-sm">
-        <Mic aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        {micOn ? (
-          <>
-            <LevelMeter level={level} />
-            <span className="text-muted-foreground">{t("perm.speakToTest")}</span>
-          </>
-        ) : (
-          <span className="text-muted-foreground">{t("perm.micEmpty")}</span>
-        )}
-      </div>
-    </section>
+          {micOn ? (
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+              <LevelMeter level={level} />
+              <span className="text-sm text-muted-foreground">{t("perm.speakToTest")}</span>
+            </div>
+          ) : (
+            <span className="text-sm text-pretty text-muted-foreground">{t("perm.micEmpty")}</span>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }

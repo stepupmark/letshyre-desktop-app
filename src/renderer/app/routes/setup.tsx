@@ -21,12 +21,12 @@ export default function SetupLayout() {
   const [leaveTo, setLeaveTo] = useState<(() => void) | null>(null);
 
   return (
-    <div className="min-h-screen" data-setup>
+    <div className="flex min-h-screen flex-col" data-setup>
       <header className="border-b bg-card">
         <AccountBar className="max-w-5xl" confirmLeave={(go) => setLeaveTo(() => go)} />
         <SetupStepsBar current={current} />
       </header>
-      <main className="mx-auto flex max-w-4xl flex-col gap-5 px-6 pt-6 pb-4">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-6 pt-5 pb-4">
         {practice && (
           <p className="rounded-lg border bg-accent p-3 text-sm text-accent-foreground">
             <strong className="me-1.5">{t("practice.badge")}</strong>

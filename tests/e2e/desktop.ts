@@ -97,7 +97,7 @@ export const throughSetup = async (app: ElectronApplication, practice: boolean):
   await expect(button(setup, "Continue")).toBeEnabled({ timeout: 30_000 });
   await button(setup, "Continue").click();
 
-  // Devices already granted in an earlier run show as allowed; Windows has no screen row.
+  // Devices already granted in an earlier run show as allowed.
   const granted = setup.getByText("All permissions granted");
   const allow = button(setup, "Allow camera and microphone");
   await expect(allow.or(granted)).toBeVisible();

@@ -115,7 +115,7 @@
     "micName": "Microphone",
     "micDesc": "So the interviewer can hear your responses clearly.",
     "screenName": "Screen recording",
-    "screenDesc": "Needed on a Mac to record your screen during the interview.",
+    "screenDesc": "So your screen is recorded during the interview.",
     "allowCamera": "Allow camera",
     "allowMic": "Allow microphone",
     "allowScreen": "Allow screen",
@@ -142,7 +142,9 @@
     "previewLabel": "Camera and microphone preview",
     "previewEmpty": "Your camera will show here once it's allowed.",
     "micEmpty": "Your microphone level will show here once it's allowed.",
-    "speakToTest": "Say something to test it."
+    "speakToTest": "Say something to test it.",
+    "screenChecking": "Checking…",
+    "framingHint": "Keep your face centred and well lit."
   },
   "preflight": {
     "title": "Security check",

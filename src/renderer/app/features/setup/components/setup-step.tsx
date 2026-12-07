@@ -33,8 +33,8 @@ export function SetupStep({
   actions,
 }: SetupStepProps) {
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex max-w-[68ch] flex-col gap-1.5">
+    <div className="flex flex-col gap-4 has-data-fill:flex-1">
+      <header className="flex flex-col gap-1">
         <SetupBack />
         <PageTitle>{title}</PageTitle>
         {lead && <p className="text-pretty text-muted-foreground">{lead}</p>}

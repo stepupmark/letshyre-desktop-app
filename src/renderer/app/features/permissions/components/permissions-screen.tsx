@@ -70,10 +70,11 @@ export function PermissionsScreen() {
         </>
       }
     >
-      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      {/* Fills the height left in the window, so the preview grows without a scroll bar. */}
+      <div data-fill className="grid min-h-0 flex-1 gap-4 md:grid-cols-2">
         <DevicePreview cameraOn={cameraOn} micOn={micOn} />
 
-        <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+        <ul className="flex flex-col self-start overflow-hidden rounded-xl border bg-card">
           <DeviceRow kind="camera" state={camera.state} onRequest={() => void camera.request()} />
           <DeviceRow
             kind="microphone"
