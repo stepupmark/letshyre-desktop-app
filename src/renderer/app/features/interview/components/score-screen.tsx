@@ -6,7 +6,7 @@ import { ScoreScale } from "@/components/score-scale";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/page-title";
 import { finishMutation } from "../mutations/interview.mutations";
-import { List, Metrics, QuestionRow, isAnswered } from "./score-parts";
+import { List, Metrics, QuestionRow, isAnswered, isMarked } from "./score-parts";
 import { UploadStatus } from "./upload-status";
 
 const ENDINGS = {
@@ -149,6 +149,9 @@ export function ScoreScreen({
                 />
               ))}
             </ul>
+            {questions.some((q) => !isMarked(q)) && (
+              <p className="text-xs text-muted-foreground">{tDesktop("scorecard.notMarked")}</p>
+            )}
           </section>
         )}
       </div>

@@ -66,7 +66,10 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
     await interview.getByRole("textbox").fill("let can be reassigned; const cannot.");
     await button(interview, "Next Question").click();
     const editor = interview.getByRole("textbox");
-    await editor.fill("const reverse = (text) => [...text].reverse().join('');");
+    // Typed, not filled: the editor's own bracket pairing has to keep up with fast keys.
+    await editor.click();
+    await interview.keyboard.type("const reverse = (text) => [...text].reverse().join('');");
+    await expect(editor).toHaveValue("const reverse = (text) => [...text].reverse().join('');");
     await editor.press("Escape");
     await editor.press("Tab");
     await expect(editor).not.toBeFocused();

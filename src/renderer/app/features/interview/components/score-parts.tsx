@@ -16,6 +16,10 @@ const METRICS = [
 export type Breakdown = Scorecard["question_breakdown"][number];
 
 // Voice answers arrive as a recording, so their text is always empty.
+// Spoken and written answers are scored, not marked right or wrong.
+export const isMarked = (q: Breakdown): boolean =>
+  !["AUDIO", "VOICE", "TYPING", "TEXT"].includes(q.type.toUpperCase());
+
 export const isAnswered = (q: Breakdown): boolean =>
   q.type.toUpperCase() === "AUDIO" ? q.audio_file_provided : q.answer_provided.trim() !== "";
 
@@ -29,6 +33,7 @@ function ResultBadge({ q }: { q: Breakdown }) {
       </span>
     );
   }
+  if (!isMarked(q)) return null;
   const Icon = q.is_correct ? Check : X;
   return (
     <span

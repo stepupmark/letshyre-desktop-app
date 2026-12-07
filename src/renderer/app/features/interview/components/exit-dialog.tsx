@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { emergencyKeys } from "@/lib/emergency-keys";
 import { subscribe } from "@/lib/ipc-client";
 import { exitShown } from "../services/interview.service";
 import { exitMutation } from "../mutations/interview.mutations";
+import { interviewQuery } from "../queries/interview.queries";
 
 type ExitDialogProps = { open: boolean; onOpenChange: (open: boolean) => void };
 
@@ -14,6 +15,7 @@ type ExitDialogProps = { open: boolean; onOpenChange: (open: boolean) => void };
 export function ExitDialog({ open, onOpenChange }: ExitDialogProps) {
   const { t } = useTranslation();
   const exit = useMutation(exitMutation());
+  const practice = useQuery(interviewQuery()).data?.practice === true;
 
   // Main shows its own dialog unless told this one opened.
   useEffect(
@@ -28,8 +30,12 @@ export function ExitDialog({ open, onOpenChange }: ExitDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogTitle>{t("interviewWindow.exitTitle")}</DialogTitle>
-        <DialogDescription>{t("interviewWindow.exitBody")}</DialogDescription>
+        <DialogTitle>
+          {t(practice ? "interviewWindow.exitTitlePractice" : "interviewWindow.exitTitle")}
+        </DialogTitle>
+        <DialogDescription>
+          {t(practice ? "interviewWindow.exitBodyPractice" : "interviewWindow.exitBody")}
+        </DialogDescription>
         <p className="text-xs text-muted-foreground">
           {t("interviewWindow.emergency", { keys: emergencyKeys() })}
         </p>
@@ -42,7 +48,7 @@ export function ExitDialog({ open, onOpenChange }: ExitDialogProps) {
             disabled={exit.isPending}
             onClick={() => exit.mutate(undefined, { onSettled: () => onOpenChange(false) })}
           >
-            {t("interviewWindow.exitConfirm")}
+            {t(practice ? "interviewWindow.exitConfirmPractice" : "interviewWindow.exitConfirm")}
           </Button>
         </div>
       </DialogContent>

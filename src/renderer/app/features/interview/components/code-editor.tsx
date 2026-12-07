@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { CODE_ANSWER_MAX } from "@shared/interview/interview.schema";
 import {
@@ -59,13 +60,12 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
 
   const apply = (edit: Edit) => {
     if (edit.text.length > CODE_ANSWER_MAX) return;
-    change(edit.text);
-    setCaret(edit.start);
-    requestAnimationFrame(() => {
-      if (!textareaRef.current) return;
-      textareaRef.current.selectionStart = edit.start;
-      textareaRef.current.selectionEnd = edit.end;
+    // The caret moves in the same task as the text, or the next key lands in the wrong place.
+    flushSync(() => {
+      if (edit.text !== value) change(edit.text);
+      setCaret(edit.start);
     });
+    textareaRef.current?.setSelectionRange(edit.start, edit.end);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -109,7 +109,7 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex h-[max(20rem,50vh)] overflow-hidden rounded-lg border border-input bg-card focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/40">
+      <div className="flex h-[max(15rem,45vh)] overflow-hidden rounded-lg border border-input bg-card focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/40">
         <div
           ref={gutterRef}
           aria-hidden
@@ -152,7 +152,7 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
       </div>
       <p
         id={statusId}
-        className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums"
+        className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground"
       >
         <span>
           {t("code.position", { line, column })} ·{" "}
