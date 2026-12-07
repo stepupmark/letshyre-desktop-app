@@ -141,6 +141,23 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
+  /* Tailwind 4 gives buttons the arrow cursor; the hand tells a candidate what can be pressed */
+  :is(
+    button,
+    summary,
+    select,
+    [role="button"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    [role="menuitemcheckbox"],
+    [role="option"],
+    [role="radio"],
+    [role="checkbox"],
+    [role="switch"],
+    [role="tab"]
+  ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: pointer;
+  }
   /* Schibsted's tabular figures widen the full stop in "1." */
   ::marker {
     font-variant-numeric: normal;
@@ -241,6 +258,19 @@ details[open]::details-content {
   @media (hover: hover) {
     [data-slot="button"].bg-primary:hover {
       background-color: var(--primary-hover);
+    }
+  }
+  /* The outline variant rests on `background`, which here is the grey canvas, not white as on
+     the web, so its muted hover was invisible. It rests on card white instead. */
+  [data-slot="button"].bg-background {
+    background-color: var(--card);
+  }
+  [data-slot="button"].bg-background[aria-expanded="true"] {
+    background-color: var(--muted);
+  }
+  @media (hover: hover) {
+    [data-slot="button"].bg-background:hover {
+      background-color: var(--muted);
     }
   }
 }
