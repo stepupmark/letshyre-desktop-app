@@ -74,8 +74,6 @@
     "howItWorksLink": "How does the process work? →",
     "checkComputer": "Check my computer",
     "updateRequired": "This version of the app is no longer supported. Restart it to install the update, then try again.",
-    "copyDiagnostics": "Copy diagnostics for support",
-    "diagnosticsCopied": "Copied. Paste it into your message to support.",
     "keystoreUnavailable": "This computer cannot store your sign-in securely, so you'll need to sign in again next time you open the app.",
     "practice": "Practice first",
     "practiceNote": "Try the setup and a short interview with voice playback. You can practise without using an attempt.",

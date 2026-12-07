@@ -4,7 +4,6 @@ import { invoke } from "@/lib/ipc-client";
 export const dashboardKeys = {
   all: ["dashboard"] as const,
   keystore: () => [...dashboardKeys.all, "keystore"] as const,
-  diagnostics: () => [...dashboardKeys.all, "diagnostics"] as const,
   checkup: () => [...dashboardKeys.all, "checkup"] as const,
   practice: () => [...dashboardKeys.all, "practice"] as const,
 };
