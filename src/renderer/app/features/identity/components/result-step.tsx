@@ -3,7 +3,7 @@ import { CircleX, LoaderCircle, RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
-import { profilePhotoQuery } from "@/features/profile";
+import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { SetupStep, useAdvance } from "@/features/setup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,9 @@ import { DoneMark } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { formatClock } from "@/lib/format-clock";
 import { useCountdown } from "@/lib/use-countdown";
-import type { CapturedPhoto } from "./photo-step";
+import type { CapturedPhoto } from "../stores/checked-photo.store";
 
-// `photo` is null when main already holds a match from earlier in this setup.
+// `photo` is null when the match came from before the app was last opened.
 type ResultStepProps = {
   progress: ReactNode;
   photo: CapturedPhoto | null;
@@ -24,7 +24,7 @@ type ResultStepProps = {
 
 function Portrait({ caption, children }: { caption: string; children: ReactNode }) {
   return (
-    <figure className="flex flex-col gap-2">
+    <figure className="flex w-full max-w-44 flex-col gap-2">
       <div className="grid aspect-square place-items-center overflow-hidden rounded-lg bg-muted text-center text-sm text-muted-foreground">
         {children}
       </div>
@@ -35,7 +35,10 @@ function Portrait({ caption, children }: { caption: string; children: ReactNode 
 
 export function ResultStep({ progress, photo, result, retryAt, onRetry }: ResultStepProps) {
   const { t } = useTranslation();
-  const registered = useQuery(profilePhotoQuery());
+  const profile = useQuery(profileQuery());
+  const photoUrl = profile.data?.photoUrl;
+  // Main fetches only the URL the profile gave it, so the photo waits for the profile.
+  const registered = useQuery({ ...profilePhotoQuery(), enabled: Boolean(photoUrl) });
   const { advance, refusalKey, isPending } = useAdvance("role");
   const { match, reason, attemptsLeft } = result;
   const wait = useCountdown(retryAt);
@@ -97,7 +100,7 @@ export function ResultStep({ progress, photo, result, retryAt, onRetry }: Result
             </p>
           </div>
         </div>
-        <div className="mx-auto grid w-full max-w-sm grid-cols-2 gap-4 p-6">
+        <div className="flex justify-center gap-4 p-6">
           <Portrait caption={t("identity.registered")}>
             {registered.data ? (
               <img
@@ -105,13 +108,17 @@ export function ResultStep({ progress, photo, result, retryAt, onRetry }: Result
                 alt={t("identity.altRegistered")}
                 className="size-full object-cover"
               />
-            ) : registered.isPending ? (
+            ) : profile.isPending || (photoUrl && registered.isPending) ? (
               <span className="flex items-center gap-2 px-3" role="status">
                 <LoaderCircle aria-hidden className="size-4 animate-spin" />
                 {t("identity.profilePhotoLoading")}
               </span>
             ) : (
-              <span className="px-3">{t("identity.profilePhotoFailed")}</span>
+              <span className="px-3">
+                {photoUrl || profile.isError
+                  ? t("identity.profilePhotoFailed")
+                  : t("identity.profilePhotoNone")}
+              </span>
             )}
           </Portrait>
           {photo && (

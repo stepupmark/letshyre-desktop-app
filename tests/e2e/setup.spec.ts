@@ -42,18 +42,19 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await button(page, /^Stop recording$/i).click();
     await button(page, /Confirm & Submit|Continue/).click();
 
-    // A capture before the camera has a frame does nothing, so it is retried.
     const capture = button(page, "Capture Image");
-    const confirmPhoto = button(page, "Confirm & Submit");
     await expect(capture).toBeEnabled();
     await scan(page, "photo");
-    await expect(async () => {
-      if (await capture.isVisible()) await capture.click({ timeout: 1000 });
-      await expect(confirmPhoto).toBeVisible({ timeout: 2000 });
-    }).toPass({ timeout: 12_000 });
-    await confirmPhoto.click();
+    await capture.click();
+    await button(page, "Confirm & Submit").click();
     await expect(page.getByText("Identity verified").first()).toBeVisible();
     await scan(page, "identity result");
+
+    await button(page, "Back to Permissions").click();
+    await expect(granted).toBeVisible();
+    await button(page, "Continue").click();
+    await expect(page.getByText("Identity verified").first()).toBeVisible();
+    await expect(page.getByRole("img", { name: "Live capture" })).toBeVisible();
     await button(page, "Continue").click();
 
     await expect(button(page, "Yes, continue")).toBeVisible();

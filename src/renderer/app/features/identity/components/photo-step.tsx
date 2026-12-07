@@ -16,10 +16,9 @@ import { Button } from "@/components/ui/button";
 import { submitPhoto } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
 import { useCamera } from "../hooks/use-camera";
+import type { CapturedPhoto } from "../stores/checked-photo.store";
 import { submitErrorKey } from "../lib/identity-errors";
 import { DeviceRecovery } from "./device-recovery";
-
-export type CapturedPhoto = { blob: Blob; url: string };
 
 type PhotoStepProps = {
   progress: ReactNode;
@@ -48,6 +47,7 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
   const cameraId = useDevicesStore((state) => state.cameraId);
   const { videoRef, video, isLive, error: cameraError, start, capture } = useCamera(cameraId);
   const [photo, setPhoto] = useState<CapturedPhoto | null>(null);
+  const [hasFrame, setHasFrame] = useState(false);
   const watch = useFaceWatch(video, isLive && !photo);
   const submit = useMutation({
     mutationKey: identityKeys.photo(),
@@ -67,7 +67,7 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
   const alive = turned.left && turned.right;
   const framing = watch.sample?.framing ?? null;
   // The on-device model is a help, never a gate: without it the candidate can still go on.
-  const canCapture = isLive && (watch.unavailable || (alive && framing === "ok"));
+  const canCapture = isLive && hasFrame && (watch.unavailable || (alive && framing === "ok"));
   const guidance = watch.unavailable
     ? null
     : !alive
@@ -86,6 +86,7 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
   const handleRetake = () => {
     if (photo) URL.revokeObjectURL(photo.url);
     setPhoto(null);
+    setHasFrame(false);
     void start();
   };
 
@@ -150,9 +151,8 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
                 ref={videoRef}
                 muted
                 playsInline
-                onPlaying={(event) => {
-                  event.currentTarget.dataset.playing = "";
-                }}
+                data-playing={hasFrame || undefined}
+                onPlaying={() => setHasFrame(true)}
                 className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
               />
               <FaceOval ready={isFramed && alive} />

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { SetupStep } from "@/features/setup";
@@ -7,14 +7,15 @@ import { Fill, Swap } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { identityProgressQuery } from "../queries/identity.queries";
-import { PhotoStep, type CapturedPhoto } from "./photo-step";
+import { useCheckedPhotoStore } from "../stores/checked-photo.store";
+import { PhotoStep } from "./photo-step";
 import { ResultStep } from "./result-step";
 import { VoiceStep } from "./voice-step";
 
 type Stage =
   | { name: "voice" }
   | { name: "photo" }
-  | { name: "result"; photo: CapturedPhoto | null; result: PhotoResult; retryAt: number | null };
+  | { name: "result"; result: PhotoResult; retryAt: number | null };
 
 const STAGES = [
   { name: "voice", label: "identity.stepVoice" },
@@ -27,7 +28,6 @@ const resumeAt = (progress: { voiceSubmitted: boolean; faceMatched: boolean }): 
   if (progress.faceMatched) {
     return {
       name: "result",
-      photo: null,
       result: { match: true, reason: null, attemptsLeft: 0, retryInSeconds: 0 },
       retryAt: null,
     };
@@ -46,14 +46,8 @@ export function IdentityScreen() {
     setChosenState(next);
   };
   const stage = chosen ?? (progress.data ? resumeAt(progress.data) : null);
-
-  const photoUrl = stage?.name === "result" ? (stage.photo?.url ?? null) : null;
-  useEffect(
-    () => () => {
-      if (photoUrl) URL.revokeObjectURL(photoUrl);
-    },
-    [photoUrl],
-  );
+  const checkedPhoto = useCheckedPhotoStore((state) => state.photo);
+  const keepPhoto = useCheckedPhotoStore((state) => state.keep);
 
   if (!stage && progress.isPending) {
     return (
@@ -100,20 +94,20 @@ export function IdentityScreen() {
       {current.name === "photo" && (
         <PhotoStep
           progress={stageBar}
-          onChecked={(photo, result) =>
+          onChecked={(photo, result) => {
+            keepPhoto(photo);
             setChosen({
               name: "result",
-              photo,
               result,
               retryAt: result.retryInSeconds ? Date.now() + result.retryInSeconds * 1000 : null,
-            })
-          }
+            });
+          }}
         />
       )}
       {current.name === "result" && (
         <ResultStep
           progress={stageBar}
-          photo={current.photo}
+          photo={checkedPhoto}
           result={current.result}
           retryAt={current.retryAt}
           onRetry={() => setChosen({ name: "photo" })}
