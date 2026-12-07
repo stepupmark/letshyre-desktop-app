@@ -13,7 +13,7 @@ import { record } from "@main/journal/event-journal";
 import { getLanguage } from "@main/platform/locale";
 import { logger } from "@main/platform/logger";
 import { isThreatPid } from "@main/scanners/scanners";
-import { closeWithSentinel } from "@main/sentinel/sentinel-client";
+import { closeWithSentinel, keepClosed } from "@main/sentinel/sentinel-client";
 import { dispatchSession, getSession, onSessionChange } from "@main/session/session-store";
 import {
   openScreenSettings,
@@ -137,6 +137,7 @@ export const createSetupHandlers = (
     if (target.kind === "pid" && !isThreatPid(target.pid)) throw new IpcError("BAD_INPUT");
     const outcome = await closeWithSentinel(target);
     if (!outcome) throw new IpcError("INTERNAL");
+    if (target.kind === "app") keepClosed(target.process);
     record({
       type: "apps.closed",
       target: target.kind === "app" ? target.process : "threat",

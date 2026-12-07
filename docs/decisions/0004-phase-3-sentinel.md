@@ -43,7 +43,7 @@ affected the way this one is.
 | Virtual cameras        | DirectShow registry + PnP camera devices, OBS shared memory      | `system_profiler`        |
 | Virtual audio          | PnP audio endpoints                                              | not yet                  |
 | Physical monitors      | `EnumDisplayDevices`, which counts Duplicate mode as two         | Electron's display count |
-| Close app              | `TerminateProcess` per PID, children first                       | `kill` per PID           |
+| Close app              | Suspend the tree, then `TerminateProcess`, parents first (0017)  | `kill` per PID           |
 
 The rules are pure functions in `shared/sentinel/` with tests; the platform files only collect
 facts. Main supervises the sentinel: a ping every 2 s, a restart after 10 s of silence or on

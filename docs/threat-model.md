@@ -50,7 +50,9 @@ cannot answer blocks too.
 **The sentinel (built on Windows; macOS partial).** A separate utility process scans processes,
 windows, devices and displays through koffi (decision 0004). Main restarts it if it exits or
 goes quiet for 10 seconds, and treats every check as unverified meanwhile. Close accepts only
-blocklisted names or PIDs from the latest scan, and never touches this app's own processes.
+blocklisted names or PIDs from the latest scan, and never touches this app's own processes. An
+app the candidate closed is closed again whenever it starts until the session ends (decision
+0017); nothing on the machine is changed to stop it starting.
 
 **Configuration (built).** The API address is compiled in. A packaged build refuses plain `http`.
 The support and privacy links are compiled in and must be `https`.

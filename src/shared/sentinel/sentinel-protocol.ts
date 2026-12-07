@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CloseTarget } from "./close-plan";
+import { blockedImageSchema, closeOutcomeSchema, type CloseTarget } from "./close-plan";
 import { deepResultSchema } from "./threat.schema";
 
 export const machineScanSchema = z.strictObject({
@@ -15,11 +15,17 @@ export const machineScanSchema = z.strictObject({
 
 export type MachineScan = z.infer<typeof machineScanSchema>;
 
+// Apps the candidate closed; the sentinel closes them again the moment they start.
+export const keepClosedSchema = z.strictObject({ images: z.array(blockedImageSchema) });
+
+export type KeepClosed = z.infer<typeof keepClosedSchema>;
+
 export type SentinelCommand =
   | { op: "scan" }
   | { op: "close"; input: CloseTarget }
   | { op: "lockdown"; input: { on: boolean } }
-  | { op: "foreground" };
+  | { op: "foreground" }
+  | { op: "keepClosed"; input: KeepClosed };
 
 export const foregroundResultSchema = z.strictObject({ name: z.string().nullable() });
 
@@ -44,6 +50,11 @@ export const sentinelMessageSchema = z.discriminatedUnion("type", [
     type: z.literal("processStarted"),
     name: z.string(),
     pid: z.number().int(),
+  }),
+  z.strictObject({
+    type: z.literal("keptClosed"),
+    image: z.string(),
+    outcome: closeOutcomeSchema,
   }),
 ]);
 

@@ -25,6 +25,7 @@ const LIST_MODULES_ALL = 0x3;
 const RIM_TYPEMOUSE = 0;
 const RIM_TYPEKEYBOARD = 1;
 const PROCESS_TERMINATE = 0x1;
+const PROCESS_SUSPEND_RESUME = 0x800;
 const SYNCHRONIZE = 0x100000;
 const GWL_EXSTYLE = -20;
 const SM_REMOTESESSION = 0x1000;
@@ -67,6 +68,7 @@ export const createWin32Platform = (): Platform => {
   const advapi32 = load("advapi32.dll");
   const setupapi = load("setupapi.dll");
   const versionDll = load("version.dll");
+  const ntdll = load("ntdll.dll");
 
   struct("PROCESSENTRY32W", {
     dwSize: "uint32_t",
@@ -116,6 +118,8 @@ export const createWin32Platform = (): Platform => {
     TerminateProcess: kernel32.func(
       "int32_t __stdcall TerminateProcess(intptr_t h, uint32_t code)",
     ),
+    NtSuspendProcess: ntdll.func("int32_t __stdcall NtSuspendProcess(intptr_t h)"),
+    NtResumeProcess: ntdll.func("int32_t __stdcall NtResumeProcess(intptr_t h)"),
     WaitForSingleObject: kernel32.func(
       "uint32_t __stdcall WaitForSingleObject(intptr_t h, uint32_t ms)",
     ),
@@ -400,6 +404,16 @@ export const createWin32Platform = (): Platform => {
     }
   };
 
+  const withSuspendRight = (pid: number, call: (handle: number) => number): boolean => {
+    const handle = Number(api.OpenProcess(PROCESS_SUSPEND_RESUME, 0, pid));
+    if (!handle) return false;
+    try {
+      return call(handle) >= 0;
+    } finally {
+      api.CloseHandle(handle);
+    }
+  };
+
   const systemRoot = process.env["SystemRoot"] ?? "C:\\Windows";
   const systemDirs = [systemRoot, process.env["ProgramFiles"], process.env["ProgramFiles(x86)"]]
     .filter((dir): dir is string => Boolean(dir))
@@ -494,6 +508,10 @@ export const createWin32Platform = (): Platform => {
     displays,
     originalName,
     terminate,
+    suspend: (pid) => withSuspendRight(pid, (handle) => Number(api.NtSuspendProcess(handle))),
+    resume: (pid) => {
+      withSuspendRight(pid, (handle) => Number(api.NtResumeProcess(handle)));
+    },
     driverStore: join(systemRoot, "System32", "DriverStore", "FileRepository").toLowerCase(),
     systemDirs,
     osDirs: [],

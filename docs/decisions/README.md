@@ -21,3 +21,4 @@ record that supersedes the old one; old records stay as written.
 | [0014](./0014-conventional-commits.md)      | Conventional Commits with process scopes                        |
 | [0015](./0015-feature-layer-folders.md)     | Feature layer folders and kebab-case files, as on the web       |
 | [0016](./0016-shadcn-defaults.md)           | shadcn's base-nova defaults on Base UI, CLI-owned               |
+| [0017](./0017-freeze-and-sweep-close.md)    | Freeze and sweep when closing apps, and keep them closed        |

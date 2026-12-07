@@ -1,7 +1,10 @@
-import type {
-  MainMessage,
-  SentinelCommand,
-  SentinelMessage,
+import { startsApp } from "@shared/sentinel/close-plan";
+import type { ProcessInfo } from "@shared/sentinel/deep-rules";
+import {
+  keepClosedSchema,
+  type MainMessage,
+  type SentinelCommand,
+  type SentinelMessage,
 } from "@shared/sentinel/sentinel-protocol";
 import { createCloseApp } from "./close-app";
 import { createMachineScan } from "./machine-scan";
@@ -40,13 +43,14 @@ const createLockdown = (): Lockdown =>
     : noLockdown;
 
 // Pushes newly started processes so main can check at once instead of on its next tick.
-const watchStarts = (platform: Platform): void => {
+const watchStarts = (platform: Platform, onStarts: (fresh: ProcessInfo[]) => void): void => {
   let known: Set<number> | null = null;
   setInterval(() => {
     try {
       const procs = platform.processes();
       const fresh = known ? procs.filter((proc) => !known?.has(proc.pid)) : [];
       known = new Set(procs.map((proc) => proc.pid));
+      if (fresh.length > 0) onStarts(fresh);
       for (const proc of fresh.slice(0, MAX_STARTS_PER_POLL)) {
         send({ type: "processStarted", name: proc.name.toLowerCase(), pid: proc.pid });
       }
@@ -92,6 +96,28 @@ const start = (): void => {
   const scan = platform && createMachineScan(platform, ownPaths);
   const closeApp = platform && createCloseApp(platform, ownPaths);
 
+  let keepClosed = new Set<string>();
+  const reclosing = new Set<string>();
+  const reclose = async (image: string): Promise<void> => {
+    if (!closeApp || reclosing.has(image)) return;
+    reclosing.add(image);
+    try {
+      const outcome = await closeApp({ kind: "app", process: image });
+      if (outcome !== "alreadyGone") send({ type: "keptClosed", image, outcome });
+    } catch {
+      // The next start or the next scan tries again.
+    } finally {
+      reclosing.delete(image);
+    }
+  };
+  // Paused while main is silent, like the lockdown, so a hung app never holds the machine.
+  const enforce = (fresh: readonly ProcessInfo[]): void => {
+    if (Date.now() - lastPing > DEAD_MAN_MS) return;
+    for (const image of keepClosed) {
+      if (fresh.some((proc) => startsApp(image, proc.name))) void reclose(image);
+    }
+  };
+
   const run = (command: SentinelCommand): Promise<unknown> => {
     if (command.op === "lockdown") {
       if (!command.input.on) {
@@ -100,6 +126,10 @@ const start = (): void => {
         return Promise.resolve({ keysBlocked: false });
       }
       return lockdown.start().then((keysBlocked) => ({ keysBlocked }));
+    }
+    if (command.op === "keepClosed") {
+      keepClosed = new Set(keepClosedSchema.parse(command.input).images);
+      return Promise.resolve(null);
     }
     // Without the native layer every check fails, which main treats as unverified.
     if (!scan || !closeApp)
@@ -119,7 +149,7 @@ const start = (): void => {
     else reply(data.id, () => run(data));
   });
 
-  if (platform) watchStarts(platform);
+  if (platform) watchStarts(platform, enforce);
   send({ type: "ready" });
 };
 

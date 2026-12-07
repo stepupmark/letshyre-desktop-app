@@ -271,6 +271,21 @@ export const createDarwinPlatform = (): Platform => {
         return false;
       }
     },
+    suspend: (pid) => {
+      try {
+        process.kill(pid, "SIGSTOP");
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    resume: (pid) => {
+      try {
+        process.kill(pid, "SIGCONT");
+      } catch {
+        // Already gone.
+      }
+    },
     driverStore: "",
     systemDirs: [],
     osDirs: ["/system/", "/usr/libexec/", "/usr/sbin/", "/usr/bin/", "/library/apple/"],

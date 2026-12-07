@@ -48,7 +48,7 @@ import { createReviewUploads } from "./interview/review-upload";
 import { createScreenRecorder } from "./recording/screen-recorder";
 import { startAppUpdater } from "./update/app-updater";
 import { registerAppScheme, serveApp } from "./security/app-protocol";
-import { startSentinel, stopSentinel } from "./sentinel/sentinel-client";
+import { releaseKeptClosed, startSentinel, stopSentinel } from "./sentinel/sentinel-client";
 import { guardAllContents, restrictPermissions } from "./security/permissions";
 import { getSession, onSessionChange } from "./session/session-store";
 import { resetEvidence } from "./setup/setup-evidence";
@@ -221,6 +221,7 @@ const start = async (): Promise<void> => {
       if (GUARDED_STEPS.includes(step)) startGuard();
       else stopGuard();
       if (step === "locked") interview.enter();
+      if (step === "idle" || step === "authenticated" || step === "done") releaseKeptClosed();
       if (step === "idle" || step === "authenticated") {
         recoveryReady = Promise.all([recoveryReady, interview.leave()])
           .then(() => undefined)

@@ -7,29 +7,56 @@ import {
 } from "@shared/sentinel/close-plan";
 import type { Platform } from "./platform/platform";
 
-// How long to watch for a launcher bringing the app back.
-const RESPAWN_WATCH_MS = 2500;
-const POLL_MS = 500;
+const MAX_ROUNDS = 4;
+const POLL_MS = 250;
+// Nothing matching for this long counts as closed.
+const QUIET_MS = 1500;
+// Main gives up on a close after 8 s.
+const DEADLINE_MS = 6000;
 
-export const createCloseApp =
-  (platform: Platform, ownPaths: ReadonlySet<string>) =>
-  async (target: CloseTarget): Promise<CloseOutcome> => {
-    const before = platform.processes();
-    const shield = protectedPids(before, process.pid, ownPaths);
-    const plan = planClose(target, before, shield);
-    if (plan.length === 0) return "alreadyGone";
+export const createCloseApp = (platform: Platform, ownPaths: ReadonlySet<string>) => {
+  const remainingOf = (target: CloseTarget): number[] => {
+    const procs = platform.processes();
+    return planClose(target, procs, protectedPids(procs, process.pid, ownPaths));
+  };
 
-    const refused = new Set(plan.filter((pid) => !platform.terminate(pid)));
-
-    let remaining: number[] = plan;
-    for (let waited = 0; waited < RESPAWN_WATCH_MS; waited += POLL_MS) {
-      await sleep(POLL_MS);
-      remaining = planClose(target, platform.processes(), shield);
+  // Freezes the whole tree before ending any of it; a process that cannot be ended is thawed.
+  const freezeAndKill = (plan: readonly number[], refused: Set<number>): void => {
+    const frozen = new Set(plan.filter((pid) => platform.suspend(pid)));
+    try {
+      for (const pid of plan) {
+        if (platform.terminate(pid)) frozen.delete(pid);
+        else refused.add(pid);
+      }
+    } finally {
+      for (const pid of frozen) platform.resume(pid);
     }
-    if (remaining.length === 0) return "closed";
+  };
+
+  // Returns what is left as soon as anything matches, or nothing after a quiet stretch.
+  const watch = async (target: CloseTarget, until: number): Promise<number[]> => {
+    for (let waited = 0; waited < QUIET_MS && Date.now() < until; waited += POLL_MS) {
+      await sleep(POLL_MS);
+      const left = remainingOf(target);
+      if (left.length > 0) return left;
+    }
+    return [];
+  };
+
+  return async (target: CloseTarget): Promise<CloseOutcome> => {
+    const until = Date.now() + DEADLINE_MS;
+    let plan = remainingOf(target);
+    if (plan.length === 0) return "alreadyGone";
     const original = new Set(plan);
-    if (remaining.some((pid) => original.has(pid))) {
-      return remaining.some((pid) => refused.has(pid)) ? "accessDenied" : "stillRunning";
+    const refused = new Set<number>();
+    for (let round = 0; round < MAX_ROUNDS && plan.length > 0 && Date.now() < until; round += 1) {
+      freezeAndKill(plan, refused);
+      plan = await watch(target, until);
+    }
+    if (plan.length === 0) return "closed";
+    if (plan.some((pid) => original.has(pid))) {
+      return plan.some((pid) => refused.has(pid)) ? "accessDenied" : "stillRunning";
     }
     return "respawned";
   };
+};

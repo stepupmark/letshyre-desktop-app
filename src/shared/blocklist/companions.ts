@@ -2,8 +2,8 @@
 export const APP_COMPANIONS: Readonly<Record<string, readonly string[]>> = {
   "zoom.exe": ["zoomlauncher.exe", "cpthost.exe", "airhost.exe"],
   "teams.exe": ["ms-teamsupdate.exe", "update.exe"],
-  "ms-teams.exe": ["ms-teamsupdate.exe"],
-  "msteams.exe": ["ms-teamsupdate.exe"],
+  "ms-teams.exe": ["ms-teamsupdate.exe", "msteams_autostarter.exe"],
+  "msteams.exe": ["ms-teamsupdate.exe", "msteams_autostarter.exe"],
   "discord.exe": ["update.exe"],
   "slack.exe": ["update.exe"],
   "webex.exe": [

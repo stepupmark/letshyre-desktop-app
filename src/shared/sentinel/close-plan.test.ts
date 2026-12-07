@@ -16,7 +16,7 @@ const proc = (
 
 const own = "c:\\app\\letshyre.exe";
 
-test("never closes this app's own processes, and closes children before parents", () => {
+test("never closes this app's own processes, and closes parents before children", () => {
   const procs = [
     proc(1, 0, "explorer.exe"),
     proc(100, 1, "letshyre.exe", own),
@@ -30,7 +30,7 @@ test("never closes this app's own processes, and closes children before parents"
   const shielded = protectedPids(procs, 101, new Set([own]));
   expect([...shielded].toSorted((a, b) => a - b)).toEqual([1, 100, 101, 102]);
   expect(planClose({ kind: "app", process: "chrome.exe" }, procs, shielded)).toEqual([
-    202, 201, 200,
+    200, 201, 202,
   ]);
   expect(planClose({ kind: "pid", pid: 100 }, procs, shielded)).toEqual([]);
 });

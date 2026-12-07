@@ -18,6 +18,9 @@ export type Platform = {
   originalName: (path: string) => string | null;
   // False when the process could not be opened or ended.
   terminate: (pid: number) => boolean;
+  // Freezes every thread of a process, so it cannot react while its tree is being closed.
+  suspend: (pid: number) => boolean;
+  resume: (pid: number) => void;
   vmHints: () => VmHints;
   // Keyboards and mice as raw input sees them, or null where there is no such list.
   inputDevices: () => { keyboards: number; mice: number } | null;

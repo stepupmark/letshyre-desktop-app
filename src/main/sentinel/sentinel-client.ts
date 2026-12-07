@@ -25,6 +25,7 @@ const TIMEOUT_MS: Record<SentinelOp, number> = {
   close: 8000,
   lockdown: 5000,
   foreground: 1000,
+  keepClosed: 1000,
 };
 const PING_INTERVAL_MS = 2000;
 // Silence this long means the sentinel is hung; it is killed and restarted.
@@ -47,6 +48,8 @@ let restart: NodeJS.Timeout | null = null;
 let scanning: Promise<MachineScan | null> | null = null;
 // Whether the machine should be locked; re-applied when a restarted sentinel says ready.
 let lockdownWanted = false;
+// Re-sent when a restarted sentinel says ready, like the lockdown.
+const keptClosed = new Set<string>();
 const pending = new Map<number, Pending>();
 const startListeners = new Set<(name: string, pid: number) => void>();
 const inputListeners = new Set<(injected: number, printScreen: number) => void>();
@@ -72,6 +75,7 @@ const onMessage = (raw: unknown): void => {
     case "ready":
       ready = true;
       if (lockdownWanted) void ask({ op: "lockdown", input: { on: true } });
+      if (keptClosed.size > 0) sendKeptClosed();
       return;
     case "pong":
       return;
@@ -80,6 +84,9 @@ const onMessage = (raw: unknown): void => {
       return;
     case "processStarted":
       for (const listener of startListeners) listener(message.name, message.pid);
+      return;
+    case "keptClosed":
+      record({ type: "apps.keptClosed", image: message.image, outcome: message.outcome });
       return;
     case "result":
     case "failed": {
@@ -171,6 +178,23 @@ export const scanWithSentinel = (): Promise<MachineScan | null> =>
 
 export const closeWithSentinel = async (target: CloseTarget): Promise<CloseOutcome | null> =>
   validated(closeOutcomeSchema, await ask({ op: "close", input: target }));
+
+const sendKeptClosed = (): void => {
+  void ask({ op: "keepClosed", input: { images: [...keptClosed] } });
+};
+
+// From now until the session ends, this app is closed again whenever it starts.
+export const keepClosed = (image: string): void => {
+  if (keptClosed.has(image)) return;
+  keptClosed.add(image);
+  sendKeptClosed();
+};
+
+export const releaseKeptClosed = (): void => {
+  if (keptClosed.size === 0) return;
+  keptClosed.clear();
+  sendKeptClosed();
+};
 
 export const setLockdown = async (on: boolean): Promise<boolean> => {
   lockdownWanted = on;

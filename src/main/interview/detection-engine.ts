@@ -6,7 +6,7 @@ import { isSuspiciousStart } from "@shared/sentinel/deep-rules";
 import type { ThreatType } from "@shared/sentinel/threat.schema";
 import { record } from "@main/journal/event-journal";
 import { scanMachine } from "@main/scanners/scanners";
-import { closeWithSentinel, onProcessStarted } from "@main/sentinel/sentinel-client";
+import { closeWithSentinel, keepClosed, onProcessStarted } from "@main/sentinel/sentinel-client";
 
 const TICK_MS = 5000;
 
@@ -63,6 +63,7 @@ const CLOSE_AGAIN_MS = 60_000;
 const lastClosed = new Map<string, number>();
 
 const closeQuietly = async (image: string) => {
+  keepClosed(image);
   const now = Date.now();
   if (now - (lastClosed.get(image) ?? -Infinity) < CLOSE_AGAIN_MS) return;
   lastClosed.set(image, now);

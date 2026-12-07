@@ -5,11 +5,10 @@ import type { ProcessInfo } from "./deep-rules";
 
 const BLOCKED = new Set(ALL_BLOCKED);
 
+export const blockedImageSchema = z.string().refine((name) => BLOCKED.has(name), "notBlocked");
+
 export const closeTargetSchema = z.discriminatedUnion("kind", [
-  z.strictObject({
-    kind: z.literal("app"),
-    process: z.string().refine((name) => BLOCKED.has(name), "notBlocked"),
-  }),
+  z.strictObject({ kind: z.literal("app"), process: blockedImageSchema }),
   z.strictObject({ kind: z.literal("pid"), pid: z.number().int().positive() }),
 ]);
 
@@ -68,6 +67,12 @@ export const protectedPids = (
   return result;
 };
 
+// Whether a process with this image name belongs to the blocked app, before any path scope.
+export const startsApp = (image: string, name: string): boolean => {
+  const lowered = name.toLowerCase();
+  return lowered === image || companionsOf(image).includes(lowered);
+};
+
 const targetsOf = (target: CloseTarget, procs: readonly ProcessInfo[]): ProcessInfo[] => {
   if (target.kind === "pid") return procs.filter((proc) => proc.pid === target.pid);
   return procs.filter((proc) => {
@@ -80,8 +85,9 @@ const targetsOf = (target: CloseTarget, procs: readonly ProcessInfo[]): ProcessI
   });
 };
 
-// PIDs to terminate, children before parents. Protected processes are never included,
-// nor is anything reached only through one.
+// PIDs to freeze and terminate, parents before children, so a supervisor is stopped before it
+// can see a child die and start itself again. Protected processes are never included, nor is
+// anything reached only through one.
 export const planClose = (
   target: CloseTarget,
   procs: readonly ProcessInfo[],
@@ -101,5 +107,5 @@ export const planClose = (
     }
     return seen.size;
   };
-  return [...tree].toSorted((a, b) => depth(b) - depth(a));
+  return [...tree].toSorted((a, b) => depth(a) - depth(b));
 };
