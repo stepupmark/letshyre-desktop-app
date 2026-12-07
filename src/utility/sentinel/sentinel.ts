@@ -23,6 +23,14 @@ const send = (message: SentinelMessage): void => process.parentPort.postMessage(
 
 const ownPaths = new Set([process.execPath.toLowerCase()]);
 
+// Main passes this only in a development build.
+const devAllowed = new Set(
+  process.argv
+    .find((arg) => arg.startsWith("--dev-allow="))
+    ?.slice("--dev-allow=".length)
+    .split(",") ?? [],
+);
+
 const restoreFile = process.argv
   .find((arg) => arg.startsWith("--restore-file="))
   ?.slice("--restore-file=".length);
@@ -47,7 +55,7 @@ const watchStarts = (platform: Platform, onStarts: (fresh: ProcessInfo[]) => voi
   let known: Set<number> | null = null;
   setInterval(() => {
     try {
-      const procs = platform.processes();
+      const procs = platform.processes().filter((proc) => !devAllowed.has(proc.name.toLowerCase()));
       const fresh = known ? procs.filter((proc) => !known?.has(proc.pid)) : [];
       known = new Set(procs.map((proc) => proc.pid));
       if (fresh.length > 0) onStarts(fresh);
@@ -93,7 +101,7 @@ const start = (): void => {
   } catch (error) {
     failure = error instanceof Error ? error.message : String(error);
   }
-  const scan = platform && createMachineScan(platform, ownPaths);
+  const scan = platform && createMachineScan(platform, ownPaths, devAllowed);
   const closeApp = platform && createCloseApp(platform, ownPaths);
 
   let keepClosed = new Set<string>();

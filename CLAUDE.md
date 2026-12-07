@@ -226,8 +226,9 @@ pnpm test:e2e tests/e2e/screens.spec.ts
 | `pnpm format`        | Prettier, which also sorts Tailwind classes                                                  |
 | `pnpm check:locales` | Missing keys per language                                                                    |
 
-`PROCTOR_FAKE_SCAN=clean pnpm dev` skips the process scan in development. Don't claim a check passes
-without running it.
+`PROCTOR_FAKE_SCAN=clean pnpm dev` skips the process scan in development. `pnpm dev` also leaves
+Chrome, ChatGPT and Claude out of the real scan (`PROCTOR_DEV_ALLOW`, a comma-separated list of
+image names; `none` scans them again). Don't claim a check passes without running it.
 
 ## Commits and CI
 

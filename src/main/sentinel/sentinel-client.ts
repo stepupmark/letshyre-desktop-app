@@ -19,6 +19,7 @@ import {
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { startUtility } from "@main/platform/utility-host";
+import { devAllowList } from "@main/scanners/fake-scan";
 
 const TIMEOUT_MS: Record<SentinelOp, number> = {
   scan: 8000,
@@ -104,8 +105,10 @@ const spawn = (): void => {
   ready = false;
   startedAt = Date.now();
   lastHeard = startedAt;
+  const allowed = devAllowList(app.isPackaged, process.env["PROCTOR_DEV_ALLOW"]);
   const current = startUtility("sentinel", [
     `--restore-file=${join(app.getPath("userData"), "lockdown-restore.json")}`,
+    ...(allowed.length > 0 ? [`--dev-allow=${allowed.join(",")}`] : []),
   ]);
   child = current;
   current.on("message", onMessage);
@@ -126,6 +129,8 @@ const spawn = (): void => {
 
 export const startSentinel = (): void => {
   stopping = false;
+  const allowed = devAllowList(app.isPackaged, process.env["PROCTOR_DEV_ALLOW"]);
+  if (allowed.length > 0) logger.warn(`development scan skips ${allowed.join(", ")}`);
   spawn();
   heartbeat = setInterval(() => {
     if (!child) return;

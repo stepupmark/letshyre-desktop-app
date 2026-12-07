@@ -1,6 +1,9 @@
 import { createServer as startElectron } from "electron-vite";
 import { createServer as createRendererServer } from "vite";
 
+// Tools used while building this app stay out of the scan; PROCTOR_DEV_ALLOW=none scans them again.
+process.env["PROCTOR_DEV_ALLOW"] ??= "chrome.exe,chatgpt.exe,claude.exe";
+
 const renderer = await createRendererServer({ server: { port: 5173, strictPort: true } });
 await renderer.listen();
 

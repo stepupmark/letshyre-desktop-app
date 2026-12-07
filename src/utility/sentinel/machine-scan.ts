@@ -33,7 +33,11 @@ const cached = <T>(maxAge: number, read: () => T) => {
   };
 };
 
-export const createMachineScan = (platform: Platform, ownPaths: ReadonlySet<string>) => {
+export const createMachineScan = (
+  platform: Platform,
+  ownPaths: ReadonlySet<string>,
+  devAllowed: ReadonlySet<string> = new Set(),
+) => {
   let firstSeen = new Map<string, number>();
   let originals = new Map<string, string | null>();
   const cameras = cached(CAMERA_CACHE_MS, platform.cameraNames);
@@ -61,11 +65,12 @@ export const createMachineScan = (platform: Platform, ownPaths: ReadonlySet<stri
 
   return (): MachineScan => {
     const now = Date.now();
-    const procs = platform.processes();
+    // Every rule below sees the same list, so an allowed app's windows are skipped too.
+    const procs = platform.processes().filter((proc) => !devAllowed.has(proc.name.toLowerCase()));
     const threats: Threat[] = [];
     const notices: string[] = [];
     const failed: string[] = [];
-    const flags: string[] = [];
+    const flags: string[] = devAllowed.size > 0 ? [`devAllow:${[...devAllowed].join(",")}`] : [];
     const check = (name: string, run: () => void) => {
       try {
         run();
