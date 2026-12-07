@@ -28,7 +28,6 @@ function Latest({ item }: { item: ScorecardItem }) {
   const prefetch = usePrefetch();
   const date = dateOf(item.takenAt);
   const more = item.skills.length - SKILLS;
-  const band = item.score === null ? null : bandOf(item.score);
 
   return (
     <div className="flex min-w-0 flex-col gap-5 p-6">
@@ -44,16 +43,9 @@ function Latest({ item }: { item: ScorecardItem }) {
       {item.score === null ? (
         <p className="text-sm text-muted-foreground">{t("scorecards.notScored")}</p>
       ) : (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-y py-3">
-          <span className="flex items-baseline gap-2">
-            <span className="text-3xl font-semibold tracking-tight tabular-nums">{item.score}</span>
-            <span className="text-sm text-muted-foreground">{t("scorecard.outOf")}</span>
-          </span>
-          {band && (
-            <span className={cn("text-sm font-medium", BAND_TEXT[band])}>
-              {t(`scorecard.verdict.${band}`)}
-            </span>
-          )}
+        <div className="flex items-baseline gap-2 border-y py-3">
+          <span className="text-3xl font-semibold tracking-tight tabular-nums">{item.score}</span>
+          <span className="text-sm text-muted-foreground">{t("scorecard.outOf")}</span>
         </div>
       )}
       {item.skills.length > 0 && (
@@ -176,7 +168,6 @@ function Rows({ items }: { items: ScorecardItem[] }) {
                     )}
                   >
                     {item.score ?? "—"}
-                    {band && <span className="sr-only">, {t(`scorecards.band.${band}`)}</span>}
                   </span>
                 </span>
                 <ChevronRight

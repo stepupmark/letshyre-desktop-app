@@ -759,12 +759,7 @@
     "more": "+{count} more",
     "emptyTitle": "No score cards yet",
     "emptyBody": "Your score card is ready a few minutes after an interview ends.",
-    "emptyAction": "Go to Home",
-    "band": {
-      "strong": "Strong",
-      "partial": "Mixed",
-      "low": "Weak"
-    }
+    "emptyAction": "Go to Home"
   },
   "scorecard": {
     "playbackLabel": "Recorded answer",
@@ -772,13 +767,8 @@
     "taken": "Interviewed {date}",
     "answered": "{count, plural, one {# answered question} other {# answered questions}}",
     "outOf": "out of 100",
-    "verdict": {
-      "strong": "Strong interview",
-      "partial": "Mixed interview",
-      "low": "Weak interview"
-    },
     "notScored": "This interview wasn't scored.",
-    "scaleLabel": "Overall score {score} out of 100, {band}",
+    "scaleLabel": "Overall score {score} out of 100",
     "strength": "Top strength",
     "workOn": "To work on",
     "communication": "Communication",

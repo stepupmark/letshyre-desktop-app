@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { bandOf, type ScoreBand } from "@shared/scorecard/scorecard.schema";
-import { BAND_SOFT, BAND_SOLID, BAND_TEXT } from "@/lib/bands";
+import { BAND_SOFT, BAND_SOLID } from "@/lib/bands";
 import { cn } from "@/lib/cn";
 import { useFirstTime } from "./motion";
 
@@ -22,22 +22,14 @@ export function ScoreScale({ score, animationId }: { score: number; animationId:
   return (
     <figure
       role="img"
-      aria-label={t("scorecard.scaleLabel", {
-        score,
-        band: t(`scorecards.band.${band}`),
-      })}
+      aria-label={t("scorecard.scaleLabel", { score })}
       className="flex flex-col gap-2"
     >
-      <div aria-hidden className="mb-3 flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
-        <span className="flex items-baseline gap-2">
-          <span className="text-5xl leading-none font-semibold tracking-tight tabular-nums">
-            {score}
-          </span>
-          <span className="text-sm text-muted-foreground">{t("scorecard.outOf")}</span>
+      <div aria-hidden className="mb-3 flex items-baseline gap-2">
+        <span className="text-5xl leading-none font-semibold tracking-tight tabular-nums">
+          {score}
         </span>
-        <span className={cn("text-sm font-semibold", BAND_TEXT[band])}>
-          {t(`scorecard.verdict.${band}`)}
-        </span>
+        <span className="text-sm text-muted-foreground">{t("scorecard.outOf")}</span>
       </div>
       <div aria-hidden dir="ltr" className="relative">
         <div className="flex h-2 gap-0.5 overflow-hidden rounded-full">
@@ -70,20 +62,6 @@ export function ScoreScale({ score, animationId }: { score: number; animationId:
           >
             <span className={cn("w-px bg-border", LABELLED.has(tick) ? "h-1.5" : "h-1")} />
             {LABELLED.has(tick) && tick}
-          </span>
-        ))}
-      </div>
-      <div aria-hidden dir="ltr" className="flex text-xs">
-        {ZONES.map((zone) => (
-          <span
-            key={zone.band}
-            style={{ width: zone.width }}
-            className={cn(
-              "text-center text-muted-foreground",
-              zone.band === band && cn("font-semibold", BAND_TEXT[zone.band]),
-            )}
-          >
-            {t(`scorecards.band.${zone.band}`)}
           </span>
         ))}
       </div>
