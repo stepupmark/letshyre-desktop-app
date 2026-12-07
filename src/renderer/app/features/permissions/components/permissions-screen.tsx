@@ -23,13 +23,20 @@ export function PermissionsScreen() {
   const cameraOn = camera.state.status === "allowed";
   const micOn = microphone.state.status === "allowed";
   const screenReady = screen.data ? !screen.data.required || screen.data.granted : false;
+  const screenMissing = screen.data ? screen.data.required && !screen.data.granted : false;
   const isReady = cameraOn && micOn && screenReady;
   const isRequesting =
     camera.state.status === "requesting" || microphone.state.status === "requesting";
   // Only untouched devices are asked in one go; a denied one has its own Try again.
   const untouched = [camera, microphone].filter((device) => device.state.status === "idle");
-  const missing = [!cameraOn, !micOn, !screenReady].filter(Boolean).length;
-  const { videoRef, level } = useDevicePreview(
+  const missing = [!cameraOn, !micOn, screenMissing].filter(Boolean).length;
+  const allowLabel =
+    untouched.length > 1
+      ? t("perm.allowBoth")
+      : untouched[0]?.kind === "camera"
+        ? t("perm.allowCamera")
+        : t("perm.allowMic");
+  const { videoRef, level, cameraError, retryCamera } = useDevicePreview(
     { on: cameraOn, id: cameraId },
     { on: micOn, id: microphoneId },
   );
@@ -43,7 +50,9 @@ export function PermissionsScreen() {
       title={t("perm.title")}
       lead={t("perm.sub")}
       statusTone={isReady ? "success" : "muted"}
-      status={isReady ? t("perm.allGranted") : t("perm.missing", { count: missing })}
+      status={
+        isReady ? t("perm.allGranted") : missing > 0 ? t("perm.missing", { count: missing }) : ""
+      }
       actions={
         <>
           {screen.isError ? (
@@ -54,7 +63,7 @@ export function PermissionsScreen() {
             untouched.length > 0 && (
               <Button disabled={isRequesting} onClick={() => void requestAll()}>
                 {isRequesting && <LoaderCircle aria-hidden className="animate-spin" />}
-                {t("perm.allowBoth")}
+                {allowLabel}
               </Button>
             )
           )}
@@ -74,7 +83,14 @@ export function PermissionsScreen() {
           className="flex flex-col overflow-hidden rounded-xl border bg-card"
         >
           <div className="relative grid aspect-video place-items-center bg-interview-panel text-background">
-            {cameraOn ? (
+            {cameraOn && cameraError ? (
+              <span className="flex flex-col items-center gap-3 px-6 text-center text-sm text-background/80">
+                <span role="alert">{t(cameraError, { label: t("perm.cameraName") })}</span>
+                <Button size="sm" variant="secondary" onClick={retryCamera}>
+                  {t("perm.tryAgain")}
+                </Button>
+              </span>
+            ) : cameraOn ? (
               <video
                 ref={videoRef}
                 autoPlay

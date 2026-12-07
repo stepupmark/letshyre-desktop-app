@@ -9,6 +9,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DoneMark } from "@/components/motion";
 import { cn } from "@/lib/cn";
+import { formatClock } from "@/lib/format-clock";
+import { useCountdown } from "@/lib/use-countdown";
 import type { CapturedPhoto } from "./photo-step";
 
 // `photo` is null when main already holds a match from earlier in this setup.
@@ -16,6 +18,7 @@ type ResultStepProps = {
   progress: ReactNode;
   photo: CapturedPhoto | null;
   result: PhotoResult;
+  retryAt: number | null;
   onRetry: () => void;
 };
 
@@ -30,11 +33,12 @@ function Portrait({ caption, children }: { caption: string; children: ReactNode 
   );
 }
 
-export function ResultStep({ progress, photo, result, onRetry }: ResultStepProps) {
+export function ResultStep({ progress, photo, result, retryAt, onRetry }: ResultStepProps) {
   const { t } = useTranslation();
   const registered = useQuery(profilePhotoQuery());
   const { advance, refusalKey, isPending } = useAdvance("role");
   const { match, reason, attemptsLeft } = result;
+  const wait = useCountdown(retryAt);
 
   return (
     <SetupStep
@@ -42,7 +46,13 @@ export function ResultStep({ progress, photo, result, onRetry }: ResultStepProps
       lead={t("identity.sidebarResultDesc")}
       statusTone={match ? "success" : "muted"}
       status={
-        match ? t("identity.identityVerified") : t("identity.attemptsLeft", { count: attemptsLeft })
+        match
+          ? t("identity.identityVerified")
+          : wait > 0
+            ? t("identity.retryIn", { time: formatClock(wait * 1000) })
+            : attemptsLeft > 0
+              ? t("identity.attemptsLeft", { count: attemptsLeft })
+              : t("identity.retryReady")
       }
       actions={
         match ? (
@@ -51,7 +61,7 @@ export function ResultStep({ progress, photo, result, onRetry }: ResultStepProps
             {t("languageSelection.continue")}
           </Button>
         ) : (
-          <Button onClick={onRetry}>
+          <Button disabled={wait > 0} onClick={onRetry}>
             <RotateCcw aria-hidden />
             {t("identity.retakePhoto")}
           </Button>

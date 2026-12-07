@@ -343,6 +343,9 @@
     "tooManyAttempts": "Too many photo attempts. Wait ten minutes and try again. If this keeps happening, contact support.",
     "rejected": "The server could not accept that. Try again in a moment.",
     "attemptsLeft": "{count, plural, one {# attempt left} other {# attempts left}}",
+    "retryIn": "No tries left for now. You can retake the photo in {time}.",
+    "retryReady": "You can retake the photo now.",
+    "loading": "Loading your identity check…",
     "reason": {
       "noProfilePhoto": "Your account has no profile photo to compare with. Add one to your account on the website first, then try again.",
       "noFace": "No face was found in the photo. Face the camera with your whole face in view.",

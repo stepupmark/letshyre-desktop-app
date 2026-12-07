@@ -179,9 +179,11 @@ export const createSetupHandlers = (
     if (match) chooseDevice({ cameraId: deviceId });
     setReferencePhoto(match ? jpeg : null);
     record({ type: "identity.photoChecked", match, reason, attempt: photoAttempts });
+    const locked = !match && photoAttempts >= PHOTO_ATTEMPTS;
+    const attemptsLeft = match ? PHOTO_ATTEMPTS : PHOTO_ATTEMPTS - photoAttempts;
     if (match) photoAttempts = 0;
-    else if (photoAttempts >= PHOTO_ATTEMPTS) photoLockedUntil = now + PHOTO_COOLDOWN_MS;
-    return { match, reason, attemptsLeft: match ? PHOTO_ATTEMPTS : PHOTO_ATTEMPTS - photoAttempts };
+    if (locked) photoLockedUntil = now + PHOTO_COOLDOWN_MS;
+    return { match, reason, attemptsLeft, retryInSeconds: locked ? PHOTO_COOLDOWN_MS / 1000 : 0 };
   },
 
   "permissions.screen": async () => readScreenAccess(),

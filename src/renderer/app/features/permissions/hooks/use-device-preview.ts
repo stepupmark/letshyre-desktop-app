@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import { mediaErrorKey, type MediaErrorKey } from "../lib/media-errors";
 
 const exact = (id: string | null) => (id ? { deviceId: { exact: id } } : true);
 
 const stopAll = (stream: MediaStream) => stream.getTracks().forEach((track) => track.stop());
 
-// A live look at the camera and the mic's level once access is allowed, so the candidate
-// sees the devices work before anything is recorded. Streams close when the page goes.
+// Shows the camera and the mic level once allowed, so the candidate sees both work.
 export function useDevicePreview(
   camera: { on: boolean; id: string | null },
   microphone: { on: boolean; id: string | null },
 ) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [level, setLevel] = useState(0);
+  const [cameraError, setCameraError] = useState<MediaErrorKey | null>(null);
+  const cameraFailed = cameraError !== null;
 
   useEffect(() => {
-    if (!camera.on) return undefined;
+    if (!camera.on || cameraFailed) return undefined;
     let stream: MediaStream | null = null;
     let cancelled = false;
     const open = async () => {
@@ -22,12 +24,14 @@ export function useDevicePreview(
       if (cancelled) stopAll(stream);
       else if (videoRef.current) videoRef.current.srcObject = stream;
     };
-    open().catch(() => undefined);
+    open().catch((error: unknown) => {
+      if (!cancelled) setCameraError(mediaErrorKey(error));
+    });
     return () => {
       cancelled = true;
       if (stream) stopAll(stream);
     };
-  }, [camera.on, camera.id]);
+  }, [camera.on, camera.id, cameraFailed]);
 
   useEffect(() => {
     if (!microphone.on) return undefined;
@@ -62,5 +66,5 @@ export function useDevicePreview(
     };
   }, [microphone.on, microphone.id]);
 
-  return { videoRef, level };
+  return { videoRef, level, cameraError, retryCamera: () => setCameraError(null) };
 }

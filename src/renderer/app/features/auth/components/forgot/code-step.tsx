@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { sendResetCodeMutation, verifyResetCodeMutation } from "../../mutations/auth.mutations";
-import { useCountdown } from "../../hooks/use-countdown";
+import { useCountdown } from "@/lib/use-countdown";
 import { errorKey } from "../../lib/forgot";
 import { maskEmail } from "../../lib/password";
 import { Heading } from "./frame";

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { mediaErrorKey, type MediaErrorKey } from "../lib/media-errors";
 import { requestMediaAccess } from "../services/permissions.service";
 import { useDevicesStore } from "../stores/devices.store";
@@ -13,27 +13,52 @@ const CONSTRAINTS: Record<DeviceKind, MediaStreamConstraints> = {
   microphone: { audio: true },
 };
 
+const knownDevice = (kind: DeviceKind) => {
+  const devices = useDevicesStore.getState();
+  return kind === "camera" ? devices.cameraId : devices.microphoneId;
+};
+
 // Opens the device once to prove it works, records which one, and closes it again.
+const openDevice = async (kind: DeviceKind): Promise<DeviceState> => {
+  try {
+    const access = await requestMediaAccess();
+    if (access[kind] === "denied" || access[kind] === "restricted") {
+      return { status: "denied", errorKey: "perm.errorBlocked" };
+    }
+    const stream = await navigator.mediaDevices.getUserMedia(CONSTRAINTS[kind]);
+    const deviceId = stream.getTracks()[0]?.getSettings().deviceId;
+    stream.getTracks().forEach((track) => track.stop());
+    if (deviceId) useDevicesStore.getState().setDevice(kind, deviceId);
+    return { status: "allowed" };
+  } catch (error) {
+    return { status: "denied", errorKey: mediaErrorKey(error) };
+  }
+};
+
+// A device allowed earlier in this session shows as allowed straight away, then is checked
+// again quietly, so coming back to this step doesn't ask twice.
 export function useDeviceCheck(kind: DeviceKind) {
-  const [state, setState] = useState<DeviceState>({ status: "idle" });
+  const [state, setState] = useState<DeviceState>(() =>
+    knownDevice(kind) ? { status: "allowed" } : { status: "idle" },
+  );
+
+  useEffect(() => {
+    if (!knownDevice(kind)) return undefined;
+    let live = true;
+    const recheck = async () => {
+      const next = await openDevice(kind);
+      if (live) setState(next);
+    };
+    void recheck();
+    return () => {
+      live = false;
+    };
+  }, [kind]);
 
   const request = async () => {
     setState({ status: "requesting" });
-    try {
-      const access = await requestMediaAccess();
-      if (access[kind] === "denied" || access[kind] === "restricted") {
-        setState({ status: "denied", errorKey: "perm.errorBlocked" });
-        return;
-      }
-      const stream = await navigator.mediaDevices.getUserMedia(CONSTRAINTS[kind]);
-      const deviceId = stream.getTracks()[0]?.getSettings().deviceId;
-      stream.getTracks().forEach((track) => track.stop());
-      if (deviceId) useDevicesStore.getState().setDevice(kind, deviceId);
-      setState({ status: "allowed" });
-    } catch (error) {
-      setState({ status: "denied", errorKey: mediaErrorKey(error) });
-    }
+    setState(await openDevice(kind));
   };
 
-  return { state, request };
+  return { kind, state, request };
 }

@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useCountdown } from "../hooks/use-countdown";
+import { useCountdown } from "@/lib/use-countdown";
 import { useLoginForm } from "../hooks/use-login-form";
 import { FIELD_ERROR_KEYS, LOGIN_ERROR_KEYS } from "../lib/login-messages";
 

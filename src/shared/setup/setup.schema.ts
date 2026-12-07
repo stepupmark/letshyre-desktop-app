@@ -58,6 +58,7 @@ export const photoResultSchema = z.strictObject({
   match: z.boolean(),
   reason: z.enum(PHOTO_REASONS).nullable(),
   attemptsLeft: z.number().int().min(0),
+  retryInSeconds: z.number().int().min(0),
 });
 
 export type PhotoResult = z.infer<typeof photoResultSchema>;
