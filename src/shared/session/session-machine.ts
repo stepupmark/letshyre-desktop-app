@@ -49,6 +49,7 @@ export type SessionEvent =
   | { type: "advanced"; to: SessionStep }
   | { type: "practiceChosen"; on: boolean }
   | { type: "setupLeft" }
+  | { type: "steppedBack" }
   | { type: "lockReleased" }
   | { type: "restarted" };
 
@@ -59,6 +60,18 @@ const isSetupStep = (step: SessionStep): boolean =>
 
 const nextStep = (step: SessionStep): SessionStep | undefined =>
   SESSION_STEPS[SESSION_STEPS.indexOf(step) + 1];
+
+// The setup steps a candidate may step back from, one at a time. The security check goes
+// back by leaving setup; nothing past the rules goes back at all.
+export const BACK_STEPS = [
+  "permissions",
+  "identity",
+  "role",
+  "rules",
+] as const satisfies readonly SessionStep[];
+
+const isBackStep = (step: SessionStep): boolean =>
+  (BACK_STEPS as readonly SessionStep[]).includes(step);
 
 // Returns the same object when an event is not allowed, so callers can tell.
 export const reduceSession = (state: SessionSnapshot, event: SessionEvent): SessionSnapshot => {
@@ -79,6 +92,11 @@ export const reduceSession = (state: SessionSnapshot, event: SessionEvent): Sess
         : state;
     case "setupLeft":
       return isSetupStep(state.step) ? { ...state, step: "authenticated", practice: false } : state;
+    // Evidence is kept, and every forward move is checked against it again.
+    case "steppedBack":
+      return isBackStep(state.step)
+        ? { ...state, step: SESSION_STEPS[SESSION_STEPS.indexOf(state.step) - 1] ?? state.step }
+        : state;
     // Leaving the interview window before the interview started uses no attempt.
     case "lockReleased":
       return state.step === "locked" ? { ...state, step: "authenticated", practice: false } : state;

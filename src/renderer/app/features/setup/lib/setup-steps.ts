@@ -20,5 +20,19 @@ export const INDICATOR_STEPS = HAS_LANGUAGE_CHOICE
   ? ALL_STEPS
   : ALL_STEPS.filter((step) => step.id !== "language");
 
+// Where each step's back link goes. The first step goes home by leaving setup.
+const BACK = {
+  authenticated: { to: "authenticated", label: "account.nav.home" },
+  security: { to: "authenticated", label: "account.nav.home" },
+  permissions: { to: "security", label: "flowSteps.preflight" },
+  identity: { to: "permissions", label: "flowSteps.permissions" },
+  role: { to: "identity", label: "flowSteps.identity" },
+  rules: { to: "role", label: "flowSteps.role" },
+} as const satisfies Partial<Record<SessionStep, { to: SessionStep; label: string }>>;
+
+const hasBack = (step: SessionStep): step is keyof typeof BACK => step in BACK;
+
+export const backTarget = (step: SessionStep) => (hasBack(step) ? BACK[step] : null);
+
 export const isIndicatorStep = (id: string): id is IndicatorStepId =>
   INDICATOR_STEPS.some((step) => step.id === id);

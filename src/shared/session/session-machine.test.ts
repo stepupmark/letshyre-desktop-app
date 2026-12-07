@@ -29,6 +29,20 @@ test("logout is refused once the interview is locked", () => {
   }
 });
 
+test("stepping back moves one setup step, never from the security check or past the rules", () => {
+  expect(reduceSession(at("permissions"), { type: "steppedBack" })).toEqual(at("security"));
+  expect(reduceSession(at("rules"), { type: "steppedBack" })).toEqual(at("role"));
+  const practice = { ...at("identity"), practice: true };
+  expect(reduceSession(practice, { type: "steppedBack" })).toEqual({
+    ...at("permissions"),
+    practice: true,
+  });
+  for (const step of ["idle", "authenticated", "security", "locked", "interviewing"] as const) {
+    const state = at(step);
+    expect(reduceSession(state, { type: "steppedBack" })).toBe(state);
+  }
+});
+
 test("leaving setup returns to the dashboard, but not once locked", () => {
   expect(reduceSession(at("identity"), { type: "setupLeft" })).toEqual(at("authenticated"));
   const locked = at("locked");

@@ -9,6 +9,7 @@ export const IPC_CHANNELS = [
   "session.get",
   "session.advance",
   "session.leave",
+  "session.back",
   "session.practice",
   "checkup.run",
   "auth.login",

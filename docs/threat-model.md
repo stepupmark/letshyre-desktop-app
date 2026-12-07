@@ -41,7 +41,9 @@ the server's text.
 
 **Setup steps (built).** Main moves the session only on evidence it
 collected itself: a fresh passing security check, OS camera and microphone access, a matched
-face, a submitted voice sample, a recorded role. Between the security check and the interview a
+face, a submitted voice sample, a recorded role. A candidate may step back one setup step at a time (not from the security
+check, which goes back by leaving setup); main keeps that evidence and checks it again on every
+forward move, so stepping back cannot skip a check. Between the security check and the interview a
 guard re-scans every two seconds and blocks the page when something reappears; a scan that
 cannot answer blocks too.
 

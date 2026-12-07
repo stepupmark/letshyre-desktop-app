@@ -28,6 +28,7 @@ import { chooseDevice, getEvidence, updateEvidence } from "@main/setup/setup-evi
 type SetupChannel =
   | "session.advance"
   | "session.leave"
+  | "session.back"
   | "session.practice"
   | "preflight.run"
   | "guard.get"
@@ -111,6 +112,11 @@ export const createSetupHandlers = (
 
   "session.leave": async () => {
     dispatchSession({ type: "setupLeft" });
+  },
+
+  "session.back": async () => {
+    const from = getSession().step;
+    if (dispatchSession({ type: "steppedBack" })) record({ type: "setup.steppedBack", from });
   },
 
   "session.practice": async ({ on }) => {

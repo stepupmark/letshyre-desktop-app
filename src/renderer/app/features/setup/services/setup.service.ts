@@ -6,4 +6,6 @@ export const advanceTo = (to: SessionStep) => invoke("session.advance", { to });
 
 export const leaveSetup = () => invoke("session.leave");
 
+export const stepBack = () => invoke("session.back");
+
 export const setLanguage = (code: LanguageCode) => invoke("locale.set", code);

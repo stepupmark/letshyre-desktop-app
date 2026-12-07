@@ -31,6 +31,7 @@ import {
   voiceInputSchema,
 } from "@shared/setup/setup.schema";
 import {
+  BACK_STEPS,
   SESSION_STEPS,
   SETUP_STEPS,
   sessionSnapshotSchema,
@@ -221,6 +222,7 @@ export const contract = {
     states: SETUP_STEPS,
   },
   "session.leave": { input: z.void(), output: z.void(), roles: SETUP, states: SETUP_STEPS },
+  "session.back": { input: z.void(), output: z.void(), roles: SETUP, states: BACK_STEPS },
   "preflight.run": {
     input: z.void(),
     output: preflightResultSchema,

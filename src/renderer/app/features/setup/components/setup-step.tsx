@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { PageTitle } from "@/components/page-title";
 import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
+import { SetupBack } from "./setup-back";
 
 type Tone = "muted" | "success" | "error";
 
@@ -34,6 +35,7 @@ export function SetupStep({
   return (
     <div className="flex flex-col gap-5">
       <header className="flex max-w-[68ch] flex-col gap-1.5">
+        <SetupBack />
         <PageTitle>{title}</PageTitle>
         {lead && <p className="text-pretty text-muted-foreground">{lead}</p>}
       </header>
