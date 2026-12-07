@@ -157,6 +157,8 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
   const numbered = questions.map((q, i) => ({ q, number: i + 1 }));
   const shown = numbered.filter(({ q }) => !onlyWrong || isWrong(q));
   const anyWrong = questions.some(isWrong);
+  // Keeps the type column in line when only some rows are marked right or wrong.
+  const anyMarked = questions.some((q) => q.kind === "mcq" && q.isCorrect !== null);
 
   return (
     <section aria-labelledby="answers" className="flex flex-col gap-5 border-t pt-10">
@@ -215,19 +217,23 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {t(`scorecard.kind.${q.kind}`)}
                     </span>
-                    {q.kind === "mcq" && q.isCorrect !== null && (
+                    {anyMarked && (
                       <span
                         className={cn(
                           "flex w-20 shrink-0 items-center gap-1 text-xs font-medium",
                           q.isCorrect ? "text-band-strong" : "text-band-low",
                         )}
                       >
-                        {q.isCorrect ? (
-                          <Check aria-hidden className="size-3.5" />
-                        ) : (
-                          <X aria-hidden className="size-3.5" />
+                        {q.kind === "mcq" && q.isCorrect !== null && (
+                          <>
+                            {q.isCorrect ? (
+                              <Check aria-hidden className="size-3.5" />
+                            ) : (
+                              <X aria-hidden className="size-3.5" />
+                            )}
+                            {q.isCorrect ? t("scorecard.isCorrect") : t("scorecard.isWrong")}
+                          </>
                         )}
-                        {q.isCorrect ? t("scorecard.isCorrect") : t("scorecard.isWrong")}
                       </span>
                     )}
                     <ChevronDown

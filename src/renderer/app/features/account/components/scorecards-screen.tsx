@@ -50,7 +50,7 @@ function Latest({ item }: { item: ScorecardItem }) {
         </h2>
         <p className="text-sm text-muted-foreground">
           {t("scorecards.latest")}
-          {date && <span className="tabular-nums">, {date}</span>}
+          {date && `, ${date}`}
         </p>
       </div>
       {item.score === null ? (
@@ -165,7 +165,7 @@ function Rows({ items }: { items: ScorecardItem[] }) {
                 <span className="truncate text-sm font-medium first-letter:uppercase">
                   {item.role ?? t("scorecards.interview")}
                 </span>
-                <span className="text-sm text-muted-foreground tabular-nums">
+                <span className="text-sm text-muted-foreground">
                   {dateOf(item.takenAt) ?? t("scorecards.noDate")}
                 </span>
                 <span className="flex items-center gap-3">
