@@ -83,9 +83,9 @@ export const expectAccessible = (page: Page, screen: string) =>
   });
 
 export const recordFor = async (page: Page, ms: number) => {
-  await button(page, "Start Recording").click();
+  await button(page, /^Start recording$/i).click();
   await page.waitForTimeout(ms);
-  await button(page, "Stop Recording").click();
+  await button(page, /^Stop recording$/i).click();
 };
 
 // Sign-in and every setup step, up to the interview window opening.

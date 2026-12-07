@@ -1,18 +1,21 @@
 import { useMutation } from "@tanstack/react-query";
-import { LoaderCircle, Mic, Square } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import { LoaderCircle, Mic } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SetupStep } from "@/features/setup";
-import { formatClock } from "@/lib/format-clock";
 import { useDevicesStore } from "@/features/permissions";
-import { LevelMeter } from "@/features/voice";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { useLeavingProps } from "@/components/motion";
+import { cn } from "@/lib/cn";
+import { fadeRise } from "@/lib/motion";
 import { submitVoice } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
-import { MAX_RECORDING_MS, MIN_RECORDING_MS, useVoiceRecorder } from "../hooks/use-voice-recorder";
+import { useVoiceRecorder } from "../hooks/use-voice-recorder";
 import { submitErrorKey } from "../lib/identity-errors";
 import { DeviceRecovery } from "./device-recovery";
+import { VoiceDeck } from "./voice-deck";
 
 type VoiceStepProps = { progress: ReactNode; onSubmitted: () => void };
 
@@ -20,7 +23,7 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
   const { t } = useTranslation();
   const microphoneId = useDevicesStore((state) => state.microphoneId);
   const recorder = useVoiceRecorder(microphoneId);
-  const minId = useId();
+  const leaving = useLeavingProps();
   const statement = t("attestation.statement");
   const submit = useMutation({
     mutationKey: identityKeys.voice(),
@@ -32,6 +35,7 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
     ? submitErrorKey(submit.error, "identity.voiceSubmitFailed")
     : null;
   const errorKey = recorder.error ?? submitError;
+  const reading = recorder.state === "recording";
 
   return (
     <SetupStep
@@ -40,7 +44,7 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
       status={recorder.recording ? t("identity.voiceReady") : t("identity.voiceNeeded")}
       actions={
         <Button
-          disabled={!recorder.recording || submit.isPending}
+          disabled={!recorder.recording || recorder.state !== "recorded" || submit.isPending}
           onClick={() => {
             if (recorder.recording) {
               submit.mutate(recorder.recording.blob, { onSuccess: onSubmitted });
@@ -58,78 +62,43 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
           <h2 className="font-semibold">{t("identity.voiceLabel")}</h2>
           <p className="text-sm text-pretty text-muted-foreground">{t("identity.voiceSub")}</p>
         </div>
-        <blockquote className="rounded-lg border-s-4 border-primary bg-surface-tint px-5 py-4 text-lg leading-relaxed text-pretty">
-          {statement}
-        </blockquote>
 
-        <div className="flex min-h-12 flex-wrap items-center gap-4">
-          {recorder.state === "recording" ? (
-            <Button
-              variant="destructive"
-              disabled={!recorder.canStop}
-              aria-describedby={recorder.canStop ? undefined : minId}
-              onClick={recorder.stop}
+        {/* Lights up while the candidate reads, so it is clear which words are being taken. */}
+        <figure
+          className={cn(
+            "flex flex-col gap-2 rounded-lg border bg-surface-tint px-5 py-4 transition-colors duration-(--duration-slow)",
+            reading && "border-primary bg-brand-muted",
+          )}
+        >
+          <figcaption className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+            <Mic aria-hidden className={cn("size-4", reading && "text-primary")} />
+            {t("identity.readAloud")}
+          </figcaption>
+          <blockquote className="text-xl leading-relaxed font-medium text-pretty">
+            {statement}
+          </blockquote>
+        </figure>
+
+        <VoiceDeck recorder={recorder} locked={submit.isPending} />
+
+        <AnimatePresence initial={false}>
+          {errorKey && (
+            <m.div
+              key={errorKey}
+              variants={fadeRise}
+              initial="hidden"
+              animate="shown"
+              exit="gone"
+              {...leaving}
             >
-              <Square aria-hidden />
-              {t("identity.stopRecording")}
-            </Button>
-          ) : (
-            <Button
-              variant={recorder.recording ? "outline" : "default"}
-              disabled={
-                submit.isPending || recorder.state === "starting" || recorder.state === "processing"
-              }
-              onClick={() => void recorder.start()}
-            >
-              <Mic aria-hidden />
-              {recorder.state === "starting"
-                ? t("identity.starting")
-                : recorder.recording
-                  ? t("identity.retake")
-                  : t("identity.startRecording")}
-            </Button>
+              <Alert variant="destructive">
+                <AlertDescription>{t(errorKey)}</AlertDescription>
+              </Alert>
+            </m.div>
           )}
-          {recorder.state === "recording" && (
-            <>
-              <span
-                className="flex items-center gap-2 text-sm font-medium tabular-nums"
-                role="timer"
-              >
-                <span aria-hidden className="size-2 rounded-full bg-destructive" />
-                {formatClock(recorder.elapsedMs, { round: Math.floor })} /{" "}
-                {formatClock(MAX_RECORDING_MS)}
-              </span>
-              <LevelMeter level={recorder.level} />
-              {!recorder.canStop && (
-                <span id={minId} className="text-sm text-muted-foreground">
-                  {t("identity.minRecording", { seconds: MIN_RECORDING_MS / 1000 })}
-                </span>
-              )}
-            </>
-          )}
-          {recorder.state === "processing" && (
-            <span className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-              <LoaderCircle aria-hidden className="size-4 animate-spin" />
-              {t("identity.processing")}
-            </span>
-          )}
-          {recorder.recording && recorder.state !== "recording" && (
-            <audio
-              controls
-              controlsList="nodownload noplaybackrate"
-              src={recorder.recording.url}
-              aria-label={t("identity.listenBack")}
-              className="h-10 min-w-0 flex-1"
-            />
-          )}
-        </div>
+        </AnimatePresence>
       </section>
 
-      {errorKey && (
-        <Alert variant="destructive">
-          <AlertDescription>{t(errorKey)}</AlertDescription>
-        </Alert>
-      )}
       <DeviceRecovery errorKey={errorKey} />
     </SetupStep>
   );

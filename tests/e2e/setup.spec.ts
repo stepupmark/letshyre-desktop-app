@@ -29,17 +29,17 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await scan(page, "permissions");
     await button(page, "Continue").click();
 
-    await expect(button(page, "Start Recording")).toBeVisible();
+    await expect(button(page, /^Start recording$/i)).toBeVisible();
     await button(page, "Back to Permissions").click();
     await expect(granted).toBeVisible();
     await expect(allow).toHaveCount(0);
     await button(page, "Continue").click();
 
-    await button(page, "Start Recording").click();
+    await button(page, /^Start recording$/i).click();
     await expect(page.getByText("Keep going for at least 3 seconds.")).toBeVisible();
     await scan(page, "voice");
-    await expect(button(page, "Stop Recording")).toBeEnabled({ timeout: 5000 });
-    await button(page, "Stop Recording").click();
+    await expect(button(page, /^Stop recording$/i)).toBeEnabled({ timeout: 5000 });
+    await button(page, /^Stop recording$/i).click();
     await button(page, /Confirm & Submit|Continue/).click();
 
     // A capture before the camera has a frame does nothing, so it is retried.
