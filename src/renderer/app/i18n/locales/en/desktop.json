@@ -5,6 +5,9 @@
     "required": "Required",
     "errorTitle": "Something went wrong",
     "errorBody": "This page hit a problem. Reload it, or go back to the start.",
+    "errorDetails": "Technical details",
+    "notFoundTitle": "This page doesn't exist",
+    "notFoundBody": "The link may be out of date. Go back to the start to carry on.",
     "reload": "Reload page",
     "home": "Back to start"
   },
@@ -697,7 +700,8 @@
         "double": "200%"
       }
     },
-    "loadFailed": "This didn't load. Check your connection and try again.",
+    "loadFailedTitle": "This didn't load",
+    "loadFailed": "Check your connection and try again.",
     "retry": "Try again",
     "attempts": "{used} of {max} interviews used"
   },

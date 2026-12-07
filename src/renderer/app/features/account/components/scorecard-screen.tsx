@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, FileSearch } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -10,7 +10,7 @@ import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
 import { dateOf } from "../lib/format";
 import { changeSince } from "../lib/history";
 import { Answers } from "./answers";
-import { Block, LoadFailed } from "./page-state";
+import { Block, LoadFailed, PageMessage } from "./page-state";
 import { ScoreChange } from "./score-change";
 import { Fill } from "@/components/motion";
 import { ScoreScale } from "@/components/score-scale";
@@ -238,10 +238,11 @@ export function ScorecardScreen({ id }: { id: string }) {
       {query.data ? (
         <Report id={id} report={query.data} />
       ) : isMissing(query.error) ? (
-        <div className="flex flex-col gap-1">
-          <PageTitle size="notice">{t("scorecard.missingTitle")}</PageTitle>
-          <p className="text-sm text-muted-foreground">{t("scorecard.missingBody")}</p>
-        </div>
+        <PageMessage
+          icon={FileSearch}
+          title={<PageTitle size="notice">{t("scorecard.missingTitle")}</PageTitle>}
+          body={t("scorecard.missingBody")}
+        />
       ) : query.isError ? (
         <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />
       ) : (

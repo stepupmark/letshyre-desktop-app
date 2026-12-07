@@ -1,20 +1,52 @@
-import { LoaderCircle } from "lucide-react";
+import { CloudOff, LoaderCircle, RotateCw, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { PageTitle } from "@/components/page-title";
+import { StatusIcon } from "@/components/status-screen";
+
+export function PageMessage({
+  icon,
+  title,
+  body,
+  action,
+}: {
+  icon: LucideIcon;
+  title: ReactNode;
+  body: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border bg-card p-5">
+      <StatusIcon tone="neutral" icon={icon} />
+      <div className="flex min-w-48 flex-1 flex-col gap-0.5">
+        {title}
+        <p className="text-sm text-pretty text-muted-foreground">{body}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
 
 export function LoadFailed({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-start gap-4 rounded-xl border bg-card p-6">
-      <p className="text-sm text-pretty">{t("account.loadFailed")}</p>
-      <Button variant="outline" size="sm" disabled={retrying} onClick={onRetry}>
-        {retrying && <LoaderCircle aria-hidden className="animate-spin" />}
-        {t("account.retry")}
-      </Button>
-    </div>
+    <PageMessage
+      icon={CloudOff}
+      title={<p className="font-medium">{t("account.loadFailedTitle")}</p>}
+      body={t("account.loadFailed")}
+      action={
+        <Button variant="outline" size="sm" disabled={retrying} onClick={onRetry}>
+          {retrying ? (
+            <LoaderCircle aria-hidden className="animate-spin" />
+          ) : (
+            <RotateCw aria-hidden />
+          )}
+          {t("account.retry")}
+        </Button>
+      }
+    />
   );
 }
 

@@ -90,7 +90,7 @@ export const contract = {
   // A failure only the page can see. It carries the error's kind and the query, never its text.
   "app.reportError": {
     input: z.strictObject({
-      source: z.enum(["query", "mutation"]),
+      source: z.enum(["query", "mutation", "render"]),
       key: z.string().max(200),
       kind: z.string().max(60),
     }),
