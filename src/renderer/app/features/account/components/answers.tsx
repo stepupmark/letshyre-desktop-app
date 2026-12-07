@@ -33,6 +33,8 @@ function SpokenAnswer({ id, index }: { id: string; index: number }) {
     [src],
   );
 
+  const failed = audio.isError || playbackFailed;
+
   if (src && !playbackFailed) {
     return (
       <audio
@@ -53,11 +55,9 @@ function SpokenAnswer({ id, index }: { id: string; index: number }) {
         type="button"
         disabled={audio.isFetching}
         onClick={() => {
-          if (audio.isError || playbackFailed) {
-            void audio
-              .refetch()
-              .then((result) => setPlaybackFailed(result.isError && playbackFailed));
-          } else setWanted(true);
+          if (!failed) return setWanted(true);
+          setPlaybackFailed(false);
+          void audio.refetch();
         }}
         className="inline-flex h-9 items-center gap-2 rounded-full border bg-card ps-2 pe-4 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
       >
@@ -70,11 +70,11 @@ function SpokenAnswer({ id, index }: { id: string; index: number }) {
         </span>
         {audio.isFetching
           ? t("scorecard.audioLoading")
-          : audio.isError || playbackFailed
+          : failed
             ? t("account.retry")
             : t("scorecard.play")}
       </button>
-      {(audio.isError || playbackFailed) && (
+      {failed && (
         <p role="alert" className="text-sm text-destructive">
           {t("scorecard.audioFailed")}
         </p>

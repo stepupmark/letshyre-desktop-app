@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
+import { currentLocale } from "@/i18n/i18n";
 import { invokeQuietly } from "@/lib/ipc-client";
 import { rulesQuery } from "../queries/rules.queries";
 import { EmergencyNote, Limit, RuleList, STRIKE_RULES, WARNING_RULES } from "./rule-parts";
@@ -67,7 +68,13 @@ export function RulesScreen() {
             <Limit value={limits.strikes}>
               {t("rules.limits.strikes", { max: limits.strikes })}
             </Limit>
-            <Limit value={`${limits.heldSeconds}s`}>
+            <Limit
+              value={new Intl.NumberFormat(currentLocale(), {
+                style: "unit",
+                unit: "second",
+                unitDisplay: "narrow",
+              }).format(limits.heldSeconds)}
+            >
               {t("rules.limits.held", { seconds: limits.heldSeconds })}
             </Limit>
             <Limit value={`${limits.faceInARow} / ${limits.faceTotal}`}>

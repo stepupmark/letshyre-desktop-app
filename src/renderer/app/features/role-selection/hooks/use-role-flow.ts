@@ -1,0 +1,85 @@
+import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { useAdvance } from "@/features/setup";
+import { chooseRoleMutation, lookupRoleMutation } from "../mutations/role.mutations";
+import { roleErrorKey, type RoleInputError } from "../lib/role-errors";
+
+export type Stage =
+  | { name: "confirm" }
+  | { name: "input" }
+  | { name: "clarify"; asked: string; suggestions: string[] }
+  | { name: "skills"; role: string; skills: string[] };
+
+// The role step's stages, the candidate's answers in each, and the calls that move between them.
+export function useRoleFlow(assignedRole: string | null) {
+  const [stage, setStage] = useState<Stage | null>(null);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [draft, setDraft] = useState("");
+  const [picked, setPicked] = useState("");
+  const [kept, setKept] = useState<string[]>([]);
+  const [inputError, setInputError] = useState<RoleInputError | null>(null);
+  const { advance, refusalKey, isPending: isAdvancing } = useAdvance("rules");
+
+  const move = (next: Stage, towards: 1 | -1 = 1) => {
+    setDirection(towards);
+    setStage(next);
+  };
+
+  const lookup = useMutation({
+    ...lookupRoleMutation(),
+    onSuccess: (result, asked) => {
+      if (result.kind === "invalid") {
+        setInputError("role.invalidRole");
+        move({ name: "input" });
+      } else if (result.kind === "clarify") {
+        setPicked("");
+        move({ name: "clarify", asked, suggestions: result.suggestions });
+      } else {
+        setKept(result.skills);
+        move({ name: "skills", role: result.role, skills: result.skills });
+      }
+    },
+  });
+  const choose = useMutation({ ...chooseRoleMutation(), onSuccess: () => advance() });
+
+  const first: Stage = assignedRole ? { name: "confirm" } : { name: "input" };
+  const current = stage ?? first;
+
+  // An old error belongs to the stage it happened on.
+  const go = (next: Stage, towards: 1 | -1 = 1) => {
+    lookup.reset();
+    choose.reset();
+    setInputError(null);
+    move(next, towards);
+  };
+
+  const submitDraft = () => {
+    const role = draft.trim();
+    setInputError(role ? null : "role.roleRequired");
+    if (role) lookup.mutate(role);
+  };
+
+  return {
+    current,
+    direction,
+    draft,
+    setDraft,
+    picked,
+    setPicked,
+    kept,
+    setKept,
+    inputError,
+    submitDraft,
+    go,
+    back: () => go(current.name === "input" ? first : { name: "input" }, -1),
+    lookUp: lookup.mutate,
+    isLookingUp: lookup.isPending,
+    choose: choose.mutate,
+    isBusy: lookup.isPending || choose.isPending || isAdvancing,
+    errorKey: lookup.isError
+      ? roleErrorKey(lookup.error)
+      : choose.isError
+        ? roleErrorKey(choose.error)
+        : refusalKey,
+  };
+}

@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { AppError } from "@/lib/ipc-client";
 import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
 import { dateOf } from "../lib/format";
+import { isMarked } from "../lib/sections";
 import { changeSince } from "../lib/history";
 import { Answers } from "./answers";
 import { Block, LoadFailed, Loading, PageMessage } from "./page-state";
@@ -59,6 +60,78 @@ function Meter({ label, value }: { label: string; value: number | null }) {
       />
       <span className="text-end font-medium tabular-nums">{value ?? "—"}</span>
     </li>
+  );
+}
+
+function SectionScores({ sections }: { sections: Scorecard["sections"] }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex max-w-2xl flex-col gap-3">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b text-start text-xs text-muted-foreground">
+            <th scope="col" className="pb-2 text-start font-medium">
+              {t("scorecard.type")}
+            </th>
+            <th scope="col" className="pb-2 text-end font-medium">
+              {t("scorecard.score")}
+            </th>
+            <th scope="col" className="pb-2 text-end font-medium">
+              {t("scorecard.correct")}
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {sections.map((section) => (
+            <tr key={section.key}>
+              <th scope="row" className="py-3 text-start font-normal">
+                {t(`scorecard.section.${section.key}`)}
+              </th>
+              <td className="py-3 text-end font-medium tabular-nums">{section.score}</td>
+              <td className="py-3 text-end text-muted-foreground tabular-nums">
+                {isMarked(section.key)
+                  ? t("scorecard.correctOf", { correct: section.correct, count: section.count })
+                  : "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {sections.some((section) => !isMarked(section.key)) && (
+        <p className="text-xs text-muted-foreground">{t("scorecard.notMarked")}</p>
+      )}
+    </div>
+  );
+}
+
+function InsightGroup({
+  title,
+  items,
+  tone,
+}: {
+  title: string;
+  items: string[];
+  tone: "strength" | "gap";
+}) {
+  if (items.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-3">
+      <h3 className="text-sm font-medium">{title}</h3>
+      <ul className="flex flex-col gap-2.5 text-sm">
+        {items.map((item) => (
+          <li key={item} className="flex gap-3 text-pretty">
+            <span
+              aria-hidden
+              className={cn(
+                "mt-2 size-1.5 shrink-0 rounded-full",
+                tone === "strength" ? "bg-band-strong" : "bg-band-partial",
+              )}
+            />
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -144,75 +217,23 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
 
       {report.sections.length > 0 && (
         <Chapter id="types" title={t("scorecard.types")} hint={t("scorecard.typesHint")}>
-          <table className="w-full max-w-2xl text-sm">
-            <thead>
-              <tr className="border-b text-start text-xs text-muted-foreground">
-                <th scope="col" className="pb-2 text-start font-medium">
-                  {t("scorecard.type")}
-                </th>
-                <th scope="col" className="pb-2 text-end font-medium">
-                  {t("scorecard.score")}
-                </th>
-                <th scope="col" className="pb-2 text-end font-medium">
-                  {t("scorecard.correct")}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {report.sections.map((section) => (
-                <tr key={section.key}>
-                  <th scope="row" className="py-3 text-start font-normal">
-                    {t(`scorecard.section.${section.key}`)}
-                  </th>
-                  <td className="py-3 text-end font-medium tabular-nums">{section.score}</td>
-                  <td className="py-3 text-end text-muted-foreground tabular-nums">
-                    {/* Spoken and written answers are scored, not marked right or wrong. */}
-                    {section.key === "audio" || section.key === "typing"
-                      ? "—"
-                      : t("scorecard.correctOf", {
-                          correct: section.correct,
-                          count: section.count,
-                        })}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <SectionScores sections={report.sections} />
         </Chapter>
       )}
 
       {(report.strengths.length > 1 || report.improve.length > 1) && (
         <Chapter id="insights" title={t("scorecard.insights")}>
           <div className="grid gap-8 md:grid-cols-2">
-            {[
-              {
-                title: t("scorecard.strengths"),
-                items: report.strengths.slice(1),
-                mark: "bg-band-strong",
-              },
-              {
-                title: t("scorecard.improve"),
-                items: report.improve.slice(1),
-                mark: "bg-band-partial",
-              },
-            ]
-              .filter((group) => group.items.length > 0)
-              .map((group) => (
-                <div key={group.title} className="flex flex-col gap-3">
-                  <h3 className="text-sm font-medium">{group.title}</h3>
-                  <ul className="flex flex-col gap-2.5 text-sm">
-                    {group.items.map((item) => (
-                      <li key={item} className="flex gap-3 text-pretty">
-                        <span
-                          aria-hidden
-                          className={cn("mt-2 size-1.5 shrink-0 rounded-full", group.mark)}
-                        />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+            <InsightGroup
+              title={t("scorecard.strengths")}
+              items={report.strengths.slice(1)}
+              tone="strength"
+            />
+            <InsightGroup
+              title={t("scorecard.improve")}
+              items={report.improve.slice(1)}
+              tone="gap"
+            />
           </div>
         </Chapter>
       )}

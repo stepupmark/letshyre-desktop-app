@@ -1,6 +1,13 @@
 import { AppError } from "@/lib/ipc-client";
 
-export const roleErrorKey = (error: unknown) => {
+type RoleErrorKey =
+  | "role.roleProcessFailed"
+  | "role.sessionExpired"
+  | "role.networkError"
+  | "role.tooManyRequests"
+  | "role.assignedOnly";
+
+export const roleErrorKey = (error: unknown): RoleErrorKey => {
   if (!(error instanceof AppError)) return "role.roleProcessFailed";
   if (error.code === "UNAUTHENTICATED") return "role.sessionExpired";
   if (error.code === "NETWORK" || error.code === "TIMEOUT") return "role.networkError";
@@ -8,3 +15,5 @@ export const roleErrorKey = (error: unknown) => {
   if (error.code === "REJECTED") return "role.assignedOnly";
   return "role.roleProcessFailed";
 };
+
+export type RoleInputError = "role.roleRequired" | "role.invalidRole";

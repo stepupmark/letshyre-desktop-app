@@ -1,10 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, type LinkProps } from "react-router";
 import { bandOf, type ScorecardItem } from "@shared/scorecard/scorecard.schema";
 import { profileQuery } from "@/features/profile";
 import { BAND_SOLID, BAND_TEXT } from "@/lib/bands";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
 import { dateOf, shortDateOf } from "../lib/format";
@@ -16,16 +17,28 @@ import { MiniScale } from "@/components/score-scale";
 const SKILLS = 5;
 const HISTORY = 12;
 
-const pathOf = (item: ScorecardItem) => `/scorecards/${encodeURIComponent(item.id)}`;
-
-function usePrefetch() {
+// Starts loading the card as soon as the pointer or focus lands on its link.
+function CardLink({ item, ...props }: { item: ScorecardItem } & Omit<LinkProps, "to">) {
   const client = useQueryClient();
-  return (item: ScorecardItem) => void client.query(scorecardQuery(item.id)).catch(() => undefined);
+  const prefetch = () => void client.query(scorecardQuery(item.id)).catch(() => undefined);
+  return (
+    <Link
+      {...props}
+      to={`/scorecards/${encodeURIComponent(item.id)}`}
+      onPointerEnter={(event) => {
+        prefetch();
+        props.onPointerEnter?.(event);
+      }}
+      onFocus={(event) => {
+        prefetch();
+        props.onFocus?.(event);
+      }}
+    />
+  );
 }
 
 function Latest({ item }: { item: ScorecardItem }) {
   const { t } = useTranslation();
-  const prefetch = usePrefetch();
   const date = dateOf(item.takenAt);
   const more = item.skills.length - SKILLS;
 
@@ -62,15 +75,14 @@ function Latest({ item }: { item: ScorecardItem }) {
           )}
         </ul>
       )}
-      <Link
-        to={pathOf(item)}
-        onPointerEnter={() => prefetch(item)}
-        onFocus={() => prefetch(item)}
-        className="inline-flex h-10 items-center gap-1.5 self-start rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors outline-none hover:bg-primary-hover focus-visible:ring-3 focus-visible:ring-ring"
+      <CardLink
+        item={item}
+        data-slot="button"
+        className={cn(buttonVariants({ size: "lg" }), "self-start px-4")}
       >
         {t("scorecards.open")}
-        <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
-      </Link>
+        <ChevronRight aria-hidden data-icon="inline-end" className="rtl:-scale-x-100" />
+      </CardLink>
     </div>
   );
 }
@@ -136,7 +148,6 @@ function History({ items }: { items: ScorecardItem[] }) {
 
 function Rows({ items }: { items: ScorecardItem[] }) {
   const { t } = useTranslation();
-  const prefetch = usePrefetch();
   return (
     <section aria-labelledby="earlier" className="flex flex-col gap-3">
       <h2 id="earlier" className="text-base font-semibold tracking-tight">
@@ -147,10 +158,8 @@ function Rows({ items }: { items: ScorecardItem[] }) {
           const band = item.score === null ? null : bandOf(item.score);
           return (
             <li key={item.id}>
-              <Link
-                to={pathOf(item)}
-                onPointerEnter={() => prefetch(item)}
-                onFocus={() => prefetch(item)}
+              <CardLink
+                item={item}
                 className="group grid grid-cols-[minmax(0,1fr)_minmax(6.5rem,auto)_minmax(5rem,10rem)_1rem] items-center gap-4 px-5 py-4 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <span className="truncate text-sm font-medium first-letter:uppercase">
@@ -174,7 +183,7 @@ function Rows({ items }: { items: ScorecardItem[] }) {
                   aria-hidden
                   className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
                 />
-              </Link>
+              </CardLink>
             </li>
           );
         })}
@@ -193,7 +202,8 @@ function Empty() {
       </p>
       <Link
         to="/dashboard"
-        className="mt-2 inline-flex h-9 items-center rounded-md border bg-card px-3.5 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring"
+        data-slot="button"
+        className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-2 px-3.5")}
       >
         {t("scorecards.emptyAction")}
       </Link>

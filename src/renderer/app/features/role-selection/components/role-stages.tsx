@@ -5,8 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioCard } from "@/components/radio-card";
 import { RadioGroup } from "@/components/ui/radio-group";
-
-export type RoleInputError = "role.roleRequired" | "role.invalidRole";
+import type { RoleInputError } from "../lib/role-errors";
 
 export function ConfirmStage({ role, canChange }: { role: string; canChange: boolean }) {
   const { t } = useTranslation();

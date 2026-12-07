@@ -129,7 +129,7 @@ export function SecurityScreen() {
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>
             <span className="font-medium text-foreground">
-              {t("preflightResults.noticeVirtualCamera")}: {notice}.
+              {t("preflightResults.noticeVirtualCamera", { name: notice })}
             </span>{" "}
             {t("preflightResults.noticeVirtualCameraHint")}
           </span>
