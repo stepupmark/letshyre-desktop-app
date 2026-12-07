@@ -374,6 +374,7 @@
     "profilePhotoLoading": "Loading your profile photo…",
     "profilePhotoFailed": "Your profile photo could not be loaded.",
     "profilePhotoNone": "There is no photo on your profile yet.",
+    "reloadPhoto": "Try again",
     "alreadyVerified": "Your identity is already verified for this session.",
     "title": "Identity check",
     "progressLabel": "Identity check progress",
