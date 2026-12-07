@@ -1,5 +1,6 @@
 import { join } from "node:path";
-import { _electron, test, type Page } from "@playwright/test";
+import { AxeBuilder } from "@axe-core/playwright";
+import { _electron, expect, test, type Page } from "@playwright/test";
 
 const root = join(import.meta.dirname, "../..");
 
@@ -21,4 +22,34 @@ export const fromAccountMenu = async (page: Page, name: string, timeout = 0) => 
       .getByRole("button", { name: "Leave setup" })
       .click({ timeout });
   }
+};
+
+// An earlier run may have left a session that the app restores, or drops a moment later when the
+// mock no longer knows it.
+export const signedOut = async (page: Page) => {
+  const email = page.getByLabel("Email", { exact: true });
+  await expect(async () => {
+    if (!(await email.isVisible())) await fromAccountMenu(page, "Log out", 2000);
+    await expect(email).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  return email;
+};
+
+export const signIn = async (page: Page) => {
+  const email = await signedOut(page);
+  await email.fill("candidate@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
+  await page.getByRole("button", { name: "Sign in" }).click();
+};
+
+// Legacy mode scans in the page itself; the default opens a new page, which Electron refuses.
+export const axeViolations = async (page: Page, screen: string) => {
+  const { violations } = await new AxeBuilder({ page })
+    .setLegacyMode(true)
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  return violations.map(
+    (violation) =>
+      `${screen}: ${violation.id} (${violation.nodes.map((node) => node.target.join(" ")).join(", ")})`,
+  );
 };

@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+import { fromAccountMenu, launchDesktop, signedOut } from "./desktop";
+
+// The mock's reset code is always 123456; the password is set back to the one the other
+// tests sign in with.
+test("a candidate resets their password and reviews interview answers", async () => {
+  const app = await launchDesktop();
+  try {
+    const page = await app.firstWindow();
+    await signedOut(page);
+    await page.getByRole("link", { name: "Forgot password?" }).click();
+    await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
+    await page.getByLabel("Email", { exact: true }).fill("candidate@example.test");
+    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByLabel("6-digit code").fill("111111");
+    await expect(page.getByText("That code isn't right.")).toBeVisible();
+    await page.getByLabel("6-digit code").fill("123456");
+    await page.getByLabel("New password").fill("Mock-Pass-101");
+    await page.getByLabel("Confirm password").fill("Mock-Pass-101");
+    await page.getByRole("button", { name: "Save password" }).click();
+
+    await expect(page.getByText("Password changed.")).toBeVisible();
+    await expect(page.getByLabel("Email", { exact: true })).toHaveValue("candidate@example.test");
+    await page.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
+    await page.getByRole("button", { name: "Sign in" }).click();
+
+    await fromAccountMenu(page, "Score cards");
+    await expect(page.getByText("Earlier interviews")).toBeVisible();
+    await page.getByRole("link", { name: "Open score card" }).click();
+    await expect(page.getByRole("img", { name: /Overall score 74 out of 100/ })).toBeVisible();
+    await page.getByRole("button", { name: "Incorrect" }).click();
+    await expect(page.getByText("Question 2")).toBeVisible();
+    await expect(page.getByText("Question 1")).toBeHidden();
+    // The scorecard does not allow correct answers, so none is marked.
+    await page.getByText("Question 2").click();
+    await expect(page.getByText("Correct answer")).toBeHidden();
+    // A spoken answer loads through main and plays from memory.
+    await page.getByRole("button", { name: "All" }).click();
+    await page.getByText("Question 5").click();
+    await page.getByRole("button", { name: "Play your answer" }).click();
+    await expect(page.locator("audio")).toHaveAttribute("src", /^blob:/);
+  } finally {
+    await app.close();
+  }
+});

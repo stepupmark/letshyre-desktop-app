@@ -1,22 +1,8 @@
-import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { fromAccountMenu, launchDesktop } from "./desktop";
+import { axeViolations, fromAccountMenu, launchDesktop, signedOut } from "./desktop";
 
-// One axe pass per screen a candidate reads before the interview, at WCAG 2.2 AA.
-const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-const scan = async (page: Page, screen: string) => {
-  // Legacy mode scans in the page itself; the default opens a new page, which Electron refuses.
-  const { violations } = await new AxeBuilder({ page })
-    .setLegacyMode(true)
-    .withTags(TAGS)
-    .analyze();
-  const found = violations.map(
-    (violation) =>
-      `${screen}: ${violation.id} (${violation.nodes.map((node) => node.target.join(" ")).join(", ")})`,
-  );
-  expect.soft(found).toEqual([]);
-};
+const scan = async (page: Page, screen: string) =>
+  expect.soft(await axeViolations(page, screen)).toEqual([]);
 
 test("the sign-in and signed-in screens have no axe violations", async () => {
   const app = await launchDesktop();
@@ -25,13 +11,7 @@ test("the sign-in and signed-in screens have no axe violations", async () => {
     await app.evaluate(({ BrowserWindow }) => {
       BrowserWindow.getAllWindows()[0]?.setContentSize(960, 640);
     });
-    const email = page.getByLabel("Email", { exact: true });
-    await expect(async () => {
-      if (!(await email.isVisible())) {
-        await fromAccountMenu(page, "Log out", 2000);
-      }
-      await expect(email).toBeVisible({ timeout: 2000 });
-    }).toPass();
+    const email = await signedOut(page);
     await scan(page, "sign in");
     await email.press("Shift+Tab");
     const display = page.getByRole("button", { name: "Display", exact: true });

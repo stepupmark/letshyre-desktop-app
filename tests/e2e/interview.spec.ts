@@ -1,7 +1,6 @@
-import { AxeBuilder } from "@axe-core/playwright";
 import { join } from "node:path";
 import { expect, test, type ElectronApplication, type Page } from "@playwright/test";
-import { fromAccountMenu, launchDesktop } from "./desktop";
+import { axeViolations, launchDesktop, signIn } from "./desktop";
 
 // The whole candidate path through the real UI, against the mock backend. The fake camera
 // and a recorded voice stand in for the candidate.
@@ -17,13 +16,8 @@ const launch = () =>
     { PROCTOR_FAKE_VISION: "off" },
   );
 
-const scanAccessibility = async (page: Page) => {
-  const { violations } = await new AxeBuilder({ page })
-    .setLegacyMode(true)
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(violations.map((violation) => violation.id)).toEqual([]);
-};
+const scanAccessibility = async (page: Page, screen: string) =>
+  expect(await axeViolations(page, screen)).toEqual([]);
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
@@ -31,24 +25,6 @@ const recordFor = async (page: Page, ms: number) => {
   await button(page, "Start Recording").click();
   await page.waitForTimeout(ms);
   await button(page, "Stop Recording").click();
-};
-
-// An earlier run may have left a session that the app restores, or drops a moment later
-// when the mock no longer knows it.
-const signedOut = async (page: Page) => {
-  const email = page.getByLabel("Email", { exact: true });
-  await expect(async () => {
-    if (!(await email.isVisible())) await fromAccountMenu(page, "Log out", 2000);
-    await expect(email).toBeVisible({ timeout: 2000 });
-  }).toPass();
-  return email;
-};
-
-const signIn = async (setup: Page) => {
-  const email = await signedOut(setup);
-  await email.fill("candidate@example.test");
-  await setup.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
-  await button(setup, "Sign in").click();
 };
 
 // Sign-in and every setup step, up to the interview window opening.
@@ -84,7 +60,6 @@ const throughSetup = async (app: ElectronApplication, practice: boolean): Promis
   await button(setup, "Yes, continue").click();
   await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
 
-  if (practice) await scanAccessibility(setup);
   await button(setup, "Start Interview").click();
   const interviewWindow = () =>
     app.windows().find((page) => page !== setup && page.url().endsWith("/interview"));
@@ -245,7 +220,7 @@ test("a candidate rehearses with local voice playback", async () => {
     await recordFor(interview, 4000);
     const playback = interview.locator("audio");
     await expect(playback).toHaveAttribute("src", /^blob:/);
-    await scanAccessibility(interview);
+    await scanAccessibility(interview, "interview");
     await app.evaluate(({ BrowserWindow }) => {
       BrowserWindow.getAllWindows()
         .find((window) => window.webContents.getURL().endsWith("/interview"))
@@ -257,7 +232,7 @@ test("a candidate rehearses with local voice playback", async () => {
     await button(interview, "Leave the interview?").focus();
     await interview.keyboard.press("Enter");
     await expect(interview.getByRole("dialog")).toBeVisible();
-    await scanAccessibility(interview);
+    await scanAccessibility(interview, "leave dialog");
     await interview.keyboard.press("Escape");
     await playback.evaluate((audio) => (audio as unknown as { play: () => Promise<void> }).play());
     await expect
@@ -280,49 +255,6 @@ test("a candidate rehearses with local voice playback", async () => {
     await expect(button(await app.firstWindow(), "Take interview")).toBeVisible();
     expect(await mockState<MockInterview>("interviews")).toEqual(earlierInterviews);
     expect(await mockState<MockRecording>("recordings")).toEqual(earlierRecordings);
-  } finally {
-    await closeApp(app);
-  }
-});
-
-// The mock's reset code is always 123456; the password is set back to the one the other
-// tests sign in with.
-test("a candidate resets their password and reviews interview answers", async () => {
-  const app = await launch();
-  try {
-    const page = await app.firstWindow();
-    await signedOut(page);
-    await page.getByRole("link", { name: "Forgot password?" }).click();
-    await expect(button(page, "Send code")).toBeVisible();
-    await page.getByLabel("Email", { exact: true }).fill("candidate@example.test");
-    await button(page, "Send code").click();
-    await page.getByLabel("6-digit code").fill("111111");
-    await expect(page.getByText("That code isn't right.")).toBeVisible();
-    await page.getByLabel("6-digit code").fill("123456");
-    await page.getByLabel("New password").fill("Mock-Pass-101");
-    await page.getByLabel("Confirm password").fill("Mock-Pass-101");
-    await button(page, "Save password").click();
-
-    await expect(page.getByText("Password changed.")).toBeVisible();
-    await expect(page.getByLabel("Email", { exact: true })).toHaveValue("candidate@example.test");
-    await page.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
-    await button(page, "Sign in").click();
-
-    await fromAccountMenu(page, "Score cards");
-    await expect(page.getByText("Earlier interviews")).toBeVisible();
-    await page.getByRole("link", { name: "Open score card" }).click();
-    await expect(page.getByRole("img", { name: /Overall score 74 out of 100/ })).toBeVisible();
-    await button(page, "Incorrect").click();
-    await expect(page.getByText("Question 2")).toBeVisible();
-    await expect(page.getByText("Question 1")).toBeHidden();
-    // The scorecard does not allow correct answers, so none is marked.
-    await page.getByText("Question 2").click();
-    await expect(page.getByText("Correct answer")).toBeHidden();
-    // A spoken answer loads through main and plays from memory.
-    await button(page, "All").click();
-    await page.getByText("Question 5").click();
-    await button(page, "Play your answer").click();
-    await expect(page.locator("audio")).toHaveAttribute("src", /^blob:/);
   } finally {
     await closeApp(app);
   }
