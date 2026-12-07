@@ -10,7 +10,7 @@ import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
 import { dateOf } from "../lib/format";
 import { changeSince } from "../lib/history";
 import { Answers } from "./answers";
-import { Block, LoadFailed, PageMessage } from "./page-state";
+import { Block, LoadFailed, Loading, PageMessage } from "./page-state";
 import { ScoreChange } from "./score-change";
 import { Fill } from "@/components/motion";
 import { ScoreScale } from "@/components/score-scale";
@@ -246,10 +246,10 @@ export function ScorecardScreen({ id }: { id: string }) {
       ) : query.isError ? (
         <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />
       ) : (
-        <div className="flex flex-col gap-6">
+        <Loading label={t("scorecard.loading")}>
           <Block className="h-10 w-72" />
           <Block className="h-72" />
-        </div>
+        </Loading>
       )}
     </div>
   );

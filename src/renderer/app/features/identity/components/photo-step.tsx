@@ -160,7 +160,9 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
           )}
         </div>
         <div className="flex flex-col gap-4 rounded-lg bg-surface-tint p-4">
-          {!photo && guidance && <p className="text-sm font-semibold">{guidance}</p>}
+          <p role="status" className="text-sm font-semibold empty:hidden">
+            {!photo && guidance}
+          </p>
           {!photo && !watch.unavailable && (
             <ul className="flex flex-col gap-2.5">
               <LivenessCheck done={turned.left}>{t("identity.turnLeft")}</LivenessCheck>

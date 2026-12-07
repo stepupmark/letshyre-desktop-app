@@ -10,7 +10,7 @@ import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
 import { dateOf, shortDateOf } from "../lib/format";
 import { changeSince } from "../lib/history";
 import { ScoreChange } from "./score-change";
-import { Block, LoadFailed, PageHeader } from "./page-state";
+import { Block, LoadFailed, Loading, PageHeader } from "./page-state";
 import { MiniScale } from "@/components/score-scale";
 
 const SKILLS = 5;
@@ -93,7 +93,7 @@ function History({ items }: { items: ScorecardItem[] }) {
         <span className="text-sm font-medium">{t("scorecards.history")}</span>
         {change && <ScoreChange change={change} className="text-sm" />}
       </figcaption>
-      <ol className="flex h-29 items-end gap-2 border-b">
+      <ol aria-label={t("scorecards.history")} className="flex h-29 items-end gap-2 border-b">
         {scored.map((item, i) => {
           const score = item.score ?? 0;
           const newest = i === scored.length - 1;
@@ -116,7 +116,7 @@ function History({ items }: { items: ScorecardItem[] }) {
                   )}
                 />
               </span>
-              <span className="sr-only">{dateOf(item.takenAt) ?? t("scorecards.noDate")}</span>
+              <span className="sr-only">, {dateOf(item.takenAt) ?? t("scorecards.noDate")}</span>
             </li>
           );
         })}
@@ -211,7 +211,9 @@ export function ScorecardsScreen() {
       return list.isError ? (
         <LoadFailed onRetry={() => void list.refetch()} retrying={list.isRefetching} />
       ) : (
-        <Block className="h-80" />
+        <Loading label={t("scorecards.loading")}>
+          <Block className="h-80" />
+        </Loading>
       );
     }
     const [latest, ...earlier] = list.data;

@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Verdict } from "@shared/policy/scan.schema";
 import { Button } from "@/components/ui/button";
@@ -172,15 +172,19 @@ export function IssuePanel({
   className,
 }: IssuePanelProps) {
   const { t } = useTranslation();
+  const headingId = useId();
   const [confirming, setConfirming] = useState<readonly AppIssue[]>([]);
   const open = apps.filter((app) => rows[app.key]?.status !== "closing");
   const total = apps.length + manual.length + unverified.length;
 
   return (
-    <section className={cn("rounded-xl border bg-card", className)} aria-label={heading}>
+    <section
+      className={cn("rounded-xl border bg-card", className)}
+      aria-labelledby={heading ? headingId : undefined}
+    >
       {heading && (
         <header className="flex min-h-14 items-center justify-between gap-4 border-b px-5 py-2">
-          <h2 className="flex items-baseline gap-2 text-sm font-semibold">
+          <h2 id={headingId} className="flex items-baseline gap-2 text-sm font-semibold">
             {heading}
             <span className="font-normal text-muted-foreground tabular-nums">{total}</span>
           </h2>

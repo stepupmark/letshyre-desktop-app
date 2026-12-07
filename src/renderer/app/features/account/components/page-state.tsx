@@ -50,6 +50,15 @@ export function LoadFailed({ onRetry, retrying }: { onRetry: () => void; retryin
   );
 }
 
+export function Loading({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="status" className="flex flex-col gap-6">
+      <span className="sr-only">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 export function Block({ className }: { className?: string }) {
   return <div aria-hidden className={cn("animate-pulse rounded-xl bg-muted", className)} />;
 }

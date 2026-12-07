@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { LoaderCircle, Mic, Square } from "lucide-react";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SetupStep } from "@/features/setup";
 import { formatClock } from "@/lib/format-clock";
@@ -10,7 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { submitVoice } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
-import { MAX_RECORDING_MS, useVoiceRecorder } from "../hooks/use-voice-recorder";
+import { MAX_RECORDING_MS, MIN_RECORDING_MS, useVoiceRecorder } from "../hooks/use-voice-recorder";
 import { submitErrorKey } from "../lib/identity-errors";
 import { DeviceRecovery } from "./device-recovery";
 
@@ -20,6 +20,7 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
   const { t } = useTranslation();
   const microphoneId = useDevicesStore((state) => state.microphoneId);
   const recorder = useVoiceRecorder(microphoneId);
+  const minId = useId();
   const statement = t("attestation.statement");
   const submit = useMutation({
     mutationKey: identityKeys.voice(),
@@ -63,7 +64,12 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
 
         <div className="flex min-h-12 flex-wrap items-center gap-4">
           {recorder.state === "recording" ? (
-            <Button variant="destructive" disabled={!recorder.canStop} onClick={recorder.stop}>
+            <Button
+              variant="destructive"
+              disabled={!recorder.canStop}
+              aria-describedby={recorder.canStop ? undefined : minId}
+              onClick={recorder.stop}
+            >
               <Square aria-hidden />
               {t("identity.stopRecording")}
             </Button>
@@ -94,6 +100,11 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
                 {formatClock(MAX_RECORDING_MS)}
               </span>
               <LevelMeter level={recorder.level} />
+              {!recorder.canStop && (
+                <span id={minId} className="text-sm text-muted-foreground">
+                  {t("identity.minRecording", { seconds: MIN_RECORDING_MS / 1000 })}
+                </span>
+              )}
             </>
           )}
           {recorder.state === "processing" && (
