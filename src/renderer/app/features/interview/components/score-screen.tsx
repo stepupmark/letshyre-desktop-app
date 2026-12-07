@@ -101,64 +101,57 @@ export function ScoreScreen({
 
       {!practice && <UploadStatus />}
 
-      {scorecard && (
-        <>
-          <section className="grid gap-8 rounded-xl border bg-card p-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1">
-                <h2 className="font-semibold">{t("scoreCard.overallPerformance")}</h2>
-                <p className="text-sm text-pretty text-muted-foreground">
-                  {t("scoreCard.overallPerformanceDesc")}
-                </p>
-              </div>
-              {overall === null ? (
-                <p className="text-4xl font-semibold">—</p>
-              ) : (
-                <ScoreScale score={Math.round(overall)} animationId="completion" />
-              )}
-            </div>
-            <div className="flex flex-col gap-4">
-              <h2 className="font-semibold">{t("scoreCard.communicationMetrics")}</h2>
-              <Metrics metrics={scorecard.comm_metrics} />
-            </div>
-          </section>
-
-          <div className="flex flex-col gap-6">
-            <div className="grid gap-4 md:grid-cols-3">
-              <List title={t("scoreCard.keyStrengths")} items={scorecard.strengths} />
-              <List
-                title={t("scoreCard.needsImprovement")}
-                items={scorecard.areas_for_improvement}
-              />
-              <List title={t("scoreCard.recommendations")} items={scorecard.recommendations} />
-            </div>
-
-            {questions.length > 0 && (
-              <section className="flex flex-col gap-3">
-                <h2 className="flex items-baseline gap-2 font-semibold">
-                  {t("scoreCard.questionBreakdown")}
-                  <span className="text-sm font-normal text-muted-foreground tabular-nums">
-                    {t("scoreCard.answeredCount", {
-                      answered: questions.filter(isAnswered).length,
-                      total: questions.length,
-                    })}
-                  </span>
-                </h2>
-                <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
-                  {questions.map((q, index) => (
-                    <QuestionRow
-                      key={`${q.question_number ?? index}`}
-                      q={q}
-                      index={index}
-                      showCorrect={scorecard.show_correct_answers === true}
-                    />
-                  ))}
-                </ul>
-              </section>
-            )}
+      <section className="grid gap-8 rounded-xl border bg-card p-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="font-semibold">{t("scoreCard.overallPerformance")}</h2>
+            <p className="text-sm text-pretty text-muted-foreground">
+              {t("scoreCard.overallPerformanceDesc")}
+            </p>
           </div>
-        </>
-      )}
+          {overall === null ? (
+            <p className="text-4xl font-semibold">—</p>
+          ) : (
+            <ScoreScale score={Math.round(overall)} animationId="completion" />
+          )}
+        </div>
+        <div className="flex flex-col gap-4">
+          <h2 className="font-semibold">{t("scoreCard.communicationMetrics")}</h2>
+          <Metrics metrics={scorecard.comm_metrics} />
+        </div>
+      </section>
+
+      <div className="flex flex-col gap-6">
+        <div className="grid gap-4 md:grid-cols-3">
+          <List title={t("scoreCard.keyStrengths")} items={scorecard.strengths} />
+          <List title={t("scoreCard.needsImprovement")} items={scorecard.areas_for_improvement} />
+          <List title={t("scoreCard.recommendations")} items={scorecard.recommendations} />
+        </div>
+
+        {questions.length > 0 && (
+          <section className="flex flex-col gap-3">
+            <h2 className="flex items-baseline gap-2 font-semibold">
+              {t("scoreCard.questionBreakdown")}
+              <span className="text-sm font-normal text-muted-foreground tabular-nums">
+                {t("scoreCard.answeredCount", {
+                  answered: questions.filter(isAnswered).length,
+                  total: questions.length,
+                })}
+              </span>
+            </h2>
+            <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+              {questions.map((q, index) => (
+                <QuestionRow
+                  key={`${q.question_number ?? index}`}
+                  q={q}
+                  index={index}
+                  showCorrect={scorecard.show_correct_answers === true}
+                />
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

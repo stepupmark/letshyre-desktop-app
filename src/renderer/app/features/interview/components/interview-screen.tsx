@@ -7,7 +7,8 @@ import { Fill } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
 import { CameraHint } from "./camera-hint";
-import { Countdown, TimeAnnouncer, TimeWarning, type CountdownProps } from "./countdown";
+import type { ClockProps } from "../hooks/use-time-left";
+import { Countdown, TimeAnnouncer, TimeWarning } from "./countdown";
 import { ExitDialog } from "./exit-dialog";
 import { InterviewError } from "./interview-error";
 import { PreStartScreen } from "./pre-start-screen";
@@ -64,7 +65,7 @@ function QuestionProgress({ number, total }: { number: number; total: number }) 
 
 type TopBarProps = {
   view: InterviewView;
-  clock: CountdownProps;
+  clock: ClockProps;
   cameraRef: Ref<HTMLVideoElement>;
   onCameraFrame: (() => void) | undefined;
 };

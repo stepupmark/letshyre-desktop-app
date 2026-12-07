@@ -4,26 +4,15 @@ import { useTranslation } from "react-i18next";
 import { Notice } from "@/components/notice";
 import { cn } from "@/lib/cn";
 import { formatClock } from "@/lib/format-clock";
+import { useTimeLeft, type ClockProps } from "../hooks/use-time-left";
 import { milestoneFor } from "../lib/time-milestones";
-
-export type CountdownProps = { remainingMs: number; receivedAt: number; running: boolean };
 
 // The soft warning shows for a short while from two minutes left.
 const WARN_FROM_MS = 120_000;
 const WARN_UNTIL_MS = 105_000;
 const URGENT_MS = 60_000;
 
-// Display only: main's own clock decides when time is up.
-const useTimeLeft = ({ remainingMs, receivedAt, running }: CountdownProps): number => {
-  const [now, setNow] = useState(() => performance.now());
-  useEffect(() => {
-    const timer = running ? setInterval(() => setNow(performance.now()), 500) : undefined;
-    return () => clearInterval(timer);
-  }, [running]);
-  return running ? Math.max(0, remainingMs - (now - receivedAt)) : remainingMs;
-};
-
-export function TimeAnnouncer(props: CountdownProps) {
+export function TimeAnnouncer(props: ClockProps) {
   const { t } = useTranslation();
   const left = useTimeLeft(props);
   const passed = milestoneFor(left);
@@ -48,7 +37,7 @@ export function TimeAnnouncer(props: CountdownProps) {
   );
 }
 
-export function TimeWarning(props: CountdownProps) {
+export function TimeWarning(props: ClockProps) {
   const { t } = useTranslation();
   const left = useTimeLeft(props);
   if (!props.running || left > WARN_FROM_MS || left <= WARN_UNTIL_MS) return null;
@@ -59,7 +48,7 @@ export function TimeWarning(props: CountdownProps) {
   );
 }
 
-export function Countdown(props: CountdownProps) {
+export function Countdown(props: ClockProps) {
   const { t } = useTranslation();
   const left = useTimeLeft(props);
   const tone = left <= URGENT_MS ? "urgent" : left <= WARN_FROM_MS ? "warn" : "calm";

@@ -13,6 +13,8 @@ import {
 import { guardedInputProps } from "../lib/guarded-input";
 
 const HISTORY_LIMIT = 200;
+// Letters typed this close together undo as one word, not one at a time.
+const WORD_GAP_MS = 1000;
 
 type CodeEditorProps = {
   value: string;
@@ -34,18 +36,24 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
   const past = useRef<string[]>([]);
   const future = useRef<string[]>([]);
   const escaped = useRef(false);
+  const typedAt = useRef(-Infinity);
 
-  const change = (next: string) => {
-    past.current = [...past.current, value].slice(-HISTORY_LIMIT);
+  const change = (next: string, typing = false) => {
+    const at = performance.now();
+    if (!typing || at - typedAt.current > WORD_GAP_MS) {
+      past.current.push(value);
+      if (past.current.length > HISTORY_LIMIT) past.current.shift();
+    }
+    typedAt.current = typing ? at : -Infinity;
     future.current = [];
     onChange(next);
   };
 
   const travel = (from: typeof past, to: typeof past) => {
-    const previous = from.current.at(-1);
+    const previous = from.current.pop();
     if (previous === undefined) return;
-    from.current = from.current.slice(0, -1);
-    to.current = [...to.current, value];
+    to.current.push(value);
+    typedAt.current = -Infinity;
     onChange(previous);
   };
 
@@ -115,7 +123,12 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
           ref={textareaRef}
           value={value}
           onChange={(event) => {
-            change(event.target.value);
+            const input = event.nativeEvent;
+            const typing =
+              input instanceof InputEvent &&
+              input.inputType === "insertText" &&
+              /^\S+$/.test(input.data ?? "");
+            change(event.target.value, typing);
             setCaret(event.target.selectionStart);
           }}
           onSelect={(event) => setCaret(event.currentTarget.selectionStart)}

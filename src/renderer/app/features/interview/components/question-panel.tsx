@@ -9,12 +9,11 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { cn } from "@/lib/cn";
 import { saveVoice } from "../services/interview.service";
 import { answerMutation } from "../mutations/interview.mutations";
-import { CodeBlock, QuestionContent } from "./question-content";
-import { CodeEditor } from "./code-editor";
 import { useAnswerDraft } from "../hooks/use-answer-draft";
-import { OptionList } from "./option-list";
-import { TextAnswer } from "./text-answer";
-import { VoiceRecorder, type Recording } from "./voice-recorder";
+import { MISSING_ANSWER, answerKindOf } from "../lib/answer-kind";
+import { AnswerField } from "./answer-field";
+import { CodeBlock, QuestionContent } from "./question-content";
+import type { Recording } from "./voice-recorder";
 
 type QuestionPanelProps = {
   question: Question;
@@ -63,12 +62,11 @@ export function QuestionPanel({
     if (document.activeElement === document.body) headingRef.current?.focus();
   }, []);
   const draft = useAnswerDraft(questionNumber, initialDraft, remainingMs);
-  const { answer } = draft;
   const [recording, setRecording] = useState<Recording | null>(null);
   const [missing, setMissing] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const send = useMutation(answerMutation());
-  const hasOptions = question.options.length > 0;
+  const kind = answerKindOf(question);
 
   // Main keeps the take too, so time running out before "Next" still sends it.
   const onRecorded = (take: Recording) => {
@@ -82,11 +80,12 @@ export function QuestionPanel({
   };
 
   const payload = (): AnswerInput | null => {
-    if (question.kind === "voice") {
+    if (kind === "voice") {
       return recording
         ? { kind: "audio", audio: recording.audio, mimeType: recording.mimeType }
         : null;
     }
+    const { answer } = draft;
     return answer.trim() ? { kind: "text", answer, typing: draft.stats() } : null;
   };
 
@@ -101,15 +100,6 @@ export function QuestionPanel({
       ?.querySelector<HTMLElement>("textarea, [role='radio'][tabindex='0'], button:enabled")
       ?.focus();
   };
-
-  const missingKey =
-    question.kind === "voice"
-      ? "voice.recordAnswer"
-      : hasOptions
-        ? "mcq.selectOption"
-        : question.kind === "code"
-          ? "code.provideAnswer"
-          : "typing.provideAnswer";
 
   const busy = isSending || send.isPending;
   const showMissing = missing && payload() === null;
@@ -139,42 +129,22 @@ export function QuestionPanel({
         </div>
 
         <div ref={answerRef} className="contents">
-          {hasOptions ? (
-            <OptionList
-              options={question.options}
-              selected={answer}
-              onSelect={draft.choose}
-              label={badge}
-              errorId={errorId}
-            />
-          ) : question.kind === "code" ? (
-            <CodeEditor
-              value={answer}
-              onChange={draft.edit}
-              onBlur={draft.flushDraft}
-              questionNumber={questionNumber}
-              errorId={errorId}
-            />
-          ) : question.kind === "voice" ? (
-            <VoiceRecorder
-              recording={recording}
-              onRecorded={onRecorded}
-              maxTakeMs={practice ? 30_000 : undefined}
-            />
-          ) : (
-            <TextAnswer
-              value={answer}
-              label={badge}
-              onChange={draft.edit}
-              onBlur={draft.flushDraft}
-              errorId={errorId}
-            />
-          )}
+          <AnswerField
+            kind={kind}
+            question={question}
+            questionNumber={questionNumber}
+            label={badge}
+            draft={draft}
+            recording={recording}
+            onRecorded={onRecorded}
+            practice={practice}
+            errorId={errorId}
+          />
         </div>
 
         {showMissing && (
           <Alert id={missingId} variant="destructive">
-            <AlertDescription>{t(missingKey)}</AlertDescription>
+            <AlertDescription>{t(MISSING_ANSWER[kind])}</AlertDescription>
           </Alert>
         )}
         {send.isError && (

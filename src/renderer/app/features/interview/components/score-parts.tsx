@@ -5,8 +5,6 @@ import { Fill } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { CodeBlock, QuestionContent } from "./question-content";
 
-// The pieces of the end-of-interview score screen.
-
 const METRICS = [
   ["clarity", "scoreCard.metricClarity"],
   ["confidence", "scoreCard.metricConfidence"],
@@ -51,8 +49,8 @@ export function List({ title, items }: { title: string; items: readonly string[]
     <section className="flex flex-col gap-3 rounded-xl border bg-card p-5">
       <h2 className="text-sm font-semibold">{title}</h2>
       <ul className="flex flex-col gap-2 text-sm text-pretty">
-        {items.map((item) => (
-          <li key={item} className="flex gap-2.5">
+        {items.map((item, index) => (
+          <li key={index} className="flex gap-2.5">
             <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-muted-foreground" />
             {item}
           </li>

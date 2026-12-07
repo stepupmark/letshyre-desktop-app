@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/page-title";
+import { cn } from "@/lib/cn";
 import { exitMutation, retrySubmitMutation } from "../mutations/interview.mutations";
 import { TERMINATION_COPY } from "../lib/interview-copy";
 
@@ -52,11 +53,7 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
           </div>
         ) : (
           <p
-            className={
-              copy
-                ? "flex items-center gap-2 border-t pt-5 font-medium"
-                : "flex items-center gap-2 font-medium"
-            }
+            className={cn("flex items-center gap-2 font-medium", copy && "border-t pt-5")}
             role="status"
           >
             <LoaderCircle aria-hidden className="size-5 animate-spin text-primary" />

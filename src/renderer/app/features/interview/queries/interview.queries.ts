@@ -43,7 +43,6 @@ export const devicesQuery = () =>
     staleTime: "static",
   });
 
-// Polled on the score page while the recording finishes uploading.
 export const uploadProgressQuery = () =>
   queryOptions({
     queryKey: interviewKeys.uploadProgress(),

@@ -11,7 +11,6 @@ type TextAnswerProps = {
   errorId?: string | undefined;
 };
 
-// A written answer. It grows with the text up to about half the window, then scrolls.
 export function TextAnswer({ value, label, onChange, onBlur, errorId }: TextAnswerProps) {
   const { t } = useTranslation("questions");
   const [pasteBlocked, setPasteBlocked] = useState(false);
