@@ -13,7 +13,7 @@ export type Recording = { audio: Uint8Array<ArrayBuffer>; mimeType: string; url:
 
 type VoiceRecorderProps = {
   recording: Recording | null;
-  onRecorded: (recording: Recording | null) => void;
+  onRecorded: (recording: Recording) => void;
   maxTakeMs?: number | undefined;
 };
 
@@ -23,9 +23,11 @@ type RecorderError =
 const MIME_TYPE = "audio/webm;codecs=opus";
 // Long enough for any answer, and well under the upload limit.
 const MAX_TAKE_MS = 3 * 60 * 1000;
+const NEAR_LIMIT_MS = 15_000;
 
 // Records one answer at a time. The stream is opened per recording and always closed again.
-// A take with no speech in it is refused here, before it costs an upload.
+// A take with no speech in it is refused here, before it costs an upload, and the last good
+// take stays until a new one replaces it.
 export function VoiceRecorder({
   recording,
   onRecorded,
@@ -40,6 +42,7 @@ export function VoiceRecorder({
   const [now, setNow] = useState(0);
   const [level, setLevel] = useState(0);
   const [error, setError] = useState<RecorderError | null>(null);
+  const [hitLimit, setHitLimit] = useState(false);
 
   useEffect(() => () => takeRef.current?.abort(), []);
 
@@ -55,7 +58,9 @@ export function VoiceRecorder({
     const timer = setInterval(() => {
       const at = performance.now();
       setNow(at);
-      if (at - startedAt >= maxTakeMs) recorderRef.current?.stop();
+      if (at - startedAt < maxTakeMs) return;
+      setHitLimit(true);
+      recorderRef.current?.stop();
     }, 250);
     return () => clearInterval(timer);
   }, [status, startedAt, maxTakeMs]);
@@ -67,7 +72,7 @@ export function VoiceRecorder({
     const { signal } = take;
     setStatus("starting");
     setError(null);
-    onRecorded(null);
+    setHitLimit(false);
     const microphoneId = devices.data?.microphoneId;
     let stream: MediaStream;
     try {
@@ -155,6 +160,18 @@ export function VoiceRecorder({
   };
 
   const isRecording = status === "recording";
+  const left = maxTakeMs - (now - startedAt);
+  const statusText = isRecording
+    ? left <= NEAR_LIMIT_MS
+      ? t("voice.nearLimit", { seconds: Math.ceil(NEAR_LIMIT_MS / 1000) })
+      : t("voice.recordingStatus")
+    : status === "processing"
+      ? t("voice.processing")
+      : recording
+        ? hitLimit
+          ? t("voice.limitReached", { time: formatClock(maxTakeMs) })
+          : t("voice.recordedStatus")
+        : t("voice.readyStatus");
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
@@ -184,22 +201,16 @@ export function VoiceRecorder({
           <>
             <span className="flex items-center gap-2 text-sm font-medium tabular-nums" role="timer">
               <span aria-hidden className="size-2 animate-pulse rounded-full bg-destructive" />
-              {t("voice.timeLeft", { time: formatClock(maxTakeMs - (now - startedAt)) })}
+              {t("voice.timeLeft", { time: formatClock(left) })}
             </span>
             <LevelMeter level={level} />
           </>
         )}
       </div>
       <p className="text-sm text-muted-foreground" role="status">
-        {isRecording
-          ? t("voice.recordingStatus")
-          : status === "processing"
-            ? t("voice.processing")
-            : recording
-              ? t("voice.recordedStatus")
-              : t("voice.readyStatus")}
+        {statusText}
       </p>
-      {recording && !isRecording && (
+      {recording && status === "idle" && (
         <audio
           controls
           aria-label={t("voice.playback")}
@@ -210,7 +221,9 @@ export function VoiceRecorder({
       )}
       {error && (
         <Alert variant="destructive">
-          <AlertDescription>{t(error)}</AlertDescription>
+          <AlertDescription>
+            {t(error)} {recording && t("voice.previousKept")}
+          </AlertDescription>
         </Alert>
       )}
     </div>

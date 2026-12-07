@@ -229,7 +229,7 @@ test("a candidate rehearses with local voice playback", async () => {
     expect(
       await interview.evaluate("document.documentElement.scrollWidth <= window.innerWidth"),
     ).toBe(true);
-    await button(interview, "Leave the interview?").focus();
+    await button(interview, "Leave interview").focus();
     await interview.keyboard.press("Enter");
     await expect(interview.getByRole("dialog")).toBeVisible();
     await scanAccessibility(interview, "leave dialog");

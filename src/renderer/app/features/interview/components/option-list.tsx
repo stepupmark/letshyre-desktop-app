@@ -6,6 +6,7 @@ type OptionListProps = {
   selected: string;
   onSelect: (option: string) => void;
   label: string;
+  errorId?: string | undefined;
 };
 
 const LETTER = /^[A-Za-z][.)]\s*/;
@@ -19,7 +20,7 @@ const labelsOf = (options: readonly string[]): string[] =>
 
 // Chosen by position, so two options with the same text never select together. Arrow keys
 // move through the group as one tab stop.
-export function OptionList({ options, selected, onSelect, label }: OptionListProps) {
+export function OptionList({ options, selected, onSelect, label, errorId }: OptionListProps) {
   const [chosen, setChosen] = useState(() => options.indexOf(selected));
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const labels = labelsOf(options);
@@ -45,7 +46,13 @@ export function OptionList({ options, selected, onSelect, label }: OptionListPro
   };
 
   return (
-    <div className="flex flex-col gap-2" role="radiogroup" aria-label={label}>
+    <div
+      className="flex flex-col gap-2"
+      role="radiogroup"
+      aria-label={label}
+      aria-invalid={errorId ? true : undefined}
+      aria-describedby={errorId}
+    >
       {options.map((_, index) => {
         const isSelected = chosen === index;
         const isTabStop = chosen === -1 ? index === 0 : isSelected;

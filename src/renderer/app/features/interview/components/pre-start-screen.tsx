@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Gauge, LoaderCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -11,6 +11,7 @@ import { FaceOval } from "@/components/face-oval";
 import { DoneMark } from "@/components/motion";
 import { Notice } from "@/components/notice";
 import { cn } from "@/lib/cn";
+import { useCountdown } from "@/lib/use-countdown";
 import { beginMutation, exitMutation } from "../mutations/interview.mutations";
 import { diskSpaceQuery, visionTierQuery } from "../queries/interview.queries";
 import { PageTitle } from "@/components/page-title";
@@ -35,16 +36,20 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
   const begin = useMutation(beginMutation());
   const leave = useMutation(exitMutation());
   const starting = view.phase === "starting" || begin.isPending;
-  const failure = view.startFailure ? FAILURE_COPY[view.startFailure] : null;
+  const failure = view.startFailure
+    ? FAILURE_COPY[view.startFailure]
+    : begin.isError
+      ? FAILURE_COPY.server
+      : null;
   const { videoRef: cameraRef, status: framing } = useFramingCheck(!starting);
-  const [canSkip, setCanSkip] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setCanSkip(true), SKIP_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  const [skipAt] = useState(() => Date.now() + SKIP_AFTER_MS);
+  const skipIn = useCountdown(skipAt);
+  const canSkip = skipIn === 0;
+  const waitId = useId();
   const disk = useQuery(diskSpaceQuery());
   const tier = useQuery(visionTierQuery());
   const framed = framing === "ready" || framing === "unavailable";
+  const waiting = !framed && !canSkip;
   const statusText =
     framing === "checking"
       ? t("preStart.camera.starting")
@@ -138,10 +143,20 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
 
       <footer className="sticky bottom-0 z-10 border-t bg-card">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-end gap-3 px-6 py-3">
+          {waiting && (
+            <p id={waitId} className="me-auto text-sm text-muted-foreground tabular-nums">
+              {t("preStart.camera.waitHint", { seconds: skipIn })}
+            </p>
+          )}
           <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
             {tDesktop("interviewWindow.leave")}
           </Button>
-          <Button size="lg" disabled={!framed && !canSkip} onClick={() => begin.mutate()}>
+          <Button
+            size="lg"
+            disabled={waiting}
+            aria-describedby={waiting ? waitId : undefined}
+            onClick={() => begin.mutate()}
+          >
             {failure ? tCommon("startFailed.retry") : tDesktop("interviewWindow.begin")}
           </Button>
         </div>

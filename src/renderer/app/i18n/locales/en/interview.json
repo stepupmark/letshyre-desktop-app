@@ -94,7 +94,8 @@
     "alsoDetected": "Also detected",
     "stillDetected": "Still detected",
     "finalWarning": "This is your final warning. One more violation will end your interview.",
-    "resolved": "Resolved"
+    "resolved": "Resolved",
+    "dismissFailed": "That didn't go through. Press the button again."
   },
   "autoSubmitLoader": {
     "leave": "Review submission status",
@@ -433,7 +434,8 @@
         "tooDark": "The picture is too dark. Turn on a light in front of you.",
         "ok": "Hold still for a moment…"
       },
-      "stillFailing": "Still not passing? You can start anyway, but a poorly framed camera may count as violations."
+      "stillFailing": "Still not passing? You can start anyway, but a poorly framed camera may count as violations.",
+      "waitHint": "You can start when the camera check passes, or in {seconds, plural, one {# second} other {# seconds}}."
     },
     "lowDisk": "Your computer is almost out of storage. Free up at least 500 MB before you start, or part of your recording may be lost.",
     "preparing": "Preparing your questions. This can take up to a minute.",

@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { ArrowRight, LoaderCircle } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnswerInput, Question } from "@shared/interview/interview.schema";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -26,6 +26,7 @@ type QuestionPanelProps = {
   initialDraft: string;
   remainingMs: number;
   status: ReactNode;
+  onLeave: () => void;
 };
 
 const useBadge = (question: Question): string => {
@@ -49,11 +50,14 @@ export function QuestionPanel({
   initialDraft,
   remainingMs,
   status,
+  onLeave,
 }: QuestionPanelProps) {
   const { t } = useTranslation("questions");
   const { t: tDesktop } = useTranslation();
   const badge = useBadge(question);
   const headingRef = useRef<HTMLDivElement>(null);
+  const answerRef = useRef<HTMLDivElement>(null);
+  const missingId = useId();
   // A new question replaces the old one, focus included, so screen readers start on it.
   useEffect(() => {
     if (document.activeElement === document.body) headingRef.current?.focus();
@@ -67,13 +71,13 @@ export function QuestionPanel({
   const hasOptions = question.options.length > 0;
 
   // Main keeps the take too, so time running out before "Next" still sends it.
-  const onRecorded = (take: Recording | null) => {
+  const onRecorded = (take: Recording) => {
     setRecording(take);
     if (practice) {
-      if (take) onPracticeVoice();
+      onPracticeVoice();
       return;
     }
-    const kept = take ? { audio: take.audio, mimeType: take.mimeType } : null;
+    const kept = { audio: take.audio, mimeType: take.mimeType };
     void saveVoice({ questionNumber, take: kept }).catch(() => undefined);
   };
 
@@ -89,7 +93,13 @@ export function QuestionPanel({
   const submit = () => {
     const input = payload();
     setMissing(!input);
-    if (input) send.mutate(input);
+    if (input) {
+      send.mutate(input);
+      return;
+    }
+    answerRef.current
+      ?.querySelector<HTMLElement>("textarea, [role='radio'][tabindex='0'], button:enabled")
+      ?.focus();
   };
 
   const missingKey =
@@ -102,6 +112,8 @@ export function QuestionPanel({
           : "typing.provideAnswer";
 
   const busy = isSending || send.isPending;
+  const showMissing = missing && payload() === null;
+  const errorId = showMissing ? missingId : undefined;
 
   return (
     <div className="flex flex-1 flex-col gap-6">
@@ -126,37 +138,42 @@ export function QuestionPanel({
           {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
         </div>
 
-        {hasOptions ? (
-          <OptionList
-            options={question.options}
-            selected={answer}
-            onSelect={draft.choose}
-            label={badge}
-          />
-        ) : question.kind === "code" ? (
-          <CodeEditor
-            value={answer}
-            onChange={draft.edit}
-            onBlur={draft.flushDraft}
-            questionNumber={questionNumber}
-          />
-        ) : question.kind === "voice" ? (
-          <VoiceRecorder
-            recording={recording}
-            onRecorded={onRecorded}
-            maxTakeMs={practice ? 30_000 : undefined}
-          />
-        ) : (
-          <TextAnswer
-            value={answer}
-            label={badge}
-            onChange={draft.edit}
-            onBlur={draft.flushDraft}
-          />
-        )}
+        <div ref={answerRef} className="contents">
+          {hasOptions ? (
+            <OptionList
+              options={question.options}
+              selected={answer}
+              onSelect={draft.choose}
+              label={badge}
+              errorId={errorId}
+            />
+          ) : question.kind === "code" ? (
+            <CodeEditor
+              value={answer}
+              onChange={draft.edit}
+              onBlur={draft.flushDraft}
+              questionNumber={questionNumber}
+              errorId={errorId}
+            />
+          ) : question.kind === "voice" ? (
+            <VoiceRecorder
+              recording={recording}
+              onRecorded={onRecorded}
+              maxTakeMs={practice ? 30_000 : undefined}
+            />
+          ) : (
+            <TextAnswer
+              value={answer}
+              label={badge}
+              onChange={draft.edit}
+              onBlur={draft.flushDraft}
+              errorId={errorId}
+            />
+          )}
+        </div>
 
-        {missing && (
-          <Alert variant="destructive">
+        {showMissing && (
+          <Alert id={missingId} variant="destructive">
             <AlertDescription>{t(missingKey)}</AlertDescription>
           </Alert>
         )}
@@ -186,6 +203,9 @@ export function QuestionPanel({
           )}
         </div>
         <p className="hidden text-sm text-muted-foreground xl:block">{t("shell.answersFinal")}</p>
+        <Button variant="ghost" size="lg" onClick={onLeave}>
+          {tDesktop("interviewWindow.exitButton")}
+        </Button>
         <Button
           size="lg"
           disabled={busy}

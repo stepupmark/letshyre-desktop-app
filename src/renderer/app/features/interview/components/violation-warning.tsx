@@ -1,24 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
 import { TriangleAlert } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { VIOLATION_COOLDOWN_MS } from "@shared/interview/violation-policy";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { DoneMark, Fill } from "@/components/motion";
+import { useCountdown } from "@/lib/use-countdown";
 import { dismissWarningMutation } from "../mutations/interview.mutations";
 import { IDENTITY_COPY, OBJECT_NAMES, VIOLATION_COPY } from "../lib/interview-copy";
 
 // Seconds until a problem left in place counts again, from when the warning opened.
 function useRestrikeIn(): number {
-  const [openedAt] = useState(() => performance.now());
-  const [now, setNow] = useState(openedAt);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(performance.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return Math.max(0, Math.ceil((VIOLATION_COOLDOWN_MS - (now - openedAt)) / 1000));
+  const [restrikeAt] = useState(() => Date.now() + VIOLATION_COOLDOWN_MS);
+  return useCountdown(restrikeAt);
 }
 
 function LiveState({ still }: { still: boolean }) {
@@ -83,15 +79,13 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
           </p>
         )}
         <div className="flex flex-col gap-2">
-          <p className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="font-medium">
-              {isStrike
-                ? t("violationWarning.securityFlag", {
-                    violationCount: warning.count,
-                    total: warning.of,
-                  })
-                : t("violationWarning.identityCheck", { count: warning.count, total: warning.of })}
-            </span>
+          <p className="text-sm font-medium">
+            {isStrike
+              ? t("violationWarning.securityFlag", {
+                  violationCount: warning.count,
+                  total: warning.of,
+                })
+              : t("violationWarning.identityCheck", { count: warning.count, total: warning.of })}
           </p>
           <div aria-hidden className="flex gap-1">
             {Array.from({ length: Math.min(warning.of, 10) }, (_, index) => (
@@ -116,6 +110,11 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
           <Button disabled={dismiss.isPending} onClick={() => dismiss.mutate()}>
             {t("violationWarning.defaultButtonText")}
           </Button>
+          {dismiss.isError && (
+            <p role="alert" className="w-full text-sm text-destructive">
+              {t("violationWarning.dismissFailed")}
+            </p>
+          )}
         </div>
       </DialogContent>
     </Dialog>

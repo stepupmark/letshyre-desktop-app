@@ -590,6 +590,7 @@
     "question": "Question {number}",
     "timeLeft": "Time left",
     "exitTitle": "Leave the interview?",
+    "exitButton": "Leave interview",
     "exitBody": "Your interview will be submitted now with the answers you have given. This is recorded, and you cannot come back to it.",
     "exitConfirm": "Submit and leave",
     "exitCancel": "Stay",
@@ -612,11 +613,13 @@
     "uploadProgress": "Recording upload",
     "strikes": "{count} of {max} strikes",
     "progressLabel": "Interview progress",
+    "progressValue": "{answered} of {total} answered",
     "minutesLeft": "{minutes, plural, one {# minute left} other {# minutes left}}",
     "secondsLeft": "30 seconds left. Your answers are submitted when time runs out.",
     "preparingNext": "Sending your answer and loading the next question…",
     "sendingFinal": "Submitting your interview…",
-    "beforeStart": "Before the clock starts"
+    "beforeStart": "Before the clock starts",
+    "loading": "Loading your interview…"
   },
   "checkup": {
     "title": "Check my computer",

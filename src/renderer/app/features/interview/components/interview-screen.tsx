@@ -1,4 +1,4 @@
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { LoaderCircle, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
@@ -24,10 +24,12 @@ const MAX_SEGMENTS = 20;
 function QuestionProgress({ number, total }: { number: number; total: number }) {
   const { t } = useTranslation();
   const label = t("interviewWindow.progressLabel");
+  const valueText = t("interviewWindow.progressValue", { answered: number - 1, total });
   if (total > MAX_SEGMENTS) {
     return (
       <progress
         aria-label={label}
+        aria-valuetext={valueText}
         max={total}
         value={number - 1}
         className="h-1 w-full overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-border [&::-webkit-progress-value]:bg-primary"
@@ -41,6 +43,7 @@ function QuestionProgress({ number, total }: { number: number; total: number }) 
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={number - 1}
+      aria-valuetext={valueText}
       className="flex gap-1"
     >
       {Array.from({ length: total }, (_, index) => (
@@ -75,7 +78,7 @@ function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
     <header className="sticky top-0 z-20 border-b bg-card">
       <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-2">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="flex items-baseline gap-2 text-sm">
+          <h1 className="flex items-baseline gap-2 text-sm">
             <span className="font-semibold">
               {view.totalQuestions === null
                 ? t("interviewWindow.question", { number: view.questionNumber })
@@ -92,7 +95,7 @@ function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
                 <span className="font-medium text-primary">{t("practice.badge")}</span>
               </>
             )}
-          </p>
+          </h1>
           {view.totalQuestions !== null && (
             <QuestionProgress number={view.questionNumber} total={view.totalQuestions} />
           )}
@@ -123,14 +126,22 @@ function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
   );
 }
 
-function Body() {
+function Body({ onLeave }: { onLeave: () => void }) {
+  const { t } = useTranslation();
   const { view, isError, receivedAt } = useInterviewView();
   const [cameraChecked, setCameraChecked] = useState(false);
   const [voiceChecked, setVoiceChecked] = useState(false);
   const cameraRef = useCameraVision(view?.phase === "active" || view?.phase === "answering");
   const health = useInterviewHealth(view?.questionNumber ?? 0);
   if (isError) return <InterviewError />;
-  if (!view) return null;
+  if (!view) {
+    return (
+      <div role="status" className="grid min-h-screen place-items-center">
+        <LoaderCircle aria-hidden className="size-7 animate-spin text-primary" />
+        <span className="sr-only">{t("interviewWindow.loading")}</span>
+      </div>
+    );
+  }
 
   switch (view.phase) {
     case "ready":
@@ -186,6 +197,7 @@ function Body() {
             initialDraft={view.draft}
             remainingMs={view.remainingMs}
             status={<StatusLine {...health} practice={view.practice} />}
+            onLeave={onLeave}
           />
         )}
       </div>
@@ -195,10 +207,11 @@ function Body() {
 }
 
 export function InterviewScreen() {
+  const [leaving, setLeaving] = useState(false);
   return (
-    <main className="min-h-screen bg-background pb-14">
-      <Body />
-      <ExitDialog />
+    <main className="min-h-screen bg-background">
+      <Body onLeave={() => setLeaving(true)} />
+      <ExitDialog open={leaving} onOpenChange={setLeaving} />
     </main>
   );
 }

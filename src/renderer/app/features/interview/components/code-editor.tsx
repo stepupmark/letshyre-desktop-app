@@ -19,11 +19,12 @@ type CodeEditorProps = {
   onChange: (value: string) => void;
   onBlur: () => void;
   questionNumber: number;
+  errorId?: string | undefined;
 };
 
 // Pasting, cutting and dropping are off: the answer has to be typed here. The editor makes
 // most edits itself, so it keeps its own undo history; Esc then Tab leaves it.
-export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEditorProps) {
+export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }: CodeEditorProps) {
   const { t } = useTranslation("questions");
   const [caret, setCaret] = useState(0);
   const [pasteBlocked, setPasteBlocked] = useState(false);
@@ -131,7 +132,8 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber }: CodeEdit
           }}
           placeholder={t("code.placeholder")}
           aria-label={t("code.editorLabel", { number: questionNumber })}
-          aria-describedby={statusId}
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={errorId ? `${errorId} ${statusId}` : statusId}
           className="flex-1 resize-none overflow-auto bg-transparent px-4 py-3 font-mono text-sm leading-6 whitespace-pre [tab-size:2] focus:outline-none"
         />
       </div>

@@ -13,17 +13,24 @@ const isReply = (value: unknown): value is Reply =>
 // it was speech. A summary of null means it could not tell, which never blocks a candidate.
 export const listenForSpeech = async (stream: MediaStream, onLevel: (level: number) => void) => {
   const context = new AudioContext({ sampleRate: 16_000 });
-  await context.audioWorklet.addModule(workletUrl);
-  const node = new AudioWorkletNode(context, "vad-capture");
   const worker = new Worker(new URL("./vad.worker.ts", import.meta.url), { type: "module" });
-  const channel = new MessageChannel();
-  node.port.postMessage(channel.port1, [channel.port1]);
-  worker.postMessage(channel.port2, [channel.port2]);
-  node.port.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
-    if (typeof data === "number") onLevel(data);
-  });
-  node.port.start();
-  context.createMediaStreamSource(stream).connect(node);
+  try {
+    await context.audioWorklet.addModule(workletUrl);
+    const node = new AudioWorkletNode(context, "vad-capture");
+    const channel = new MessageChannel();
+    node.port.postMessage(channel.port1, [channel.port1]);
+    worker.postMessage(channel.port2, [channel.port2]);
+    node.port.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
+      if (typeof data === "number") onLevel(data);
+    });
+    node.port.start();
+    context.createMediaStreamSource(stream).connect(node);
+  } catch (error) {
+    // Chromium allows only a few live audio contexts, so a failed setup must not keep one.
+    worker.terminate();
+    void context.close().catch(() => undefined);
+    throw error;
+  }
 
   return {
     finish: async (): Promise<SpeechSummary | null> => {
