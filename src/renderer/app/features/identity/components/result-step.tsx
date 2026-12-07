@@ -4,14 +4,14 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { profilePhotoQuery, profileQuery } from "@/features/profile";
-import { SetupStep, useAdvance } from "@/features/setup";
+import { SetupBackButton, SetupStep, useAdvance } from "@/features/setup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DoneMark } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { formatClock } from "@/lib/format-clock";
 import { useCountdown } from "@/lib/use-countdown";
-import type { CapturedPhoto } from "../stores/checked-photo.store";
+import type { CapturedPhoto } from "../stores/identity-takes.store";
 
 // `photo` is null when the match came from before the app was last opened.
 type ResultStepProps = {
@@ -20,6 +20,7 @@ type ResultStepProps = {
   result: PhotoResult;
   retryAt: number | null;
   onRetry: () => void;
+  onBack: () => void;
 };
 
 function Portrait({ caption, children }: { caption: string; children: ReactNode }) {
@@ -33,7 +34,7 @@ function Portrait({ caption, children }: { caption: string; children: ReactNode 
   );
 }
 
-export function ResultStep({ progress, photo, result, retryAt, onRetry }: ResultStepProps) {
+export function ResultStep({ progress, photo, result, retryAt, onRetry, onBack }: ResultStepProps) {
   const { t } = useTranslation();
   const profile = useQuery(profileQuery());
   const photoUrl = profile.data?.photoUrl;
@@ -48,6 +49,13 @@ export function ResultStep({ progress, photo, result, retryAt, onRetry }: Result
       title={t("identity.title")}
       lead={t("identity.sidebarResultDesc")}
       statusTone={match ? "success" : "muted"}
+      back={
+        <SetupBackButton
+          label={t("identity.stepPhoto")}
+          onClick={onBack}
+          disabled={isPending || wait > 0}
+        />
+      }
       status={
         match
           ? t("identity.identityVerified")

@@ -1,13 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { PhotoResult } from "@shared/setup/setup.schema";
+import type { IdentityProgress, PhotoResult } from "@shared/setup/setup.schema";
 import { SetupStep } from "@/features/setup";
 import { Fill, Swap } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
-import { identityProgressQuery } from "../queries/identity.queries";
-import { useCheckedPhotoStore } from "../stores/checked-photo.store";
+import { identityKeys, identityProgressQuery } from "../queries/identity.queries";
+import { useIdentityTakesStore } from "../stores/identity-takes.store";
 import { PhotoStep } from "./photo-step";
 import { ResultStep } from "./result-step";
 import { VoiceStep } from "./voice-step";
@@ -23,31 +23,40 @@ const STAGES = [
   { name: "result", label: "identity.stepResult" },
 ] as const;
 
+const MATCHED: Stage = {
+  name: "result",
+  result: { match: true, reason: null, attemptsLeft: 0, retryInSeconds: 0 },
+  retryAt: null,
+};
+
 // Main already holds what was done, so a reload resumes where the candidate was.
-const resumeAt = (progress: { voiceSubmitted: boolean; faceMatched: boolean }): Stage => {
-  if (progress.faceMatched) {
-    return {
-      name: "result",
-      result: { match: true, reason: null, attemptsLeft: 0, retryInSeconds: 0 },
-      retryAt: null,
-    };
-  }
+const resumeAt = (progress: IdentityProgress): Stage => {
+  if (progress.faceMatched) return MATCHED;
   return progress.voiceSubmitted ? { name: "photo" } : { name: "voice" };
 };
 
+const order = (stage: Stage) => STAGES.findIndex((item) => item.name === stage.name);
+
 export function IdentityScreen() {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const progress = useQuery(identityProgressQuery());
   const [chosen, setChosenState] = useState<Stage | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const stage = chosen ?? (progress.data ? resumeAt(progress.data) : null);
   const setChosen = (next: Stage) => {
-    // Retrying the photo is the one move backwards.
-    setDirection(next.name === "photo" && chosen?.name === "result" ? -1 : 1);
+    setDirection(stage && order(next) < order(stage) ? -1 : 1);
     setChosenState(next);
   };
-  const stage = chosen ?? (progress.data ? resumeAt(progress.data) : null);
-  const checkedPhoto = useCheckedPhotoStore((state) => state.photo);
-  const keepPhoto = useCheckedPhotoStore((state) => state.keep);
+
+  const { voice, photo, keepVoice, keepPhoto } = useIdentityTakesStore();
+  // A take is offered again only while main still holds it as accepted.
+  const keptVoice = progress.data?.voiceSubmitted ? voice : null;
+  const keptPhoto = progress.data?.faceMatched ? photo : null;
+  const record = (change: Partial<IdentityProgress>) =>
+    queryClient.setQueryData(identityKeys.progress(), (old: IdentityProgress | undefined) =>
+      old ? { ...old, ...change } : old,
+    );
 
   if (!stage && progress.isPending) {
     return (
@@ -89,13 +98,25 @@ export function IdentityScreen() {
   return (
     <Swap id={current.name} direction={direction}>
       {current.name === "voice" && (
-        <VoiceStep progress={stageBar} onSubmitted={() => setChosen({ name: "photo" })} />
+        <VoiceStep
+          progress={stageBar}
+          kept={keptVoice}
+          onSubmitted={(recording) => {
+            keepVoice(recording);
+            record({ voiceSubmitted: true });
+            setChosen({ name: "photo" });
+          }}
+        />
       )}
       {current.name === "photo" && (
         <PhotoStep
           progress={stageBar}
-          onChecked={(photo, result) => {
-            keepPhoto(photo);
+          kept={keptPhoto}
+          onBack={() => setChosen({ name: "voice" })}
+          onKept={() => setChosen(MATCHED)}
+          onChecked={(checked, result) => {
+            keepPhoto(checked);
+            record({ faceMatched: result.match });
             setChosen({
               name: "result",
               result,
@@ -107,10 +128,11 @@ export function IdentityScreen() {
       {current.name === "result" && (
         <ResultStep
           progress={stageBar}
-          photo={checkedPhoto}
+          photo={photo}
           result={current.result}
           retryAt={current.retryAt}
           onRetry={() => setChosen({ name: "photo" })}
+          onBack={() => setChosen({ name: "photo" })}
         />
       )}
     </Swap>

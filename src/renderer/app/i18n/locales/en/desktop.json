@@ -380,6 +380,7 @@
     "voiceReady": "Recording saved. Listen back, or continue.",
     "voiceNeeded": "Record yourself reading the statement to continue.",
     "photoReady": "Check the photo, then submit it.",
+    "photoKept": "This photo is verified. Continue, or retake it.",
     "photoNeeded": "Follow the guidance beside the camera.",
     "turnLeft": "Turn left",
     "turnRight": "Turn right",

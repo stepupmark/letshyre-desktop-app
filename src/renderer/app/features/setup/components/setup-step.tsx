@@ -14,6 +14,8 @@ type SetupStepProps = {
   status?: ReactNode;
   statusTone?: Tone;
   leading?: ReactNode;
+  // Replaces the link to the previous setup step, for a step with stages of its own.
+  back?: ReactNode;
   actions: ReactNode;
 };
 
@@ -30,12 +32,13 @@ export function SetupStep({
   status,
   statusTone = "muted",
   leading,
+  back,
   actions,
 }: SetupStepProps) {
   return (
     <div className="flex flex-col gap-4 has-data-fill:flex-1">
       <header className="flex flex-col gap-1">
-        <SetupBack />
+        {back ?? <SetupBack />}
         <PageTitle>{title}</PageTitle>
         {lead && <p className="text-pretty text-muted-foreground">{lead}</p>}
       </header>

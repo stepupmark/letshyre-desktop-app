@@ -68,6 +68,8 @@ export const identityProgressSchema = z.strictObject({
   faceMatched: z.boolean(),
 });
 
+export type IdentityProgress = z.infer<typeof identityProgressSchema>;
+
 // Skills a candidate may keep from the list; fewer would make too thin an interview.
 export const MIN_SKILLS = 3;
 

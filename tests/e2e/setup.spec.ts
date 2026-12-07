@@ -40,9 +40,15 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await scan(page, "voice");
     await expect(button(page, /^Stop recording$/i)).toBeEnabled({ timeout: 5000 });
     await button(page, /^Stop recording$/i).click();
-    await button(page, /Confirm & Submit|Continue/).click();
+    await button(page, "Continue").click();
 
+    // Stepping back within identity keeps the accepted voice take.
     const capture = button(page, "Capture Image");
+    await expect(capture).toBeVisible();
+    await button(page, "Back to Voice").click();
+    await expect(button(page, "Retake")).toBeVisible();
+    await button(page, "Continue").click();
+
     await expect(capture).toBeEnabled();
     await scan(page, "photo");
     await capture.click();
@@ -50,11 +56,18 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await expect(page.getByText("Identity verified").first()).toBeVisible();
     await scan(page, "identity result");
 
+    // ...and the matched photo, back through every stage to permissions and forward again.
+    await button(page, "Back to Photo").click();
+    await expect(page.getByText("This photo is verified. Continue, or retake it.")).toBeVisible();
+    await button(page, "Back to Voice").click();
     await button(page, "Back to Permissions").click();
     await expect(granted).toBeVisible();
     await button(page, "Continue").click();
     await expect(page.getByText("Identity verified").first()).toBeVisible();
     await expect(page.getByRole("img", { name: "Live capture" })).toBeVisible();
+    await button(page, "Back to Photo").click();
+    await button(page, "Continue").click();
+    await expect(page.getByText("Identity verified").first()).toBeVisible();
     await button(page, "Continue").click();
 
     await expect(button(page, "Yes, continue")).toBeVisible();

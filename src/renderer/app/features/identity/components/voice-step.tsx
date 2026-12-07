@@ -3,7 +3,7 @@ import { LoaderCircle, Mic } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { SetupStep } from "@/features/setup";
+import { SetupBack, SetupStep } from "@/features/setup";
 import { useDevicesStore } from "@/features/permissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,16 +13,22 @@ import { fadeRise } from "@/lib/motion";
 import { submitVoice } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
 import { useVoiceRecorder } from "../hooks/use-voice-recorder";
+import type { Recording } from "../stores/identity-takes.store";
 import { submitErrorKey } from "../lib/identity-errors";
 import { DeviceRecovery } from "./device-recovery";
 import { VoiceDeck } from "./voice-deck";
 
-type VoiceStepProps = { progress: ReactNode; onSubmitted: () => void };
+type VoiceStepProps = {
+  progress: ReactNode;
+  // The take main already accepted, when the candidate stepped back to it.
+  kept: Recording | null;
+  onSubmitted: (recording: Recording) => void;
+};
 
-export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
+export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
   const { t } = useTranslation();
   const microphoneId = useDevicesStore((state) => state.microphoneId);
-  const recorder = useVoiceRecorder(microphoneId);
+  const recorder = useVoiceRecorder(microphoneId, kept);
   const leaving = useLeavingProps();
   const statement = t("attestation.statement");
   const submit = useMutation({
@@ -42,13 +48,16 @@ export function VoiceStep({ progress, onSubmitted }: VoiceStepProps) {
       title={t("identity.title")}
       lead={t("identity.sidebarVoiceDesc")}
       status={recorder.recording ? t("identity.voiceReady") : t("identity.voiceNeeded")}
+      back={<SetupBack disabled={submit.isPending} />}
       actions={
         <Button
           disabled={!recorder.recording || recorder.state !== "recorded" || submit.isPending}
           onClick={() => {
-            if (recorder.recording) {
-              submit.mutate(recorder.recording.blob, { onSuccess: onSubmitted });
-            }
+            const { recording } = recorder;
+            if (!recording) return;
+            // The same take main already accepted needs no second upload.
+            if (recording === kept) onSubmitted(recording);
+            else submit.mutate(recording.blob, { onSuccess: () => onSubmitted(recording) });
           }}
         >
           {submit.isPending && <LoaderCircle aria-hidden className="animate-spin" />}

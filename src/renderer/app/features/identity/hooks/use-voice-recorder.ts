@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { hasSpeech } from "@shared/voice/speech";
 import { mediaErrorKey, type MediaErrorKey } from "@/features/permissions";
 import { listenForSpeech } from "@/features/voice";
+import { useIdentityTakesStore, type Recording } from "../stores/identity-takes.store";
 
 export const MIN_RECORDING_MS = 3000;
 export const MAX_RECORDING_MS = 30_000;
@@ -10,22 +11,20 @@ const PREFERRED_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;code
 // Also the waveform's sample rate: one bar per tick.
 const TICK_MS = 100;
 
-// The waveform is the speech level sampled every tick, 0 to 1.
-export type Recording = { blob: Blob; url: string; waveform: number[]; durationMs: number };
-
 // "processing": stopped, and the speech check is still deciding.
 type RecorderState = "idle" | "starting" | "recording" | "processing" | "recorded";
 type RecorderError = MediaErrorKey | "identity.noAudioCaptured" | "identity.micLost";
 
 export type VoiceRecorder = ReturnType<typeof useVoiceRecorder>;
 
-export function useVoiceRecorder(microphoneId: string | null) {
-  const [state, setState] = useState<RecorderState>("idle");
-  const [elapsedMs, setElapsedMs] = useState(0);
-  const [recording, setRecording] = useState<Recording | null>(null);
+// `kept` is a take main already accepted; the recorder opens on it, ready to play.
+export function useVoiceRecorder(microphoneId: string | null, kept: Recording | null) {
+  const [state, setState] = useState<RecorderState>(kept ? "recorded" : "idle");
+  const [elapsedMs, setElapsedMs] = useState(kept?.durationMs ?? 0);
+  const [recording, setRecording] = useState<Recording | null>(kept);
   const [error, setError] = useState<RecorderError | null>(null);
   const [level, setLevel] = useState(0);
-  const [waveform, setWaveform] = useState<number[]>([]);
+  const [waveform, setWaveform] = useState<number[]>(kept?.waveform ?? []);
   const levelRef = useRef(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -49,7 +48,10 @@ export function useVoiceRecorder(microphoneId: string | null) {
 
   useEffect(
     () => () => {
-      if (recording) URL.revokeObjectURL(recording.url);
+      // The store owns a kept take's URL and lets it go once a newer one replaces it.
+      if (recording && recording !== useIdentityTakesStore.getState().voice) {
+        URL.revokeObjectURL(recording.url);
+      }
     },
     [recording],
   );

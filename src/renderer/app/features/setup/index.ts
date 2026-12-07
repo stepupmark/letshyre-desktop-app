@@ -1,6 +1,7 @@
 export { LanguageScreen } from "./components/language-screen";
 export { LeaveSetupDialog } from "./components/leave-setup-dialog";
 export { SetupStepsBar } from "./components/setup-steps-bar";
+export { SetupBack, SetupBackButton } from "./components/setup-back";
 export { SetupStep } from "./components/setup-step";
 export { useAdvance } from "./hooks/use-advance";
 export { leaveMutation } from "./mutations/setup.mutations";

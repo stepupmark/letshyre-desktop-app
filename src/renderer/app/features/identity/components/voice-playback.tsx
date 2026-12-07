@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { formatClock } from "@/lib/format-clock";
-import type { Recording } from "../hooks/use-voice-recorder";
+import type { Recording } from "../stores/identity-takes.store";
 import { VoiceWaveform } from "./voice-waveform";
 
 // The take's own waveform doubles as the progress bar. The recorder's duration is used because

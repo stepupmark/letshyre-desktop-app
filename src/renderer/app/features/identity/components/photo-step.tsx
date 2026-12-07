@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { useDevicesStore } from "@/features/permissions";
-import { SetupStep } from "@/features/setup";
+import { SetupBackButton, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
 import { FaceOval } from "@/components/face-oval";
 import { DoneMark } from "@/components/motion";
@@ -16,12 +16,16 @@ import { Button } from "@/components/ui/button";
 import { submitPhoto } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
 import { useCamera } from "../hooks/use-camera";
-import type { CapturedPhoto } from "../stores/checked-photo.store";
+import { useIdentityTakesStore, type CapturedPhoto } from "../stores/identity-takes.store";
 import { submitErrorKey } from "../lib/identity-errors";
 import { DeviceRecovery } from "./device-recovery";
 
 type PhotoStepProps = {
   progress: ReactNode;
+  // The photo main already matched, when the candidate stepped back to it.
+  kept: CapturedPhoto | null;
+  onBack: () => void;
+  onKept: () => void;
   onChecked: (photo: CapturedPhoto, result: PhotoResult) => void;
 };
 
@@ -42,11 +46,12 @@ function LivenessCheck({ done, children }: { done: boolean; children: ReactNode 
 // How far the head has to turn each way, in eye widths, for a live person.
 const TURN = 0.2;
 
-export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
+export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoStepProps) {
   const { t } = useTranslation();
   const cameraId = useDevicesStore((state) => state.cameraId);
   const { videoRef, video, isLive, error: cameraError, start, capture } = useCamera(cameraId);
-  const [photo, setPhoto] = useState<CapturedPhoto | null>(null);
+  const [photo, setPhoto] = useState<CapturedPhoto | null>(kept);
+  const [opensOnKept] = useState(kept !== null);
   const [hasFrame, setHasFrame] = useState(false);
   const watch = useFaceWatch(video, isLive && !photo);
   const submit = useMutation({
@@ -56,8 +61,18 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
   });
 
   useEffect(() => {
-    void start();
-  }, [start]);
+    if (!opensOnKept) void start();
+  }, [start, opensOnKept]);
+
+  useEffect(
+    () => () => {
+      // The store owns a kept photo's URL and lets it go once a newer one replaces it.
+      if (photo && photo !== useIdentityTakesStore.getState().photo) {
+        URL.revokeObjectURL(photo.url);
+      }
+    },
+    [photo],
+  );
 
   // A photo held up to the camera cannot turn its head.
   const turned = {
@@ -84,7 +99,6 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
   };
 
   const handleRetake = () => {
-    if (photo) URL.revokeObjectURL(photo.url);
     setPhoto(null);
     setHasFrame(false);
     void start();
@@ -103,13 +117,29 @@ export function PhotoStep({ progress, onChecked }: PhotoStepProps) {
       lead={t("identity.sidebarPhotoDesc")}
       status={
         photo
-          ? t("identity.photoReady")
+          ? photo === kept
+            ? t("identity.photoKept")
+            : t("identity.photoReady")
           : canCapture
             ? t("identity.framing.ok")
             : t("identity.photoNeeded")
       }
+      back={
+        <SetupBackButton
+          label={t("identity.stepVoice")}
+          onClick={onBack}
+          disabled={submit.isPending}
+        />
+      }
       actions={
-        photo ? (
+        photo === kept && kept ? (
+          <>
+            <Button variant="outline" onClick={handleRetake}>
+              {t("identity.retake")}
+            </Button>
+            <Button onClick={onKept}>{t("languageSelection.continue")}</Button>
+          </>
+        ) : photo ? (
           <>
             <Button variant="outline" disabled={submit.isPending} onClick={handleRetake}>
               {t("identity.retake")}
