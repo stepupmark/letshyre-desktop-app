@@ -15,7 +15,7 @@ export function AttemptTracker({ attempts }: AttemptTrackerProps) {
   return (
     <div className="flex max-w-sm flex-col gap-2">
       <div className="flex items-baseline justify-between gap-4 text-sm">
-        <span className="font-medium">{t("dashboard.attemptsUsed")}</span>
+        <span className="font-medium">{t("dashboard.attemptsLabel")}</span>
         <span
           className={cn(
             "tabular-nums",
@@ -30,7 +30,7 @@ export function AttemptTracker({ attempts }: AttemptTrackerProps) {
           {Array.from({ length: attempts.max }, (_, index) => (
             <Fill
               key={index}
-              amount={index < attempts.used ? 1 : 0}
+              amount={index < attempts.remaining ? 1 : 0}
               play={false}
               className="h-1.5 flex-1 rounded-full bg-interview-panel-line"
               fillClassName="bg-interview-panel-foreground"

@@ -40,7 +40,6 @@
     "welcome": "Bienvenue",
     "welcomeName": "Bienvenue, {name}",
     "cardText": "Lorsque vous êtes prêt, commencez votre entretien. Nous effectuerons d'abord une vérification de sécurité rapide pour nous assurer que votre environnement est correctement configuré.",
-    "attemptsUsed": "Tentatives utilisées",
     "attemptsRemaining": "{remaining} sur {max} restantes",
     "attemptsExhausted": "Vous avez utilisé toutes vos tentatives d'entretien. Contactez le support si vous en avez besoin de plus.",
     "takeInterview": "Passer l'entretien",

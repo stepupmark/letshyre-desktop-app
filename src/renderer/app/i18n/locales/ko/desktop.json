@@ -40,7 +40,6 @@
     "welcome": "환영합니다",
     "welcomeName": "{name}님, 환영합니다",
     "cardText": "준비가 되면 면접을 시작하세요. 먼저 환경이 올바르게 설정되었는지 확인하기 위해 빠른 보안 검사를 실행합니다.",
-    "attemptsUsed": "사용한 횟수",
     "attemptsRemaining": "{max}회 중 {remaining}회 남음",
     "attemptsExhausted": "모든 면접 시도를 사용했습니다. 추가 시도가 필요하면 지원팀에 문의하세요.",
     "takeInterview": "면접 시작",

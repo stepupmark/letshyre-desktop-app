@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Headphones, ShieldCheck } from "lucide-react";
+import { ArrowRight, Headphones, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useSessionStore } from "@/features/session";
@@ -69,7 +69,7 @@ export function DashboardScreen() {
             >
               {spinner(false)}
               {t("dashboard.takeInterview")}
-              <ArrowUpRight aria-hidden className="rtl:-scale-x-100" />
+              <ArrowRight aria-hidden className="rtl:-scale-x-100" />
             </Button>
             <div className="border-t border-interview-panel-line/70 pt-4 @3xl:col-span-2">
               {profile.isError || (!attempts && !profile.isPending) ? (
