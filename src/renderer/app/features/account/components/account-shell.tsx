@@ -1,7 +1,6 @@
 import { ViewTransition, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { DisplayMenu } from "@/features/display";
-import { AccountMenu } from "./account-menu";
+import { AccountBar } from "./account-bar";
 
 export function AccountShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -15,14 +14,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
         {t("account.nav.skip")}
       </a>
       <header className="top-0 z-20 border-b bg-card sm:sticky">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-8 3xl:max-w-7xl">
-          <img src="/logo.png" alt="LetsHyre" className="h-6 w-auto" />
-          <div className="flex items-center gap-2">
-            <DisplayMenu />
-            <span aria-hidden className="h-6 w-px bg-border" />
-            <AccountMenu />
-          </div>
-        </div>
+        <AccountBar />
       </header>
       <main
         id="main"

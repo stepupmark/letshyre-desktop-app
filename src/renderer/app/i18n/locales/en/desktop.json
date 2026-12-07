@@ -493,6 +493,12 @@
     "threatVirtualDisplayHint": "Uninstall or turn off this virtual display driver, then rescan.",
     "threatScreenCastHint": "Disconnect the wireless display (Win+K, then Disconnect), then rescan."
   },
+  "setupMenu": {
+    "leaveTitle": "Leave setup?",
+    "leaveBody": "Setup stops here. You can start it again from your dashboard whenever you're ready.",
+    "stay": "Stay",
+    "leave": "Leave setup"
+  },
   "securityGuard": {
     "titleClose": "Close these to continue",
     "descClose": "These started after your security check. You can continue once they're closed.",

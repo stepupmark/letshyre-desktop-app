@@ -2,7 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import { useMutation } from "@tanstack/react-query";
 import { ChevronDown, House, LoaderCircle, LogOut, NotebookText, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { logoutMutation } from "@/features/auth";
 import { useSessionStore } from "@/features/session";
 import { CandidateAvatar } from "./candidate-avatar";
@@ -15,10 +15,15 @@ const LINKS = [
 
 // Built on Base UI's Menu directly: adding shadcn's dropdown-menu makes the registry
 // resolve the other components/ui files differently and fail ui:drift.
-export function AccountMenu() {
+// During setup every item leaves the flow, so `confirmLeave` asks first and then runs `go`.
+export function AccountMenu({ confirmLeave }: { confirmLeave?: (go: () => void) => void }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const user = useSessionStore((state) => state.snapshot.user);
   const logout = useMutation(logoutMutation());
+  const logOut = () => {
+    if (!logout.isPending) logout.mutate();
+  };
 
   if (!user) return null;
 
@@ -51,6 +56,11 @@ export function AccountMenu() {
                   key={to}
                   closeOnClick
                   render={<NavLink to={to} />}
+                  onClick={(event) => {
+                    if (!confirmLeave) return;
+                    event.preventDefault();
+                    confirmLeave(() => void navigate(to));
+                  }}
                   className="group/item flex min-h-9 items-center gap-2.5 rounded-md px-2 outline-hidden select-none aria-[current=page]:font-medium data-highlighted:bg-accent data-highlighted:text-accent-foreground"
                 >
                   <Icon
@@ -63,11 +73,9 @@ export function AccountMenu() {
             </Menu.Group>
             <Menu.Separator className="-mx-1.5 my-1.5 h-px bg-border" />
             <Menu.Item
-              closeOnClick={false}
+              closeOnClick={Boolean(confirmLeave)}
               aria-busy={logout.isPending}
-              onClick={() => {
-                if (!logout.isPending) logout.mutate();
-              }}
+              onClick={() => (confirmLeave ? confirmLeave(logOut) : logOut())}
               className="group/item flex min-h-9 items-center gap-2.5 rounded-md px-2 outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
             >
               {logout.isPending ? (
