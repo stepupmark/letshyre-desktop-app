@@ -5,14 +5,7 @@ import type { CandidateProfile } from "@shared/profile/profile.schema";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PageTitle } from "@/components/page-title";
 import { profilePhotoQuery } from "@/features/profile";
-
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
+import { initialsOf } from "../../lib/format";
 
 export function ProfileHeader({ profile }: { profile: CandidateProfile }) {
   const { t } = useTranslation();

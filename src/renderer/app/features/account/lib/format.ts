@@ -39,3 +39,11 @@ export const durationOf = (raw: string | null): string | null => {
     ? unit("month", Math.max(1, Math.round(years * 12)))
     : unit("year", Math.round(years * 10) / 10);
 };
+
+export const initialsOf = (name: string): string =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");

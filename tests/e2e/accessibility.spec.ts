@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { launchDesktop } from "./desktop";
+import { fromAccountMenu, launchDesktop } from "./desktop";
 
 // One axe pass per screen a candidate reads before the interview, at WCAG 2.2 AA.
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -28,7 +28,7 @@ test("the sign-in and signed-in screens have no axe violations", async () => {
     const email = page.getByLabel("Email", { exact: true });
     await expect(async () => {
       if (!(await email.isVisible())) {
-        await page.getByRole("button", { name: "Log out" }).click({ timeout: 2000 });
+        await fromAccountMenu(page, "Log out", 2000);
       }
       await expect(email).toBeVisible({ timeout: 2000 });
     }).toPass();
@@ -80,14 +80,14 @@ test("the sign-in and signed-in screens have no axe violations", async () => {
     await applyTextSize("double");
     await scan(page, "dashboard");
 
-    await page.getByRole("link", { name: "Score cards" }).click();
+    await fromAccountMenu(page, "Score cards");
     await expect(page.getByText("Earlier interviews")).toBeVisible();
     await scan(page, "score cards");
     await page.getByRole("link", { name: "Open score card" }).click();
     await page.getByText("Up 16 since Oct 28").first().waitFor();
     await scan(page, "score card detail");
 
-    await page.getByRole("link", { name: "Profile" }).click();
+    await fromAccountMenu(page, "Profile");
     await expect(page.getByRole("heading", { name: "Asha Rao" })).toBeVisible();
     await scan(page, "profile");
   } finally {

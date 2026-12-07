@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { join } from "node:path";
 import { expect, test, type ElectronApplication, type Page } from "@playwright/test";
-import { launchDesktop } from "./desktop";
+import { fromAccountMenu, launchDesktop } from "./desktop";
 
 // The whole candidate path through the real UI, against the mock backend. The fake camera
 // and a recorded voice stand in for the candidate.
@@ -38,7 +38,7 @@ const recordFor = async (page: Page, ms: number) => {
 const signedOut = async (page: Page) => {
   const email = page.getByLabel("Email", { exact: true });
   await expect(async () => {
-    if (!(await email.isVisible())) await button(page, "Log out").click({ timeout: 2000 });
+    if (!(await email.isVisible())) await fromAccountMenu(page, "Log out", 2000);
     await expect(email).toBeVisible({ timeout: 2000 });
   }).toPass();
   return email;
@@ -308,7 +308,7 @@ test("a candidate resets their password and reviews interview answers", async ()
     await page.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
     await button(page, "Sign in").click();
 
-    await page.getByRole("link", { name: "Score cards" }).click();
+    await fromAccountMenu(page, "Score cards");
     await expect(page.getByText("Earlier interviews")).toBeVisible();
     await page.getByRole("link", { name: "Open score card" }).click();
     await expect(page.getByRole("img", { name: /Overall score 74 out of 100/ })).toBeVisible();

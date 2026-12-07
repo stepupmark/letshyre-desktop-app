@@ -195,10 +195,6 @@
 ::view-transition-new(.step-forward) {
   animation: var(--duration-step) var(--ease-out) both step-enter;
 }
-::view-transition-group(.slide-across) {
-  animation-duration: var(--duration-slow);
-  animation-timing-function: var(--ease-out);
-}
 @keyframes page-leave {
   to {
     opacity: 0;

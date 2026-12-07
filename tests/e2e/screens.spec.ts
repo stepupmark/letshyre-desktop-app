@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { launchDesktop } from "./desktop";
+import { fromAccountMenu, launchDesktop } from "./desktop";
 
 const SIZES = [
   { name: "960", width: 960, height: 640, pages: "all" },
@@ -87,7 +87,7 @@ test("the signed-in pages keep their layout at each screen size", async () => {
     const email = page.getByLabel("Email", { exact: true });
     await expect(async () => {
       if (!(await email.isVisible())) {
-        await page.getByRole("button", { name: "Log out" }).click({ timeout: 2000 });
+        await fromAccountMenu(page, "Log out", 2000);
       }
       await expect(email).toBeVisible({ timeout: 2000 });
     }).toPass();
@@ -105,11 +105,11 @@ test("the signed-in pages keep their layout at each screen size", async () => {
 
     for (const size of SIZES) {
       await resize(page, size.width, size.height);
-      await page.getByRole("link", { name: "Home" }).click();
+      await fromAccountMenu(page, "Home");
       await expect(page.getByText("2 of 3 remaining")).toBeVisible();
       await shot(page, `dashboard-${size.name}`);
 
-      await page.getByRole("link", { name: "Score cards" }).click();
+      await fromAccountMenu(page, "Score cards");
       await expect(page.getByText("Up 16 since Oct 28")).toBeVisible();
       if (size.pages === "all") await shot(page, `score-cards-${size.name}`);
 
@@ -118,7 +118,7 @@ test("the signed-in pages keep their layout at each screen size", async () => {
       await shot(page, `score-card-${size.name}`);
 
       if (size.pages === "all") {
-        await page.getByRole("link", { name: "Profile" }).click();
+        await fromAccountMenu(page, "Profile");
         await expect(page.getByText("Northwind Labs").first()).toBeVisible();
         await shot(page, `profile-${size.name}`);
       }

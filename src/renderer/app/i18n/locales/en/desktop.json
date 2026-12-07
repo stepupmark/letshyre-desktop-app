@@ -679,8 +679,10 @@
     }
   },
   "account": {
+    "menu": {
+      "open": "Account menu for {name}"
+    },
     "nav": {
-      "label": "Account",
       "home": "Home",
       "scorecards": "Score cards",
       "profile": "Profile",
