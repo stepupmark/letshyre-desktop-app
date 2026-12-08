@@ -39,7 +39,7 @@ export function VerdictHeader({
   message: string;
 }) {
   return (
-    <div role="status" className="flex items-start gap-4 border-b px-6 py-5">
+    <div role="status" className="flex items-start gap-4 border-b px-6 py-4">
       <m.span
         aria-hidden
         variants={pop}
@@ -61,7 +61,7 @@ export function VerdictHeader({
         animate="shown"
       >
         <p className="text-base font-semibold text-foreground">{title}</p>
-        <p className="max-w-prose text-sm text-pretty text-muted-foreground">{message}</p>
+        <p className="text-sm text-pretty text-muted-foreground">{message}</p>
       </m.div>
     </div>
   );

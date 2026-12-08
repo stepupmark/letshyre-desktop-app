@@ -31,7 +31,7 @@ function Portrait({
     >
       <div
         className={cn(
-          "relative grid aspect-4/5 place-items-center overflow-hidden rounded-xl border bg-muted transition-colors delay-500 duration-(--duration-slow)",
+          "relative grid aspect-square place-items-center overflow-hidden rounded-xl border bg-muted transition-colors delay-500 duration-(--duration-slow)",
           matched && "border-success",
         )}
       >
@@ -144,8 +144,10 @@ export function PhotoComparison({ photo, match }: { photo: CapturedPhoto | null;
   return (
     <div
       className={cn(
-        "mx-auto grid w-full grid-rows-[auto_auto] items-center gap-x-3 gap-y-2 p-6",
-        photo ? "max-w-xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "max-w-60 grid-cols-1",
+        "mx-auto grid w-full grid-rows-[auto_auto] items-center gap-x-3 gap-y-1.5 px-6 py-4",
+        photo
+          ? "max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [@media(max-height:44rem)]:max-w-[26rem]"
+          : "max-w-60 grid-cols-1",
       )}
     >
       <Portrait caption={t("identity.registered")} from={-1} matched={match && Boolean(photo)}>

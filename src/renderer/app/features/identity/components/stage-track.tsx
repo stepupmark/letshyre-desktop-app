@@ -56,7 +56,7 @@ export function StageTrack({ current, from, outcome }: StageTrackProps) {
           <li
             key={name}
             aria-current={index === position ? "step" : undefined}
-            className="relative flex items-center gap-2.5 px-3 py-2"
+            className="relative flex items-center gap-2.5 px-3 py-1.5"
           >
             <span
               aria-hidden
