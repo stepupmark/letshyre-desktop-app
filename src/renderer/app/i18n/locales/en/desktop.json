@@ -319,7 +319,7 @@
     "sidebarResultDesc": "Our system has processed your identity check. Almost there!",
     "submitting": "Submitting…",
     "pause": "Pause",
-    "loading": "Loading…",
+    "loading": "Loading your identity check…",
     "verifyingIdentity": "Verifying…",
     "noAudioCaptured": "We couldn't hear any speech. Check that your microphone isn't muted, then record again.",
     "recordingInterrupted": "Recording was interrupted: {error}. Please try again.",
@@ -353,7 +353,6 @@
     "attemptsLeft": "{count, plural, one {# attempt left} other {# attempts left}}",
     "retryIn": "No tries left for now. You can retake the photo in {time}.",
     "retryReady": "You can retake the photo now.",
-    "loading": "Loading your identity check…",
     "reason": {
       "noProfilePhoto": "Your account has no profile photo to compare with. Add one to your account on the website first, then try again.",
       "noFace": "No face was found in the photo. Face the camera with your whole face in view.",
@@ -386,7 +385,13 @@
     "turnLeft": "Turn left",
     "turnRight": "Turn right",
     "faceInFrame": "Face in frame",
-    "retakePhoto": "Retake photo"
+    "retakePhoto": "Retake photo",
+    "stage": {
+      "done": "Done",
+      "current": "In progress",
+      "next": "Up next",
+      "failed": "Not matched"
+    }
   },
   "preflightResults": {
     "scanning": "Checking",

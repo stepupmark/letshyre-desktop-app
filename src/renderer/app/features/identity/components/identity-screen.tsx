@@ -3,25 +3,19 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { IdentityProgress, PhotoResult } from "@shared/setup/setup.schema";
 import { SetupStep } from "@/features/setup";
-import { Fill, Swap } from "@/components/motion";
+import { Swap } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/cn";
 import { identityKeys, identityProgressQuery } from "../queries/identity.queries";
 import { useIdentityTakesStore } from "../stores/identity-takes.store";
 import { PhotoStep } from "./photo-step";
 import { ResultStep } from "./result-step";
+import { StageTrack, stageIndex, type StageName } from "./stage-track";
 import { VoiceStep } from "./voice-step";
 
 type Stage =
   | { name: "voice" }
   | { name: "photo" }
   | { name: "result"; result: PhotoResult; retryAt: number | null };
-
-const STAGES = [
-  { name: "voice", label: "identity.stepVoice" },
-  { name: "photo", label: "identity.stepPhoto" },
-  { name: "result", label: "identity.stepResult" },
-] as const;
 
 const MATCHED: Stage = {
   name: "result",
@@ -35,17 +29,17 @@ const resumeAt = (progress: IdentityProgress): Stage => {
   return progress.voiceSubmitted ? { name: "photo" } : { name: "voice" };
 };
 
-const order = (stage: Stage) => STAGES.findIndex((item) => item.name === stage.name);
-
 export function IdentityScreen() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const progress = useQuery(identityProgressQuery());
   const [chosen, setChosenState] = useState<Stage | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [from, setFrom] = useState<StageName | null>(null);
   const stage = chosen ?? (progress.data ? resumeAt(progress.data) : null);
   const setChosen = (next: Stage) => {
-    setDirection(stage && order(next) < order(stage) ? -1 : 1);
+    setDirection(stage && stageIndex(next.name) < stageIndex(stage.name) ? -1 : 1);
+    setFrom(stage?.name ?? null);
     setChosenState(next);
   };
 
@@ -67,32 +61,12 @@ export function IdentityScreen() {
   }
   const current = stage ?? { name: "voice" as const };
 
-  const position = STAGES.findIndex((item) => item.name === current.name);
   const stageBar = (
-    <ol className="grid grid-cols-3 gap-3" aria-label={t("identity.progressLabel")}>
-      {STAGES.map((item, index) => (
-        <li
-          key={item.name}
-          aria-current={index === position ? "step" : undefined}
-          className="flex flex-col gap-2"
-        >
-          <Fill
-            amount={index <= position ? 1 : 0}
-            play={false}
-            className="h-1 rounded-full bg-border"
-            fillClassName="bg-primary"
-          />
-          <span
-            className={cn(
-              "text-sm",
-              index === position ? "font-medium text-foreground" : "text-muted-foreground",
-            )}
-          >
-            {t(item.label)}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <StageTrack
+      current={current.name}
+      from={from}
+      outcome={current.name === "result" ? (current.result.match ? "matched" : "failed") : null}
+    />
   );
 
   return (

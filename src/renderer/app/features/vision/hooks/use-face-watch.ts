@@ -6,9 +6,11 @@ const SAMPLE_MS = 300;
 const WIDTH = 320;
 
 // The latest reading, plus what the run has seen so far: how long the framing has been
-// good, and how far the head has turned each way.
+// good, and how far the head has turned each way. Yaw is positive when the nose points to the
+// camera picture's right, which is the candidate's own left.
 export type FaceSample = {
   framing: Framing;
+  yaw: number | null;
   at: number;
   okSince: number | null;
   minYaw: number;
@@ -55,7 +57,7 @@ export function useFaceWatch(videoRef: RefObject<HTMLVideoElement | null>, enabl
               minYaw = Math.min(minYaw, result.yaw);
               maxYaw = Math.max(maxYaw, result.yaw);
             }
-            setSample({ framing, at: now, okSince, minYaw, maxYaw });
+            setSample({ framing, yaw: result.yaw, at: now, okSince, minYaw, maxYaw });
           }
         }
         if (!stopped) timer = setTimeout(() => void step().catch(onUnavailable), SAMPLE_MS);

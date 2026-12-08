@@ -1,24 +1,48 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check, RotateCcw, UserRound, X } from "lucide-react";
+import { RotateCcw, UserRound, X } from "lucide-react";
 import { m } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
-import { duration, easeOut } from "@/lib/motion";
+import { CheckDraw } from "@/components/motion";
+import { duration, easeOut, successSpring } from "@/lib/motion";
 import type { CapturedPhoto } from "../stores/identity-takes.store";
 
-function Portrait({ caption, children }: { caption: string; children: ReactNode }) {
+// Each photo settles in from its own side, so the pair reads as two things being compared.
+function Portrait({
+  caption,
+  from,
+  matched,
+  children,
+}: {
+  caption: string;
+  from: -1 | 1;
+  matched: boolean;
+  children: ReactNode;
+}) {
   return (
-    <figure className="row-span-2 grid w-full grid-rows-subgrid gap-2">
-      <div className="relative grid aspect-4/5 place-items-center overflow-hidden rounded-xl border bg-muted">
+    <m.figure
+      className="row-span-2 grid w-full grid-rows-subgrid gap-2"
+      initial={{ opacity: 0, x: from * 12 * (isRtl() ? -1 : 1) }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: duration.slow, ease: easeOut }}
+    >
+      <div
+        className={cn(
+          "relative grid aspect-4/5 place-items-center overflow-hidden rounded-xl border bg-muted transition-colors delay-500 duration-(--duration-slow)",
+          matched && "border-success",
+        )}
+      >
         {children}
       </div>
       <figcaption className="text-center text-sm text-muted-foreground">{caption}</figcaption>
-    </figure>
+    </m.figure>
   );
 }
+
+const isRtl = () => document.documentElement.dir === "rtl";
 
 function Shot({ src, alt }: { src: string; alt: string }) {
   return (
@@ -30,6 +54,48 @@ function Shot({ src, alt }: { src: string; alt: string }) {
       animate={{ opacity: 1 }}
       transition={{ duration: duration.slow, ease: easeOut }}
     />
+  );
+}
+
+// A line from each photo to the verdict: drawn when they match, broken when they don't.
+function Link({ side, match }: { side: "start" | "end"; match: boolean }) {
+  return (
+    <m.span
+      className={cn(
+        "h-0.5 w-5 rounded-full",
+        side === "start" ? "ltr:origin-left rtl:origin-right" : "ltr:origin-right rtl:origin-left",
+        match ? "bg-success" : "bg-destructive/40",
+      )}
+      initial={{ scaleX: 0 }}
+      animate={{ scaleX: match ? 1 : 0.55 }}
+      transition={{ duration: duration.slow, ease: easeOut, delay: 0.2 }}
+    />
+  );
+}
+
+function Verdict({ match }: { match: boolean }) {
+  return (
+    <div aria-hidden className="flex items-center">
+      <Link side="start" match={match} />
+      <m.span
+        className={cn(
+          "grid size-10 place-items-center rounded-full",
+          match
+            ? "bg-success text-on-media"
+            : "border-2 border-destructive/40 bg-card text-destructive",
+        )}
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={
+          match
+            ? { ...successSpring, delay: 0.4 }
+            : { duration: duration.slow, ease: easeOut, delay: 0.4 }
+        }
+      >
+        {match ? <CheckDraw className="size-5" delay={0.5} /> : <X className="size-5" />}
+      </m.span>
+      <Link side="end" match={match} />
+    </div>
   );
 }
 
@@ -78,25 +144,17 @@ export function PhotoComparison({ photo, match }: { photo: CapturedPhoto | null;
   return (
     <div
       className={cn(
-        "mx-auto grid w-full grid-rows-[auto_auto] items-center gap-x-4 gap-y-2 p-6",
+        "mx-auto grid w-full grid-rows-[auto_auto] items-center gap-x-3 gap-y-2 p-6",
         photo ? "max-w-xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" : "max-w-60 grid-cols-1",
       )}
     >
-      <Portrait caption={t("identity.registered")}>
+      <Portrait caption={t("identity.registered")} from={-1} matched={match && Boolean(photo)}>
         <RegisteredPhoto />
       </Portrait>
       {photo && (
         <>
-          <span
-            aria-hidden
-            className={cn(
-              "grid size-9 place-items-center rounded-full border bg-card",
-              match ? "text-success" : "text-destructive",
-            )}
-          >
-            {match ? <Check className="size-4" /> : <X className="size-4" />}
-          </span>
-          <Portrait caption={t("identity.liveCapture")}>
+          <Verdict match={match} />
+          <Portrait caption={t("identity.liveCapture")} from={1} matched={match}>
             <Shot src={photo.url} alt={t("identity.altLiveCapture")} />
           </Portrait>
         </>

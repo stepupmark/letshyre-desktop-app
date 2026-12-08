@@ -1,16 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
-import { Camera, Circle, LoaderCircle } from "lucide-react";
-import { m } from "motion/react";
+import { Camera, LoaderCircle } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { useDevicesStore } from "@/features/permissions";
 import { SetupBackButton, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
-import { FaceOval } from "@/components/face-oval";
 import { DoneMark } from "@/components/motion";
 import { cn } from "@/lib/cn";
-import { duration, easeOut } from "@/lib/motion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { submitPhoto } from "../services/identity.service";
@@ -18,6 +15,7 @@ import { identityKeys } from "../queries/identity.queries";
 import { useCamera } from "../hooks/use-camera";
 import { useIdentityTakesStore, type CapturedPhoto } from "../stores/identity-takes.store";
 import { submitErrorKey } from "../lib/identity-errors";
+import { CameraViewfinder } from "./camera-viewfinder";
 import { DeviceRecovery } from "./device-recovery";
 
 type PhotoStepProps = {
@@ -29,15 +27,29 @@ type PhotoStepProps = {
   onChecked: (photo: CapturedPhoto, result: PhotoResult) => void;
 };
 
-function LivenessCheck({ done, children }: { done: boolean; children: ReactNode }) {
+type CheckState = "done" | "current" | "waiting";
+
+function LivenessCheck({ state, children }: { state: CheckState; children: ReactNode }) {
   return (
     <li
       className={cn(
-        "flex items-center gap-1.5 text-sm",
-        done ? "font-medium text-success" : "text-muted-foreground",
+        "flex items-center gap-2 text-sm transition-colors duration-(--duration-base)",
+        state === "done" && "font-medium text-success",
+        state === "current" && "font-medium text-foreground",
+        state === "waiting" && "text-muted-foreground",
       )}
     >
-      {done ? <DoneMark className="size-4" /> : <Circle aria-hidden className="size-4" />}
+      {state === "done" ? (
+        <DoneMark className="size-4" />
+      ) : (
+        <span
+          aria-hidden
+          className={cn(
+            "size-4 shrink-0 rounded-full border-2 transition-colors duration-(--duration-base)",
+            state === "current" ? "border-brand" : "border-input",
+          )}
+        />
+      )}
       {children}
     </li>
   );
@@ -45,6 +57,11 @@ function LivenessCheck({ done, children }: { done: boolean; children: ReactNode 
 
 // How far the head has to turn each way, in eye widths, for a live person.
 const TURN = 0.2;
+
+const clamp = (value: number) => Math.min(1, Math.max(-1, value));
+
+const stateOf = (done: boolean, isNext: boolean): CheckState =>
+  done ? "done" : isNext ? "current" : "waiting";
 
 export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoStepProps) {
   const { t } = useTranslation();
@@ -74,12 +91,15 @@ export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoSt
     [photo],
   );
 
-  // A photo held up to the camera cannot turn its head.
-  const turned = {
-    left: (watch.sample?.minYaw ?? 0) <= -TURN,
-    right: (watch.sample?.maxYaw ?? 0) >= TURN,
+  // A photo held up to the camera cannot turn its head. The picture is mirrored, so the
+  // candidate's left is the screen's left.
+  const reach = {
+    left: (watch.sample?.maxYaw ?? 0) / TURN,
+    right: -(watch.sample?.minYaw ?? 0) / TURN,
   };
+  const turned = { left: reach.left >= 1, right: reach.right >= 1 };
   const alive = turned.left && turned.right;
+  const yaw = watch.sample?.yaw ?? null;
   const framing = watch.sample?.framing ?? null;
   // The on-device model is a help, never a gate: without it the candidate can still go on.
   const canCapture = isLive && hasFrame && (watch.unavailable || (alive && framing === "ok"));
@@ -164,40 +184,34 @@ export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoSt
     >
       {progress}
       <section className="grid items-center gap-5 rounded-xl border bg-card p-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <div className="relative aspect-4/3 w-full max-w-md overflow-hidden rounded-lg bg-interview-panel">
-          {photo ? (
-            <m.img
-              key={photo.url}
-              src={photo.url}
-              alt={t("identity.altCaptured")}
-              className="size-full -scale-x-100 object-cover"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: duration.base, ease: easeOut }}
-            />
-          ) : (
-            <>
-              <video
-                ref={videoRef}
-                muted
-                playsInline
-                data-playing={hasFrame || undefined}
-                onPlaying={() => setHasFrame(true)}
-                className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
-              />
-              <FaceOval ready={isFramed && alive} />
-            </>
-          )}
-        </div>
+        <CameraViewfinder
+          videoRef={videoRef}
+          hasFrame={hasFrame}
+          onPlaying={() => setHasFrame(true)}
+          photo={photo}
+          flash={photo !== kept}
+          ready={isFramed && alive}
+          turn={
+            watch.unavailable || alive
+              ? null
+              : { reach, position: yaw === null ? null : clamp(-yaw / (TURN * 1.5)) }
+          }
+        />
         <div className="flex flex-col gap-4 rounded-lg bg-surface-tint p-4">
           <p role="status" className="text-sm font-semibold empty:hidden">
             {!photo && guidance}
           </p>
           {!photo && !watch.unavailable && (
             <ul className="flex flex-col gap-2.5">
-              <LivenessCheck done={turned.left}>{t("identity.turnLeft")}</LivenessCheck>
-              <LivenessCheck done={turned.right}>{t("identity.turnRight")}</LivenessCheck>
-              <LivenessCheck done={isFramed}>{t("identity.faceInFrame")}</LivenessCheck>
+              <LivenessCheck state={stateOf(turned.left, true)}>
+                {t("identity.turnLeft")}
+              </LivenessCheck>
+              <LivenessCheck state={stateOf(turned.right, turned.left)}>
+                {t("identity.turnRight")}
+              </LivenessCheck>
+              <LivenessCheck state={stateOf(isFramed, alive)}>
+                {t("identity.faceInFrame")}
+              </LivenessCheck>
             </ul>
           )}
           <p className="text-sm text-pretty text-muted-foreground">{t("identity.proTip")}</p>
