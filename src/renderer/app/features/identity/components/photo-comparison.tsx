@@ -1,12 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { RotateCcw, UserRound, X } from "lucide-react";
+import { RotateCcw, ScanFace, UserCheck, UserRound, UserX } from "lucide-react";
 import { m } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
-import { CheckDraw } from "@/components/motion";
 import { duration, easeOut, successSpring } from "@/lib/motion";
 import type { CapturedPhoto } from "../stores/identity-takes.store";
 
@@ -57,43 +56,78 @@ function Shot({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-// A line from each photo to the verdict: drawn when they match, broken when they don't.
+// When each beat of the comparison lands, in seconds after the photos appear.
+const BEAT = { reach: 0.2, scan: 0.45, verdict: 0.95 } as const;
+
+// A line from a photo to the scanner, with a dot carrying the photo across it. It takes the
+// verdict's colour once the comparison is done.
 function Link({ side, match }: { side: "start" | "end"; match: boolean }) {
+  const inward = side === "start" ? 1 : -1;
   return (
-    <m.span
-      className={cn(
-        "h-0.5 w-5 rounded-full",
-        side === "start" ? "ltr:origin-left rtl:origin-right" : "ltr:origin-right rtl:origin-left",
-        match ? "bg-success" : "bg-destructive/40",
-      )}
-      initial={{ scaleX: 0 }}
-      animate={{ scaleX: match ? 1 : 0.55 }}
-      transition={{ duration: duration.slow, ease: easeOut, delay: 0.2 }}
-    />
+    <span className="relative h-0.5 w-12 rounded-full bg-border">
+      <m.span
+        className={cn(
+          "absolute inset-0 rounded-full",
+          match ? "bg-success" : "bg-destructive-border",
+        )}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: duration.slow, ease: easeOut, delay: BEAT.verdict }}
+      />
+      <m.span
+        className="absolute inset-0"
+        initial={{ x: `${-50 * inward * (isRtl() ? -1 : 1)}%`, opacity: 0 }}
+        animate={{ x: `${50 * inward * (isRtl() ? -1 : 1)}%`, opacity: [0, 1, 1, 0] }}
+        transition={{ duration: 0.4, ease: "easeInOut", delay: BEAT.reach }}
+      >
+        <span className="absolute start-1/2 top-1/2 -ms-1 -mt-1 size-2 rounded-full bg-brand" />
+      </m.span>
+    </span>
   );
 }
 
+// The scanner the two photos meet in: a beam passes over the face once, then it settles on
+// the outcome.
 function Verdict({ match }: { match: boolean }) {
+  const Outcome = match ? UserCheck : UserX;
   return (
-    <div aria-hidden className="flex items-center">
+    <div aria-hidden className="flex items-center gap-2">
       <Link side="start" match={match} />
-      <m.span
-        className={cn(
-          "grid size-10 place-items-center rounded-full",
-          match
-            ? "bg-success text-on-media"
-            : "border-2 border-destructive/40 bg-card text-destructive",
-        )}
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={
-          match
-            ? { ...successSpring, delay: 0.4 }
-            : { duration: duration.slow, ease: easeOut, delay: 0.4 }
-        }
-      >
-        {match ? <CheckDraw className="size-5" delay={0.5} /> : <X className="size-5" />}
-      </m.span>
+      <span className="relative grid size-16 place-items-center rounded-full border bg-card text-muted-foreground">
+        <m.span
+          className="absolute inset-0 grid place-items-center"
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 0 }}
+          transition={{ duration: duration.base, ease: easeOut, delay: BEAT.verdict }}
+        >
+          <ScanFace className="size-7" strokeWidth={1.75} />
+        </m.span>
+        <span className="absolute inset-3 overflow-hidden">
+          <m.span
+            className="absolute inset-x-0 top-0 h-0.5 rounded-full bg-brand"
+            initial={{ y: 0, opacity: 0 }}
+            animate={{ y: 38, opacity: [0, 1, 1, 0] }}
+            transition={{ duration: 0.45, ease: "easeInOut", delay: BEAT.scan }}
+          />
+        </span>
+        <m.span
+          className={cn(
+            "absolute -inset-px grid place-items-center rounded-full border",
+            match
+              ? "border-success bg-success-muted text-success"
+              : "border-destructive-border bg-destructive-muted text-destructive",
+          )}
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={
+            match
+              ? { ...successSpring, delay: BEAT.verdict }
+              : { duration: duration.slow, ease: easeOut, delay: BEAT.verdict }
+          }
+        >
+          <Outcome className="size-7" strokeWidth={1.75} />
+        </m.span>
+      </span>
       <Link side="end" match={match} />
     </div>
   );
@@ -144,9 +178,9 @@ export function PhotoComparison({ photo, match }: { photo: CapturedPhoto | null;
   return (
     <div
       className={cn(
-        "mx-auto grid w-full grid-rows-[auto_auto] items-center gap-x-3 gap-y-1.5 px-6 py-4",
+        "mx-auto grid w-full grid-rows-[auto_auto] items-center gap-x-4 gap-y-1.5 px-6 py-4",
         photo
-          ? "max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [@media(max-height:44rem)]:max-w-[26rem]"
+          ? "max-w-[46rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [@media(max-height:44rem)]:max-w-[32rem]"
           : "max-w-60 grid-cols-1",
       )}
     >

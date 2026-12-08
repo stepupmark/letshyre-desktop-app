@@ -74,7 +74,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await scan(page, "role");
     await button(page, "Yes, continue").click();
 
-    await expect(page.getByText("The limits")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The limits" })).toBeVisible();
     await scan(page, "rules");
     await fromAccountMenu(page, "Home");
     await expect(button(page, "Take interview")).toBeVisible();

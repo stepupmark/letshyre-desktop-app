@@ -1,7 +1,6 @@
-import { Camera, Check, Mic, ScanFace } from "lucide-react";
+import { Camera, Mic, ScanFace } from "lucide-react";
 import { m } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { CheckDraw } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { spring } from "@/lib/motion";
 
@@ -50,8 +49,6 @@ export function StageTrack({ current, from, outcome }: StageTrackProps) {
         const done = index < position || (isResult && outcome === "matched");
         const failed = isResult && outcome === "failed";
         const isCurrent = index === position && !done && !failed;
-        // A stage finished just now draws its tick; one finished earlier shows it plainly.
-        const justDone = done && from !== null && index === stageIndex(from) && index < position;
         return (
           <li
             key={name}
@@ -62,21 +59,13 @@ export function StageTrack({ current, from, outcome }: StageTrackProps) {
               aria-hidden
               className={cn(
                 "grid size-7 shrink-0 place-items-center rounded-full transition-colors duration-(--duration-slow)",
-                done && "bg-success text-on-media",
+                done && "bg-success-muted text-success",
                 isCurrent && "bg-primary text-primary-foreground",
                 failed && "border border-destructive-border bg-destructive-muted text-destructive",
                 !done && !isCurrent && !failed && "border bg-card text-muted-foreground",
               )}
             >
-              {done ? (
-                justDone ? (
-                  <CheckDraw className="size-4" delay={0.15} />
-                ) : (
-                  <Check className="size-4" strokeWidth={2.5} />
-                )
-              ) : (
-                <Icon className="size-3.5" />
-              )}
+              <Icon className="size-3.5" />
             </span>
             <span className="flex min-w-0 flex-col">
               <span
