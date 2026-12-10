@@ -9,6 +9,7 @@ const SPEECH_WINDOW_MS = 60_000;
 
 // Someone dictating answers during a text question is heard here, not just in voice answers.
 const watchSpeech = (stream: MediaStream, isStopping: () => boolean) => {
+  const live = () => stream.getAudioTracks().some((track) => track.readyState === "live");
   const window = async () => {
     const listener = await listenForSpeech(stream, () => undefined);
     await new Promise((resolve) => setTimeout(resolve, SPEECH_WINDOW_MS));
@@ -16,7 +17,7 @@ const watchSpeech = (stream: MediaStream, isStopping: () => boolean) => {
     if (summary) await invoke("recording.speech", { speechMs: summary.speechMs });
   };
   const loop = async () => {
-    while (!isStopping()) await window();
+    while (!isStopping() && live()) await window();
   };
   void loop().catch(() => undefined);
 };
@@ -26,7 +27,6 @@ export function useRecorder() {
   useEffect(() => {
     let compositor: Awaited<ReturnType<typeof startCompositor>> | null = null;
     let stopping = false;
-    // Chunks go to main one at a time, in order.
     let sends = Promise.resolve();
     const report = (message: string) => invokeQuietly("recording.failed", { message });
 
@@ -56,6 +56,11 @@ export function useRecorder() {
         microphoneId,
         cameraId,
         recapture: (source) => invoke("recording.recapture", { source }),
+        onMicrophone: (stream) => {
+          const label = stream.getAudioTracks()[0]?.label;
+          if (label !== undefined) invokeQuietly("media.opened", { kind: "microphone", label });
+          watchSpeech(stream, () => stopping);
+        },
         onError: report,
         onChunk: (bytes) => {
           sends = sends
@@ -63,11 +68,6 @@ export function useRecorder() {
             .catch((error: unknown) => report(describe(error)));
         },
       });
-      const label = compositor.microphoneLabel;
-      if (label !== null) {
-        invokeQuietly("media.opened", { kind: "microphone", label });
-      }
-      if (compositor.microphone) watchSpeech(compositor.microphone, () => stopping);
       if (stopping) await compositor.stop();
     };
     void begin().catch((error: unknown) => report(describe(error)));

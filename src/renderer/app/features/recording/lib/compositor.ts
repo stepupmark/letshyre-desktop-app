@@ -26,6 +26,8 @@ type CompositorOptions = {
   cameraId: string | null;
   // Asks main to hand out a lost capture again before the page asks for it.
   recapture: (source: "screen" | "interview") => Promise<void>;
+  // Each microphone stream recorded, the first and any reopened after an unplug.
+  onMicrophone: (stream: MediaStream) => void;
   onChunk: (chunk: Uint8Array) => void;
   onError: (message: string) => void;
 };
@@ -102,6 +104,7 @@ export const startCompositor = async ({
   microphoneId,
   cameraId,
   recapture,
+  onMicrophone,
   onChunk,
   onError,
 }: CompositorOptions) => {
@@ -109,7 +112,8 @@ export const startCompositor = async ({
   const windowStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
   // No microphone still records the screen; it is reported and picked up when it returns.
   let micStream = await openMicrophone(microphoneId);
-  if (!micStream) onError("microphone unavailable");
+  if (micStream) onMicrophone(micStream);
+  else onError("microphone unavailable");
   // No camera still records the rest; main's watchdog reports a camera that is gone.
   const cameraStream = await navigator.mediaDevices
     .getUserMedia({ video: cameraId ? { deviceId: { exact: cameraId } } : true, audio: false })
@@ -206,11 +210,13 @@ export const startCompositor = async ({
     onError(`${source} capture lost`);
   };
 
+  // One at a time: main hands out captures in request order, so parallel restores could swap tiles.
+  let restores = Promise.resolve();
   function watchTile(stream: MediaStream, source: "screen" | "interview") {
     stream.getVideoTracks()[0]?.addEventListener("ended", () => {
       if (stopped) return;
       onError(`${source} capture ended`);
-      void restore(source);
+      restores = restores.then(() => restore(source));
     });
   }
   watchTile(screenStream, "screen");
@@ -229,20 +235,27 @@ export const startCompositor = async ({
     if (stopped || micStream) return;
     const reopened = await openMicrophone(microphoneId);
     if (!reopened) return;
+    if (stopped) {
+      reopened.getTracks().forEach((track) => track.stop());
+      return;
+    }
     micStream = reopened;
     sources.push(reopened);
     recorded = new MediaStream([...videoTracks, ...reopened.getAudioTracks()]);
     watchMicrophone();
+    onMicrophone(reopened);
     onError("microphone restored");
     nextSegment();
   };
-  const onDeviceChange = () => void reopenMicrophone();
+  // Queued, so a burst of device events opens the microphone once.
+  let reopening = Promise.resolve();
+  const onDeviceChange = () => {
+    reopening = reopening.then(reopenMicrophone);
+  };
   navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
 
   return {
     mimeType,
-    microphoneLabel: micStream?.getAudioTracks()[0]?.label ?? null,
-    microphone: micStream,
     setBitrate: (next: number) => {
       currentBitrate = next;
       nextSegment();
