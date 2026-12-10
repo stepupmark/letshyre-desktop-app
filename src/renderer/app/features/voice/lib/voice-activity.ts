@@ -32,19 +32,28 @@ export const listenForSpeech = async (stream: MediaStream, onLevel: (level: numb
     throw error;
   }
 
+  const ask = (message: "summary" | "window") =>
+    new Promise<SpeechSummary | null>((resolve) => {
+      const onReply = ({ data }: MessageEvent<unknown>) => {
+        clearTimeout(timer);
+        resolve(isReply(data) && data.ok ? data.summary : null);
+      };
+      const timer = setTimeout(() => {
+        worker.removeEventListener("message", onReply);
+        resolve(null);
+      }, SUMMARY_TIMEOUT_MS);
+      worker.addEventListener("message", onReply, { once: true });
+      worker.postMessage(message);
+    });
+
   return {
+    // The speech since the last window, leaving the listener running.
+    window: () => ask("window"),
     finish: async (): Promise<SpeechSummary | null> => {
       await context.close();
-      const reply = await new Promise<unknown>((resolve) => {
-        const timer = setTimeout(() => resolve(null), SUMMARY_TIMEOUT_MS);
-        worker.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
-          clearTimeout(timer);
-          resolve(data);
-        });
-        worker.postMessage("summary");
-      });
+      const summary = await ask("summary");
       worker.terminate();
-      return isReply(reply) && reply.ok ? reply.summary : null;
+      return summary;
     },
   };
 };

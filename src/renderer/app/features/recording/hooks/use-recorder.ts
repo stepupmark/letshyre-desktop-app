@@ -7,19 +7,25 @@ const describe = (error: unknown) => (error instanceof Error ? error.message : S
 // Speech on the microphone is summed in windows this long and sent to main.
 const SPEECH_WINDOW_MS = 60_000;
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 // Someone dictating answers during a text question is heard here, not just in voice answers.
+// One listener per microphone stream, so the model loads once, not once a window.
 const watchSpeech = (stream: MediaStream, isStopping: () => boolean) => {
   const live = () => stream.getAudioTracks().some((track) => track.readyState === "live");
-  const window = async () => {
+  const run = async () => {
     const listener = await listenForSpeech(stream, () => undefined);
-    await new Promise((resolve) => setTimeout(resolve, SPEECH_WINDOW_MS));
-    const summary = await listener.finish();
-    if (summary) await invoke("recording.speech", { speechMs: summary.speechMs });
+    try {
+      while (!isStopping() && live()) {
+        await sleep(SPEECH_WINDOW_MS);
+        const summary = await listener.window();
+        if (summary) await invoke("recording.speech", { speechMs: summary.speechMs });
+      }
+    } finally {
+      await listener.finish();
+    }
   };
-  const loop = async () => {
-    while (!isStopping() && live()) await window();
-  };
-  void loop().catch(() => undefined);
+  void run().catch(() => undefined);
 };
 
 // Runs the recording for as long as main keeps the recorder window open.

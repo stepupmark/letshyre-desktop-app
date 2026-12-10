@@ -190,20 +190,30 @@ export const startCompositor = async ({
     void previous.finish();
   };
 
+  const drop = (stream: MediaStream) => {
+    stream.getTracks().forEach((track) => track.stop());
+    const index = sources.indexOf(stream);
+    if (index !== -1) sources.splice(index, 1);
+  };
+
   // A display change or a page reload ends a capture; it is asked for again a few times.
   const restore = async (source: "screen" | "interview") => {
     for (let attempt = 0; attempt < RECAPTURE_ATTEMPTS; attempt++) {
       if (stopped) return;
+      let stream: MediaStream | null = null;
       try {
         await recapture(source);
-        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-        sources.push(stream);
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
         const video = await playing(stream);
+        const previous = source === "screen" ? screen : window;
+        previous.srcObject = null;
         if (source === "screen") screen = video;
         else window = video;
+        sources.push(stream);
         watchTile(stream, source);
         return;
       } catch {
+        if (stream) drop(stream);
         await sleep(RECAPTURE_GAP_MS);
       }
     }
@@ -215,6 +225,7 @@ export const startCompositor = async ({
   function watchTile(stream: MediaStream, source: "screen" | "interview") {
     stream.getVideoTracks()[0]?.addEventListener("ended", () => {
       if (stopped) return;
+      drop(stream);
       onError(`${source} capture ended`);
       restores = restores.then(() => restore(source));
     });
@@ -224,8 +235,10 @@ export const startCompositor = async ({
 
   // A microphone that is missing or unplugged comes back when a device appears.
   const watchMicrophone = () => {
-    micStream?.getAudioTracks()[0]?.addEventListener("ended", () => {
+    const current = micStream;
+    current?.getAudioTracks()[0]?.addEventListener("ended", () => {
       if (stopped) return;
+      drop(current);
       onError("microphone ended");
       micStream = null;
     });

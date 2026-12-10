@@ -4,7 +4,7 @@ import wasmUrl from "onnxruntime-web/ort-wasm-simd-threaded.wasm?url";
 import { summarizeSpeech } from "@shared/voice/speech";
 
 // Silero VAD v5 on single-threaded WASM, off the page's thread. Frames arrive straight from
-// the audio worklet; the page only asks for the summary at the end.
+// the audio worklet; the page only asks for summaries.
 
 // The tail of the previous frame, so an onset across a frame boundary is seen whole.
 const CONTEXT = 64;
@@ -45,9 +45,15 @@ self.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
     data.start();
     return;
   }
-  if (data === "summary") {
+  // "window" also starts a new count, so a long recording keeps one model loaded.
+  if (data === "summary" || data === "window") {
     void queue
-      .then(() => self.postMessage({ ok: true, summary: summarizeSpeech(probabilities) }))
+      .then(() => {
+        const summary = summarizeSpeech(probabilities);
+        if (data === "window") probabilities.length = 0;
+        self.postMessage({ ok: true, summary });
+        return undefined;
+      })
       .catch((error: unknown) => self.postMessage({ ok: false, error: String(error) }));
   }
 });
