@@ -217,8 +217,11 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
       let failed = 0;
       const candidate = getCandidateId();
       for (const [each, owner] of sending) {
-        if (candidate !== owner) continue;
         const progress = each.progress();
+        if (candidate !== owner) {
+          if (progress.pending === 0) sending.delete(each);
+          continue;
+        }
         if (progress.failed) failed += 1;
         else if (progress.pending === 0) sending.delete(each);
         else {

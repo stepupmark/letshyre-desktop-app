@@ -78,10 +78,12 @@ export const createSpillStore = (root: string, key: Buffer) => {
         await writeFileAtomic(join(dirOf(manifest.id), "manifest.json"), JSON.stringify(manifest));
       };
       const next = (saving.get(manifest.id) ?? Promise.resolve()).then(write);
-      saving.set(
-        manifest.id,
-        next.catch(() => undefined),
-      );
+      const settled = next.catch(() => undefined);
+      saving.set(manifest.id, settled);
+      void settled.then(() => {
+        if (saving.get(manifest.id) === settled) saving.delete(manifest.id);
+        return undefined;
+      });
       return next;
     },
 
