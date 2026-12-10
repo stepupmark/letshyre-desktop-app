@@ -2,6 +2,9 @@ import { app, screen } from "electron";
 import { ALL_BLOCKED } from "@shared/blocklist/blocklist";
 import type { DisplayScan, MachineCheck } from "@shared/policy/scan.schema";
 import type { MachineScan } from "@shared/sentinel/sentinel-protocol";
+import { getConfig } from "@main/config/app-config";
+import { nativeIntegrityFlags } from "@main/security/native-integrity";
+import { proxyFlags } from "@main/security/network-trust";
 import { scanWithSentinel } from "@main/sentinel/sentinel-client";
 import { fakeScanMode } from "./fake-scan";
 import { matchRunning } from "./process-list";
@@ -47,12 +50,12 @@ const scanDisplays = (scan: MachineScan | null): DisplayScan => {
 
 export const scanMachine = async (): Promise<MachineCheck> => {
   const mode = fakeScan();
-  const fixture = {
+  const fixture: MachineScan = {
     processes: [],
     monitors: 1,
     windowed: [],
     deep: { threats: [], notices: [], failed: [] },
-  } satisfies MachineScan;
+  };
   const scan = mode ? fixture : await scanWithSentinel();
   const isDirty = mode === "dirty";
   const display: DisplayScan = isDirty
@@ -64,7 +67,12 @@ export const scanMachine = async (): Promise<MachineCheck> => {
     threatPids = new Set();
     return { display, processes: { status: "indeterminate" }, deep: { status: "indeterminate" } };
   }
-  const deep = isDirty ? DIRTY_DEEP : scan.deep;
+  const trust = mode
+    ? []
+    : [...(await proxyFlags(getConfig().apiBaseUrl)), ...nativeIntegrityFlags()];
+  const deep = isDirty
+    ? DIRTY_DEEP
+    : { ...scan.deep, flags: [...(scan.deep.flags ?? []), ...trust] };
   threatPids = new Set(deep.threats.flatMap((threat) => threat.pid ?? []));
   const found = isDirty ? DIRTY_FOUND : matchRunning(scan.processes, ALL_BLOCKED);
   const windowed = scan.windowed ? new Set(scan.windowed) : null;

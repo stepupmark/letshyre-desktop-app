@@ -55,7 +55,20 @@ app the candidate closed is closed again whenever it starts until the session en
 0017); nothing on the machine is changed to stop it starting.
 
 **Configuration (built).** The API address is compiled in. A packaged build refuses plain `http`.
-The support and privacy links are compiled in and must be `https`.
+The support and privacy links are compiled in and must be `https`. A packaged build refuses to
+start with any command-line switch except the updater's `--updated`, so `--proxy-server`,
+`--host-resolver-rules`, `--ignore-certificate-errors` and the debugging switches cannot be
+passed in (`security/launch-switches.ts`).
+
+**Network trust (flagged, not enforced).** The API is reached through Chromium's network stack,
+which trusts the system proxy and the OS certificate store, the user's own store included. Each
+scan flags a proxied route to the API (`apiProxy:<kind>`), and the journal records the root
+certificate that vouched for the API whenever it changes (`network.apiCertificate`). Both are
+evidence for a reviewer; corporate TLS inspection still works.
+
+**Unpacked native code (flagged).** koffi ships outside `app.asar`, so asar integrity does not
+cover it. Its files are hashed at build time into the main bundle, checked at launch before the
+sentinel starts, and any mismatch is a `tampered:<file>` scan flag and an `app.integrity` record.
 
 **External links (built).** Main opens links only through `security/external-links.ts`, by a
 named target with a URL fixed at build time, so nothing the renderer sends can be opened. Lint
@@ -70,6 +83,16 @@ answering for 10 seconds; after a crash the next launch restores them from a res
 emergency key chord always opens the exit dialog.
 
 ## Known gaps
+
+- A candidate who trusts their own root certificate and routes the API through an interception
+  proxy can read and rewrite its traffic: the interview rules, the questions, and the violation
+  events sent to the server. The client flags it (see network trust) but does not refuse it.
+  Signed rules and server-side strike counting and timing close it (backend work).
+- Updates are not checked against a publisher until Windows builds are signed and
+  `publisherName` is set. Until then anyone who can publish a release on the update feed can
+  ship code to every install.
+- The app installs per user, so its files are writable by the candidate. Integrity checks give
+  evidence of tampering, not prevention.
 
 - A candidate with administrator rights can stop the app; we do not try to prevent it. The
   client sends a heartbeat every 10 s and saves the open interview to submit at the next launch,

@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from "electron-vite";
+import { nativeFiles } from "./scripts/native-files";
 
 const cjsOutput = {
   format: "cjs",
@@ -11,6 +12,7 @@ const cjsOutput = {
 const config = {
   main: {
     resolve: { tsconfigPaths: true },
+    define: { NATIVE_FILE_HASHES: JSON.stringify(nativeFiles()) },
     build: {
       outDir: "out/main",
       bytecode: true,

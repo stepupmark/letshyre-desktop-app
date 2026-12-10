@@ -36,7 +36,7 @@ import { registerIpcRouter } from "./ipc/ipc-router";
 import { flushJournal, openJournal, record } from "./journal/event-journal";
 import { getLanguage, loadLanguage } from "./platform/locale";
 import { followTextSize } from "./platform/text-size";
-import { logger, setLogDirectory } from "./platform/logger";
+import { flushLog, logger, setLogDirectory } from "./platform/logger";
 import { GUARDED_STEPS, startGuard, stopGuard } from "./guard/flow-guard";
 import { createInterviewFlow, type InterviewFlow } from "./interview/interview-flow";
 import {
@@ -50,6 +50,9 @@ import { startAppUpdater } from "./update/app-updater";
 import { registerAppScheme, serveApp } from "./security/app-protocol";
 import { releaseKeptClosed, startSentinel, stopSentinel } from "./sentinel/sentinel-client";
 import { guardAllContents, restrictPermissions } from "./security/permissions";
+import { unexpectedSwitches } from "./security/launch-switches";
+import { checkNativeFiles } from "./security/native-integrity";
+import { watchApiCertificate } from "./security/network-trust";
 import { getSession, onSessionChange } from "./session/session-store";
 import { resetEvidence } from "./setup/setup-evidence";
 import { createSetupWindow } from "./windows/setup-window";
@@ -84,6 +87,7 @@ const start = async (): Promise<void> => {
     const config = loadConfig();
     await Promise.all([openJournal(), loadLanguage()]);
     record({ type: "app.started", version: app.getVersion() });
+    watchApiCertificate(config.apiBaseUrl);
 
     const http = createHttp(config.apiBaseUrl, fetch);
     const auth = createAuthManager(createAuthApi(http));
@@ -240,6 +244,9 @@ const start = async (): Promise<void> => {
     await auth.restore();
 
     if (!usesDevServer) await serveApp(join(__dirname, "../renderer/client"));
+    await checkNativeFiles().catch((error: unknown) =>
+      logger.warn("Native file check failed", error),
+    );
     startSentinel();
     openSetup();
   } catch (error) {
@@ -255,6 +262,7 @@ If it keeps happening, contact support: ${support}`
           : ""
       }`,
     );
+    await flushLog();
     app.exit(1);
   }
 };
@@ -276,7 +284,7 @@ const finishThenQuit = (event?: Electron.Event): void => {
   record({ type: "app.quitDuringInterview" });
   void (flow?.shutdown() ?? Promise.resolve())
     .catch((error: unknown) => logger.warn("shutdown submit failed", error))
-    .finally(() => void flushJournal().finally(() => app.exit(0)));
+    .finally(() => void Promise.all([flushJournal(), flushLog()]).finally(() => app.exit(0)));
 };
 
 // Log and keep going: Electron's own error box can hide behind the kiosk window, and a stray
@@ -296,9 +304,9 @@ const onStrayError = (kind: string) => (error: unknown) => {
 process.on("uncaughtException", onStrayError("uncaughtException"));
 process.on("unhandledRejection", onStrayError("unhandledRejection"));
 
-// A packaged build never runs with a debugger attached to its pages.
-const DEBUG_SWITCHES = ["remote-debugging-port", "remote-debugging-pipe", "inspect", "inspect-brk"];
-if (app.isPackaged && DEBUG_SWITCHES.some((name) => app.commandLine.hasSwitch(name))) app.exit(1);
+if (app.isPackaged && unexpectedSwitches(process.argv.slice(1), process.platform).length > 0) {
+  app.exit(1);
+}
 
 // Dumps stay on this computer; "Copy diagnostics" counts them for support.
 crashReporter.start({ uploadToServer: false });
@@ -316,7 +324,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on("before-quit", finishThenQuit);
   app.on("window-all-closed", () => {
     stopSentinel();
-    void flushJournal().finally(() => app.quit());
+    void Promise.all([flushJournal(), flushLog()]).finally(() => app.quit());
   });
   void start();
 }
