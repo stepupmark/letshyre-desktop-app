@@ -19,8 +19,13 @@ Chromium's fake devices; not against the real backend or its ffmpeg merge.
   the next ones.
 - Each chunk is sealed with AES-256-GCM (key in the OS keystore, chunk index authenticated)
   and written to `<userData>/recordings/<recording>/` before upload. Two upload at a time with
-  backoff; after three failed attempts the queue rests 30 seconds. A chunk is deleted only
-  after the backend accepts it, and the recording is completed once the last one is in.
+  backoff; after three failed attempts the queue rests 30 seconds. Chunks stay on disk until
+  the recording is completed, so an upload session the server loses is sent again in full.
+- A chunk that cannot be written, read or is refused by the server is journalled and skipped;
+  the rest still upload and complete, since every chunk plays on its own. The backend's merge
+  has to accept a gap in `chunk_index`.
+- The status line shows recording trouble when no chunk has arrived for 45 seconds, so a
+  recorder that never started or crashed twice does not read as healthy.
 - Upload backlog steps the bitrate down (1 Mbps, 750, 500 kbps) and back up, as in v1.
 - After a crash, the next sign-in uploads what is left and completes it. Uploads older than
   seven days are deleted.

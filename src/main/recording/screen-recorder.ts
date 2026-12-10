@@ -14,10 +14,12 @@ import { createUploadQueue, type UploadQueue } from "./upload-queue";
 
 // The page gets this long to flush its last chunk before the window goes.
 const STOP_GRACE_MS = 10_000;
-// About 15 minutes of recording with room to spare.
+// Chunks stay on disk until the upload completes; this is about an hour at the top bitrate.
 const MIN_FREE_BYTES = 500 * 1024 ** 2;
 // A failure or a stalled upload shows as trouble for this long.
 const TROUBLE_SHOWN_MS = 30_000;
+// Three missed 15-second chunks: the recorder page has stopped or never started.
+const SILENCE_MS = 45_000;
 
 const loadKey = async (dir: string): Promise<Buffer> => {
   const file = protectedFile(join(dir, "recording.key"));
@@ -48,6 +50,7 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
   // Every queue still sending, this interview's and leftovers alike.
   const sending = new Map<UploadQueue, string>();
   let troubleAt = -Infinity;
+  let lastChunkAt = 0;
   const trouble = () => {
     troubleAt = Date.now();
   };
@@ -167,6 +170,7 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
       });
       queued.add(manifest.id);
       sending.set(queue, userId);
+      lastChunkAt = Date.now();
       open();
       record({ type: "recording.started" });
     },
@@ -179,6 +183,7 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
         if (!window) record({ type: "recording.chunkDropped", bytes: bytes.byteLength });
         return;
       }
+      lastChunkAt = Date.now();
       try {
         await queue.add(bytes);
       } catch (error) {
@@ -199,7 +204,11 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
       record({ type: "recording.failed", reason: message });
     },
 
-    healthy: (): boolean => Date.now() - troubleAt > TROUBLE_SHOWN_MS,
+    healthy: (): boolean => {
+      const now = Date.now();
+      if (queue && now - lastChunkAt > SILENCE_MS) return false;
+      return now - troubleAt > TROUBLE_SHOWN_MS;
+    },
 
     // What is still to upload across every queue; a finished one drops out.
     progress: (): { pending: number; total: number; failed: number } => {

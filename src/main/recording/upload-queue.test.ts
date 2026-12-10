@@ -43,14 +43,26 @@ const setup = (chunk: RecordingApi["chunk"], isSignedIn = () => true) => {
   return { api, store, queue };
 };
 
-test("a chunk the server refuses is not retried", async () => {
-  const { api, queue } = setup(async () => {
-    throw refused(413);
+test("a refused chunk is dropped without a retry and the rest still completes", async () => {
+  const { api, store, queue } = setup(async (_id, index) => {
+    if (index === 0) throw refused(413);
   });
   await queue.add(new Uint8Array([1]));
-  await vi.waitFor(() => expect(api.chunk).toHaveBeenCalledTimes(1));
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(api.chunk).toHaveBeenCalledTimes(1);
+  await queue.add(new Uint8Array([2]));
+  await queue.finish();
+  await vi.waitFor(() => expect(api.complete).toHaveBeenCalledWith("upload-1"));
+  expect(api.chunk.mock.calls.filter(([, index]) => index === 0)).toHaveLength(1);
+  expect(store.drop).toHaveBeenCalledWith("r1", 0);
+});
+
+test("a chunk that cannot be written does not stop the upload", async () => {
+  const { api, store, queue } = setup(async () => undefined);
+  store.put.mockRejectedValueOnce(new Error("disk full"));
+  await expect(queue.add(new Uint8Array([1]))).rejects.toThrow();
+  await queue.add(new Uint8Array([2]));
+  await queue.finish();
+  await vi.waitFor(() => expect(api.complete).toHaveBeenCalledTimes(1));
+  expect(api.chunk).toHaveBeenCalledWith("upload-1", 0, expect.anything());
 });
 
 test("chunks stay on disk until the upload is complete", async () => {

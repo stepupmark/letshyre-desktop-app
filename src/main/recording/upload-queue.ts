@@ -35,8 +35,8 @@ type QueueOptions = {
 };
 
 // Uploads one interview's chunks from disk, two at a time, and completes the upload once the
-// recording has finished and every chunk is confirmed. Chunks stay on disk until the upload
-// is complete, so a session the server loses can be sent again in full.
+// recording has finished. Chunks stay on disk until then, so a session the server loses can be
+// sent again in full. Each chunk plays on its own, so a lost one is skipped, not fatal.
 export const createUploadQueue = ({
   api,
   store,
@@ -52,7 +52,7 @@ export const createUploadQueue = ({
   let starting: Promise<string> | null = null;
   let completing = false;
   let done = false;
-  let failed = manifest.incomplete === true;
+  let failed = false;
   let restarting = false;
   let uploadGeneration = 0;
   let chunkWrites = Promise.resolve();
@@ -95,6 +95,13 @@ export const createUploadQueue = ({
     }
   };
 
+  const skip = async (index: number, reason: string) => {
+    manifest.incomplete = true;
+    record({ type: "recording.chunkLost", index, reason });
+    await store.drop(manifest.id, index);
+    await store.saveManifest(manifest);
+  };
+
   const stop = async (status?: number) => {
     failed = true;
     manifest.incomplete = true;
@@ -110,9 +117,8 @@ export const createUploadQueue = ({
     try {
       bytes = await store.get(manifest.id, index);
     } catch {
-      record({ type: "recording.chunkUnreadable", index });
-      await stop();
-      return "refused";
+      await skip(index, "unreadable");
+      return null;
     }
     let failure: UploadFailure = "retry";
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
@@ -130,8 +136,8 @@ export const createUploadQueue = ({
         failure = classifyUploadError(error);
         logger.warn(`chunk ${index} upload failed (attempt ${attempt + 1}, ${failure})`, error);
         if (failure === "refused") {
-          await stop(httpStatus(error));
-          return failure;
+          await skip(index, `refused ${httpStatus(error) ?? ""}`.trim());
+          return null;
         }
         if (failure !== "retry") return failure;
         const delay = retryAfterMs(error);
@@ -172,6 +178,11 @@ export const createUploadQueue = ({
       return;
     completing = true;
     try {
+      if (!manifest.sent?.length) {
+        await store.remove(manifest.id);
+        await stop();
+        return;
+      }
       if (!isSignedIn()) return;
       const id = await uploadId();
       if (!isSignedIn() || failed) return;
@@ -228,32 +239,30 @@ export const createUploadQueue = ({
   }
 
   return {
-    // Throws when the chunk could not be written; the index only moves on after a write.
+    // Throws when the chunk could not be written; the index moves on only after a write.
     add: (bytes: Uint8Array): Promise<void> => {
       const write = chunkWrites.then(async () => {
         const index = manifest.nextIndex;
         await store.put(manifest.id, index, bytes);
         manifest.nextIndex += 1;
-        await store.saveManifest(manifest);
         queue.push(index);
         onBacklog?.(queue.length + active);
         pump();
+        await store.saveManifest(manifest);
         return undefined;
       });
-      chunkWrites = write.catch(() => stop());
+      chunkWrites = write.catch(() => undefined);
       return write;
     },
 
     finish: async (): Promise<void> => {
       await chunkWrites;
-      if (manifest.nextIndex === 0) await stop();
       manifest.finished = true;
       await store.saveManifest(manifest);
       pump();
     },
 
     resume: pump,
-    fail: stop,
 
     // Chunks still to send; never zero until the upload is complete, as a recording still
     // running or the closing call are work left too.
