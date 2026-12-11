@@ -2,6 +2,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { CODE_ANSWER_MAX } from "@shared/interview/interview.schema";
+import { Button } from "@/components/ui/button";
 import {
   backspace,
   caretPosition,
@@ -25,12 +26,11 @@ type CodeEditorProps = {
   errorId?: string | undefined;
 };
 
-// Pasting, cutting and dropping are off: the answer has to be typed here. The editor makes
-// most edits itself, so it keeps its own undo history; Esc then Tab leaves it.
 export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }: CodeEditorProps) {
   const { t } = useTranslation("questions");
   const [caret, setCaret] = useState(0);
   const [pasteBlocked, setPasteBlocked] = useState(false);
+  const [tabMovesFocus, setTabMovesFocus] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
   const statusId = useId();
@@ -72,7 +72,7 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
     if (event.nativeEvent.isComposing) return;
     const wasEscaped = escaped.current;
     escaped.current = event.key === "Escape";
-    if (event.key === "Tab" && wasEscaped) return;
+    if (event.key === "Tab" && (wasEscaped || tabMovesFocus)) return;
     if ((event.ctrlKey || event.metaKey) && !event.altKey) {
       const key = event.key.toLowerCase();
       const redo = key === "y" || (key === "z" && event.shiftKey);
@@ -109,6 +109,16 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
 
   return (
     <div className="flex flex-col gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-pressed={tabMovesFocus}
+        className="min-h-8 self-start"
+        onClick={() => setTabMovesFocus(!tabMovesFocus)}
+      >
+        {t("code.tabMovesFocus", { defaultValue: "Tab moves focus" })}
+      </Button>
       <div className="flex h-[max(15rem,45vh)] overflow-hidden rounded-lg border border-input bg-card focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/40">
         <div
           ref={gutterRef}
@@ -147,7 +157,7 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
           aria-label={t("code.editorLabel", { number: questionNumber })}
           aria-invalid={errorId ? true : undefined}
           aria-describedby={errorId ? `${errorId} ${statusId}` : statusId}
-          className="flex-1 resize-none overflow-auto bg-transparent px-4 py-3 font-mono text-sm leading-6 whitespace-pre [tab-size:2] focus:outline-none"
+          className="min-w-0 flex-1 resize-none overflow-auto bg-transparent px-4 py-3 font-mono text-sm leading-6 whitespace-pre [tab-size:2] focus:outline-none"
         />
       </div>
       <p
@@ -158,7 +168,11 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
           {t("code.position", { line, column })} ·{" "}
           {t("code.characters", { count: value.length, max: CODE_ANSWER_MAX })}
         </span>
-        <span>{t("code.leaveHint")}</span>
+        <span>
+          {tabMovesFocus
+            ? t("code.tabFocusHint", { defaultValue: "Use Tab or Shift+Tab to leave the editor." })
+            : t("code.leaveHint")}
+        </span>
         {pasteBlocked && <span role="status">{t("code.pasteDisabled")}</span>}
       </p>
     </div>

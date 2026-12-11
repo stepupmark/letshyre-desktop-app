@@ -4,7 +4,6 @@ import { saveDraft } from "../services/interview.service";
 type TypingStats = { edits: number; largestInsert: number; firstEditMs: number | null };
 
 const DRAFT_DELAY_MS = 400;
-// The draft is saved once more as the last minute starts, whatever the candidate is doing.
 const FINAL_MINUTE_MS = 60_000;
 
 // The typed answer for one question. Main keeps every draft, so auto-submit can send it, and
@@ -12,6 +11,8 @@ const FINAL_MINUTE_MS = 60_000;
 export function useAnswerDraft(questionNumber: number, initialDraft: string, remainingMs: number) {
   const [answer, setAnswer] = useState(initialDraft);
   const latest = useRef(answer);
+  const revision = useRef(0);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [shownAt] = useState(() => performance.now());
   const typing = useRef<TypingStats>({ edits: 0, largestInsert: 0, firstEditMs: null });
 
@@ -24,7 +25,14 @@ export function useAnswerDraft(questionNumber: number, initialDraft: string, rem
   };
 
   const flushDraft = useCallback(() => {
-    void saveDraft({ questionNumber, text: latest.current }).catch(() => undefined);
+    const request = ++revision.current;
+    const settle = (failed: boolean) => {
+      if (revision.current === request) setSaveFailed(failed);
+    };
+    void saveDraft({ questionNumber, text: latest.current }).then(
+      () => settle(false),
+      () => settle(true),
+    );
   }, [questionNumber]);
 
   useEffect(() => {
@@ -46,6 +54,7 @@ export function useAnswerDraft(questionNumber: number, initialDraft: string, rem
     choose: setAnswer,
     edit,
     flushDraft,
+    saveFailed,
     stats: () => ({ ...typing.current }),
   };
 }

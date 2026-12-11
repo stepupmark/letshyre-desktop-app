@@ -2,6 +2,39 @@ import { expect, test } from "vitest";
 import { createHttp } from "./backend-client";
 import { createInterviewApi } from "./interview.api";
 
+test("the immediate scorecard sends correct answers to the renderer only when authorized", async () => {
+  let showAnswers: boolean | undefined;
+  const backend = createHttp("https://interviews.example.test", async () =>
+    Response.json({
+      success: true,
+      data: {
+        ai: {
+          completed: true,
+          scorecard: {
+            show_correct_answers: showAnswers,
+            question_breakdown: [{ correct_answer: "Correct option" }],
+          },
+        },
+      },
+    }),
+  );
+  const api = createInterviewApi(backend);
+  const result = () =>
+    api.answer(
+      { interviewId: "interview", sessionId: "session" },
+      { kind: "text", answer: "Candidate option" },
+      1,
+    );
+
+  await expect(result()).resolves.toMatchObject({
+    scorecard: { question_breakdown: [{ correct_answer: "", is_correct: null }] },
+  });
+  showAnswers = true;
+  await expect(result()).resolves.toMatchObject({
+    scorecard: { question_breakdown: [{ correct_answer: "Correct option" }] },
+  });
+});
+
 test("retrying an answer or finalization keeps the original idempotency key", async () => {
   const keys: (string | null)[] = [];
   const backend = createHttp("https://interviews.example.test", async (input, init) => {

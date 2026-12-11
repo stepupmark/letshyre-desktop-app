@@ -3,6 +3,7 @@ import { useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { useCameraVision } from "@/features/vision";
+import { DisplayMenu } from "@/features/display";
 import { Fill } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
@@ -19,7 +20,6 @@ import { StatusLine, useInterviewHealth } from "./status-line";
 import { SubmittingScreen } from "./submitting-screen";
 import { ViolationWarning } from "./violation-warning";
 
-// Past this many questions a segment would be a sliver, so the bar is drawn as one fill.
 const MAX_SEGMENTS = 20;
 
 function QuestionProgress({ number, total }: { number: number; total: number }) {
@@ -76,8 +76,8 @@ function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
   const Shield = hasStrikes ? ShieldAlert : ShieldCheck;
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-card">
-      <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-2">
+    <header className="z-20 border-b bg-card lg:sticky lg:top-0">
+      <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <h1 className="flex items-baseline gap-2 text-sm">
             <span className="font-semibold">
@@ -101,7 +101,7 @@ function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
             <QuestionProgress number={view.questionNumber} total={view.totalQuestions} />
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <video
             ref={cameraRef}
             onLoadedData={onCameraFrame}
@@ -121,6 +121,7 @@ function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
           </p>
           <span aria-hidden className="h-6 w-px bg-border" />
           <Countdown {...clock} />
+          <DisplayMenu />
         </div>
       </div>
     </header>
@@ -180,8 +181,15 @@ function Body({ onLeave }: { onLeave: () => void }) {
         onCameraFrame={view.practice ? () => setCameraChecked(true) : undefined}
       />
       <TimeAnnouncer {...clock} />
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6">
-        <div className="flex min-h-13 flex-col items-start justify-center gap-2 py-2">
+      <div
+        className={cn(
+          "mx-auto flex w-full flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6",
+          view.question?.kind === "code" && view.question.options.length === 0
+            ? "max-w-7xl"
+            : "max-w-4xl",
+        )}
+      >
+        <div className="flex flex-col items-start gap-2 empty:hidden">
           <RestoredNotice />
           <TimeWarning {...clock} />
           <CameraHint suppressed={view.warning !== null} />

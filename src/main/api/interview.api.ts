@@ -37,7 +37,16 @@ const optionalScorecard = z
   .optional()
   .transform((value) => {
     const parsed = scorecardSchema.safeParse(value);
-    return parsed.success ? parsed.data : null;
+    if (!parsed.success) return null;
+    const { data } = parsed;
+    if (data.show_correct_answers === true) return data;
+    return {
+      ...data,
+      question_breakdown: data.question_breakdown.map((question) => ({
+        ...question,
+        correct_answer: "",
+      })),
+    };
   });
 
 const aiSchema = z

@@ -100,7 +100,7 @@ export const scorecardSchema = z.looseObject({
         is_correct: z
           .unknown()
           .optional()
-          .transform((value) => value === true),
+          .transform((value) => (typeof value === "boolean" ? value : null)),
         audio_file_provided: z
           .unknown()
           .optional()

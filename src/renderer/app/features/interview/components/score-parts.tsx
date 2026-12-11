@@ -1,7 +1,7 @@
 import { Check, ChevronRight, Minus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Scorecard } from "@shared/interview/interview.schema";
-import { Fill } from "@/components/motion";
+import { ScoreMeter } from "@/components/score-meter";
 import { cn } from "@/lib/cn";
 import { CodeBlock, QuestionContent } from "./question-content";
 
@@ -15,13 +15,12 @@ const METRICS = [
 
 export type Breakdown = Scorecard["question_breakdown"][number];
 
-// Voice answers arrive as a recording, so their text is always empty.
-// Spoken and written answers are scored, not marked right or wrong.
 export const isMarked = (q: Breakdown): boolean =>
-  !["AUDIO", "VOICE", "TYPING", "TEXT"].includes(q.type.toUpperCase());
+  q.is_correct !== null && !["AUDIO", "VOICE", "TYPING", "TEXT"].includes(q.type.toUpperCase());
 
+const isVoice = (q: Breakdown) => ["AUDIO", "VOICE"].includes(q.type.toUpperCase());
 export const isAnswered = (q: Breakdown): boolean =>
-  q.type.toUpperCase() === "AUDIO" ? q.audio_file_provided : q.answer_provided.trim() !== "";
+  (isVoice(q) && q.audio_file_provided) || q.answer_provided.trim() !== "";
 
 function ResultBadge({ q }: { q: Breakdown }) {
   const { t } = useTranslation("interview");
@@ -33,7 +32,12 @@ function ResultBadge({ q }: { q: Breakdown }) {
       </span>
     );
   }
-  if (!isMarked(q)) return null;
+  if (!isMarked(q))
+    return (
+      <span className="shrink-0 text-sm text-muted-foreground">
+        {t("scoreCard.notMarked", { defaultValue: "Not marked" })}
+      </span>
+    );
   const Icon = q.is_correct ? Check : X;
   return (
     <span
@@ -68,28 +72,16 @@ export function List({ title, items }: { title: string; items: readonly string[]
 export function Metrics({ metrics }: { metrics: Scorecard["comm_metrics"] }) {
   const { t } = useTranslation("interview");
   return (
-    <dl className="flex flex-col gap-3">
-      {METRICS.map(([key, label], position) => {
-        const value = metrics[key];
-        const percent = value === null || value === undefined ? null : Math.round(value);
-        return (
-          <div key={key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5">
-            <dt className="text-sm">{t(label)}</dt>
-            <dd className="text-sm font-semibold tabular-nums">
-              {percent === null ? "—" : `${percent}%`}
-            </dd>
-            <dd aria-hidden className="col-span-2">
-              <Fill
-                amount={(percent ?? 0) / 100}
-                delay={0.5 + position * 0.06}
-                className="h-1.5 rounded-full bg-muted"
-                fillClassName="bg-primary"
-              />
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
+    <ul className="flex flex-col gap-3">
+      {METRICS.map(([key, label]) => (
+        <ScoreMeter
+          key={key}
+          label={t(label)}
+          value={metrics[key]}
+          unavailable={t("scoreCard.notScored", { defaultValue: "Unavailable" })}
+        />
+      ))}
+    </ul>
   );
 }
 
@@ -106,7 +98,7 @@ export function QuestionRow({
   return (
     <li className="border-t first:border-t-0">
       <details className="group">
-        <summary className="flex cursor-pointer list-none items-start gap-3 px-5 py-4 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none flex-wrap items-start gap-3 px-4 py-4 outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
           <ChevronRight
             aria-hidden
             className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
@@ -114,15 +106,18 @@ export function QuestionRow({
           <span className="w-6 shrink-0 text-sm text-muted-foreground tabular-nums">
             {q.question_number ?? index + 1}
           </span>
-          <QuestionContent source={q.question_text} className="min-w-0 flex-1 font-medium" />
+          <span className="min-w-0 flex-1 basis-40 font-medium wrap-anywhere">
+            {q.question_text.replaceAll(/[`#*_]/g, "")}
+          </span>
           <ResultBadge q={q} />
         </summary>
-        <div className="flex flex-col gap-4 border-t bg-muted/30 py-4 ps-17 pe-5">
+        <div className="flex flex-col gap-4 border-t bg-muted/30 p-4 sm:px-6">
+          <QuestionContent source={q.question_text} className="wrap-anywhere" />
           {q.code_snippet && <CodeBlock code={q.code_snippet} />}
-          {q.type.toUpperCase() !== "AUDIO" && (
+          {!isVoice(q) && (
             <div className="flex flex-col gap-1 text-sm">
               <span className="font-medium text-muted-foreground">{t("scoreCard.yourAnswer")}</span>
-              <p className="whitespace-pre-wrap">
+              <p className="wrap-anywhere whitespace-pre-wrap">
                 {isAnswered(q) ? q.answer_provided : t("scoreCard.noAnswerProvided")}
               </p>
             </div>
@@ -132,7 +127,7 @@ export function QuestionRow({
               <span className="font-medium text-muted-foreground">
                 {t("scoreCard.correctAnswer")}
               </span>
-              <p className="whitespace-pre-wrap">{q.correct_answer}</p>
+              <p className="wrap-anywhere whitespace-pre-wrap">{q.correct_answer}</p>
             </div>
           )}
         </div>

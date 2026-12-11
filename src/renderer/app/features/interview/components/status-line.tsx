@@ -39,6 +39,7 @@ export function useInterviewHealth(questionNumber: number): InterviewHealth {
 
 export function StatusLine({ health, saved, practice }: InterviewHealth & { practice: boolean }) {
   const { t } = useTranslation();
+  const { t: tQuestions } = useTranslation("questions");
   const problems = (
     [
       !health.online && "interviewWindow.statusOffline",
@@ -74,7 +75,10 @@ export function StatusLine({ health, saved, practice }: InterviewHealth & { prac
         {saved !== null && (
           <>
             <CircleCheck aria-hidden className="size-3.5" />
-            {t("interviewWindow.saved", { number: saved })}
+            {tQuestions("shell.answerSubmitted", {
+              number: saved,
+              defaultValue: "Answer to question {number} submitted",
+            })}
           </>
         )}
       </p>

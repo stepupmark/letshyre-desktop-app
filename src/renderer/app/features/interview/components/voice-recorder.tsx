@@ -15,23 +15,21 @@ type VoiceRecorderProps = {
   recording: Recording | null;
   onRecorded: (recording: Recording) => void;
   maxTakeMs?: number | undefined;
+  errorId?: string | undefined;
 };
 
 type RecorderError =
   "voice.errors.micUnavailable" | "voice.errors.noSound" | "voice.errors.micLost";
 
 const MIME_TYPE = "audio/webm;codecs=opus";
-// Long enough for any answer, and well under the upload limit.
 const MAX_TAKE_MS = 3 * 60 * 1000;
 const NEAR_LIMIT_MS = 15_000;
 
-// Records one answer at a time. The stream is opened per recording and always closed again.
-// A take with no speech in it is refused here, before it costs an upload, and the last good
-// take stays until a new one replaces it.
 export function VoiceRecorder({
   recording,
   onRecorded,
   maxTakeMs = MAX_TAKE_MS,
+  errorId,
 }: VoiceRecorderProps) {
   const { t } = useTranslation("questions");
   const devices = useQuery(devicesQuery());
@@ -160,6 +158,17 @@ export function VoiceRecorder({
   };
 
   const isRecording = status === "recording";
+  const isWorking = status === "starting" || status === "processing";
+  const action = isRecording
+    ? "voice.stopRecording"
+    : isWorking
+      ? status === "starting"
+        ? "voice.starting"
+        : "voice.processing"
+      : recording
+        ? "voice.reRecord"
+        : "voice.startRecording";
+  const ActionIcon = isRecording ? Square : recording ? RotateCcw : Mic;
   const left = maxTakeMs - (now - startedAt);
   const statusText = isRecording
     ? left <= NEAR_LIMIT_MS
@@ -174,33 +183,26 @@ export function VoiceRecorder({
         : t("voice.readyStatus");
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+    <div className="flex flex-col gap-4 rounded-xl border bg-muted/30 p-4 sm:p-5">
       <div className="flex min-h-11 flex-wrap items-center gap-4">
-        {isRecording ? (
-          <Button size="lg" variant="destructive" onClick={() => recorderRef.current?.stop()}>
-            <Square aria-hidden />
-            {t("voice.stopRecording")}
-          </Button>
-        ) : recording ? (
-          <Button
-            size="lg"
-            variant="outline"
-            disabled={status !== "idle"}
-            onClick={() => void start()}
-          >
-            <RotateCcw aria-hidden />
-            {t("voice.reRecord")}
-          </Button>
-        ) : (
-          <Button size="lg" disabled={status !== "idle"} onClick={() => void start()}>
-            <Mic aria-hidden />
-            {status === "starting" ? t("voice.starting") : t("voice.startRecording")}
-          </Button>
-        )}
+        <Button
+          size="lg"
+          className="min-h-11"
+          variant={isRecording ? "destructive" : recording ? "outline" : "default"}
+          aria-describedby={errorId}
+          aria-disabled={isWorking}
+          onClick={() => {
+            if (isRecording) recorderRef.current?.stop();
+            else if (!isWorking) void start();
+          }}
+        >
+          <ActionIcon aria-hidden />
+          {t(action)}
+        </Button>
         {isRecording && (
           <>
             <span className="flex items-center gap-2 text-sm font-medium tabular-nums" role="timer">
-              <span aria-hidden className="size-2 animate-pulse rounded-full bg-destructive" />
+              <span aria-hidden className="size-2 rounded-full bg-destructive" />
               {t("voice.timeLeft", { time: formatClock(left) })}
             </span>
             <LevelMeter level={level} />

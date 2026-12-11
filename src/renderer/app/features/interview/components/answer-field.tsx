@@ -56,13 +56,13 @@ export function AnswerField({
           recording={recording}
           onRecorded={onRecorded}
           maxTakeMs={practice ? 30_000 : undefined}
+          errorId={errorId}
         />
       );
     default:
       return (
         <TextAnswer
           value={draft.answer}
-          label={label}
           onChange={draft.edit}
           onBlur={draft.flushDraft}
           errorId={errorId}

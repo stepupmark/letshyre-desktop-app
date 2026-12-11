@@ -13,6 +13,7 @@ import { spokenAnswerQuery } from "../queries/account.queries";
 type Question = Scorecard["questions"][number];
 
 const isWrong = (q: Question) => q.kind === "mcq" && q.isCorrect === false;
+export const hasAnswer = (q: Question) => q.hasAudio || q.answer.trim() !== "";
 
 function SpokenAnswer({ id, index }: { id: string; index: number }) {
   const { t } = useTranslation();
@@ -86,7 +87,7 @@ function SpokenAnswer({ id, index }: { id: string; index: number }) {
 function Response({ q, id, index }: { q: Question; id: string; index: number }) {
   const { t } = useTranslation();
 
-  if (q.kind === "mcq") {
+  if (q.kind === "mcq" && q.options.length > 0) {
     return (
       <ul className="flex flex-col gap-1.5">
         {q.options.map((option) => {
@@ -96,7 +97,7 @@ function Response({ q, id, index }: { q: Question; id: string; index: number }) 
             <li
               key={option}
               className={cn(
-                "flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm",
+                "flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm",
                 chosen && q.isCorrect && "border-band-strong/35 bg-band-strong-muted",
                 chosen && q.isCorrect === false && "border-band-low/35 bg-band-low-muted",
                 correct && !chosen && "border-band-strong/35",
@@ -133,7 +134,6 @@ function Response({ q, id, index }: { q: Question; id: string; index: number }) 
   );
 }
 
-// Moves when rows above it leave; position only, so its text is never stretched.
 function AnswerRow({ children }: { children: ReactNode }) {
   const leaving = useLeavingProps();
   return (
@@ -157,8 +157,6 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
   const numbered = questions.map((q, i) => ({ q, number: i + 1 }));
   const shown = numbered.filter(({ q }) => !onlyWrong || isWrong(q));
   const anyWrong = questions.some(isWrong);
-  // Keeps the type column in line when only some rows are marked right or wrong.
-  const anyMarked = questions.some((q) => q.kind === "mcq" && q.isCorrect !== null);
 
   return (
     <section aria-labelledby="answers" className="flex flex-col gap-5 border-t pt-10">
@@ -181,7 +179,7 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
                 type="button"
                 aria-pressed={onlyWrong === wrong}
                 onClick={() => setOnlyWrong(wrong)}
-                className="relative rounded-md px-3 py-1 text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring aria-pressed:font-medium aria-pressed:text-foreground"
+                className="relative min-h-9 rounded-md px-3 py-1 text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring aria-pressed:font-medium aria-pressed:text-foreground"
               >
                 {onlyWrong === wrong && (
                   <m.span
@@ -207,33 +205,35 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
             {shown.map(({ q, number }) => (
               <AnswerRow key={number}>
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 outline-none hover:bg-muted/40 focus-visible:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
-                    <span className="w-24 shrink-0 text-sm font-medium tabular-nums">
+                  <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 outline-none hover:bg-muted/40 focus-visible:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+                    <span className="shrink-0 text-sm font-medium tabular-nums">
                       {t("scorecard.question", { number })}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                    <span className="min-w-0 flex-1 basis-48 text-sm wrap-anywhere text-muted-foreground">
                       {q.text.replaceAll(/[`#*_]/g, "")}
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {t(`scorecard.kind.${q.kind}`)}
                     </span>
-                    {anyMarked && (
+                    {!hasAnswer(q) || q.kind !== "mcq" || q.isCorrect === null ? (
+                      <span className="text-xs text-muted-foreground">
+                        {hasAnswer(q)
+                          ? t("scorecard.answerNotMarked", { defaultValue: "Not marked" })
+                          : t("scorecard.answerMissing", { defaultValue: "Unanswered" })}
+                      </span>
+                    ) : (
                       <span
                         className={cn(
-                          "flex w-20 shrink-0 items-center gap-1 text-xs font-medium",
+                          "flex shrink-0 items-center gap-1 text-xs font-medium",
                           q.isCorrect ? "text-band-strong" : "text-band-low",
                         )}
                       >
-                        {q.kind === "mcq" && q.isCorrect !== null && (
-                          <>
-                            {q.isCorrect ? (
-                              <Check aria-hidden className="size-3.5" />
-                            ) : (
-                              <X aria-hidden className="size-3.5" />
-                            )}
-                            {q.isCorrect ? t("scorecard.isCorrect") : t("scorecard.isWrong")}
-                          </>
+                        {q.isCorrect ? (
+                          <Check aria-hidden className="size-3.5" />
+                        ) : (
+                          <X aria-hidden className="size-3.5" />
                         )}
+                        {q.isCorrect ? t("scorecard.isCorrect") : t("scorecard.isWrong")}
                       </span>
                     )}
                     <ChevronDown
@@ -244,8 +244,7 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
                   <div className="flex flex-col gap-5 border-t bg-background/60 px-5 py-5">
                     <QuestionContent source={q.text} className="text-sm" />
                     <div className="flex flex-col gap-2">
-                      {/* Options mark the chosen one themselves. */}
-                      {q.kind !== "mcq" && (
+                      {(q.kind !== "mcq" || q.options.length === 0) && (
                         <h3 className="text-xs font-medium text-muted-foreground">
                           {t("scorecard.yourAnswer")}
                         </h3>

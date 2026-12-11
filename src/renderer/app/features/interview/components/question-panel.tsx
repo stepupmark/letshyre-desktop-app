@@ -38,7 +38,6 @@ const useBadge = (question: Question): string => {
   return t("typing.badge");
 };
 
-// One question and its answer. Main keeps the draft, so auto-submit can send it.
 export function QuestionPanel({
   question,
   questionNumber,
@@ -54,29 +53,39 @@ export function QuestionPanel({
   const { t } = useTranslation("questions");
   const { t: tDesktop } = useTranslation();
   const badge = useBadge(question);
-  const headingRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
   const missingId = useId();
-  // A new question replaces the old one, focus included, so screen readers start on it.
   useEffect(() => {
     if (document.activeElement === document.body) headingRef.current?.focus();
   }, []);
   const draft = useAnswerDraft(questionNumber, initialDraft, remainingMs);
   const [recording, setRecording] = useState<Recording | null>(null);
+  const [failedRecording, setFailedRecording] = useState<Recording | null>(null);
+  const recordingRevision = useRef(0);
   const [missing, setMissing] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const send = useMutation(answerMutation());
   const kind = answerKindOf(question);
 
-  // Main keeps the take too, so time running out before "Next" still sends it.
+  const keepRecording = async (take: Recording) => {
+    const { audio, mimeType } = take;
+    const revision = ++recordingRevision.current;
+    try {
+      await saveVoice({ questionNumber, take: { audio, mimeType } });
+      if (revision === recordingRevision.current) setFailedRecording(null);
+    } catch {
+      if (revision === recordingRevision.current) setFailedRecording(take);
+    }
+  };
+
   const onRecorded = (take: Recording) => {
     setRecording(take);
     if (practice) {
       onPracticeVoice();
       return;
     }
-    const kept = { audio: take.audio, mimeType: take.mimeType };
-    void saveVoice({ questionNumber, take: kept }).catch(() => undefined);
+    void keepRecording(take);
   };
 
   const payload = (): AnswerInput | null => {
@@ -89,16 +98,19 @@ export function QuestionPanel({
     return answer.trim() ? { kind: "text", answer, typing: draft.stats() } : null;
   };
 
-  const submit = () => {
+  const requireAnswer = () => {
     const input = payload();
     setMissing(!input);
-    if (input) {
-      send.mutate(input);
-      return;
-    }
-    answerRef.current
-      ?.querySelector<HTMLElement>("textarea, [role='radio'][tabindex='0'], button:enabled")
-      ?.focus();
+    if (!input)
+      answerRef.current
+        ?.querySelector<HTMLElement>("textarea, [role='radio'][tabindex='0'], button:enabled")
+        ?.focus();
+    return input;
+  };
+
+  const submit = () => {
+    const input = requireAnswer();
+    if (input) send.mutate(input);
   };
 
   const busy = isSending || send.isPending;
@@ -106,29 +118,36 @@ export function QuestionPanel({
   const errorId = showMissing ? missingId : undefined;
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-4">
       <section
         aria-busy={busy}
         inert={busy}
         className={cn(
-          "flex animate-in flex-col gap-5 rounded-xl border bg-card p-5 duration-(--duration-base) ease-out fade-in-0 sm:p-6",
-          busy && "opacity-60",
+          "grid items-start overflow-hidden rounded-2xl border bg-card shadow-sm",
+          kind === "code" && "xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
         )}
       >
         <div
-          ref={headingRef}
-          tabIndex={-1}
-          className="flex scroll-mt-40 flex-col gap-3 rounded-sm outline-none"
+          className={cn(
+            "flex min-w-0 flex-col gap-3 border-b bg-muted/35 p-4 sm:p-6",
+            kind === "code" && "xl:border-e xl:border-b-0",
+          )}
         >
-          <p className="text-sm text-muted-foreground">{badge}</p>
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="w-fit scroll-mt-28 rounded-md bg-brand-muted px-2.5 py-1 text-sm font-semibold text-brand-text focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {badge}
+          </h2>
           <QuestionContent
             source={question.text}
-            className="max-w-[70ch] text-xl leading-snug font-medium text-pretty"
+            className="max-w-[68ch] text-lg leading-relaxed font-medium wrap-anywhere"
           />
           {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
         </div>
 
-        <div ref={answerRef} className="contents">
+        <div ref={answerRef} className="flex min-w-0 flex-col gap-4 p-4 sm:p-6">
           <AnswerField
             kind={kind}
             question={question}
@@ -140,26 +159,43 @@ export function QuestionPanel({
             practice={practice}
             errorId={errorId}
           />
+          {showMissing && (
+            <Alert id={missingId} variant="destructive">
+              <AlertDescription>{t(MISSING_ANSWER[kind])}</AlertDescription>
+            </Alert>
+          )}
+          {send.isError && (
+            <Alert variant="destructive">
+              <AlertDescription>
+                {t("shell.submitFailed")}{" "}
+                <button type="button" className="font-medium underline" onClick={submit}>
+                  {t("shell.retry")}
+                </button>
+              </AlertDescription>
+            </Alert>
+          )}
+          {(failedRecording || draft.saveFailed) && !send.isError && (
+            <Alert variant="destructive">
+              <AlertDescription>
+                {t("shell.draftFailed", {
+                  defaultValue: "Your draft is visible here, but its backup failed.",
+                })}{" "}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    failedRecording ? void keepRecording(failedRecording) : draft.flushDraft()
+                  }
+                >
+                  {t("shell.retry")}
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
         </div>
-
-        {showMissing && (
-          <Alert id={missingId} variant="destructive">
-            <AlertDescription>{t(MISSING_ANSWER[kind])}</AlertDescription>
-          </Alert>
-        )}
-        {send.isError && (
-          <Alert variant="destructive">
-            <AlertDescription>
-              {t("shell.submitFailed")}{" "}
-              <button type="button" className="font-medium underline" onClick={submit}>
-                {t("shell.retry")}
-              </button>
-            </AlertDescription>
-          </Alert>
-        )}
       </section>
 
-      <footer className="sticky bottom-0 z-10 -mx-6 mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 border-t bg-background px-6 py-3">
+      <footer className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card px-4 py-3 sm:px-5">
         <div className="me-auto min-w-0">
           {busy ? (
             <p role="status" className="flex items-center gap-2 text-sm font-medium">
@@ -172,14 +208,20 @@ export function QuestionPanel({
             status
           )}
         </div>
-        <p className="hidden text-sm text-muted-foreground xl:block">{t("shell.answersFinal")}</p>
+        <span className="sr-only" id={`${missingId}-final`}>
+          {t("shell.answersFinal")}
+        </span>
         <Button variant="ghost" size="lg" onClick={onLeave}>
           {tDesktop("interviewWindow.exitButton")}
         </Button>
         <Button
           size="lg"
           disabled={busy}
-          onClick={() => (isLast ? setIsConfirming(true) : submit())}
+          aria-describedby={`${missingId}-final`}
+          onClick={() => {
+            if (!isLast) submit();
+            else if (requireAnswer()) setIsConfirming(true);
+          }}
         >
           {busy
             ? t("shell.submitting")

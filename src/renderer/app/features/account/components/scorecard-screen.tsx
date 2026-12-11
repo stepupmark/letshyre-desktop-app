@@ -10,14 +10,13 @@ import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
 import { dateOf } from "../lib/format";
 import { isMarked } from "../lib/sections";
 import { changeSince } from "../lib/history";
-import { Answers } from "./answers";
+import { Answers, hasAnswer } from "./answers";
 import { Block, LoadFailed, Loading, PageMessage } from "./page-state";
 import { ScoreChange } from "./score-change";
-import { Fill } from "@/components/motion";
+import { ScoreMeter } from "@/components/score-meter";
 import { ScoreScale } from "@/components/score-scale";
 import { PageTitle } from "@/components/page-title";
 
-// The server said no, or the link was never a card: trying again won't help.
 const isMissing = (error: Error | null) =>
   error instanceof AppError && (error.code === "REJECTED" || error.code === "BAD_INPUT");
 
@@ -45,21 +44,6 @@ function Chapter({
       </div>
       <div className="min-w-0">{children}</div>
     </section>
-  );
-}
-
-function Meter({ label, value }: { label: string; value: number | null }) {
-  return (
-    <li className="grid grid-cols-[10rem_minmax(0,1fr)_2.5rem] items-center gap-4 text-sm">
-      <span>{label}</span>
-      <Fill
-        amount={(value ?? 0) / 100}
-        delay={0.3}
-        className="h-1.5 rounded-full bg-muted"
-        fillClassName="bg-primary"
-      />
-      <span className="text-end font-medium tabular-nums">{value ?? "—"}</span>
-    </li>
   );
 }
 
@@ -190,7 +174,9 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
         </PageTitle>
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
           {date && <span>{t("scorecard.taken", { date })}</span>}
-          <span>{t("scorecard.answered", { count: report.questions.length })}</span>
+          <span>
+            {t("scorecard.answered", { count: report.questions.filter(hasAnswer).length })}
+          </span>
           {change && <ScoreChange change={change} />}
         </p>
       </header>
@@ -205,10 +191,11 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
         >
           <ul className="flex max-w-2xl flex-col gap-4">
             {METRIC_KEYS.map((key) => (
-              <Meter
+              <ScoreMeter
                 key={key}
                 label={t(`scorecard.metrics.${key}`)}
                 value={report.metrics[key] ?? null}
+                unavailable={t("scorecard.notScored")}
               />
             ))}
           </ul>

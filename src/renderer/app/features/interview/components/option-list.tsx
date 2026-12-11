@@ -83,7 +83,7 @@ export function OptionList({ options, selected, onSelect, label, errorId }: Opti
             >
               {isSelected && <span className="size-2.5 rounded-full bg-primary" />}
             </span>
-            <span className="text-pretty">
+            <span className="min-w-0 text-pretty wrap-anywhere">
               {String.fromCharCode(65 + index)}. {labels[index]}
             </span>
           </button>

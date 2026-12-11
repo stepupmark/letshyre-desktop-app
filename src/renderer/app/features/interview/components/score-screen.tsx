@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useEffect, useRef } from "react";
 import type { Scorecard } from "@shared/interview/interview.schema";
 import type { EndReason } from "@shared/interview/termination";
 import { ScoreScale } from "@/components/score-scale";
@@ -39,6 +40,10 @@ export function ScoreScreen({
   const { t } = useTranslation("interview");
   const { t: tDesktop } = useTranslation();
   const finish = useMutation(finishMutation());
+  const heading = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (document.activeElement === document.body) heading.current?.focus();
+  }, []);
   const pendingEnding = submissionRefused
     ? "refused"
     : pendingOnDisk === true
@@ -58,9 +63,9 @@ export function ScoreScreen({
 
   if (!scorecard) {
     return (
-      <div className="grid min-h-screen place-items-center px-6">
+      <div className="grid min-h-screen place-items-center px-4 sm:px-6">
         <div className="flex w-full max-w-md flex-col items-start gap-5 rounded-xl border border-t-4 border-t-primary bg-card p-8">
-          <div className="flex flex-col gap-2" aria-live="polite">
+          <div ref={heading} tabIndex={-1} className="flex flex-col gap-2" aria-live="polite">
             <PageTitle size="notice">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
             <p className="text-pretty text-muted-foreground">
               {t(`scoreCard.ending.${ending}.subtitle`)}
@@ -88,7 +93,7 @@ export function ScoreScreen({
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-10">
       <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-        <div className="flex max-w-[60ch] flex-col gap-2">
+        <div ref={heading} tabIndex={-1} className="flex max-w-[60ch] flex-col gap-2">
           <PageTitle size="page">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
           <p className="text-pretty text-muted-foreground">
             {t(`scoreCard.ending.${ending}.subtitle`)}
@@ -101,8 +106,8 @@ export function ScoreScreen({
 
       {!practice && <UploadStatus />}
 
-      <section className="grid gap-8 rounded-xl border bg-card p-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-4">
+      <section className="grid overflow-hidden rounded-2xl border bg-card shadow-sm md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4 bg-surface-tint p-5 sm:p-7">
           <div className="flex flex-col gap-1">
             <h2 className="font-semibold">{t("scoreCard.overallPerformance")}</h2>
             <p className="text-sm text-pretty text-muted-foreground">
@@ -110,12 +115,12 @@ export function ScoreScreen({
             </p>
           </div>
           {overall === null ? (
-            <p className="text-4xl font-semibold">—</p>
+            <p className="text-sm text-muted-foreground">{tDesktop("scorecard.notScored")}</p>
           ) : (
             <ScoreScale score={Math.round(overall)} animationId="completion" />
           )}
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4 p-5 sm:p-7">
           <h2 className="font-semibold">{t("scoreCard.communicationMetrics")}</h2>
           <Metrics metrics={scorecard.comm_metrics} />
         </div>
