@@ -1,16 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
-import { invoke } from "@/lib/ipc-client";
+import { lookupRole } from "../services/role.service";
 
 export const roleKeys = {
   all: ["role"] as const,
-  policy: () => [...roleKeys.all, "policy"] as const,
   lookup: () => [...roleKeys.all, "lookup"] as const,
   choose: () => [...roleKeys.all, "choose"] as const,
 };
 
-export const rolePolicyQuery = () =>
+export const assignedSkillsQuery = (role: string) =>
   queryOptions({
-    queryKey: roleKeys.policy(),
-    queryFn: () => invoke("role.policy"),
-    staleTime: "static",
+    queryKey: [...roleKeys.lookup(), role],
+    queryFn: () => lookupRole(role),
+    staleTime: 5 * 60_000,
+    retry: false,
   });

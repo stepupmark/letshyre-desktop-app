@@ -1,7 +1,6 @@
 // Whether the candidate is framed well enough to start: one face, close enough, lit enough.
 // A poorly placed camera would otherwise turn into no-face strikes once the clock runs.
 
-export const FRAMING_STEADY_MS = 3000;
 const FACE_MIN_AREA = 0.03;
 const DARK_BELOW = 0.18;
 

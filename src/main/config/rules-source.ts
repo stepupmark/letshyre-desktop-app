@@ -13,7 +13,6 @@ export type EffectiveRules = {
   rules: InterviewRules;
   durationMs: number;
   modes: Partial<Record<ViolationCode, RuleMode>>;
-  roleChangeAllowed: boolean;
 };
 
 // Signals that assistive technology sets off; an accommodation turns them into flags.
@@ -48,7 +47,6 @@ export const mergeRules = (server: ServerRules | null, isPackaged: boolean): Eff
     rules,
     durationMs: Math.round(base * multiplier),
     modes,
-    roleChangeAllowed: server?.allow_role_change === true,
   };
 };
 

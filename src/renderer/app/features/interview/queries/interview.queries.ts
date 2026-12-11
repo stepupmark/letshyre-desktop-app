@@ -7,8 +7,6 @@ export const interviewKeys = {
   view: () => [...interviewKeys.all, "view"] as const,
   devices: () => [...interviewKeys.all, "devices"] as const,
   uploadProgress: () => [...interviewKeys.all, "uploadProgress"] as const,
-  visionConfig: () => [...interviewKeys.all, "visionConfig"] as const,
-  diskSpace: () => [...interviewKeys.all, "diskSpace"] as const,
   begin: () => [...interviewKeys.all, "begin"] as const,
   answer: () => [...interviewKeys.all, "answer"] as const,
   dismissWarning: () => [...interviewKeys.all, "dismissWarning"] as const,
@@ -48,17 +46,4 @@ export const uploadProgressQuery = () =>
     queryKey: interviewKeys.uploadProgress(),
     queryFn: () => invoke("recording.progress"),
     refetchInterval: (query) => (query.state.data?.pending === 0 ? false : 2000),
-  });
-
-export const visionTierQuery = () =>
-  queryOptions({
-    queryKey: interviewKeys.visionConfig(),
-    queryFn: () => invoke("vision.config"),
-    staleTime: "static",
-  });
-
-export const diskSpaceQuery = () =>
-  queryOptions({
-    queryKey: interviewKeys.diskSpace(),
-    queryFn: () => invoke("recording.diskSpace"),
   });

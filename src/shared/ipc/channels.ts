@@ -40,7 +40,6 @@ export const IPC_CHANNELS = [
   "identity.progress",
   "role.lookup",
   "role.choose",
-  "role.policy",
   "rules.get",
   "interview.get",
   "interview.begin",

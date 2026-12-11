@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profileQuery } from "@/features/profile";
@@ -8,12 +8,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Swap } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
-import { rolePolicyQuery } from "../queries/role.queries";
 import { useRoleFlow } from "../hooks/use-role-flow";
 import { ClarifyStage, ConfirmStage, RoleInputForm } from "./role-stages";
 import { SkillsStage } from "./skills-stage";
 
-type StageView = { lead: string; content: ReactNode; actions: ReactNode };
+type StageView = { title?: string; lead?: string; content: ReactNode; actions: ReactNode };
 
 export function RoleScreen() {
   const { t } = useTranslation();
@@ -21,14 +20,12 @@ export function RoleScreen() {
   const formId = useId();
   const profile = useQuery(profileQuery());
   const assignedRole = profile.data?.role ?? null;
-  // Locked until the server says otherwise; main refuses a change either way.
-  const canChange = useQuery(rolePolicyQuery()).data?.canChange === true;
   const flow = useRoleFlow(assignedRole);
   const title = t("role.title");
 
   if (profile.isPending) {
     return (
-      <SetupStep title={title} status={t("role.loading")} actions={null}>
+      <SetupStep centered title={title} status={t("role.loading")} actions={null}>
         <Skeleton className="h-32 rounded-xl" />
       </SetupStep>
     );
@@ -38,6 +35,7 @@ export function RoleScreen() {
   if (profile.isError) {
     return (
       <SetupStep
+        centered
         title={title}
         actions={
           <Button disabled={profile.isFetching} onClick={() => void profile.refetch()}>
@@ -56,7 +54,8 @@ export function RoleScreen() {
   const { current, isBusy } = flow;
   const spinner = isBusy && <LoaderCircle aria-hidden className="animate-spin" />;
   const backButton = (
-    <Button variant="ghost" disabled={isBusy} onClick={flow.back}>
+    <Button variant="ghost" className="h-10 px-3" disabled={isBusy} onClick={flow.back}>
+      <ArrowLeft aria-hidden className="rtl:rotate-180" />
       {t("role.back")}
     </Button>
   );
@@ -64,25 +63,15 @@ export function RoleScreen() {
   const view = ((): StageView => {
     if (current.name === "confirm" && assignedRole) {
       return {
-        lead: t("role.sidebarDesc"),
-        content: <ConfirmStage role={assignedRole} canChange={canChange} />,
-        actions: (
-          <>
-            {canChange && (
-              <Button
-                variant="outline"
-                disabled={isBusy}
-                onClick={() => flow.go({ name: "input" })}
-              >
-                {t("role.no")}
-              </Button>
-            )}
-            <Button disabled={isBusy} onClick={() => flow.choose({ custom: false })}>
-              {spinner}
-              {t("role.yes")}
-            </Button>
-          </>
+        content: (
+          <ConfirmStage
+            role={assignedRole}
+            isBusy={isBusy}
+            onKeepRole={() => flow.choose({ custom: false })}
+            onChangeRole={() => flow.go({ name: "input" })}
+          />
         ),
+        actions: null,
       };
     }
     if (current.name === "clarify") {
@@ -101,9 +90,13 @@ export function RoleScreen() {
         actions: (
           <>
             {backButton}
-            <Button disabled={isBusy || !flow.picked} onClick={() => flow.lookUp(flow.picked)}>
-              {spinner}
+            <Button
+              className="h-10 px-4"
+              disabled={isBusy || !flow.picked}
+              onClick={() => flow.lookUp(flow.picked)}
+            >
               {t("role.confirmSelection")}
+              {spinner || <ArrowRight aria-hidden className="rtl:rotate-180" />}
             </Button>
           </>
         ),
@@ -111,53 +104,52 @@ export function RoleScreen() {
     }
     if (current.name === "skills") {
       return {
-        lead: t("role.skillsSub"),
+        title: t("role.reviewSkills", { defaultValue: "Review your skills" }),
         content: (
-          <section className="flex flex-col gap-3">
-            <h2 className="font-semibold">{t("role.skillsTitle", { role: current.role })}</h2>
-            <SkillsStage
-              skills={current.skills}
-              kept={flow.kept}
-              isBusy={isBusy}
-              onChange={flow.setKept}
-            />
-          </section>
+          <SkillsStage
+            role={current.role}
+            skills={current.skills}
+            kept={flow.kept}
+            isBusy={isBusy}
+            onChange={flow.setKept}
+          />
         ),
         actions: (
           <>
             {backButton}
             <Button
+              className="h-10 px-4"
               disabled={isBusy}
               onClick={() => flow.choose({ custom: true, role: current.role, skills: flow.kept })}
             >
-              {spinner}
               {t("languageSelection.continue")}
+              {spinner || <ArrowRight aria-hidden className="rtl:rotate-180" />}
             </Button>
           </>
         ),
       };
     }
     return {
-      lead: t("role.inputSub"),
       content: (
         <RoleInputForm
           formId={formId}
           inputId={inputId}
           draft={flow.draft}
           error={flow.inputError}
+          isBusy={isBusy}
           onDraft={flow.setDraft}
           onSubmit={(event) => {
             event.preventDefault();
-            flow.submitDraft();
+            if (!isBusy) flow.submitDraft();
           }}
         />
       ),
       actions: (
         <>
           {assignedRole && backButton}
-          <Button type="submit" form={formId} disabled={isBusy}>
-            {flow.isLookingUp && <LoaderCircle aria-hidden className="animate-spin" />}
+          <Button type="submit" form={formId} className="h-10 px-4" disabled={isBusy}>
             {flow.isLookingUp ? t("role.checkingRole") : t("role.continueToInterview")}
+            {spinner || <ArrowRight aria-hidden className="rtl:rotate-180" />}
           </Button>
         </>
       ),
@@ -165,7 +157,7 @@ export function RoleScreen() {
   })();
 
   return (
-    <SetupStep title={title} lead={view.lead} actions={view.actions}>
+    <SetupStep centered title={view.title ?? title} lead={view.lead} actions={view.actions}>
       <Swap id={current.name} direction={flow.direction}>
         {view.content}
       </Swap>

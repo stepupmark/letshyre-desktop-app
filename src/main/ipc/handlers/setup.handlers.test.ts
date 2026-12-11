@@ -47,3 +47,26 @@ test("a voice verification from the previous setup cannot authorize a new setup"
   await expect(verifying).rejects.toMatchObject({ code: "WRONG_STATE" });
   expect(getEvidence().voiceSubmitted).toBe(false);
 });
+
+test.each(["Frontend Engineer", null])(
+  "accepts a verified custom role with profile role %s",
+  async (assigned) => {
+    session.current = { ...initialSession, step: "role" };
+    resetEvidence(false);
+    const event = {} as IpcMainInvokeEvent;
+    const handlers = createSetupHandlers(
+      {} as IdentityApi,
+      { lookup: async (role) => ({ kind: "skills", role, skills: ["SQL"] }) },
+      async () => assigned,
+      {} as RulesSource,
+    );
+
+    await handlers["role.lookup"]("Data Analyst", event);
+    const choice = { custom: true as const, role: "Data Analyst", skills: ["SQL"] };
+    await expect(
+      handlers["role.choose"]({ ...choice, skills: ["Unknown"] }, event),
+    ).rejects.toMatchObject({ code: "BAD_INPUT" });
+    await handlers["role.choose"](choice, event);
+    expect(getEvidence().roleChoice).toEqual(choice);
+  },
+);

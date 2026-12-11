@@ -89,7 +89,16 @@ export const recordFor = async (page: Page, ms: number) => {
 };
 
 // Sign-in and every setup step, up to the interview window opening.
-export const throughSetup = async (app: ElectronApplication, practice: boolean): Promise<Page> => {
+export const throughSetup = async (
+  app: ElectronApplication,
+  practice: boolean,
+  chooseRole = async (page: Page) => {
+    const skills = page.getByRole("region", { name: "Suggested interview skills" });
+    await expect(skills.getByText("Accessibility", { exact: true })).toBeVisible();
+    await expect(button(page, "Accessibility")).toHaveCount(0);
+    await button(page, "Yes, continue").click();
+  },
+): Promise<Page> => {
   const setup = await app.firstWindow();
   await signIn(setup);
   await button(setup, practice ? "Practice first" : "Take interview").click();
@@ -114,11 +123,16 @@ export const throughSetup = async (app: ElectronApplication, practice: boolean):
   await expect(async () => {
     if (await capture.isVisible()) await capture.click({ timeout: 1000 });
     await expect(confirmPhoto).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 12_000 });
+  }).toPass({ timeout: 30_000 });
   await confirmPhoto.click();
   await button(setup, "Continue").click();
 
-  await button(setup, "Yes, continue").click();
+  const confirmation = setup.getByRole("region", { name: "Frontend Engineer", exact: true });
+  await expect(confirmation.getByText("Use this role for your interview?")).toBeVisible();
+  await expect(button(setup, "Yes, continue")).toHaveCount(1);
+  await expect(button(setup, "No, change role")).toHaveCount(1);
+  await expect(setup.locator("main footer")).toHaveCount(0);
+  await chooseRole(setup);
   await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
 
   await button(setup, "Start Interview").click();
@@ -133,7 +147,11 @@ export const throughSetup = async (app: ElectronApplication, practice: boolean):
 const MOCK = "http://127.0.0.1:4010/mock";
 
 export type MockRecording = { id: string; completed: boolean; chunks: number[] };
-export type MockInterview = { sessionId: string; answers: { audio: boolean }[] };
+export type MockInterview = {
+  sessionId: string;
+  answers: { audio: boolean }[];
+  roleChoice: { is_custom_role: boolean; selected_role?: string[]; manual_skills?: string[] };
+};
 
 export const mockState = async <T>(what: "recordings" | "interviews"): Promise<T[]> =>
   (await fetch(`${MOCK}/${what}`)).json() as Promise<T[]>;

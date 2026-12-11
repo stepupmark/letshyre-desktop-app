@@ -17,6 +17,7 @@ type SetupStepProps = {
   // Replaces the link to the previous setup step, for a step with stages of its own.
   back?: ReactNode;
   actions: ReactNode;
+  centered?: boolean;
 };
 
 const TONES: Record<Tone, string> = {
@@ -34,39 +35,54 @@ export function SetupStep({
   leading,
   back,
   actions,
+  centered = false,
 }: SetupStepProps) {
-  return (
-    <div className="flex flex-col gap-4 has-data-fill:flex-1">
+  const content = (
+    <>
       <header className="flex flex-col gap-1">
         {back ?? <SetupBack />}
         <PageTitle>{title}</PageTitle>
         {lead && <p className="text-pretty text-muted-foreground">{lead}</p>}
       </header>
       {children}
-      <footer className="sticky bottom-0 z-10 -mx-6 -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-6 py-3">
-        {leading ? (
-          <div className="me-auto min-w-0">{leading}</div>
-        ) : (
-          <div
-            role="status"
-            className={cn("me-auto flex min-w-0 items-center gap-2 text-sm", TONES[statusTone])}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <m.span
-                key={typeof status === "string" ? status : statusTone}
-                className="flex min-w-0 items-center gap-2"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: duration.fast } }}
-                transition={{ duration: duration.base, ease: easeOut }}
-              >
-                {status}
-              </m.span>
-            </AnimatePresence>
-          </div>
-        )}
-        {actions}
-      </footer>
+    </>
+  );
+
+  return (
+    <div className={cn("flex flex-col gap-4 has-data-fill:flex-1", centered && "flex-1")}>
+      {centered ? (
+        <div className="flex flex-1 flex-col justify-center gap-5 pt-1 pb-4 sm:pb-10">
+          {content}
+        </div>
+      ) : (
+        content
+      )}
+      {(actions != null || leading != null || status != null) && (
+        <footer className="sticky bottom-0 z-10 -mx-6 -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-6 py-3">
+          {leading ? (
+            <div className="me-auto min-w-0">{leading}</div>
+          ) : (
+            <div
+              role="status"
+              className={cn("me-auto flex min-w-0 items-center gap-2 text-sm", TONES[statusTone])}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <m.span
+                  key={typeof status === "string" ? status : statusTone}
+                  className="flex min-w-0 items-center gap-2"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, transition: { duration: duration.fast } }}
+                  transition={{ duration: duration.base, ease: easeOut }}
+                >
+                  {status}
+                </m.span>
+              </AnimatePresence>
+            </div>
+          )}
+          {actions}
+        </footer>
+      )}
     </div>
   );
 }

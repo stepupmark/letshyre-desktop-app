@@ -55,7 +55,10 @@ const QUESTIONS = [
   { type: "AUDIO", text: "Tell us about a project you are proud of." },
 ];
 
-type Interview = { answers: { answer: string; audio: boolean }[] };
+type Interview = {
+  answers: { answer: string; audio: boolean }[];
+  roleChoice: { is_custom_role: unknown; selected_role?: unknown; manual_skills?: unknown };
+};
 const interviews = new Map<string, Interview>();
 
 // The correct answer stays on the server.
@@ -501,7 +504,14 @@ const server = createServer((request, response) => {
       const body = await readJson(request);
       console.log(`  start: ${JSON.stringify(body)}`);
       const sessionId = randomUUID();
-      interviews.set(sessionId, { answers: [] });
+      interviews.set(sessionId, {
+        answers: [],
+        roleChoice: {
+          is_custom_role: body["is_custom_role"],
+          selected_role: body["selected_role"],
+          manual_skills: body["manual_skills"],
+        },
+      });
       return send(response, 200, {
         success: true,
         data: {

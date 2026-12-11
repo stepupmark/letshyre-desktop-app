@@ -47,7 +47,7 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
 
     // The deterministic suite checks the interview view. Native kiosk behavior is a
     // separate device check.
-    await expect(button(interview, "Start interview")).toBeVisible();
+    await expect(interview.getByText("B. useEffect")).toBeVisible();
     await app.evaluate(({ BrowserWindow }) => {
       const counted = { count: 0 };
       (globalThis as { resizes?: typeof counted }).resizes = counted;
@@ -60,7 +60,6 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
       await app.evaluate(() => (globalThis as { resizes?: { count: number } }).resizes?.count),
     ).toBe(0);
 
-    await button(interview, "Start interview").click();
     await interview.getByText("B. useEffect").click();
     await button(interview, "Next Question").click();
     await interview.getByRole("textbox").fill("let can be reassigned; const cannot.");
@@ -87,6 +86,7 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
     // The backend got every answer, and the whole recording with no chunk missing.
     const interviews = await mockState<MockInterview>("interviews");
     const taken = interviews.filter((each) => !earlierInterviews.has(each.sessionId));
+    expect(taken.map((each) => each.roleChoice)).toEqual([{ is_custom_role: false }]);
     expect(taken.map((each) => each.answers.map((answer) => answer.audio))).toEqual([
       [false, false, false, true],
     ]);
@@ -106,6 +106,37 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
         { timeout: 60_000 },
       )
       .toEqual([true]);
+  } finally {
+    await closeApp(app);
+  }
+});
+
+test("a candidate can choose a custom role before starting the interview", async () => {
+  const earlier = new Set((await mockState<MockInterview>("interviews")).map((i) => i.sessionId));
+  const app = await launchWithMedia();
+  try {
+    const interview = await throughSetup(app, false, async (setup) => {
+      await button(setup, "No, change role").click();
+      await setup.getByRole("textbox", { name: "Job title or role" }).fill("Developer");
+      await button(setup, "Continue").click();
+      await setup.getByRole("radio", { name: "Backend Developer" }).click();
+      await button(setup, "Confirm selection").click();
+      await expect(
+        setup.getByRole("heading", { name: "Skills for Backend Developer" }),
+      ).toBeVisible();
+      await button(setup, "Continue").click();
+    });
+    await expect(interview.getByText("B. useEffect")).toBeVisible();
+    const created = (await mockState<MockInterview>("interviews")).filter(
+      (each) => !earlier.has(each.sessionId),
+    );
+    expect(created.map((each) => each.roleChoice)).toEqual([
+      {
+        is_custom_role: true,
+        selected_role: ["Backend Developer"],
+        manual_skills: ["React", "TypeScript", "Accessibility"],
+      },
+    ]);
   } finally {
     await closeApp(app);
   }

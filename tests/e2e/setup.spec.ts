@@ -70,7 +70,8 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await expect(page.getByText("Identity verified").first()).toBeVisible();
     await button(page, "Continue").click();
 
-    await expect(button(page, "Yes, continue")).toBeVisible();
+    const skills = page.getByRole("region", { name: "Suggested interview skills" });
+    await expect(skills.getByRole("listitem")).toHaveText(["React", "TypeScript", "Accessibility"]);
     await scan(page, "role");
     await button(page, "Yes, continue").click();
 

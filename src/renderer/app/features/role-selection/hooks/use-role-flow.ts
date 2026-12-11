@@ -27,13 +27,13 @@ export function useRoleFlow(assignedRole: string | null) {
 
   const lookup = useMutation({
     ...lookupRoleMutation(),
-    onSuccess: (result, asked) => {
+    onSuccess: (result, role) => {
       if (result.kind === "invalid") {
         setInputError("role.invalidRole");
         move({ name: "input" });
       } else if (result.kind === "clarify") {
         setPicked("");
-        move({ name: "clarify", asked, suggestions: result.suggestions });
+        move({ name: "clarify", asked: role, suggestions: result.suggestions });
       } else {
         setKept(result.skills);
         move({ name: "skills", role: result.role, skills: result.skills });
@@ -63,7 +63,11 @@ export function useRoleFlow(assignedRole: string | null) {
     current,
     direction,
     draft,
-    setDraft,
+    setDraft: (value: string) => {
+      setDraft(value);
+      setInputError(null);
+      if (lookup.isError) lookup.reset();
+    },
     picked,
     setPicked,
     kept,

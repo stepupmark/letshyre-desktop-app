@@ -18,7 +18,6 @@ test("a candidate rehearses with local voice playback", async () => {
   const app = await launchWithMedia();
   try {
     const interview = await throughSetup(app, true);
-    await button(interview, "Start interview").click();
     await expect(interview.getByText("Practice", { exact: true })).toBeVisible();
     expect(
       await app.evaluate(({ BrowserWindow }) =>

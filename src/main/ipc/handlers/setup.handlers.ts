@@ -42,7 +42,6 @@ type SetupChannel =
   | "permissions.openScreenSettings"
   | "role.lookup"
   | "role.choose"
-  | "role.policy"
   | "rules.get";
 
 const assertCurrent = (snapshot: ReturnType<typeof getSession>): void => {
@@ -208,20 +207,11 @@ export const createSetupHandlers = (
 
   // Nothing here is the renderer's word: an assigned role must exist, and a custom role
   // and its skills must come from main's own last lookup.
-  "role.policy": async () => {
-    await rules.refresh();
-    return { canChange: rules.current().roleChangeAllowed };
-  },
-
   "role.choose": async (choice) => {
     const current = getSession();
     if (!choice.custom) {
       if (!(await orIpcError(assignedRole()))) throw new IpcError("REJECTED");
     } else {
-      // An assigned role is the hiring team's choice unless the server allows a change.
-      if (!rules.current().roleChangeAllowed && (await orIpcError(assignedRole()))) {
-        throw new IpcError("REJECTED");
-      }
       const known = new Set(lastLookup?.skills ?? []);
       const valid =
         lastLookup?.role === choice.role &&
