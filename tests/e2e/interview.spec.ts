@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   button,
   closeApp,
+  expectAccessible,
   launchDesktop,
   launchWithMedia,
   mockState,
@@ -61,9 +62,9 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
     ).toBe(0);
 
     await interview.getByText("B. useEffect").click();
-    await button(interview, "Next Question").click();
+    await button(interview, "Next question").click();
     await interview.getByRole("textbox").fill("let can be reassigned; const cannot.");
-    await button(interview, "Next Question").click();
+    await button(interview, "Next question").click();
     const editor = interview.getByRole("textbox");
     // Typed, not filled: the editor's own bracket pairing has to keep up with fast keys.
     await editor.click();
@@ -72,13 +73,14 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
     await editor.press("Escape");
     await editor.press("Tab");
     await expect(editor).not.toBeFocused();
-    await button(interview, "Next Question").click();
+    await button(interview, "Next question").click();
     await recordFor(interview, 4000);
     await expect(interview.locator("audio")).toHaveAttribute("src", /^blob:/);
-    await button(interview, "Submit Interview").click();
-    await interview.getByRole("dialog").getByRole("button", { name: "Submit Interview" }).click();
+    await button(interview, "Submit interview").click();
+    await interview.getByRole("dialog").getByRole("button", { name: "Submit interview" }).click();
 
     await expect(interview.getByText("Interview complete")).toBeVisible({ timeout: 30_000 });
+    await expectAccessible(interview, "score");
     // Leaving the score page releases the lockdown; until then the window refuses to close.
     await button(interview, "Back to dashboard").click();
     await expect(button(await app.firstWindow(), "Take interview")).toBeVisible();

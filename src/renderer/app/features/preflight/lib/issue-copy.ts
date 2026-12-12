@@ -72,7 +72,7 @@ export const outcomeText = (
     case "stillRunning":
       return t("preflightResults.killStillClosingHint", { name });
     case "error":
-      return t("preflightResults.closeErrorManual");
+      return t("preflightResults.closeErrorManual", { name, rescan });
     default:
       return null;
   }

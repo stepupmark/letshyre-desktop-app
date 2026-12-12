@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -15,6 +15,7 @@ type ExitDialogProps = { open: boolean; onOpenChange: (open: boolean) => void };
 export function ExitDialog({ open, onOpenChange }: ExitDialogProps) {
   const { t } = useTranslation();
   const exit = useMutation(exitMutation());
+  const stay = useRef<HTMLButtonElement>(null);
   const practice = useQuery(interviewQuery()).data?.practice === true;
 
   // Main shows its own dialog unless told this one opened.
@@ -29,7 +30,7 @@ export function ExitDialog({ open, onOpenChange }: ExitDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent initialFocus={stay}>
         <DialogTitle>
           {t(practice ? "interviewWindow.exitTitlePractice" : "interviewWindow.exitTitle")}
         </DialogTitle>
@@ -40,7 +41,7 @@ export function ExitDialog({ open, onOpenChange }: ExitDialogProps) {
           {t("interviewWindow.emergency", { keys: emergencyKeys() })}
         </p>
         <div className="flex justify-end gap-3">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button ref={stay} variant="outline" onClick={() => onOpenChange(false)}>
             {t("interviewWindow.exitCancel")}
           </Button>
           <Button

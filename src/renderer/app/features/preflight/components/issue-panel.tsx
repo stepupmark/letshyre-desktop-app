@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "@/components/section-title";
 import type { Verdict } from "@shared/policy/scan.schema";
@@ -123,9 +123,10 @@ function ConfirmClose({
 }) {
   const { t } = useTranslation();
   const count = apps.length;
+  const cancel = useRef<HTMLButtonElement>(null);
   return (
     <Dialog open={count > 0} onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent>
+      <DialogContent initialFocus={cancel}>
         <DialogTitle>{t("preflightResults.killConfirmTitle", { count })}</DialogTitle>
         <DialogDescription>{t("preflightResults.killConfirmBody", { count })}</DialogDescription>
         {count > 1 && (
@@ -138,7 +139,7 @@ function ConfirmClose({
           </ul>
         )}
         <div className="flex justify-end gap-3">
-          <Button variant="outline" onClick={onCancel}>
+          <Button ref={cancel} variant="outline" onClick={onCancel}>
             {t("preflightResults.killConfirmCancel")}
           </Button>
           <Button variant="destructive" onClick={onConfirm}>

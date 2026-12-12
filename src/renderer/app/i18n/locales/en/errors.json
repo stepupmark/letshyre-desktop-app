@@ -38,7 +38,7 @@
     "tagline": "Secure assessment platform"
   },
   "unauthorizedAccess": {
-    "heading": "Access Denied",
+    "heading": "Access denied",
     "description": "Your session link is missing or has expired. Please use the link provided in your invitation email to access the interview."
   },
   "boundary": {

@@ -24,7 +24,7 @@
     "leaveHint": "Tab indents. Press Escape, then Tab, to leave the editor."
   },
   "voice": {
-    "badge": "Voice Question",
+    "badge": "Voice question",
     "verifying": "Verifying your voice identity…",
     "verified": "Voice Verified ✓",
     "mismatchDetected": "Voice Mismatch Detected",
@@ -75,8 +75,8 @@
     "submittingFinal": "Submitting your final answer...",
     "generatingNext": "Generating Your Next Interview Question...",
     "submitting": "Submitting...",
-    "submitInterview": "Submit Interview",
-    "nextQuestion": "Next Question",
+    "submitInterview": "Submit interview",
+    "nextQuestion": "Next question",
     "submitFailed": "Couldn't submit your answer.",
     "retry": "Retry",
     "answersFinal": "Answers can't be changed after you move on.",

@@ -31,9 +31,9 @@ test("a candidate rehearses with local voice playback", async () => {
       );
     });
     await interview.getByText("A. Green").click();
-    await button(interview, "Next Question").click();
+    await button(interview, "Next question").click();
     await interview.getByRole("textbox").fill("A small app that helps my family plan meals.");
-    await button(interview, "Next Question").click();
+    await button(interview, "Next question").click();
     await recordFor(interview, 4000);
     const playback = interview.locator("audio");
     await expect(playback).toHaveAttribute("src", /^blob:/);
@@ -49,6 +49,7 @@ test("a candidate rehearses with local voice playback", async () => {
     await button(interview, "Leave interview").focus();
     await interview.keyboard.press("Enter");
     await expect(interview.getByRole("dialog")).toBeVisible();
+    await expect(interview.getByRole("dialog").getByRole("button", { name: "Stay" })).toBeFocused();
     await expectAccessible(interview, "leave dialog");
     await interview.keyboard.press("Escape");
     await playback.evaluate((audio) => (audio as unknown as { play: () => Promise<void> }).play());
@@ -57,14 +58,15 @@ test("a candidate rehearses with local voice playback", async () => {
         playback.evaluate((audio) => (audio as unknown as { currentTime: number }).currentTime),
       )
       .toBeGreaterThan(0);
-    await button(interview, "Submit Interview").click();
-    await interview.getByRole("dialog").getByRole("button", { name: "Submit Interview" }).click();
+    await button(interview, "Submit interview").click();
+    await interview.getByRole("dialog").getByRole("button", { name: "Submit interview" }).click();
 
     await expect(interview.getByText("Practice complete")).toBeVisible({ timeout: 30_000 });
     await expect(interview.getByText("Rehearsal checks")).toBeVisible();
     await expect(interview.getByText("The camera preview worked.")).toBeVisible();
     await expect(interview.getByText(/Your microphone recorded a sample/)).toBeVisible();
     await expect(playback).toHaveCount(0);
+    await expectAccessible(interview, "practice complete");
     await app.evaluate(({ session }) => {
       session.defaultSession.webRequest.onBeforeRequest(null);
     });

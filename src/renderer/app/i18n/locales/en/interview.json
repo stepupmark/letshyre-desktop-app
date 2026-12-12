@@ -12,7 +12,7 @@
     "incorrect": "Incorrect",
     "question": "Question",
     "codeSnippet": "Code Snippet",
-    "yourAnswer": "Your Answer",
+    "yourAnswer": "Your answer",
     "noAnswerProvided": "No answer provided",
     "score": "Score",
     "notAnswered": "Not answered",
@@ -69,7 +69,7 @@
     "voiceHelp": "Run rehearsal again to finish the microphone check and hear a sample."
   },
   "terminated": {
-    "heading": "Interview Terminated",
+    "heading": "Interview terminated",
     "description": "Your interview has been automatically terminated due to multiple violations of the exam integrity rules (navigating away from the window or exiting full-screen)."
   },
   "violationWarning": {
@@ -77,9 +77,9 @@
     "securityFlag": "Violation {violationCount} of {total}",
     "warning": "Warning",
     "identityCheck": "Identity check {count} of {total}",
-    "defaultTitle": "Window Switch Warning",
+    "defaultTitle": "Window switch warning",
     "defaultDescription": "Navigating away from the interview screen is being logged as a violation",
-    "defaultButtonText": "I Understand, Return to Interview",
+    "defaultButtonText": "I understand, return to interview",
     "alsoDetected": "Also detected",
     "stillDetected": "Still detected",
     "finalWarning": "This is your final warning. One more violation will end your interview.",
@@ -105,7 +105,7 @@
     "messageErrorGenericFallback": "Something went wrong submitting your interview.",
     "messageSuccess": "All done! Your results are being prepared now.",
     "messageSubmitting": "Hang tight — we're saving your answers and preparing your results. Please don't close this page.",
-    "tryAgain": "Try Again",
+    "tryAgain": "Try again",
     "retrying": "Retrying…",
     "waitingOffline": "We'll retry automatically when you're back online.",
     "waitingError": "Tap “Try Again” to resubmit. Your progress is safe.",
@@ -114,11 +114,11 @@
   },
   "violations": {
     "tabSwitch": {
-      "title": "Tab Switch Detected",
+      "title": "Tab switch detected",
       "description": "Navigating away from the interview screen is not allowed. Continued violations will end your interview."
     },
     "fullscreenExit": {
-      "title": "Fullscreen Exit Detected",
+      "title": "Fullscreen exit detected",
       "description": "Exiting fullscreen is not allowed. Continued violations will end your interview."
     },
     "fullscreenRestore": {
@@ -127,108 +127,108 @@
       "action": "Return to fullscreen"
     },
     "windowResize": {
-      "title": "Window Resize Detected",
+      "title": "Window resize detected",
       "description": "Resizing or un-maximizing the window is not allowed. Continued violations will end your interview."
     },
     "noFace": {
-      "title": "Candidate Not Detected",
+      "title": "Candidate not detected",
       "description": "Ensure you are properly positioned in front of the camera."
     },
     "noFaceGuidance": {
-      "title": "Keep Face in Frame",
+      "title": "Keep face in frame",
       "description": "Please keep your face centered in the frame."
     },
     "multipleFaces": {
-      "title": "Multiple People Detected",
+      "title": "Multiple people detected",
       "description": "Only you should be visible on the interview screen. Please ensure no one else is in view."
     },
     "prohibitedObject": {
-      "title": "Prohibited Device Detected",
+      "title": "Prohibited device detected",
       "description": "Please put away the {object} to continue the interview."
     },
     "multipleDevices": {
-      "title": "Prohibited Devices Detected",
+      "title": "Prohibited devices detected",
       "description": "Please put away your {object} to continue the interview."
     },
     "cellPhone": {
-      "title": "Cell Phone Detected",
+      "title": "Cell phone detected",
       "description": "Mobile phones are not permitted during the interview. Please put away your phone to continue."
     },
     "notLooking": {
-      "title": "Look at the Camera",
+      "title": "Look at the camera",
       "description": "Please keep your eyes on the screen. Looking away repeatedly will be flagged."
     },
     "eyesClosed": {
-      "title": "Eyes Closed Detected",
+      "title": "Eyes closed detected",
       "description": "Please keep your eyes open and stay focused during the interview."
     },
     "windowFocus": {
-      "title": "Interview Window Lost Focus",
+      "title": "Interview window lost focus",
       "description": "You clicked outside the interview window. Keep the interview window active at all times."
     },
     "cameraOff": {
-      "title": "Camera Turned Off",
+      "title": "Camera turned off",
       "description": "Your camera stopped sending video. Turn it back on to continue the interview."
     },
     "cameraOffHint": {
-      "title": "Your Camera Stopped",
+      "title": "Your camera stopped",
       "description": "Turn your camera back on. If it stays off, it will count as a violation."
     },
     "lookingAway": {
-      "title": "Looking Away Too Long",
+      "title": "Looking away too long",
       "description": "You looked away from the screen for too long. Keep your attention on the interview."
     },
     "electron": {
       "externalDisplay": {
-        "title": "External Display Detected",
+        "title": "External display detected",
         "description": "An external display was detected. Disconnect all external monitors to continue."
       },
       "screenSharing": {
-        "title": "Screen Sharing Detected",
+        "title": "Screen sharing detected",
         "description": "Screen sharing or mirroring was detected. Close all sharing apps immediately."
       },
       "securityMonitor": {
-        "title": "Security Monitor Interrupted",
+        "title": "Security monitor interrupted",
         "description": "The security monitor was interrupted. This may indicate a tamper attempt."
       },
       "windowAction": {
-        "title": "Window Action Detected",
+        "title": "Window action detected",
         "description": "The interview window was minimized or closed. Please keep it in focus at all times."
       },
       "overlay": {
-        "title": "Overlay Window Detected",
+        "title": "Overlay window detected",
         "description": "An app is showing a see-through window on top of the interview. Close it to continue."
       },
       "generic": {
-        "title": "Security Violation Detected",
+        "title": "Security violation detected",
         "description": "A security policy violation was detected. Please resolve it immediately."
       },
       "blockedApp": {
-        "title": "Blocked App Detected",
+        "title": "Blocked app detected",
         "description": "An app that isn't allowed during the interview was opened."
       },
       "aiTool": {
-        "title": "AI Assistant Detected",
+        "title": "AI assistant detected",
         "description": "An AI assistant app was running during the interview."
       },
       "renamedApp": {
-        "title": "Disguised App Detected",
+        "title": "Disguised app detected",
         "description": "A blocked app was running under a different name."
       },
       "mirroredDisplay": {
-        "title": "Screen Mirroring Detected",
+        "title": "Screen mirroring detected",
         "description": "Your screen is being duplicated to another display. Stop mirroring and unplug the extra display now."
       },
       "remoteSession": {
-        "title": "Remote Desktop Detected",
+        "title": "Remote desktop detected",
         "description": "This computer was being used through a remote desktop session."
       },
       "virtualMachine": {
-        "title": "Virtual Machine Detected",
+        "title": "Virtual machine detected",
         "description": "The interview was running inside a virtual machine, which isn't allowed."
       },
       "virtualCamera": {
-        "title": "Virtual Camera Detected",
+        "title": "Virtual camera detected",
         "description": "A virtual camera app was found on this computer. It can show the interview a video instead of you."
       }
     },
@@ -240,43 +240,43 @@
       "unknown": "prohibited device"
     },
     "faceMismatch": {
-      "title": "Identity Check Failed",
+      "title": "Identity check failed",
       "description": "We couldn't confirm it's still you on camera. Stay alone in front of the camera, face the screen and keep your face well lit. If this keeps happening, your interview will end."
     },
     "faceUnclear": {
-      "title": "Face the Camera",
+      "title": "Face the camera",
       "description": "We can't see your face clearly enough to confirm it's you. Face the screen and make sure your face is well lit."
     },
     "cameraLost": {
-      "title": "Camera Not Available",
+      "title": "Camera not available",
       "description": "Your camera stopped sending video. Keep it connected and uncovered for the rest of the interview."
     },
     "systemSuspend": {
-      "title": "Computer Went to Sleep",
+      "title": "Computer went to sleep",
       "description": "Your computer was locked or went to sleep during the interview. Keep it awake and unlocked until you finish."
     },
     "screenReader": {
-      "title": "Screen Reading Tool Detected",
+      "title": "Screen reading tool detected",
       "description": "A program started reading the interview screen. Close screen readers and similar tools. If you need one, ask for an accommodation before your interview."
     },
     "injectedInput": {
-      "title": "Automated Typing Detected",
+      "title": "Automated typing detected",
       "description": "Keystrokes were sent by a program rather than typed. Close any macro, remote control or typing tools."
     },
     "protectionStopped": {
-      "title": "Interview Protection Stopped",
+      "title": "Interview protection stopped",
       "description": "The app's security monitor was stopped several times. Do not end its process during the interview."
     },
     "cameraChecksBlocked": {
-      "title": "Camera Checks Blocked",
+      "title": "Camera checks blocked",
       "description": "The camera check service has been unreachable while the rest of the app works. Turn off anything blocking it, such as a firewall rule or a VPN."
     },
     "cameraFrozen": {
-      "title": "Camera Picture Frozen",
+      "title": "Camera picture frozen",
       "description": "Your camera picture has not changed at all. Make sure your real webcam is live and nothing replaces its picture."
     },
     "cameraCovered": {
-      "title": "Camera Covered",
+      "title": "Camera covered",
       "description": "Your camera picture is dark. Uncover the camera and keep your face lit."
     },
     "checksUnavailable": {
@@ -288,50 +288,50 @@
     "acknowledge": "I Understand",
     "countdown": "Continuing automatically in {count}s",
     "violationLimit": {
-      "title": "Interview Ended",
+      "title": "Interview ended",
       "pill": "Policy violations",
       "description": "You reached {violations} compliance violations.",
       "finalReason": "Violation {count} of {total} · Ended the interview",
       "allViolations": "All violations"
     },
     "faceMismatch": {
-      "title": "Interview Ended",
+      "title": "Interview ended",
       "pill": "Identity check failed",
       "description": "Identity verification failed repeatedly, so we could not confirm it was still you on camera."
     },
     "networkDisconnects": {
-      "title": "Interview Ended",
+      "title": "Interview ended",
       "pill": "Connection lost",
       "description": "Your connection dropped {disconnects} times."
     },
     "timeExpired": {
-      "title": "Time's Up",
+      "title": "Time's up",
       "pill": "Time limit reached",
       "description": "Your interview time has ended."
     },
     "electronSecurity": {
-      "title": "Interview Ended",
+      "title": "Interview ended",
       "pill": "Security violation",
       "description": "A security policy violation ended your interview.",
       "detected": "Detected"
     },
     "generic": {
-      "title": "Interview Ended",
+      "title": "Interview ended",
       "pill": "Auto-submitted",
       "description": "Your interview has ended."
     },
     "rendererCrash": {
-      "title": "Interview Ended",
+      "title": "Interview ended",
       "pill": "App problem",
       "description": "The interview page stopped working several times."
     },
     "systemShutdown": {
-      "title": "Interview Ended",
+      "title": "Interview ended",
       "pill": "Computer shut down",
       "description": "Your computer was shutting down or signing out."
     },
     "questionUnavailable": {
-      "title": "Interview Ended",
+      "title": "Interview ended",
       "pill": "Question unavailable",
       "description": "We could not load your next question."
     }

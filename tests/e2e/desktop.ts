@@ -118,10 +118,10 @@ export const throughSetup = async (
   await button(setup, "Continue").click();
 
   await recordFor(setup, 4000);
-  await button(setup, /Confirm & Submit|Continue/).click();
+  await button(setup, /Use this photo|Continue/).click();
   // A capture before the camera has a frame does nothing, so it is retried.
-  const capture = button(setup, "Capture Image");
-  const confirmPhoto = button(setup, "Confirm & Submit");
+  const capture = button(setup, "Capture image");
+  const confirmPhoto = button(setup, "Use this photo");
   await expect(capture.or(confirmPhoto)).toBeVisible();
   await expect(async () => {
     if (await capture.isVisible()) await capture.click({ timeout: 1000 });
@@ -138,7 +138,7 @@ export const throughSetup = async (
   await chooseRole(setup);
   await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
 
-  await button(setup, "Start Interview").click();
+  await button(setup, "Start interview").click();
   const interviewWindow = () =>
     app.windows().find((page) => page !== setup && page.url().endsWith("/interview"));
   await expect.poll(interviewWindow, { timeout: 15_000 }).toBeDefined();

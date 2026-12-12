@@ -132,10 +132,10 @@ test("setup and the practice interview keep their layout", async () => {
     await recordFor(setup, 4000);
     await button(setup, "Continue").click();
 
-    const capture = button(setup, "Capture Image");
+    const capture = button(setup, "Capture image");
     await expect(capture).toBeEnabled();
     await shotFlow(setup, "setup-photo");
-    const confirmPhoto = button(setup, "Confirm & Submit");
+    const confirmPhoto = button(setup, "Use this photo");
     await expect(async () => {
       if (await capture.isVisible()) await capture.click({ timeout: 1000 });
       await expect(confirmPhoto).toBeVisible({ timeout: 2000 });
@@ -153,7 +153,7 @@ test("setup and the practice interview keep their layout", async () => {
     await expect(setup.getByText("Loading the limits…")).toHaveCount(0);
     await shotFlow(setup, "setup-rules");
     await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
-    await button(setup, "Start Interview").click();
+    await button(setup, "Start interview").click();
 
     const interviewWindow = () =>
       app.windows().find((page) => page !== setup && page.url().endsWith("/interview"));
@@ -166,12 +166,12 @@ test("setup and the practice interview keep their layout", async () => {
     await expect(interview.getByText("A. Green")).toBeVisible();
     await shotFlow(interview, "interview-options");
     await interview.getByText("A. Green").click();
-    await button(interview, "Next Question").click();
+    await button(interview, "Next question").click();
 
     await expect(interview.getByRole("textbox")).toBeVisible();
     await shotFlow(interview, "interview-text");
     await interview.getByRole("textbox").fill("A small app that helps my family plan meals.");
-    await button(interview, "Next Question").click();
+    await button(interview, "Next question").click();
 
     await expect(button(interview, /^Start recording$/i)).toBeVisible();
     await shotFlow(interview, "interview-voice");
@@ -182,8 +182,8 @@ test("setup and the practice interview keep their layout", async () => {
     await interview.keyboard.press("Escape");
 
     await recordFor(interview, 3000);
-    await button(interview, "Submit Interview").click();
-    await interview.getByRole("dialog").getByRole("button", { name: "Submit Interview" }).click();
+    await button(interview, "Submit interview").click();
+    await interview.getByRole("dialog").getByRole("button", { name: "Submit interview" }).click();
     await expect(interview.getByText("Practice complete")).toBeVisible({ timeout: 30_000 });
     await shotFlow(interview, "interview-practice-complete");
   } finally {

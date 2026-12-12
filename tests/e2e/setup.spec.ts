@@ -43,7 +43,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await button(page, "Continue").click();
 
     // Stepping back within identity keeps the accepted voice take.
-    const capture = button(page, "Capture Image");
+    const capture = button(page, "Capture image");
     await expect(capture).toBeVisible();
     await button(page, "Back to Voice").click();
     await expect(button(page, "Retake")).toBeVisible();
@@ -52,7 +52,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await expect(capture).toBeEnabled();
     await scan(page, "photo");
     await capture.click();
-    await button(page, "Confirm & Submit").click();
+    await button(page, "Use this photo").click();
     await expect(page.getByText("Identity verified").first()).toBeVisible();
     await scan(page, "identity result");
 
