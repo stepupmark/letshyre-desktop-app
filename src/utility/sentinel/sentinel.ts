@@ -168,8 +168,10 @@ const start = (): void => {
     // Without the native layer every check fails, which main treats as unverified.
     if (!scan || !closeApp)
       return Promise.reject(new Error(`native layer unavailable: ${failure}`));
-    if (command.op === "foreground")
-      return Promise.resolve({ name: platform?.foregroundProcess() ?? null });
+    if (command.op === "foreground") {
+      const owner = platform?.foregroundProcess() ?? null;
+      return Promise.resolve({ name: owner?.name ?? null, pid: owner?.pid ?? null });
+    }
     if (command.op === "close") {
       const target = command.input;
       return closeApp(target, target.kind === "pid" ? scannedNames.get(target.pid) : undefined);

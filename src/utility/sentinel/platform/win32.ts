@@ -472,13 +472,17 @@ export const createWin32Platform = (): Platform => {
     }
   };
 
-  const foregroundProcess = (): string | null => {
+  const foregroundProcess = (): { pid: number; name: string | null } | null => {
     const hwnd = Number(api.GetForegroundWindow());
     if (!hwnd) return null;
     const pid = [0];
     api.GetWindowThreadProcessId(hwnd, pid);
-    const path = pid[0] ? imagePath(pid[0]) : null;
-    return path ? (path.split("\\").pop() ?? "").toLowerCase() || null : null;
+    if (!pid[0]) return null;
+    const path = imagePath(pid[0]);
+    return {
+      pid: pid[0],
+      name: path ? (path.split("\\").pop() ?? "").toLowerCase() || null : null,
+    };
   };
 
   return {

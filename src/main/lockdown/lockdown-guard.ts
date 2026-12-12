@@ -1,6 +1,6 @@
-import { basename } from "node:path";
 import { app, BrowserWindow, globalShortcut, screen } from "electron";
 import type { ViolationCode } from "@shared/interview/violation-policy";
+import type { ForegroundOwner } from "@shared/sentinel/sentinel-protocol";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 
@@ -14,26 +14,22 @@ const SYSTEM_OWNERS = new Set(["consent.exe", "lockapp.exe", "shellexperiencehos
 // Fractional scaling rounds window edges by a pixel or so.
 const FIT_TOLERANCE = 2;
 const isWin = process.platform === "win32";
-const OWN_IMAGE = basename(process.execPath).toLowerCase();
 
 type GuardOptions = {
   onViolation: (code: ViolationCode) => void;
   onEmergency: () => void;
-  foregroundOwner: () => Promise<string | null>;
+  foregroundOwner: () => Promise<ForegroundOwner | null>;
   // Our own native dialog over the window, such as the emergency exit.
   dialogOpen: () => boolean;
 };
 
 export type FocusLoss = "violation" | "system" | "ours";
 
-// Who took focus from the interview window decides whether it counts.
-export const classifyFocusLoss = (
-  owner: string | null,
-  ownImage: string,
-  dialogOpen: boolean,
-): FocusLoss => {
-  if (dialogOpen || owner === ownImage) return "ours";
-  if (owner && SYSTEM_OWNERS.has(owner)) return "system";
+// Who took focus from the interview window decides whether it counts. Ours is matched by PID,
+// since any program can be renamed to our image name.
+export const classifyFocusLoss = (owner: ForegroundOwner | null, ownPid: number): FocusLoss => {
+  if (owner?.pid === ownPid) return "ours";
+  if (owner?.name && SYSTEM_OWNERS.has(owner.name)) return "system";
   return "violation";
 };
 
@@ -135,11 +131,11 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
     blurred = true;
     const owner = options.foregroundOwner().catch(() => null);
     const settle = async () => {
-      const name = await owner;
+      const found = await owner;
       blurred = false;
       if (window.isDestroyed() || window.isFocused()) return;
-      const loss = classifyFocusLoss(name, OWN_IMAGE, options.dialogOpen());
-      if (loss === "system") record({ type: "lockdown.systemFocus", owner: name });
+      const loss = classifyFocusLoss(found, process.pid);
+      if (loss === "system") record({ type: "lockdown.systemFocus", owner: found?.name });
       if (loss === "violation") options.onViolation("focus_lost");
     };
     setTimeout(() => void settle(), BLUR_GRACE_MS);
@@ -165,14 +161,37 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
   // Not the candidate's doing, so journaled once per misfit rather than counted as a strike.
   let misfit = false;
 
+  // The window never blurs again while our exit dialog holds focus, so leaving the dialog for
+  // another app is caught here instead. Counted once per escape.
+  let checking = false;
+  let escaped = false;
+  const checkDialogFocus = async () => {
+    if (checking) return;
+    checking = true;
+    try {
+      const found = await options.foregroundOwner().catch(() => null);
+      if (!found || window.isDestroyed() || !options.dialogOpen()) return;
+      if (classifyFocusLoss(found, process.pid) !== "violation") {
+        escaped = false;
+        return;
+      }
+      if (!escaped) options.onViolation("focus_lost");
+      escaped = true;
+      app.focus({ steal: true });
+      window.focus();
+    } finally {
+      checking = false;
+    }
+  };
+
   const watchdog = setInterval(() => {
     if (window.isDestroyed() || !shown) return;
+    // The sentinel takes this away when main goes quiet; it comes back once main does.
+    if (!window.isAlwaysOnTop()) window.setAlwaysOnTop(true, "screen-saver");
     if (window.isMinimized()) {
       window.restore();
       options.onViolation("window_minimize");
     }
-    // The sentinel takes this away when main goes quiet; it comes back once main does.
-    if (!window.isAlwaysOnTop()) window.setAlwaysOnTop(true, "screen-saver");
     if (!window.isKiosk() || !window.isFullScreen()) {
       window.setKiosk(true);
       window.setFullScreen(true);
@@ -185,7 +204,8 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
       if (!fits) refit(display);
       misfit = !fits;
     }
-    if (!window.isFocused() && !blurred && !options.dialogOpen()) {
+    if (options.dialogOpen()) void checkDialogFocus();
+    else if (!window.isFocused() && !blurred) {
       app.focus({ steal: true });
       window.moveTop();
       window.focus();

@@ -27,7 +27,11 @@ export type SentinelCommand =
   | { op: "foreground" }
   | { op: "keepClosed"; input: KeepClosed };
 
-export const foregroundResultSchema = z.strictObject({ name: z.string().nullable() });
+export const foregroundResultSchema = z.strictObject({
+  name: z.string().nullable(),
+  pid: z.number().int().nullable(),
+});
+export type ForegroundOwner = z.infer<typeof foregroundResultSchema>;
 
 // Whether the keyboard hook is in place. Platforms without one report false.
 export const lockdownResultSchema = z.strictObject({ keysBlocked: z.boolean() });

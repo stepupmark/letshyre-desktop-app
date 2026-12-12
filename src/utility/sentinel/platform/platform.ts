@@ -27,8 +27,8 @@ export type Platform = {
   // Whether a debugger is attached to us or to main, and main's modules from outside the
   // install folder and the system folders.
   selfCheck: (mainPid: number, installDir: string) => { debugged: boolean; foreign: string[] };
-  // Lowercased image name of the process that owns the focused window, or null.
-  foregroundProcess: () => string | null;
+  // The process that owns the focused window, its image name lowercased, or null.
+  foregroundProcess: () => { pid: number; name: string | null } | null;
   driverStore: string;
   // Folders only an administrator can write to, lowercased: Windows and Program Files.
   systemDirs: string[];

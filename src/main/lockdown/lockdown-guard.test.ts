@@ -19,11 +19,11 @@ test("a window covers its display past its border, and not at 80% of it", () => 
   expect(coversDisplay({ ...screen, x: 1536 }, screen)).toBe(false);
 });
 
-test("our own exit dialog never counts as losing focus", () => {
+test("focus counts as ours only by PID, never by a look-alike name", () => {
   const own = "letshyre secure interview.exe";
-  expect(classifyFocusLoss(own, own, false)).toBe("ours");
-  expect(classifyFocusLoss("chrome.exe", own, true)).toBe("ours");
-  expect(classifyFocusLoss("consent.exe", own, false)).toBe("system");
-  expect(classifyFocusLoss("chrome.exe", own, false)).toBe("violation");
-  expect(classifyFocusLoss(null, own, false)).toBe("violation");
+  expect(classifyFocusLoss({ name: own, pid: 10 }, 10)).toBe("ours");
+  expect(classifyFocusLoss({ name: own, pid: 11 }, 10)).toBe("violation");
+  expect(classifyFocusLoss({ name: "consent.exe", pid: 12 }, 10)).toBe("system");
+  expect(classifyFocusLoss({ name: "chrome.exe", pid: 13 }, 10)).toBe("violation");
+  expect(classifyFocusLoss(null, 10)).toBe("violation");
 });

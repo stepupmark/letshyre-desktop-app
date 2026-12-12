@@ -8,6 +8,7 @@ import {
 import {
   foregroundResultSchema,
   lockdownResultSchema,
+  type ForegroundOwner,
   machineScanSchema,
   sentinelMessageSchema,
   type MachineScan,
@@ -208,8 +209,8 @@ export const setLockdown = async (on: boolean): Promise<boolean> => {
   return result?.keysBlocked ?? false;
 };
 
-export const foregroundWithSentinel = async (): Promise<string | null> =>
-  validated(foregroundResultSchema, await ask({ op: "foreground" }))?.name ?? null;
+export const foregroundWithSentinel = async (): Promise<ForegroundOwner | null> =>
+  validated(foregroundResultSchema, await ask({ op: "foreground" }));
 
 export const onInputReport = (
   listener: (injected: number, printScreen: number) => void,
