@@ -21,6 +21,7 @@ import {
 import { logger } from "@main/platform/logger";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
 import { startRestoreGuard } from "@main/lockdown/restore-guard";
+import { watchLockFailures } from "@main/lockdown/failure-watch";
 import { isCaptureCard, isVirtualAudio, isVirtualCamera } from "@shared/sentinel/deep-rules";
 import {
   foregroundWithSentinel,
@@ -92,6 +93,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
   let window: BrowserWindow | null = null;
   let stopGuard: (() => void) | null = null;
   let stopRestoreGuard: (() => void) | null = null;
+  let stopFailureWatch: (() => void) | null = null;
   let stopDetection: (() => void) | null = null;
   let faces: FaceMonitor | null = null;
   let camera: CameraMonitor | null = null;
@@ -372,6 +374,10 @@ export const createInterviewFlow = (options: FlowOptions) => {
         dialogOpen: () => nativeDialog,
       });
       stopRestoreGuard = startRestoreGuard();
+      stopFailureWatch = watchLockFailures(() => {
+        record({ type: "interview.failuresPiledUp" });
+        onEmergency();
+      });
       watchPower(true);
     }
     if (practice || !nativeLockdown) {
@@ -400,6 +406,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
     stopGuard = null;
     stopRestoreGuard?.();
     stopRestoreGuard = null;
+    stopFailureWatch?.();
+    stopFailureWatch = null;
     watchPower(false);
     if (blocker !== null) powerSaveBlocker.stop(blocker);
     blocker = null;
@@ -475,7 +483,6 @@ export const createInterviewFlow = (options: FlowOptions) => {
     speech,
     mediaOpened,
     shutdown,
-    offerExit: onEmergency,
     governor,
     controller: () => controller,
   };

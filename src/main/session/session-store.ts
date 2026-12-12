@@ -6,6 +6,7 @@ import {
 } from "@shared/session/session-machine";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
+import { noteLockFailure } from "@main/lockdown/failure-watch";
 import { broadcast } from "@main/windows/window-registry";
 
 type Listener = (next: SessionSnapshot, prev: SessionSnapshot) => void;
@@ -36,6 +37,7 @@ export const dispatchSession = (event: SessionEvent): boolean => {
       listener(next, prev);
     } catch (error) {
       logger.error(`session listener failed on ${next.step}`, error);
+      noteLockFailure();
     }
   }
   broadcast("session.changed", next, next.step === "locked" ? "setup" : undefined);
