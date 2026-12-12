@@ -61,6 +61,13 @@ import { broadcast, registerWindow, windowsWithRole } from "./windows/window-reg
 const usesDevServer = !app.isPackaged && Boolean(process.env["ELECTRON_RENDERER_URL"]);
 const isMac = process.platform === "darwin";
 
+// A stuck disk write must not hold the app open; flushLog gives up after a second too.
+const flushAll = (): Promise<unknown> =>
+  Promise.race([
+    Promise.all([flushJournal(), flushLog()]),
+    new Promise((resolve) => setTimeout(resolve, 2000)),
+  ]);
+
 // Set once the flow exists, so quitting mid-interview can submit or save it first.
 let flow: InterviewFlow | null = null;
 
@@ -284,7 +291,7 @@ const finishThenQuit = (event?: Electron.Event): void => {
   record({ type: "app.quitDuringInterview" });
   void (flow?.shutdown() ?? Promise.resolve())
     .catch((error: unknown) => logger.warn("shutdown submit failed", error))
-    .finally(() => void Promise.all([flushJournal(), flushLog()]).finally(() => app.exit(0)));
+    .finally(() => void flushAll().finally(() => app.exit(0)));
 };
 
 // Log and keep going: Electron's own error box can hide behind the kiosk window, and a stray
@@ -324,7 +331,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on("before-quit", finishThenQuit);
   app.on("window-all-closed", () => {
     stopSentinel();
-    void Promise.all([flushJournal(), flushLog()]).finally(() => app.quit());
+    void flushAll().finally(() => app.quit());
   });
   void start();
 }
