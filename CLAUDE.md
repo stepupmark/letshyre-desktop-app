@@ -92,8 +92,8 @@ src/renderer/app/
 - Business refusals come back as results (`{ ok: false, error }`) and the screen handles them.
   Failures throw `AppError`; the query client sends unexpected ones to main's journal.
 - Don't copy server data into zustand or context, and don't build fetching from `useEffect`.
-- Every async surface handles loading, error and retry on purpose: skeletons for content pages,
-  a spinner inside the button for actions.
+- Every async surface handles loading, error and retry on purpose: `Skeleton` inside `Loading`
+  for content pages, `Spinner` inside the button for actions (or in place of its icon).
 
 ## Styling
 
@@ -109,10 +109,14 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
   locales (lint). Directional icons flip with `rtl:-scale-x-100`.
 - Classes stay inline on the element, or in `cn()` / `cva()`. Never collect them into a constant
   or object (lint).
-- Depth comes from a 1px border; shadows are for dialogs only. One card level. Grey `background`
-  canvas with white cards.
-- Widths: sign-in `max-w-sm`, notices `max-w-md`, setup `max-w-3xl`, interview `max-w-4xl`,
-  signed-in pages `max-w-5xl`. Page titles use `PageTitle` (`page`, `step`, `notice`).
+- Depth comes from a 1px border; shadows are for dialogs and menus only. One card level, radius
+  up to `rounded-xl`, no accent stripes. Grey `background` canvas with white cards.
+- Widths: sign-in `max-w-sm`, notices `max-w-md`, setup `max-w-setup`, interview
+  `max-w-interview` (code questions `max-w-workspace`), signed-in pages `max-w-account`
+  (decision 0018). The setup header, step bar, content and footer share one width and padding.
+- Type: `text-page`, `text-step`, `text-section`, `text-label`, nothing arbitrary. Page titles use
+  `PageTitle` (`page`, `step`, `notice`); every heading under it uses `SectionTitle` (`section`
+  for a page section or panel, `label` for a card or group).
 - Setup steps use `SetupStep`. Changing status text sits in `role="status"`; errors use `Alert`;
   warnings and confirmations use `Notice`; times use `formatClock`.
 - Icons are lucide, `aria-hidden` next to text; icon-only buttons need an `aria-label`.
