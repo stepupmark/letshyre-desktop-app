@@ -1,4 +1,3 @@
-import { join } from "node:path";
 import { app, type UtilityProcess } from "electron";
 import type { z } from "zod";
 import {
@@ -19,6 +18,7 @@ import {
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { startUtility } from "@main/platform/utility-host";
+import { restoreFilePath } from "@main/lockdown/restore-guard";
 import { devAllowList } from "@main/scanners/fake-scan";
 
 const TIMEOUT_MS: Record<SentinelOp, number> = {
@@ -107,7 +107,8 @@ const spawn = (): void => {
   lastHeard = startedAt;
   const allowed = devAllowList(app.isPackaged, process.env["PROCTOR_DEV_ALLOW"]);
   const current = startUtility("sentinel", [
-    `--restore-file=${join(app.getPath("userData"), "lockdown-restore.json")}`,
+    `--restore-file=${restoreFilePath()}`,
+    ...(app.isPackaged ? ["--end-hung-main"] : []),
     ...(allowed.length > 0 ? [`--dev-allow=${allowed.join(",")}`] : []),
   ]);
   child = current;

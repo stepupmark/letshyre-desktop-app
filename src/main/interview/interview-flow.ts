@@ -20,6 +20,7 @@ import {
 } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
+import { startRestoreGuard } from "@main/lockdown/restore-guard";
 import { isCaptureCard, isVirtualAudio, isVirtualCamera } from "@shared/sentinel/deep-rules";
 import {
   foregroundWithSentinel,
@@ -90,6 +91,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
   let controller: InterviewController | null = null;
   let window: BrowserWindow | null = null;
   let stopGuard: (() => void) | null = null;
+  let stopRestoreGuard: (() => void) | null = null;
   let stopDetection: (() => void) | null = null;
   let faces: FaceMonitor | null = null;
   let camera: CameraMonitor | null = null;
@@ -369,6 +371,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
         foregroundOwner: foregroundWithSentinel,
         dialogOpen: () => nativeDialog,
       });
+      stopRestoreGuard = startRestoreGuard();
       watchPower(true);
     }
     if (practice || !nativeLockdown) {
@@ -395,6 +398,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
     }
     stopGuard?.();
     stopGuard = null;
+    stopRestoreGuard?.();
+    stopRestoreGuard = null;
     watchPower(false);
     if (blocker !== null) powerSaveBlocker.stop(blocker);
     blocker = null;

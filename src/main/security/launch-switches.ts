@@ -1,5 +1,6 @@
-// The NSIS updater relaunches the app with this; a letshyre:// link arrives as a plain argument.
-const ALLOWED = new Set(["--updated"]);
+// The NSIS updater relaunches the app with --updated, and a locked interview starts a copy with
+// --restore-guard; a letshyre:// link arrives as a plain argument.
+const ALLOWED = new Set(["--updated", "--restore-guard"]);
 
 // Chromium reads switches written with "-" too, and on Windows with "/".
 const isSwitch = (arg: string, platform: NodeJS.Platform): boolean =>

@@ -51,6 +51,7 @@ import { registerAppScheme, serveApp } from "./security/app-protocol";
 import { releaseKeptClosed, startSentinel, stopSentinel } from "./sentinel/sentinel-client";
 import { guardAllContents, restrictPermissions } from "./security/permissions";
 import { unexpectedSwitches } from "./security/launch-switches";
+import { restoreGuardTarget, runRestoreGuard } from "./lockdown/restore-guard";
 import { checkNativeFiles } from "./security/native-integrity";
 import { watchApiCertificate } from "./security/network-trust";
 import { getSession, onSessionChange } from "./session/session-store";
@@ -315,12 +316,11 @@ if (app.isPackaged && unexpectedSwitches(process.argv.slice(1), process.platform
   app.exit(1);
 }
 
-// Dumps stay on this computer; "Copy diagnostics" counts them for support.
-crashReporter.start({ uploadToServer: false });
-registerAppScheme();
-guardAllContents();
+const guardTarget = restoreGuardTarget(process.argv);
 
-if (!app.requestSingleInstanceLock()) {
+if (guardTarget !== null) {
+  void runRestoreGuard(guardTarget);
+} else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", focusApp);
@@ -328,6 +328,10 @@ if (!app.requestSingleInstanceLock()) {
     event.preventDefault();
     focusApp();
   });
+  // Dumps stay on this computer; "Copy diagnostics" counts them for support.
+  crashReporter.start({ uploadToServer: false });
+  registerAppScheme();
+  guardAllContents();
   app.on("before-quit", finishThenQuit);
   app.on("window-all-closed", () => {
     stopSentinel();

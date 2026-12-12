@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
 import { unexpectedSwitches } from "./launch-switches";
 
-test("only the updater's relaunch flag and plain arguments are allowed", () => {
+test("only the updater's and restore guard's flags and plain arguments are allowed", () => {
   expect(unexpectedSwitches(["--updated", "letshyre://open"], "win32")).toEqual([]);
+  expect(unexpectedSwitches(["--restore-guard=4120"], "win32")).toEqual([]);
   expect(
     unexpectedSwitches(
       [
