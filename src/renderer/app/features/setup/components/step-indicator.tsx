@@ -1,8 +1,8 @@
-import { AnimatePresence, m } from "motion/react";
+import { m } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { CheckDraw } from "@/components/motion";
 import { cn } from "@/lib/cn";
-import { duration, easeOut, successSpring } from "@/lib/motion";
+import { duration, easeOut } from "@/lib/motion";
 import { INDICATOR_STEPS, type IndicatorStepId } from "../lib/setup-steps";
 
 type StepIndicatorProps = { current: IndicatorStepId };
@@ -34,23 +34,16 @@ export function StepIndicator({ current }: StepIndicatorProps) {
               className="flex items-center gap-2.5 not-last:flex-1"
               aria-current={isCurrent ? "step" : undefined}
             >
-              {/* Only a finished step pops, since the spring is kept for a success. */}
-              <AnimatePresence initial={false}>
-                <m.span
-                  key={isDone ? "done" : isCurrent ? "current" : "todo"}
-                  initial={isDone ? { scale: 0.8 } : false}
-                  animate={{ scale: 1 }}
-                  transition={successSpring}
-                  className={cn(
-                    "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-(--duration-base)",
-                    isDone && "border-primary bg-card text-primary",
-                    isCurrent && "border-primary bg-primary text-primary-foreground",
-                    !isDone && !isCurrent && "border-input bg-card text-muted-foreground",
-                  )}
-                >
-                  {isDone ? <CheckDraw className="size-3.5" /> : position + 1}
-                </m.span>
-              </AnimatePresence>
+              <span
+                className={cn(
+                  "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-(--duration-base)",
+                  isDone && "border-primary bg-card text-primary",
+                  isCurrent && "border-primary bg-primary text-primary-foreground",
+                  !isDone && !isCurrent && "border-input bg-card text-muted-foreground",
+                )}
+              >
+                {isDone ? <CheckDraw className="size-3.5" /> : position + 1}
+              </span>
               <span
                 className={cn(
                   "text-sm sm:whitespace-nowrap",
