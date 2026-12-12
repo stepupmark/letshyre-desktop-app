@@ -96,6 +96,11 @@ const start = async (): Promise<void> => {
     await Promise.all([openJournal(), loadLanguage()]);
     record({ type: "app.started", version: app.getVersion() });
     watchApiCertificate(config.apiBaseUrl);
+    // GPU, network and helper processes restart on their own, but a reviewer should see it.
+    app.on("child-process-gone", (_event, details) => {
+      logger.warn(`${details.type} process gone`, details.reason);
+      record({ type: "app.childGone", process: details.type, reason: details.reason });
+    });
 
     const http = createHttp(config.apiBaseUrl, fetch);
     const auth = createAuthManager(createAuthApi(http));

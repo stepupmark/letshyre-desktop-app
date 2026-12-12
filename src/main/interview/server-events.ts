@@ -31,6 +31,8 @@ const FORWARDED = new Set([
   "audio.speech",
   "answer.typing",
   "lockdown.rehomed",
+  "app.childGone",
+  "window.unresponsive",
 ]);
 
 // Sends those entries to the server's events endpoint as they happen, in batches. A server
