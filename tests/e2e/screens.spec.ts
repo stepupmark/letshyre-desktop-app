@@ -1,5 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openPage, launchDesktop, signedOut } from "./desktop";
+import {
+  button,
+  closeApp,
+  launchDesktop,
+  launchWithMedia,
+  openPage,
+  recordFor,
+  signedOut,
+  signIn,
+} from "./desktop";
 
 const SIZES = [
   { name: "960", width: 960, height: 640, pages: "all" },
@@ -15,13 +24,29 @@ const resize = async (page: Page, width: number, height: number) => {
     .toEqual({ width, height });
 };
 
+// Live camera, mic level and the countdown change every frame, so they are masked.
 const shot = (page: Page, name: string) =>
   expect(page).toHaveScreenshot(`${name}.png`, {
     animations: "disabled",
     caret: "hide",
     scale: "css",
     maxDiffPixelRatio: 0.002,
+    mask: [page.locator("video"), page.getByRole("meter"), page.getByRole("timer")],
   });
+
+const FLOW_SIZES = [
+  { name: "960", width: 960, height: 640 },
+  { name: "1280", width: 1280, height: 800 },
+] as const;
+
+const shotFlow = async (page: Page, name: string) => {
+  for (const size of FLOW_SIZES) {
+    await resize(page, size.width, size.height);
+    await page.evaluate("window.scrollTo(0, 0)");
+    await shot(page, `${name}-${size.name}`);
+  }
+  await resize(page, 960, 640);
+};
 
 test("the signed-in pages keep their layout at each screen size", async () => {
   test.setTimeout(240_000);
@@ -74,5 +99,94 @@ test("the signed-in pages keep their layout at each screen size", async () => {
     }
   } finally {
     await app.close();
+  }
+});
+
+// Practice never locks the machine; captured photos and takes are left out of the frames.
+test("setup and the practice interview keep their layout", async () => {
+  test.setTimeout(300_000);
+  const app = await launchWithMedia();
+  try {
+    const setup = await app.firstWindow();
+    await setup.emulateMedia({ reducedMotion: "reduce" });
+    await resize(setup, 960, 640);
+    await signIn(setup);
+    await button(setup, "Practice first").click();
+
+    await expect(setup.getByText("All checks passed. You can continue.")).toBeVisible({
+      timeout: 30_000,
+    });
+    await shotFlow(setup, "setup-security");
+    await button(setup, "Continue").click();
+
+    const granted = setup.getByText("All permissions granted");
+    const allow = button(setup, "Allow camera and microphone");
+    await expect(allow.or(granted)).toBeVisible();
+    if (await allow.isVisible()) await allow.click();
+    await expect(granted).toBeVisible();
+    await shotFlow(setup, "setup-permissions");
+    await button(setup, "Continue").click();
+
+    await expect(button(setup, /^Start recording$/i)).toBeVisible();
+    await shotFlow(setup, "setup-voice");
+    await recordFor(setup, 4000);
+    await button(setup, "Continue").click();
+
+    const capture = button(setup, "Capture Image");
+    await expect(capture).toBeEnabled();
+    await shotFlow(setup, "setup-photo");
+    const confirmPhoto = button(setup, "Confirm & Submit");
+    await expect(async () => {
+      if (await capture.isVisible()) await capture.click({ timeout: 1000 });
+      await expect(confirmPhoto).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 30_000 });
+    await confirmPhoto.click();
+    await button(setup, "Continue").click();
+
+    await expect(button(setup, "Yes, continue")).toBeVisible();
+    const skills = setup.getByRole("region", { name: "Suggested interview skills" });
+    await expect(skills.getByText("Accessibility", { exact: true })).toBeVisible();
+    await shotFlow(setup, "setup-role");
+    await button(setup, "Yes, continue").click();
+
+    await expect(setup.getByRole("heading", { name: "The limits" })).toBeVisible();
+    await expect(setup.getByText("Loading the limits…")).toHaveCount(0);
+    await shotFlow(setup, "setup-rules");
+    await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
+    await button(setup, "Start Interview").click();
+
+    const interviewWindow = () =>
+      app.windows().find((page) => page !== setup && page.url().endsWith("/interview"));
+    await expect.poll(interviewWindow, { timeout: 15_000 }).toBeDefined();
+    const interview = interviewWindow();
+    if (!interview) throw new Error("Interview window closed before it was ready");
+    await interview.emulateMedia({ reducedMotion: "reduce" });
+    await resize(interview, 960, 640);
+
+    await expect(interview.getByText("A. Green")).toBeVisible();
+    await shotFlow(interview, "interview-options");
+    await interview.getByText("A. Green").click();
+    await button(interview, "Next Question").click();
+
+    await expect(interview.getByRole("textbox")).toBeVisible();
+    await shotFlow(interview, "interview-text");
+    await interview.getByRole("textbox").fill("A small app that helps my family plan meals.");
+    await button(interview, "Next Question").click();
+
+    await expect(button(interview, /^Start recording$/i)).toBeVisible();
+    await shotFlow(interview, "interview-voice");
+
+    await button(interview, "Leave interview").click();
+    await expect(interview.getByRole("dialog")).toBeVisible();
+    await shotFlow(interview, "interview-leave");
+    await interview.keyboard.press("Escape");
+
+    await recordFor(interview, 3000);
+    await button(interview, "Submit Interview").click();
+    await interview.getByRole("dialog").getByRole("button", { name: "Submit Interview" }).click();
+    await expect(interview.getByText("Practice complete")).toBeVisible({ timeout: 30_000 });
+    await shotFlow(interview, "interview-practice-complete");
+  } finally {
+    await closeApp(app);
   }
 });
