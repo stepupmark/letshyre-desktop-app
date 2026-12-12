@@ -475,6 +475,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     speech,
     mediaOpened,
     shutdown,
+    offerExit: onEmergency,
     governor,
     controller: () => controller,
   };

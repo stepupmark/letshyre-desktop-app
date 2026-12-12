@@ -297,8 +297,26 @@ const finishThenQuit = (event?: Electron.Event): void => {
 
 // Log and keep going: Electron's own error box can hide behind the kiosk window, and a stray
 // error is no reason to end someone's interview.
+// Errors piling up while locked mean main may be in a bad state; the candidate is offered
+// the way out rather than left in it.
+const STRAY_LIMIT = 3;
+const STRAY_WINDOW_MS = 60_000;
+let strayAt: number[] = [];
+const offerExitIfFailing = () => {
+  const now = Date.now();
+  strayAt = [...strayAt.filter((at) => now - at < STRAY_WINDOW_MS), now];
+  if (strayAt.length < STRAY_LIMIT || !flow?.controller()) return;
+  strayAt = [];
+  flow.offerExit();
+};
+
 const onStrayError = (kind: string) => (error: unknown) => {
   logger.error(`main ${kind}`, error);
+  try {
+    offerExitIfFailing();
+  } catch {
+    // Logging above is all that is left to do.
+  }
   try {
     record({
       type: "app.error",
