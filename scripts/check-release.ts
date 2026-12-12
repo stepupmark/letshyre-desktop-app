@@ -33,6 +33,9 @@ for (const { name } of dirs) {
   const feed = await readFile(join(resources, "app-update.yml"), "utf8");
   if (!feed.includes("repo: letshre-electron-app") || !feed.includes("owner: ShivajiVS"))
     throw new Error(`${name}: update feed differs from the desktop release feed`);
+  // Without it the Windows updater installs whatever the feed serves, signed or not.
+  if (!mac && !/^publisherName:/m.test(feed))
+    throw new Error(`${name}: app-update.yml names no publisher`);
 }
 const metadata = files.filter((file) => /^(latest|beta|alpha)(?:-.*)?\.yml$/.test(file.name));
 if (!metadata.length) throw new Error("No updater metadata was built");

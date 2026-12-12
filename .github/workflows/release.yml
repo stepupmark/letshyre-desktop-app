@@ -61,9 +61,26 @@ jobs:
         env:
           APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
 
-      - name: Package and sign
-        run: pnpm exec electron-builder --publish never -c.forceCodeSigning=true
+      # Installed copies refuse an update signed by anyone else once this is set; it must match
+      # the certificate's subject CN exactly.
+      - name: Require the Windows publisher name
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          if [[ -z "$WIN_PUBLISHER_NAME" ]]; then
+            echo "Set the WIN_PUBLISHER_NAME variable to the signing certificate's subject CN"
+            exit 1
+          fi
         env:
+          WIN_PUBLISHER_NAME: ${{ vars.WIN_PUBLISHER_NAME }}
+
+      - name: Package and sign
+        shell: bash
+        run: >-
+          pnpm exec electron-builder --publish never -c.forceCodeSigning=true
+          ${WIN_PUBLISHER_NAME:+"-c.win.signtoolOptions.publisherName=$WIN_PUBLISHER_NAME"}
+        env:
+          WIN_PUBLISHER_NAME: ${{ runner.os == 'Windows' && vars.WIN_PUBLISHER_NAME || '' }}
           CSC_LINK: ${{ runner.os == 'macOS' && secrets.MAC_CSC_LINK || secrets.WIN_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.MAC_CSC_KEY_PASSWORD || secrets.WIN_CSC_KEY_PASSWORD }}
           APPLE_API_KEY: ${{ runner.temp }}/apple-api-key.p8
