@@ -94,9 +94,9 @@ within a minute while locked open the exit dialog too.
   proxy can read and rewrite its traffic: the interview rules, the questions, and the violation
   events sent to the server. The client flags it (see network trust) but does not refuse it.
   Signed rules and server-side strike counting and timing close it (backend work).
-- Updates are not checked against a publisher until Windows builds are signed and
-  `publisherName` is set. Until then anyone who can publish a release on the update feed can
-  ship code to every install.
+- Windows updates are checked against the signing publisher (decision 0019), but only on
+  installs that already have a signed, pinned build. 1.4.x and unsigned test installs take any
+  update the feed serves, and the feed is still a personal repository.
 - The app installs per user, so its files are writable by the candidate. Integrity checks give
   evidence of tampering, not prevention.
 
