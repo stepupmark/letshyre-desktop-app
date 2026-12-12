@@ -726,6 +726,7 @@
       "open": "Account menu for {name}"
     },
     "nav": {
+      "label": "Pages",
       "home": "Home",
       "scorecards": "Score cards",
       "profile": "Profile",
@@ -777,7 +778,7 @@
     "places": "Where you'd like to work",
     "notGiven": "Not given",
     "interviews": "Interviews",
-    "left": "{count, plural, one {# interview left} other {# interviews left}}"
+    "attemptsLeft": "{remaining} of {max} interviews left"
   },
   "scorecards": {
     "title": "Score cards",

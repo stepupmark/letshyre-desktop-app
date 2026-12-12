@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { axeViolations, fromAccountMenu, launchDesktop, signedOut } from "./desktop";
+import { axeViolations, openPage, launchDesktop, signedOut } from "./desktop";
 
 const scan = async (page: Page, screen: string) =>
   expect.soft(await axeViolations(page, screen)).toEqual([]);
@@ -60,14 +60,14 @@ test("the sign-in and signed-in screens have no axe violations", async () => {
     await applyTextSize("double");
     await scan(page, "dashboard");
 
-    await fromAccountMenu(page, "Score cards");
+    await openPage(page, "Score cards");
     await expect(page.getByText("Earlier interviews")).toBeVisible();
     await scan(page, "score cards");
     await page.getByRole("link", { name: "Open score card" }).click();
     await page.getByText("Up 16 since Oct 28").first().waitFor();
     await scan(page, "score card detail");
 
-    await fromAccountMenu(page, "Profile");
+    await openPage(page, "Profile");
     await expect(page.getByRole("heading", { name: "Asha Rao" })).toBeVisible();
     await scan(page, "profile");
   } finally {

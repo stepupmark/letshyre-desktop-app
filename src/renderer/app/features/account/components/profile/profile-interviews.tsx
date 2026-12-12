@@ -21,21 +21,17 @@ export function ProfileInterviews({
           {Array.from({ length: attempts.max }, (_, i) => (
             <Fill
               key={i}
-              amount={i < attempts.used ? 1 : 0}
+              amount={i < attempts.remaining ? 1 : 0}
               play={first}
               delay={0.2 + i * 0.06}
               className="h-1.5 flex-1 rounded-full bg-muted"
-              fillClassName="bg-primary"
+              fillClassName="bg-brand"
             />
           ))}
         </div>
       )}
-      <p className="text-sm tabular-nums">
-        {t("account.attempts", { used: attempts.used, max: attempts.max })}
-        <span className="text-muted-foreground">
-          {", "}
-          {t("profilePage.left", { count: attempts.remaining })}
-        </span>
+      <p className="text-sm">
+        {t("profilePage.attemptsLeft", { remaining: attempts.remaining, max: attempts.max })}
       </p>
     </section>
   );

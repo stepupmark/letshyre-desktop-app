@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fromAccountMenu, launchDesktop, signedOut } from "./desktop";
+import { openPage, launchDesktop, signedOut } from "./desktop";
 
 // The mock's reset code is always 123456; the password is set back to the one the other
 // tests sign in with.
@@ -24,7 +24,7 @@ test("a candidate resets their password and reviews interview answers", async ()
     await page.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    await fromAccountMenu(page, "Score cards");
+    await openPage(page, "Score cards");
     await expect(page.getByText("Earlier interviews")).toBeVisible();
     await page.getByRole("link", { name: "Open score card" }).click();
     await expect(page.getByRole("img", { name: /Overall score 74 out of 100/ })).toBeVisible();

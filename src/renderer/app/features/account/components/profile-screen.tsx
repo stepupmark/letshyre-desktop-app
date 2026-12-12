@@ -28,7 +28,7 @@ function Loaded({ profile }: { profile: CandidateProfile }) {
         <div className="min-w-0 rounded-xl border bg-card p-6">
           <ProfileBackground profile={profile} />
         </div>
-        <aside className="flex flex-col gap-5 self-start rounded-xl border bg-surface-tint p-6">
+        <aside className="flex flex-col gap-5 self-start rounded-xl border bg-card p-6">
           {profile.attempts && <ProfileInterviews attempts={profile.attempts} />}
           <Panel title={t("profilePage.pay")} list="grid grid-cols-3 gap-3">
             <Fact label={t("profilePage.currentPay")}>{pay(profile.pay.current)}</Fact>

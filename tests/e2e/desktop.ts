@@ -32,8 +32,11 @@ export const closeApp = async (app: ElectronApplication) => {
 
 export const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
-// Home, Score cards, Profile and Log out live in the avatar menu; a timeout of 0 waits as long as
-// the test. Inside setup each item asks to leave setup first.
+export const openPage = (page: Page, name: string) =>
+  page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name, exact: true }).click();
+
+// Log out lives in the avatar menu, and inside setup the pages do too, each asking to leave
+// setup first. A timeout of 0 waits as long as the test.
 export const fromAccountMenu = async (page: Page, name: string, timeout = 0) => {
   const inSetup = new URL(page.url()).pathname.startsWith("/setup");
   await page.getByRole("button", { name: /^Account menu for / }).click({ timeout });
