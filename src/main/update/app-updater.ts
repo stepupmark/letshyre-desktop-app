@@ -67,10 +67,15 @@ export const startAppUpdater = (onChange: (state: UpdateState) => void) => {
     record({ type: "update.downloaded", version: info.version });
     set({ status: "ready", version: info.version, percent: 100 });
   });
+  // One retry pending at a time; offline, every failed check would otherwise add another.
+  let retry: NodeJS.Timeout | null = null;
   autoUpdater.on("error", (error) => {
     logger.warn("updater error", error);
     if (state.status !== "ready") set(idle);
-    setTimeout(check, RETRY_MS);
+    retry ??= setTimeout(() => {
+      retry = null;
+      check();
+    }, RETRY_MS);
   });
 
   check();
