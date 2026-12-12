@@ -97,6 +97,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
   let liveListeners: (() => void)[] = [];
   let exitAck: NodeJS.Timeout | null = null;
   let blocker: number | null = null;
+  let nativeDialog = false;
   const watchdog = createFrameWatchdog(() => {
     if (!practice) controller?.report("camera_lost", []);
   });
@@ -160,17 +161,23 @@ export const createInterviewFlow = (options: FlowOptions) => {
 
   const showNativeExit = async () => {
     if (!window || window.isDestroyed()) return;
+    if (nativeDialog) return;
     record({ type: "interview.nativeExitShown" });
-    const { response } = await dialog.showMessageBox(window, {
-      type: "warning",
-      buttons: ["Stay", "Leave the interview"],
-      defaultId: 0,
-      cancelId: 0,
-      title: "Leave the interview?",
-      message: "Leave the interview?",
-      detail: "If your interview has started, it is submitted with the answers you gave.",
-    });
-    if (response === 1) exit();
+    nativeDialog = true;
+    try {
+      const { response } = await dialog.showMessageBox(window, {
+        type: "warning",
+        buttons: ["Stay", "Leave the interview"],
+        defaultId: 0,
+        cancelId: 0,
+        title: "Leave the interview?",
+        message: "Leave the interview?",
+        detail: "If your interview has started, it is submitted with the answers you gave.",
+      });
+      if (response === 1) exit();
+    } finally {
+      nativeDialog = false;
+    }
   };
 
   const onEmergency = () => {
@@ -360,6 +367,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
         onViolation: (code) => current.report(code, []),
         onEmergency,
         foregroundOwner: foregroundWithSentinel,
+        dialogOpen: () => nativeDialog,
       });
       watchPower(true);
     }

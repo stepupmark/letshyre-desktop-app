@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { coversDisplay, shieldSpots } from "./lockdown-guard";
+import { classifyFocusLoss, coversDisplay, shieldSpots } from "./lockdown-guard";
 
 const display = (id: number, x: number) => ({ id, bounds: { x, y: 0, width: 1920, height: 1080 } });
 
@@ -17,4 +17,13 @@ test("a window covers its display past its border, and not at 80% of it", () => 
   expect(coversDisplay({ x: 0, y: 0, width: 1548, height: 871 }, screen)).toBe(true);
   expect(coversDisplay({ x: 0, y: 0, width: 1229, height: 691 }, screen)).toBe(false);
   expect(coversDisplay({ ...screen, x: 1536 }, screen)).toBe(false);
+});
+
+test("our own exit dialog never counts as losing focus", () => {
+  const own = "letshyre secure interview.exe";
+  expect(classifyFocusLoss(own, own, false)).toBe("ours");
+  expect(classifyFocusLoss("chrome.exe", own, true)).toBe("ours");
+  expect(classifyFocusLoss("consent.exe", own, false)).toBe("system");
+  expect(classifyFocusLoss("chrome.exe", own, false)).toBe("violation");
+  expect(classifyFocusLoss(null, own, false)).toBe("violation");
 });

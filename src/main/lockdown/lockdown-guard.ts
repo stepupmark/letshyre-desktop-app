@@ -1,3 +1,4 @@
+import { basename } from "node:path";
 import { app, BrowserWindow, globalShortcut, screen } from "electron";
 import type { ViolationCode } from "@shared/interview/violation-policy";
 import { record } from "@main/journal/event-journal";
@@ -13,11 +14,27 @@ const SYSTEM_OWNERS = new Set(["consent.exe", "lockapp.exe", "shellexperiencehos
 // Fractional scaling rounds window edges by a pixel or so.
 const FIT_TOLERANCE = 2;
 const isWin = process.platform === "win32";
+const OWN_IMAGE = basename(process.execPath).toLowerCase();
 
 type GuardOptions = {
   onViolation: (code: ViolationCode) => void;
   onEmergency: () => void;
   foregroundOwner: () => Promise<string | null>;
+  // Our own native dialog over the window, such as the emergency exit.
+  dialogOpen: () => boolean;
+};
+
+export type FocusLoss = "violation" | "system" | "ours";
+
+// Who took focus from the interview window decides whether it counts.
+export const classifyFocusLoss = (
+  owner: string | null,
+  ownImage: string,
+  dialogOpen: boolean,
+): FocusLoss => {
+  if (dialogOpen || owner === ownImage) return "ours";
+  if (owner && SYSTEM_OWNERS.has(owner)) return "system";
+  return "violation";
 };
 
 type ShieldSpot = { id: number; bounds: Electron.Rectangle };
@@ -121,11 +138,9 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
       const name = await owner;
       blurred = false;
       if (window.isDestroyed() || window.isFocused()) return;
-      if (name && SYSTEM_OWNERS.has(name)) {
-        record({ type: "lockdown.systemFocus", owner: name });
-        return;
-      }
-      options.onViolation("focus_lost");
+      const loss = classifyFocusLoss(name, OWN_IMAGE, options.dialogOpen());
+      if (loss === "system") record({ type: "lockdown.systemFocus", owner: name });
+      if (loss === "violation") options.onViolation("focus_lost");
     };
     setTimeout(() => void settle(), BLUR_GRACE_MS);
   };
@@ -168,7 +183,7 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
       if (!fits) refit(display);
       misfit = !fits;
     }
-    if (!window.isFocused() && !blurred) {
+    if (!window.isFocused() && !blurred && !options.dialogOpen()) {
       app.focus({ steal: true });
       window.moveTop();
       window.focus();
