@@ -21,6 +21,9 @@ const DEAD_MAN_MS = 10_000;
 // Still silent this long and main is ended, which closes its frozen kiosk window. The interview
 // was saved to disk as it went and is sent at the next sign-in.
 const GIVE_UP_MS = 40_000;
+// A tick this late means the whole machine slept, or we stood still ourselves; main was not
+// silent, so the count starts again.
+const TICK_GAP_MS = 5000;
 
 const send = (message: SentinelMessage): void => process.parentPort.postMessage(message);
 
@@ -113,8 +116,12 @@ const start = (): void => {
   // Set when silence released the lockdown, so it comes back once main answers again.
   let releasedBySilence = false;
   let mainEnded = false;
+  let lastTick = Date.now();
   setInterval(() => {
-    const silence = Date.now() - lastPing;
+    const now = Date.now();
+    if (now - lastTick > TICK_GAP_MS) lastPing = now;
+    lastTick = now;
+    const silence = now - lastPing;
     if (lockdown.isActive() && silence > DEAD_MAN_MS) {
       lockdown.stop();
       lockdown.unpin(mainWindows());
@@ -122,7 +129,11 @@ const start = (): void => {
     }
     if (releasedBySilence && endHungMain && !mainEnded && silence > GIVE_UP_MS) {
       mainEnded = true;
-      platform?.terminate(process.ppid);
+      try {
+        platform?.terminate(process.ppid);
+      } catch {
+        // Unpinned and unlocked already; nothing more can be done from here.
+      }
     }
   }, 1000);
   const scan = platform && createMachineScan(platform, ownPaths, devAllowed);

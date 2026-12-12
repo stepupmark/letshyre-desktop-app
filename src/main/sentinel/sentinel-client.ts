@@ -32,6 +32,8 @@ const TIMEOUT_MS: Record<SentinelOp, number> = {
 const PING_INTERVAL_MS = 2000;
 // Silence this long means the sentinel is hung; it is killed and restarted.
 const SILENCE_LIMIT_MS = 10_000;
+// A beat this late means the machine slept or main stood still, not that the sentinel did.
+const BEAT_GAP_MS = 5000;
 const RESTART_DELAYS_MS = [1000, 2000, 5000, 10_000, 30_000];
 // Up this long and the next crash starts the backoff from the beginning again.
 const STABLE_AFTER_MS = 60_000;
@@ -134,9 +136,13 @@ export const startSentinel = (): void => {
   const allowed = devAllowList(app.isPackaged, process.env["PROCTOR_DEV_ALLOW"]);
   if (allowed.length > 0) logger.warn(`development scan skips ${allowed.join(", ")}`);
   spawn();
+  let lastBeat = Date.now();
   heartbeat = setInterval(() => {
+    const now = Date.now();
+    if (now - lastBeat > BEAT_GAP_MS) lastHeard = now;
+    lastBeat = now;
     if (!child) return;
-    if (Date.now() - lastHeard > SILENCE_LIMIT_MS) {
+    if (now - lastHeard > SILENCE_LIMIT_MS) {
       logger.warn("sentinel stopped answering; restarting it");
       child.kill();
       return;

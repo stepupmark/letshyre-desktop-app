@@ -14,6 +14,9 @@ const SYSTEM_OWNERS = new Set(["consent.exe", "lockapp.exe", "shellexperiencehos
 // Fractional scaling rounds window edges by a pixel or so.
 const FIT_TOLERANCE = 2;
 const isWin = process.platform === "win32";
+// A tick this late means main stood still, long enough for the sentinel to have unpinned the
+// window behind Electron's back.
+const STALL_MS = 5000;
 
 type GuardOptions = {
   onViolation: (code: ViolationCode) => void;
@@ -160,6 +163,7 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
   window.once("show", () => (shown = true));
   // Not the candidate's doing, so journaled once per misfit rather than counted as a strike.
   let misfit = false;
+  let lastTick = Date.now();
 
   // The window never blurs again while our exit dialog holds focus, so leaving the dialog for
   // another app is caught here instead. Counted once per escape.
@@ -185,9 +189,15 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
   };
 
   const watchdog = setInterval(() => {
+    const now = Date.now();
+    const stalled = now - lastTick > STALL_MS;
+    lastTick = now;
     if (window.isDestroyed() || !shown) return;
-    // The sentinel takes this away when main goes quiet; it comes back once main does.
-    if (!window.isAlwaysOnTop()) window.setAlwaysOnTop(true, "screen-saver");
+    // Electron caches the pin, so it is dropped and set again rather than checked.
+    if (stalled) {
+      window.setAlwaysOnTop(false);
+      window.setAlwaysOnTop(true, "screen-saver");
+    }
     if (window.isMinimized()) {
       window.restore();
       options.onViolation("window_minimize");
