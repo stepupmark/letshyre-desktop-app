@@ -81,6 +81,9 @@ const drawInto = (
   );
 };
 
+const release = (stream: MediaStream | null) =>
+  stream?.getTracks().forEach((track) => track.stop());
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const openMicrophone = (microphoneId: string | null) =>
@@ -108,28 +111,44 @@ export const startCompositor = async ({
   onChunk,
   onError,
 }: CompositorOptions) => {
-  const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-  const windowStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-  // No microphone still records the screen; it is reported and picked up when it returns.
-  let micStream = await openMicrophone(microphoneId);
+  const sources: (MediaStream | null)[] = [];
+  const canvas = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
+  let screenStream: MediaStream;
+  let windowStream: MediaStream;
+  let micStream: MediaStream | null;
+  let screen: HTMLVideoElement;
+  let window: HTMLVideoElement;
+  let camera: HTMLVideoElement | null;
+  let context: CanvasRenderingContext2D;
+  // A start that fails halfway must not leave the screen, camera or microphone captured.
+  try {
+    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    sources.push(screenStream);
+    windowStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    sources.push(windowStream);
+    // No microphone still records the screen; it is reported and picked up when it returns.
+    micStream = await openMicrophone(microphoneId);
+    sources.push(micStream);
+    // No camera still records the rest; main's watchdog reports a camera that is gone.
+    const cameraStream = await navigator.mediaDevices
+      .getUserMedia({ video: cameraId ? { deviceId: { exact: cameraId } } : true, audio: false })
+      .catch(() => null);
+    sources.push(cameraStream);
+    [screen, window, camera] = await Promise.all([
+      playing(screenStream),
+      playing(windowStream),
+      cameraStream ? playing(cameraStream) : null,
+    ]);
+    const drawing = canvas.getContext("2d", { alpha: false });
+    if (!drawing) throw new Error("no 2d context");
+    context = drawing;
+  } catch (error) {
+    sources.forEach(release);
+    throw error;
+  }
   if (micStream) onMicrophone(micStream);
   else onError("microphone unavailable");
-  // No camera still records the rest; main's watchdog reports a camera that is gone.
-  const cameraStream = await navigator.mediaDevices
-    .getUserMedia({ video: cameraId ? { deviceId: { exact: cameraId } } : true, audio: false })
-    .catch(() => null);
-  const sources: (MediaStream | null)[] = [screenStream, windowStream, micStream, cameraStream];
 
-  let [screen, window, camera] = await Promise.all([
-    playing(screenStream),
-    playing(windowStream),
-    cameraStream ? playing(cameraStream) : null,
-  ]);
-  const canvas = document.createElement("canvas");
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
-  const context = canvas.getContext("2d", { alpha: false });
-  if (!context) throw new Error("no 2d context");
   const draw = () => {
     context.fillStyle = "#000";
     context.fillRect(0, 0, WIDTH, HEIGHT);
@@ -191,7 +210,7 @@ export const startCompositor = async ({
   };
 
   const drop = (stream: MediaStream) => {
-    stream.getTracks().forEach((track) => track.stop());
+    release(stream);
     const index = sources.indexOf(stream);
     if (index !== -1) sources.splice(index, 1);
   };
@@ -248,10 +267,7 @@ export const startCompositor = async ({
     if (stopped || micStream) return;
     const reopened = await openMicrophone(microphoneId);
     if (!reopened) return;
-    if (stopped) {
-      reopened.getTracks().forEach((track) => track.stop());
-      return;
-    }
+    if (stopped) return release(reopened);
     micStream = reopened;
     sources.push(reopened);
     recorded = new MediaStream([...videoTracks, ...reopened.getAudioTracks()]);
@@ -278,7 +294,7 @@ export const startCompositor = async ({
       navigator.mediaDevices.removeEventListener("devicechange", onDeviceChange);
       clearInterval(timer);
       await segment.finish();
-      for (const stream of sources) stream?.getTracks().forEach((track) => track.stop());
+      sources.forEach(release);
     },
   };
 };

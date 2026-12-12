@@ -81,6 +81,7 @@ export function useRecorder() {
     return () => {
       offStop();
       offBitrate();
+      void stop();
     };
   }, []);
 }
