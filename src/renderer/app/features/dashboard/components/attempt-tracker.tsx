@@ -35,7 +35,7 @@ export function AttemptTracker({ attempts }: AttemptTrackerProps) {
             isExhausted ? "font-semibold" : "text-interview-panel-muted",
           )}
         >
-          {t("dashboard.attemptsRemaining", { remaining: attempts.remaining, max: attempts.max })}
+          {t("account.attemptsLeft", { remaining: attempts.remaining, max: attempts.max })}
         </span>
       </div>
       {isExhausted && (

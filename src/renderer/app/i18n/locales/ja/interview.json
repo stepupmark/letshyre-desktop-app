@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{total}問中{attempted}問に回答済み",
-    "complianceFlags": "コンプライアンス警告: {violations}/{max}",
-    "complianceSecure": "コンプライアンス: 安全",
-    "monitoringActive": "モニタリング中",
-    "recording": "録画中"
-  },
   "scoreCard": {
     "recommendations": "推奨事項",
     "correct": "正解",
@@ -46,7 +39,6 @@
     "securityFlag": "違反 {violationCount} / {total}",
     "warning": "警告",
     "identityCheck": "本人確認 {count}/{total}",
-    "defaultTitle": "ウィンドウ切り替え警告",
     "defaultDescription": "面接画面から離れる操作は違反として記録されています",
     "defaultButtonText": "理解しました。面接に戻ります",
     "alsoDetected": "他にも検出されました",
@@ -54,9 +46,7 @@
     "finalWarning": "これが最終警告です。次に違反があると面接は終了します。"
   },
   "autoSubmitLoader": {
-    "noInternet": "インターネット接続がありません",
     "submissionFailed": "送信に失敗しました",
-    "interviewSubmitted": "面接が送信されました！",
     "submittingInterview": "面接を送信しています",
     "waitingForConnection": "接続を待っています",
     "actionNeeded": "対応が必要です",
@@ -74,7 +64,6 @@
     "tryAgain": "再試行",
     "retrying": "再試行中…",
     "waitingOffline": "オンラインに戻り次第、自動的に再試行します。",
-    "waitingError": "再送信するには「再試行」をタップしてください。進捗は保存されています。",
     "waitingSuccess": "結果ページへ移動しています…",
     "waitingSubmitting": "このページを閉じたり更新したりせず、そのままお待ちください。"
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "了解しました",
     "countdown": "{count}秒後に自動的に進みます",
     "violationLimit": {
       "title": "面接終了",

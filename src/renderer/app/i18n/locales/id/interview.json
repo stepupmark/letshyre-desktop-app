@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "Menjawab {attempted} dari {total} Pertanyaan",
-    "complianceFlags": "Tanda Kepatuhan: {violations}/{max}",
-    "complianceSecure": "Kepatuhan: Aman",
-    "monitoringActive": "Pemantauan Aktif",
-    "recording": "Merekam"
-  },
   "scoreCard": {
     "recommendations": "Rekomendasi",
     "correct": "Benar",
@@ -46,7 +39,6 @@
     "securityFlag": "Pelanggaran {violationCount} dari {total}",
     "warning": "Peringatan",
     "identityCheck": "Pemeriksaan identitas {count} dari {total}",
-    "defaultTitle": "Peringatan Perpindahan Jendela",
     "defaultDescription": "Berpindah dari layar wawancara sedang dicatat sebagai pelanggaran",
     "defaultButtonText": "Saya Mengerti, Kembali ke Wawancara",
     "alsoDetected": "Juga Terdeteksi",
@@ -54,9 +46,7 @@
     "finalWarning": "Ini peringatan terakhir Anda. Satu pelanggaran lagi akan mengakhiri wawancara Anda."
   },
   "autoSubmitLoader": {
-    "noInternet": "Tidak Ada Koneksi Internet",
     "submissionFailed": "Pengiriman Gagal",
-    "interviewSubmitted": "Wawancara Terkirim!",
     "submittingInterview": "Mengirimkan Wawancara Anda",
     "waitingForConnection": "Menunggu koneksi",
     "actionNeeded": "Tindakan diperlukan",
@@ -74,7 +64,6 @@
     "tryAgain": "Coba Lagi",
     "retrying": "Mencoba lagi…",
     "waitingOffline": "Kami akan mencoba lagi secara otomatis saat Anda kembali online.",
-    "waitingError": "Ketuk \"Coba Lagi\" untuk mengirim ulang. Progres Anda aman.",
     "waitingSuccess": "Mengalihkan ke hasil Anda…",
     "waitingSubmitting": "Mohon tunggu, jangan tutup atau muat ulang halaman ini."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "Saya Mengerti",
     "countdown": "Lanjut otomatis dalam {count}d",
     "violationLimit": {
       "title": "Wawancara Berakhir",

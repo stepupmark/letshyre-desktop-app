@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{attempted} question(s) répondue(s) sur {total}",
-    "complianceFlags": "Alertes de conformité : {violations}/{max}",
-    "complianceSecure": "Conformité : sécurisée",
-    "monitoringActive": "Surveillance active",
-    "recording": "Enregistrement en cours"
-  },
   "scoreCard": {
     "recommendations": "Recommandations",
     "correct": "Correct",
@@ -46,7 +39,6 @@
     "securityFlag": "Infraction {violationCount} sur {total}",
     "warning": "Avertissement",
     "identityCheck": "Vérification d'identité {count} sur {total}",
-    "defaultTitle": "Avertissement de changement de fenêtre",
     "defaultDescription": "Le fait de quitter l'écran de l'entretien est enregistré comme une violation",
     "defaultButtonText": "J'ai compris, retourner à l'entretien",
     "alsoDetected": "Également détecté",
@@ -54,9 +46,7 @@
     "finalWarning": "Ceci est votre dernier avertissement. Une infraction de plus mettra fin à votre entretien."
   },
   "autoSubmitLoader": {
-    "noInternet": "Aucune connexion Internet",
     "submissionFailed": "Échec de l'envoi",
-    "interviewSubmitted": "Entretien envoyé !",
     "submittingInterview": "Envoi de votre entretien en cours",
     "waitingForConnection": "En attente de connexion",
     "actionNeeded": "Action requise",
@@ -74,7 +64,6 @@
     "tryAgain": "Réessayer",
     "retrying": "Nouvelle tentative…",
     "waitingOffline": "Nous réessaierons automatiquement dès que vous serez de nouveau en ligne.",
-    "waitingError": "Appuyez sur « Réessayer » pour renvoyer. Votre progression est sauvegardée.",
     "waitingSuccess": "Redirection vers vos résultats…",
     "waitingSubmitting": "Veuillez patienter, ne fermez pas et n'actualisez pas cette page."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "J'ai compris",
     "countdown": "Poursuite automatique dans {count}s",
     "violationLimit": {
       "title": "Entretien terminé",

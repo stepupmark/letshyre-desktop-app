@@ -2,20 +2,20 @@ import { LoaderCircle } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { duration, easeOut } from "@/lib/motion";
 
-// The busy icon inside a button. It opens room for itself instead of shoving the label over.
+// The busy icon inside a button; the button's own gap spaces it from the label.
 export function Spinner({ show }: { show: boolean }) {
   return (
     <AnimatePresence initial={false}>
       {show && (
         <m.span
           aria-hidden
-          className="-me-2 flex overflow-hidden"
-          initial={{ width: 0, opacity: 0 }}
-          animate={{ width: "auto", opacity: 1 }}
-          exit={{ width: 0, opacity: 0 }}
+          className="flex"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           transition={{ duration: duration.base, ease: easeOut }}
         >
-          <LoaderCircle className="me-2 animate-spin" />
+          <LoaderCircle className="animate-spin" />
         </m.span>
       )}
     </AnimatePresence>

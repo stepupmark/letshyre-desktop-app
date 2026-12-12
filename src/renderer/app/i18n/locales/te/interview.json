@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{total} లో {attempted} ప్రశ్నలు పూర్తయ్యాయి",
-    "complianceFlags": "కంప్లయన్స్ ఫ్లాగ్‌లు: {violations}/{max}",
-    "complianceSecure": "కంప్లయన్స్: సురక్షితం",
-    "monitoringActive": "పర్యవేక్షణ యాక్టివ్‌గా ఉంది",
-    "recording": "రికార్డింగ్ జరుగుతోంది"
-  },
   "scoreCard": {
     "recommendations": "సిఫార్సులు",
     "correct": "సరైనది",
@@ -46,7 +39,6 @@
     "securityFlag": "ఉల్లంఘన {violationCount} / {total}",
     "warning": "హెచ్చరిక",
     "identityCheck": "గుర్తింపు తనిఖీ {total}లో {count}",
-    "defaultTitle": "విండో స్విచ్ హెచ్చరిక",
     "defaultDescription": "ఇంటర్వ్యూ స్క్రీన్ నుండి దూరంగా వెళ్లడం ఉల్లంఘనగా నమోదు చేయబడుతోంది",
     "defaultButtonText": "అర్థమైంది, ఇంటర్వ్యూకు తిరిగి వెళ్లండి",
     "alsoDetected": "ఇవి కూడా గుర్తించబడ్డాయి",
@@ -54,9 +46,7 @@
     "finalWarning": "ఇది మీ చివరి హెచ్చరిక. మరో ఉల్లంఘన జరిగితే మీ ఇంటర్వ్యూ ముగుస్తుంది."
   },
   "autoSubmitLoader": {
-    "noInternet": "ఇంటర్నెట్ కనెక్షన్ లేదు",
     "submissionFailed": "సమర్పణ విఫలమైంది",
-    "interviewSubmitted": "ఇంటర్వ్యూ సమర్పించబడింది!",
     "submittingInterview": "మీ ఇంటర్వ్యూ సమర్పించబడుతోంది",
     "waitingForConnection": "కనెక్షన్ కోసం వేచి ఉంది",
     "actionNeeded": "చర్య అవసరం",
@@ -74,7 +64,6 @@
     "tryAgain": "మళ్లీ ప్రయత్నించండి",
     "retrying": "మళ్లీ ప్రయత్నిస్తోంది…",
     "waitingOffline": "మీరు తిరిగి ఆన్‌లైన్‌లోకి వచ్చినప్పుడు మేము స్వయంచాలకంగా మళ్లీ ప్రయత్నిస్తాము.",
-    "waitingError": "తిరిగి సమర్పించడానికి “మళ్లీ ప్రయత్నించండి” నొక్కండి. మీ పురోగతి సురక్షితంగా ఉంది.",
     "waitingSuccess": "మీ ఫలితాలకు దారి మళ్లిస్తోంది…",
     "waitingSubmitting": "దయచేసి వేచి ఉండండి, ఈ పేజీని మూసివేయవద్దు లేదా రిఫ్రెష్ చేయవద్దు."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "అర్థమైంది",
     "countdown": "{count} సెకన్లలో స్వయంచాలకంగా కొనసాగుతుంది",
     "violationLimit": {
       "title": "ఇంటర్వ్యూ ముగిసింది",

@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{attempted} von {total} Fragen bearbeitet",
-    "complianceFlags": "Compliance-Meldungen: {violations}/{max}",
-    "complianceSecure": "Compliance: Sicher",
-    "monitoringActive": "Überwachung aktiv",
-    "recording": "Aufnahme"
-  },
   "scoreCard": {
     "recommendations": "Empfehlungen",
     "correct": "Richtig",
@@ -46,7 +39,6 @@
     "securityFlag": "Verstoß {violationCount} von {total}",
     "warning": "Warnung",
     "identityCheck": "Identitätsprüfung {count} von {total}",
-    "defaultTitle": "Warnung: Fensterwechsel",
     "defaultDescription": "Das Verlassen des Interviewbildschirms wird als Verstoß protokolliert",
     "defaultButtonText": "Verstanden, zurück zum Interview",
     "alsoDetected": "Außerdem erkannt",
@@ -54,9 +46,7 @@
     "finalWarning": "Dies ist Ihre letzte Warnung. Ein weiterer Verstoß beendet Ihr Interview."
   },
   "autoSubmitLoader": {
-    "noInternet": "Keine Internetverbindung",
     "submissionFailed": "Übermittlung fehlgeschlagen",
-    "interviewSubmitted": "Interview übermittelt!",
     "submittingInterview": "Ihr Interview wird übermittelt",
     "waitingForConnection": "Warten auf Verbindung",
     "actionNeeded": "Aktion erforderlich",
@@ -74,7 +64,6 @@
     "tryAgain": "Erneut versuchen",
     "retrying": "Wird erneut versucht…",
     "waitingOffline": "Wir versuchen es automatisch erneut, sobald Sie wieder online sind.",
-    "waitingError": "Tippen Sie auf „Erneut versuchen“, um erneut zu übermitteln. Ihr Fortschritt ist sicher.",
     "waitingSuccess": "Weiterleitung zu Ihren Ergebnissen…",
     "waitingSubmitting": "Bitte warten Sie, schließen oder aktualisieren Sie diese Seite nicht."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "Verstanden",
     "countdown": "Automatisch weiter in {count}s",
     "violationLimit": {
       "title": "Interview beendet",

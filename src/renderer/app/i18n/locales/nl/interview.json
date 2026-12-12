@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{attempted} van {total} vragen beantwoord",
-    "complianceFlags": "Nalevingsmeldingen: {violations}/{max}",
-    "complianceSecure": "Naleving: Veilig",
-    "monitoringActive": "Bewaking actief",
-    "recording": "Opname"
-  },
   "scoreCard": {
     "recommendations": "Aanbevelingen",
     "correct": "Correct",
@@ -46,7 +39,6 @@
     "securityFlag": "Overtreding {violationCount} van {total}",
     "warning": "Waarschuwing",
     "identityCheck": "Identiteitscontrole {count} van {total}",
-    "defaultTitle": "Waarschuwing: venster gewisseld",
     "defaultDescription": "Het verlaten van het interviewscherm wordt geregistreerd als een overtreding",
     "defaultButtonText": "Ik begrijp het, terug naar interview",
     "alsoDetected": "Ook gedetecteerd",
@@ -54,9 +46,7 @@
     "finalWarning": "Dit is uw laatste waarschuwing. Nog één overtreding beëindigt uw interview."
   },
   "autoSubmitLoader": {
-    "noInternet": "Geen internetverbinding",
     "submissionFailed": "Indienen mislukt",
-    "interviewSubmitted": "Interview ingediend!",
     "submittingInterview": "Uw interview wordt ingediend",
     "waitingForConnection": "Wachten op verbinding",
     "actionNeeded": "Actie vereist",
@@ -74,7 +64,6 @@
     "tryAgain": "Opnieuw proberen",
     "retrying": "Opnieuw proberen…",
     "waitingOffline": "We proberen het automatisch opnieuw zodra u weer online bent.",
-    "waitingError": "Tik op \"Opnieuw proberen\" om opnieuw in te dienen. Uw voortgang is veilig.",
     "waitingSuccess": "U wordt doorgestuurd naar uw resultaten…",
     "waitingSubmitting": "Wacht alstublieft, sluit deze pagina niet en ververs deze niet."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "Ik begrijp het",
     "countdown": "Automatisch verder over {count}s",
     "violationLimit": {
       "title": "Interview beëindigd",

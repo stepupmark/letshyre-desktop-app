@@ -26,7 +26,6 @@
     "badge": "Pergunta de voz",
     "verifying": "Verificando sua identidade de voz…",
     "verified": "Voz verificada ✓",
-    "mismatchDetected": "Incompatibilidade de voz detectada",
     "matchResult": "Identidade confirmada. Pontuação de confiança: {score}%",
     "mismatchResult": "Essa voz não corresponde à amostra registrada. Pontuação: {score}%. Você ainda pode enviar sua resposta.",
     "enrolling": "Registrando voz…",
@@ -64,7 +63,6 @@
   },
   "shell": {
     "submittingFinal": "Enviando sua resposta final...",
-    "generatingNext": "Gerando sua próxima pergunta da entrevista...",
     "submitting": "Enviando...",
     "submitInterview": "Enviar entrevista",
     "nextQuestion": "Próxima pergunta",

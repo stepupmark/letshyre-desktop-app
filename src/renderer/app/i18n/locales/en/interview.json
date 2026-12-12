@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "Attempted {attempted} out of {total} Questions",
-    "complianceFlags": "Compliance Flags: {violations}/{max}",
-    "complianceSecure": "Compliance: Secure",
-    "monitoringActive": "Monitoring Active",
-    "recording": "Recording"
-  },
   "scoreCard": {
     "recommendations": "Recommendations",
     "correct": "Correct",
@@ -77,7 +70,6 @@
     "securityFlag": "Violation {violationCount} of {total}",
     "warning": "Warning",
     "identityCheck": "Identity check {count} of {total}",
-    "defaultTitle": "Window switch warning",
     "defaultDescription": "Navigating away from the interview screen is being logged as a violation",
     "defaultButtonText": "I understand, return to interview",
     "alsoDetected": "Also detected",
@@ -88,9 +80,7 @@
   },
   "autoSubmitLoader": {
     "leave": "Review submission status",
-    "noInternet": "No Internet Connection",
     "submissionFailed": "Submission failed",
-    "interviewSubmitted": "Interview Submitted!",
     "submittingInterview": "Submitting your interview",
     "waitingForConnection": "Waiting for connection",
     "actionNeeded": "Action needed",
@@ -108,7 +98,6 @@
     "tryAgain": "Try again",
     "retrying": "Retrying…",
     "waitingOffline": "We'll retry automatically when you're back online.",
-    "waitingError": "Tap “Try Again” to resubmit. Your progress is safe.",
     "waitingSuccess": "Redirecting to your results…",
     "waitingSubmitting": "Please wait, do not close or refresh this page."
   },
@@ -285,7 +274,6 @@
     }
   },
   "termination": {
-    "acknowledge": "I Understand",
     "countdown": "Continuing automatically in {count}s",
     "violationLimit": {
       "title": "Interview ended",

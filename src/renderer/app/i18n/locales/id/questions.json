@@ -26,7 +26,6 @@
     "badge": "Pertanyaan Suara",
     "verifying": "Memverifikasi identitas suara Anda…",
     "verified": "Suara Terverifikasi ✓",
-    "mismatchDetected": "Ketidakcocokan Suara Terdeteksi",
     "matchResult": "Identitas dikonfirmasi. Skor kepercayaan: {score}%",
     "mismatchResult": "Suara ini tidak cocok dengan sampel yang terdaftar. Skor: {score}%. Anda tetap dapat mengirimkan jawaban Anda.",
     "enrolling": "Mendaftarkan suara…",
@@ -64,7 +63,6 @@
   },
   "shell": {
     "submittingFinal": "Mengirimkan jawaban akhir Anda...",
-    "generatingNext": "Membuat Pertanyaan Wawancara Berikutnya...",
     "submitting": "Mengirimkan...",
     "submitInterview": "Kirim Wawancara",
     "nextQuestion": "Pertanyaan Berikutnya",

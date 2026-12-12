@@ -115,12 +115,11 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
   `max-w-interview` (code questions `max-w-workspace`), signed-in pages `max-w-account`
   (decision 0018). The setup header, step bar, content and footer share one width and padding.
 - Type: `text-page`, `text-step`, `text-section`, `text-label`, nothing arbitrary. Page titles use
-  `PageTitle` (`page`, `step`, `notice`); every heading under it uses `SectionTitle` (`section`
-  for a page section or panel, `label` for a card or group).
+  `PageTitle` (`page`, `step`, `notice`); every heading under it uses `SectionTitle` (`step` for
+  a dark hero panel, `section` for a page section or panel, `label` for a card or group).
 - Setup steps use `SetupStep`; a refusal of the footer's action goes in its `error`, beside the
   buttons, and Continue is `SetupContinue`. Changing status text sits in `role="status"`; other
-  errors use `Alert`;
-  warnings and confirmations use `Notice`; times use `formatClock`.
+  errors use `Alert`; warnings and confirmations use `Notice`; times use `formatClock`.
 - Icons are lucide, `aria-hidden` next to text; icon-only buttons need an `aria-label`.
 - Check layouts at 960×640 (the minimum window) and 1280×800.
 

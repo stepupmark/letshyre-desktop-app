@@ -55,7 +55,7 @@ export function DashboardScreen() {
           <div className="grid items-end gap-6 p-6 @3xl:grid-cols-[minmax(0,1fr)_auto] @3xl:p-7">
             <div className="flex flex-col gap-2">
               <ShieldCheck aria-hidden className="mb-2 size-6 text-interview-panel-muted" />
-              <SectionTitle>{t("dashboard.interviewTitle")}</SectionTitle>
+              <SectionTitle size="step">{t("dashboard.interviewTitle")}</SectionTitle>
               <p className="max-w-[45ch] text-sm text-pretty text-interview-panel-muted">
                 {t("dashboard.securityNote")}
               </p>

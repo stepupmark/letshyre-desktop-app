@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{total} میں سے {attempted} سوالات کی کوشش کی گئی",
-    "complianceFlags": "تعمیل کی نشاندہی: {violations}/{max}",
-    "complianceSecure": "تعمیل: محفوظ",
-    "monitoringActive": "نگرانی فعال ہے",
-    "recording": "ریکارڈنگ"
-  },
   "scoreCard": {
     "recommendations": "سفارشات",
     "correct": "درست",
@@ -46,7 +39,6 @@
     "securityFlag": "خلاف ورزی {violationCount} / {total}",
     "warning": "انتباہ",
     "identityCheck": "شناخت کی جانچ {total} میں سے {count}",
-    "defaultTitle": "ونڈو تبدیل کرنے کا انتباہ",
     "defaultDescription": "انٹرویو اسکرین سے باہر جانا خلاف ورزی کے طور پر درج کیا جا رہا ہے",
     "defaultButtonText": "میں سمجھ گیا، انٹرویو پر واپس جائیں",
     "alsoDetected": "یہ بھی پتہ چلا",
@@ -54,9 +46,7 @@
     "finalWarning": "یہ آپ کی آخری وارننگ ہے۔ ایک اور خلاف ورزی آپ کا انٹرویو ختم کر دے گی۔"
   },
   "autoSubmitLoader": {
-    "noInternet": "انٹرنیٹ کنکشن دستیاب نہیں",
     "submissionFailed": "جمع کرانا ناکام ہوا",
-    "interviewSubmitted": "انٹرویو جمع کر دیا گیا!",
     "submittingInterview": "آپ کا انٹرویو جمع کیا جا رہا ہے",
     "waitingForConnection": "کنکشن کا انتظار ہے",
     "actionNeeded": "کارروائی درکار ہے",
@@ -74,7 +64,6 @@
     "tryAgain": "دوبارہ کوشش کریں",
     "retrying": "دوبارہ کوشش کی جا رہی ہے…",
     "waitingOffline": "آپ کے دوبارہ آن لائن آتے ہی ہم خود بخود دوبارہ کوشش کریں گے۔",
-    "waitingError": "دوبارہ جمع کرانے کے لیے \"دوبارہ کوشش کریں\" پر ٹیپ کریں۔ آپ کی پیش رفت محفوظ ہے۔",
     "waitingSuccess": "آپ کے نتائج کی طرف بھیجا جا رہا ہے…",
     "waitingSubmitting": "براہ کرم انتظار کریں، اس صفحے کو بند یا ریفریش نہ کریں۔"
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "سمجھ گیا",
     "countdown": "{count} سیکنڈ میں خودکار طور پر جاری",
     "violationLimit": {
       "title": "انٹرویو ختم",

@@ -31,7 +31,7 @@ export function ProfileInterviews({
         </div>
       )}
       <p className="text-sm">
-        {t("profilePage.attemptsLeft", { remaining: attempts.remaining, max: attempts.max })}
+        {t("account.attemptsLeft", { remaining: attempts.remaining, max: attempts.max })}
       </p>
     </section>
   );

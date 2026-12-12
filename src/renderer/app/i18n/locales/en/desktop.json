@@ -62,7 +62,6 @@
     "welcomeName": "Welcome, {name}",
     "cardText": "Practise as often as you like, then take your interview when you’re ready.",
     "attemptsLabel": "Interview attempts",
-    "attemptsRemaining": "{remaining} of {max} remaining",
     "attemptsExhausted": "You've used all your interview attempts. Contact support if you need more.",
     "takeInterview": "Take interview",
     "starting": "Starting…",
@@ -78,32 +77,6 @@
     "practiceNote": "Try the setup and a short interview with voice playback. You can practise without using an attempt.",
     "interviewTitle": "Your interview",
     "practiceTitle": "Practice run"
-  },
-  "hiw": {
-    "pageTitle": "How It Works — LetsHyre",
-    "back": "Go back",
-    "eyebrow": "Interview Process",
-    "title": "Everything that happens before your first question",
-    "subtitle": "Seven steps stand between you and the interview. Here's exactly what each one involves so there are no surprises on the day.",
-    "step1title": "Sign In to Your Account",
-    "step1desc": "Log in with the email and password you registered with. If you don't have an account yet, visit <strong>letshyre.com</strong> to create a candidate profile. Your account holds your interview slot, profile photo, and results.",
-    "step2title": "Start from Your Dashboard",
-    "step2desc": "After signing in you'll land on your personal dashboard showing your profile and available interview slots. Click <strong>{takeInterviewBtn}</strong> to begin — the app immediately runs a background security check before anything else opens.",
-    "step3title": "Clear Your Environment",
-    "step3desc": "The security scanner checks for applications that could compromise exam integrity — web browsers, screen recorders, AI assistants, and video-call tools. Any flagged app must be closed before you can proceed. The check re-runs until your environment is clean.",
-    "step3tip": "Tip: close all other apps before clicking {takeInterviewBtn}",
-    "step4title": "Grant Device Permissions",
-    "step4desc": "You'll be prompted to allow access to your <strong>microphone</strong>, <strong>camera</strong>, and <strong>screen</strong>. All three are required for live proctoring. Grant each permission when your operating system asks — the interview cannot proceed without them.",
-    "step5title": "Verify Your Identity",
-    "step5desc": "Read a short statement aloud for voice registration, then allow the camera to take a live photo. Your live image is compared against the profile photo you uploaded when creating your account. If the match fails, you'll be prompted to retake the photo in better lighting.",
-    "step5tip": "Tip: face the camera directly in a well-lit room",
-    "step6title": "Choose Your Interview Role",
-    "step6desc": "Select the position you're interviewing for. You can proceed with the role assigned during onboarding, or choose a different slot if multiple are available to you. The question set is tailored to the role you select here.",
-    "step7title": "Begin Your Interview",
-    "step7desc": "You're all set. The interview window opens in full-screen with screen recording active. Answer each question within the allocated time — you can navigate between questions before the session timer runs out. Stay in the window at all times; navigating away counts as a violation.",
-    "ctaHeading": "Ready to get started?",
-    "ctaSub": "Sign in to your account and click {takeInterviewBtn} when you're prepared.",
-    "ctaBtn": "Let's go"
   },
   "perm": {
     "retryScreenCheck": "Check screen access again",
@@ -193,9 +166,6 @@
     "stepRole": "Role",
     "stepClarify": "Clarify",
     "stepSkills": "Skills",
-    "sidebarTitle": "Your Selected Role",
-    "sidebarDesc": "Review the role assigned to you. If it's correct, proceed directly to the interview. Otherwise, enter a different role.",
-    "confirmBadgeLabel": "Selected Role",
     "assignedRole": "Assigned role",
     "confirmAssigned": "Use this role for your interview?",
     "keepRoleHint": "Next up: interview rules.",
@@ -222,9 +192,7 @@
     "skillsTitle": "Skills for {role}",
     "reviewSkills": "Review your skills",
     "skillsSub": "Here are the key areas we'll cover in your interview. Review them and start when you're ready.",
-    "sidebarInputTitle": "Enter Your Role",
     "sidebarInputDesc": "Type the role you're interviewing for. Our AI will tailor the interview questions to match your specific position.",
-    "sidebarClarifyTitle": "Narrow It Down",
     "sidebarClarifyDesc": "The role you entered covers several specialisations. Choose the one that best describes your expertise.",
     "sidebarSkillsTitle": "Skills Detected",
     "sidebarSkillsDesc": "These are the key skills we'll evaluate during your interview. Review them and start when you're ready.",
@@ -307,12 +275,9 @@
     "listenBack": "Listen back",
     "retake": "Retake",
     "registeredImage": "Registered Image",
-    "liveCamera": "Live Camera",
     "referencePhoto": "REFERENCE PHOTO",
-    "positionFace": "POSITION YOUR FACE",
     "captureImage": "Capture image",
     "confirmSubmit": "Use this photo",
-    "backToVoice": "Back to Voice Step",
     "registered": "Registered photo",
     "liveCapture": "Live photo",
     "altProfileReference": "Profile reference",
@@ -321,7 +286,6 @@
     "altLiveCapture": "Live capture",
     "tryAgain": "Try Again",
     "proTip": "Tip: take off glasses or a mask for a better match.",
-    "sidebarPhotoTitle": "Live Photo Match",
     "sidebarPhotoDesc": "A quick live photo will be compared against your registered profile image.",
     "sidebarResultTitle": "Verification Result",
     "sidebarResultDesc": "Our system has processed your identity check. Almost there!",
@@ -643,8 +607,7 @@
     "secondsLeft": "30 seconds left. Your answers are submitted when time runs out.",
     "preparingNext": "Sending your answer and loading the next question…",
     "sendingFinal": "Submitting your interview…",
-    "beforeStart": "Before the clock starts",
-    "loading": "Loading your interview…"
+    "beforeStart": "Before the clock starts"
   },
   "checkup": {
     "title": "Check my computer",
@@ -742,7 +705,7 @@
     "loadFailedTitle": "This didn't load",
     "loadFailed": "Check your connection and try again.",
     "retry": "Try again",
-    "attempts": "{used} of {max} interviews used"
+    "attemptsLeft": "{remaining} of {max} interviews left"
   },
   "profilePage": {
     "title": "Your profile",
@@ -775,8 +738,7 @@
     "industry": "Industry",
     "places": "Where you'd like to work",
     "notGiven": "Not given",
-    "interviews": "Interviews",
-    "attemptsLeft": "{remaining} of {max} interviews left"
+    "interviews": "Interviews"
   },
   "scorecards": {
     "title": "Score cards",

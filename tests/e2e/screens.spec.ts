@@ -80,7 +80,7 @@ test("the signed-in pages keep their layout at each screen size", async () => {
     for (const size of SIZES) {
       await resize(page, size.width, size.height);
       await openPage(page, "Home");
-      await expect(page.getByText("2 of 3 remaining")).toBeVisible();
+      await expect(page.getByText("2 of 3 interviews left")).toBeVisible();
       await shot(page, `dashboard-${size.name}`);
 
       await openPage(page, "Score cards");

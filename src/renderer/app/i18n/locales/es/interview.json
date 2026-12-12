@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{attempted} de {total} preguntas respondidas",
-    "complianceFlags": "Alertas de cumplimiento: {violations}/{max}",
-    "complianceSecure": "Cumplimiento: seguro",
-    "monitoringActive": "Monitoreo activo",
-    "recording": "Grabando"
-  },
   "scoreCard": {
     "recommendations": "Recomendaciones",
     "correct": "Correcto",
@@ -46,7 +39,6 @@
     "securityFlag": "Infracción {violationCount} de {total}",
     "warning": "Advertencia",
     "identityCheck": "Verificación de identidad {count} de {total}",
-    "defaultTitle": "Advertencia de cambio de ventana",
     "defaultDescription": "Salir de la pantalla de la entrevista se está registrando como una infracción",
     "defaultButtonText": "Entendido, volver a la entrevista",
     "alsoDetected": "También se detectó",
@@ -54,9 +46,7 @@
     "finalWarning": "Esta es su advertencia final. Una infracción más finalizará su entrevista."
   },
   "autoSubmitLoader": {
-    "noInternet": "Sin conexión a Internet",
     "submissionFailed": "Error al enviar",
-    "interviewSubmitted": "¡Entrevista enviada!",
     "submittingInterview": "Enviando tu entrevista",
     "waitingForConnection": "Esperando conexión",
     "actionNeeded": "Se requiere una acción",
@@ -74,7 +64,6 @@
     "tryAgain": "Intentar de nuevo",
     "retrying": "Reintentando…",
     "waitingOffline": "Reintentaremos automáticamente en cuanto vuelvas a estar en línea.",
-    "waitingError": "Toca «Intentar de nuevo» para reenviar. Tu progreso está guardado.",
     "waitingSuccess": "Redirigiendo a tus resultados…",
     "waitingSubmitting": "Por favor, espera, no cierres ni actualices esta página."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "Entendido",
     "countdown": "Continuando automáticamente en {count}s",
     "violationLimit": {
       "title": "Entrevista finalizada",

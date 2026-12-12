@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, BriefcaseBusiness, ListChecks, LoaderCircle, Search } from "lucide-react";
+import { BriefcaseBusiness, CircleAlert, ListChecks, Search } from "lucide-react";
 import { useId, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "@/components/section-title";
+import { SetupContinue } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,9 +19,10 @@ type ConfirmStageProps = {
   isBusy: boolean;
   onKeepRole: () => void;
   onChangeRole: () => void;
+  error: string | null;
 };
 
-export function ConfirmStage({ role, isBusy, onKeepRole, onChangeRole }: ConfirmStageProps) {
+export function ConfirmStage({ role, isBusy, onKeepRole, onChangeRole, error }: ConfirmStageProps) {
   const { t } = useTranslation();
   const roleId = useId();
   const skillsId = useId();
@@ -35,7 +37,7 @@ export function ConfirmStage({ role, isBusy, onKeepRole, onChangeRole }: Confirm
         </span>
         <div className="min-w-0">
           <p className="text-sm font-medium text-interview-panel-muted">{t("role.assignedRole")}</p>
-          <SectionTitle id={roleId} className="mt-1 wrap-anywhere">
+          <SectionTitle id={roleId} size="step" className="mt-1 wrap-anywhere">
             {role}
           </SectionTitle>
         </div>
@@ -102,19 +104,23 @@ export function ConfirmStage({ role, isBusy, onKeepRole, onChangeRole }: Confirm
           >
             {t("role.no")}
           </Button>
-          <Button
+          <SetupContinue
             className="min-h-11 flex-auto whitespace-normal sm:flex-none"
-            disabled={isBusy}
+            pending={isBusy}
             onClick={onKeepRole}
           >
             {t("role.yes")}
-            {isBusy ? (
-              <LoaderCircle aria-hidden className="animate-spin" />
-            ) : (
-              <ArrowRight aria-hidden className="rtl:rotate-180" />
-            )}
-          </Button>
+          </SetupContinue>
         </div>
+        {error && (
+          <p
+            role="alert"
+            className="flex basis-full items-start gap-2 text-sm text-pretty text-destructive"
+          >
+            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {error}
+          </p>
+        )}
       </div>
     </section>
   );
@@ -193,7 +199,9 @@ export function RoleInputForm({
         <span className="grid size-10 place-items-center rounded-lg bg-interview-panel-foreground/10 text-interview-panel-muted">
           <BriefcaseBusiness aria-hidden className="size-5" />
         </span>
-        <SectionTitle className="max-w-64 text-balance">{t("role.inputTitle")}</SectionTitle>
+        <SectionTitle size="step" className="max-w-64 text-balance">
+          {t("role.inputTitle")}
+        </SectionTitle>
         <p className="max-w-64 text-sm text-pretty text-interview-panel-muted">
           {t("role.inputSub")}
         </p>

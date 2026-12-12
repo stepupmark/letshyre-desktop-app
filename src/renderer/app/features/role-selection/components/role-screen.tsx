@@ -68,6 +68,7 @@ export function RoleScreen() {
             isBusy={isBusy}
             onKeepRole={() => flow.choose({ custom: false })}
             onChangeRole={() => flow.go({ name: "input" })}
+            error={flow.errorKey ? t(flow.errorKey) : null}
           />
         ),
         actions: null,
@@ -155,7 +156,7 @@ export function RoleScreen() {
       title={view.title ?? title}
       lead={view.lead}
       status={flow.isLookingUp ? t("role.checkingRole") : undefined}
-      error={flow.errorKey && t(flow.errorKey)}
+      error={current.name !== "confirm" && flow.errorKey ? t(flow.errorKey) : null}
       actions={view.actions}
     >
       <Swap id={current.name} direction={flow.direction}>

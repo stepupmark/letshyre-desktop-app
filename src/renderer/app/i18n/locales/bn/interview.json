@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{total} টি প্রশ্নের মধ্যে {attempted} টি চেষ্টা করা হয়েছে",
-    "complianceFlags": "কমপ্লায়েন্স ফ্ল্যাগ: {violations}/{max}",
-    "complianceSecure": "কমপ্লায়েন্স: নিরাপদ",
-    "monitoringActive": "পর্যবেক্ষণ সক্রিয়",
-    "recording": "রেকর্ডিং"
-  },
   "scoreCard": {
     "recommendations": "সুপারিশ",
     "correct": "সঠিক",
@@ -46,7 +39,6 @@
     "securityFlag": "লঙ্ঘন {violationCount} / {total}",
     "warning": "সতর্কতা",
     "identityCheck": "পরিচয় যাচাই {total}-এর মধ্যে {count}",
-    "defaultTitle": "উইন্ডো পরিবর্তনের সতর্কতা",
     "defaultDescription": "সাক্ষাৎকার স্ক্রিন থেকে সরে যাওয়া লঙ্ঘন হিসেবে লগ করা হচ্ছে",
     "defaultButtonText": "আমি বুঝেছি, সাক্ষাৎকারে ফিরে যাচ্ছি",
     "alsoDetected": "আরও শনাক্ত হয়েছে",
@@ -54,9 +46,7 @@
     "finalWarning": "এটি আপনার চূড়ান্ত সতর্কতা। আর একটি লঙ্ঘন হলে আপনার ইন্টারভিউ শেষ হয়ে যাবে।"
   },
   "autoSubmitLoader": {
-    "noInternet": "কোনো ইন্টারনেট সংযোগ নেই",
     "submissionFailed": "জমা দেওয়া ব্যর্থ হয়েছে",
-    "interviewSubmitted": "সাক্ষাৎকার জমা দেওয়া হয়েছে!",
     "submittingInterview": "আপনার সাক্ষাৎকার জমা দেওয়া হচ্ছে",
     "waitingForConnection": "সংযোগের জন্য অপেক্ষা করা হচ্ছে",
     "actionNeeded": "পদক্ষেপ প্রয়োজন",
@@ -74,7 +64,6 @@
     "tryAgain": "আবার চেষ্টা করুন",
     "retrying": "পুনরায় চেষ্টা করা হচ্ছে…",
     "waitingOffline": "আপনি অনলাইনে ফিরে এলে আমরা স্বয়ংক্রিয়ভাবে আবার চেষ্টা করব।",
-    "waitingError": "পুনরায় জমা দিতে \"আবার চেষ্টা করুন\"-এ ট্যাপ করুন। আপনার অগ্রগতি নিরাপদ আছে।",
     "waitingSuccess": "আপনার ফলাফলের দিকে পুনঃনির্দেশিত করা হচ্ছে…",
     "waitingSubmitting": "অনুগ্রহ করে অপেক্ষা করুন, এই পৃষ্ঠাটি বন্ধ বা রিফ্রেশ করবেন না।"
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "বুঝেছি",
     "countdown": "{count} সেকেন্ডে স্বয়ংক্রিয়ভাবে এগোবে",
     "violationLimit": {
       "title": "ইন্টারভিউ শেষ",

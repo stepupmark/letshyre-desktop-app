@@ -26,7 +26,6 @@
     "badge": "音声問題",
     "verifying": "音声による本人確認を行っています…",
     "verified": "音声を確認しました ✓",
-    "mismatchDetected": "音声の不一致を検出しました",
     "matchResult": "本人確認が完了しました。信頼スコア: {score}%",
     "mismatchResult": "この音声は登録済みのサンプルと一致しません。スコア: {score}%。回答を送信することは可能です。",
     "enrolling": "音声を登録しています…",
@@ -64,7 +63,6 @@
   },
   "shell": {
     "submittingFinal": "最終回答を送信しています...",
-    "generatingNext": "次の面接質問を生成しています...",
     "submitting": "送信中...",
     "submitInterview": "面接を提出する",
     "nextQuestion": "次の質問",

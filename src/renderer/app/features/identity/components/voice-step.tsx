@@ -40,8 +40,6 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
   const submitError = submit.isError
     ? submitErrorKey(submit.error, "identity.voiceSubmitFailed")
     : null;
-  const errorKey = recorder.error ?? submitError;
-  const recorderError = recorder.error;
   const reading = recorder.state === "recording";
 
   return (
@@ -91,9 +89,9 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
         <VoiceDeck recorder={recorder} locked={submit.isPending} />
 
         <AnimatePresence initial={false}>
-          {recorderError && (
+          {recorder.error && (
             <m.div
-              key={recorderError}
+              key={recorder.error}
               variants={fadeRise}
               initial="hidden"
               animate="shown"
@@ -101,14 +99,14 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
               {...leaving}
             >
               <Alert variant="destructive">
-                <AlertDescription>{t(recorderError)}</AlertDescription>
+                <AlertDescription>{t(recorder.error)}</AlertDescription>
               </Alert>
             </m.div>
           )}
         </AnimatePresence>
       </section>
 
-      <DeviceRecovery errorKey={errorKey} />
+      <DeviceRecovery errorKey={recorder.error ?? submitError} />
     </SetupStep>
   );
 }

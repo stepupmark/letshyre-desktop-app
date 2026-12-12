@@ -7,10 +7,15 @@ export function SectionTitle({
   className,
   children,
   ...props
-}: ComponentProps<"h2"> & { as?: "h2" | "h3"; size?: "section" | "label" }) {
+}: ComponentProps<"h2"> & { as?: "h2" | "h3"; size?: "step" | "section" | "label" }) {
   return (
     <Heading
-      className={clsx(size === "section" ? "text-section" : "text-label", className)}
+      className={clsx(
+        size === "step" && "text-step",
+        size === "section" && "text-section",
+        size === "label" && "text-label",
+        className,
+      )}
       {...props}
     >
       {children}

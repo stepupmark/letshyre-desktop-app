@@ -257,7 +257,7 @@ export function ScorecardsScreen() {
         aside={
           attempts && (
             <p className="text-sm text-muted-foreground tabular-nums">
-              {t("account.attempts", { used: attempts.used, max: attempts.max })}
+              {t("account.attemptsLeft", { remaining: attempts.remaining, max: attempts.max })}
             </p>
           )
         }

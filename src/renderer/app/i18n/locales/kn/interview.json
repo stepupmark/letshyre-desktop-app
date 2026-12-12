@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{total} ಪ್ರಶ್ನೆಗಳಲ್ಲಿ {attempted} ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ",
-    "complianceFlags": "ಅನುಸರಣೆ ಫ್ಲ್ಯಾಗ್‌ಗಳು: {violations}/{max}",
-    "complianceSecure": "ಅನುಸರಣೆ: ಸುರಕ್ಷಿತ",
-    "monitoringActive": "ಮೇಲ್ವಿಚಾರಣೆ ಸಕ್ರಿಯವಾಗಿದೆ",
-    "recording": "ರೆಕಾರ್ಡಿಂಗ್"
-  },
   "scoreCard": {
     "recommendations": "ಶಿಫಾರಸುಗಳು",
     "correct": "ಸರಿಯಾದ",
@@ -46,7 +39,6 @@
     "securityFlag": "ಉಲ್ಲಂಘನೆ {violationCount} / {total}",
     "warning": "ಎಚ್ಚರಿಕೆ",
     "identityCheck": "ಗುರುತು ಪರಿಶೀಲನೆ {total} ರಲ್ಲಿ {count}",
-    "defaultTitle": "ವಿಂಡೋ ಸ್ವಿಚ್ ಎಚ್ಚರಿಕೆ",
     "defaultDescription": "ಸಂದರ್ಶನ ಪರದೆಯಿಂದ ದೂರ ಹೋಗುವುದನ್ನು ಉಲ್ಲಂಘನೆಯಾಗಿ ದಾಖಲಿಸಲಾಗುತ್ತಿದೆ",
     "defaultButtonText": "ನಾನು ಅರ್ಥಮಾಡಿಕೊಂಡಿದ್ದೇನೆ, ಸಂದರ್ಶನಕ್ಕೆ ಹಿಂತಿರುಗಿ",
     "alsoDetected": "ಇವುಗಳೂ ಪತ್ತೆಯಾಗಿವೆ",
@@ -54,9 +46,7 @@
     "finalWarning": "ಇದು ನಿಮ್ಮ ಅಂತಿಮ ಎಚ್ಚರಿಕೆ. ಇನ್ನೊಂದು ಉಲ್ಲಂಘನೆಯಾದರೆ ನಿಮ್ಮ ಸಂದರ್ಶನ ಕೊನೆಗೊಳ್ಳುತ್ತದೆ."
   },
   "autoSubmitLoader": {
-    "noInternet": "ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವಿಲ್ಲ",
     "submissionFailed": "ಸಲ್ಲಿಕೆ ವಿಫಲವಾಗಿದೆ",
-    "interviewSubmitted": "ಸಂದರ್ಶನ ಸಲ್ಲಿಸಲಾಗಿದೆ!",
     "submittingInterview": "ನಿಮ್ಮ ಸಂದರ್ಶನವನ್ನು ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ",
     "waitingForConnection": "ಸಂಪರ್ಕಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ",
     "actionNeeded": "ಕ್ರಮ ಅಗತ್ಯವಿದೆ",
@@ -74,7 +64,6 @@
     "tryAgain": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
     "retrying": "ಮರುಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ…",
     "waitingOffline": "ನೀವು ಮತ್ತೆ ಆನ್‌ಲೈನ್‌ಗೆ ಬಂದಾಗ ನಾವು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಪ್ರಯತ್ನಿಸುತ್ತೇವೆ.",
-    "waitingError": "ಮರುಸಲ್ಲಿಸಲು “ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ” ಟ್ಯಾಪ್ ಮಾಡಿ. ನಿಮ್ಮ ಪ್ರಗತಿ ಸುರಕ್ಷಿತವಾಗಿದೆ.",
     "waitingSuccess": "ನಿಮ್ಮ ಫಲಿತಾಂಶಗಳಿಗೆ ಮರುನಿರ್ದೇಶಿಸಲಾಗುತ್ತಿದೆ…",
     "waitingSubmitting": "ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ, ಈ ಪುಟವನ್ನು ಮುಚ್ಚಬೇಡಿ ಅಥವಾ ರಿಫ್ರೆಶ್ ಮಾಡಬೇಡಿ."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "ಅರ್ಥವಾಯಿತು",
     "countdown": "{count} ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮುಂದುವರಿಯುತ್ತದೆ",
     "violationLimit": {
       "title": "ಸಂದರ್ಶನ ಮುಗಿದಿದೆ",

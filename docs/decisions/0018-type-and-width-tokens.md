@@ -30,6 +30,7 @@ pages had their own pulsing `Block` next to shadcn's `Skeleton`.
 ## Consequences
 
 - Panel headings that were `text-2xl` are now 1.25rem, and small group headings that were
-  `text-sm` are 1rem. The signed-in screenshot baselines change and are refreshed on Windows.
+  `text-sm` are 1rem. The dark hero panels (the dashboard's interview card and the role steps)
+  keep a step-sized heading through `SectionTitle size="step"`. The signed-in screenshot baselines change and are refreshed on Windows.
 - Shadows stay on dialogs and menus only, radii stop at `rounded-xl`, and there are no accent
   stripes.

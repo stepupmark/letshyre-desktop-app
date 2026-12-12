@@ -26,7 +26,6 @@
     "badge": "Domanda vocale",
     "verifying": "Verifica dell'identità vocale in corso…",
     "verified": "Voce verificata ✓",
-    "mismatchDetected": "Discrepanza vocale rilevata",
     "matchResult": "Identità confermata. Punteggio di confidenza: {score}%",
     "mismatchResult": "Questa voce non corrisponde al campione registrato. Punteggio: {score}%. Può comunque inviare la risposta.",
     "enrolling": "Registrazione della voce in corso…",
@@ -64,7 +63,6 @@
   },
   "shell": {
     "submittingFinal": "Invio della risposta finale in corso...",
-    "generatingNext": "Generazione della prossima domanda in corso...",
     "submitting": "Invio in corso...",
     "submitInterview": "Invia colloquio",
     "nextQuestion": "Domanda successiva",

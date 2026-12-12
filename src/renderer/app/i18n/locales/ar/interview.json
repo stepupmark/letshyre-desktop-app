@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "تمت الإجابة على {attempted} من {total} أسئلة",
-    "complianceFlags": "تنبيهات الامتثال: {violations}/{max}",
-    "complianceSecure": "الامتثال: آمن",
-    "monitoringActive": "المراقبة نشطة",
-    "recording": "جارٍ التسجيل"
-  },
   "scoreCard": {
     "recommendations": "التوصيات",
     "correct": "صحيح",
@@ -46,7 +39,6 @@
     "securityFlag": "المخالفة {violationCount} من {total}",
     "warning": "تحذير",
     "identityCheck": "التحقق من الهوية {count} من {total}",
-    "defaultTitle": "تحذير تبديل النافذة",
     "defaultDescription": "يتم تسجيل الانتقال بعيدًا عن شاشة المقابلة كمخالفة",
     "defaultButtonText": "فهمت، العودة إلى المقابلة",
     "alsoDetected": "تم اكتشاف ما يلي أيضًا",
@@ -54,9 +46,7 @@
     "finalWarning": "هذا هو تحذيرك الأخير. أي مخالفة أخرى ستُنهي مقابلتك."
   },
   "autoSubmitLoader": {
-    "noInternet": "لا يوجد اتصال بالإنترنت",
     "submissionFailed": "فشل الإرسال",
-    "interviewSubmitted": "تم إرسال المقابلة!",
     "submittingInterview": "جارٍ إرسال مقابلتك",
     "waitingForConnection": "في انتظار الاتصال",
     "actionNeeded": "يلزم اتخاذ إجراء",
@@ -74,7 +64,6 @@
     "tryAgain": "إعادة المحاولة",
     "retrying": "جارٍ إعادة المحاولة…",
     "waitingOffline": "سنعيد المحاولة تلقائيًا بمجرد عودتك للاتصال بالإنترنت.",
-    "waitingError": "اضغط على «إعادة المحاولة» لإعادة الإرسال. تقدمك محفوظ وآمن.",
     "waitingSuccess": "جارٍ إعادة توجيهك إلى نتائجك…",
     "waitingSubmitting": "يرجى الانتظار، وعدم إغلاق هذه الصفحة أو تحديثها."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "فهمت",
     "countdown": "المتابعة تلقائيًا خلال {count} ثانية",
     "violationLimit": {
       "title": "انتهت المقابلة",

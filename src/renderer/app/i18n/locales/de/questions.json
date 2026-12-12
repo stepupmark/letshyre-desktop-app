@@ -26,7 +26,6 @@
     "badge": "Sprachfrage",
     "verifying": "Ihre Stimmidentität wird überprüft…",
     "verified": "Stimme verifiziert ✓",
-    "mismatchDetected": "Stimmabweichung erkannt",
     "matchResult": "Identität bestätigt. Konfidenzwert: {score}%",
     "mismatchResult": "Diese Stimme stimmt nicht mit der registrierten Probe überein. Wert: {score}%. Sie können Ihre Antwort trotzdem einreichen.",
     "enrolling": "Stimme wird registriert…",
@@ -64,7 +63,6 @@
   },
   "shell": {
     "submittingFinal": "Ihre endgültige Antwort wird übermittelt...",
-    "generatingNext": "Ihre nächste Interviewfrage wird generiert...",
     "submitting": "Wird übermittelt...",
     "submitInterview": "Interview einreichen",
     "nextQuestion": "Nächste Frage",

@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{attempted} domande su {total} completate",
-    "complianceFlags": "Segnalazioni di conformità: {violations}/{max}",
-    "complianceSecure": "Conformità: Sicura",
-    "monitoringActive": "Monitoraggio attivo",
-    "recording": "Registrazione"
-  },
   "scoreCard": {
     "recommendations": "Raccomandazioni",
     "correct": "Corretto",
@@ -46,7 +39,6 @@
     "securityFlag": "Violazione {violationCount} di {total}",
     "warning": "Avviso",
     "identityCheck": "Verifica dell'identità {count} di {total}",
-    "defaultTitle": "Avviso di cambio finestra",
     "defaultDescription": "L'uscita dalla schermata del colloquio viene registrata come violazione",
     "defaultButtonText": "Ho capito, torna al colloquio",
     "alsoDetected": "Rilevato anche",
@@ -54,9 +46,7 @@
     "finalWarning": "Questo è il tuo ultimo avviso. Un'altra violazione terminerà il colloquio."
   },
   "autoSubmitLoader": {
-    "noInternet": "Nessuna connessione Internet",
     "submissionFailed": "Invio non riuscito",
-    "interviewSubmitted": "Colloquio inviato!",
     "submittingInterview": "Invio del colloquio in corso",
     "waitingForConnection": "In attesa di connessione",
     "actionNeeded": "Azione richiesta",
@@ -74,7 +64,6 @@
     "tryAgain": "Riprova",
     "retrying": "Nuovo tentativo…",
     "waitingOffline": "Riproveremo automaticamente non appena tornerà online.",
-    "waitingError": "Tocchi \"Riprova\" per inviare di nuovo. I suoi progressi sono al sicuro.",
     "waitingSuccess": "Reindirizzamento ai suoi risultati…",
     "waitingSubmitting": "Attenda, non chiuda né aggiorni questa pagina."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "Ho capito",
     "countdown": "Prosecuzione automatica tra {count}s",
     "violationLimit": {
       "title": "Colloquio terminato",

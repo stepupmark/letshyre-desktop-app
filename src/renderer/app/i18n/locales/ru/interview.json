@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "Отвечено на {attempted} из {total} вопросов",
-    "complianceFlags": "Нарушения: {violations}/{max}",
-    "complianceSecure": "Соответствие: в норме",
-    "monitoringActive": "Мониторинг активен",
-    "recording": "Идёт запись"
-  },
   "scoreCard": {
     "recommendations": "Рекомендации",
     "correct": "Верно",
@@ -46,7 +39,6 @@
     "securityFlag": "Нарушение {violationCount} из {total}",
     "warning": "Предупреждение",
     "identityCheck": "Проверка личности {count} из {total}",
-    "defaultTitle": "Предупреждение о переключении окна",
     "defaultDescription": "Переход из окна собеседования фиксируется как нарушение",
     "defaultButtonText": "Понятно, вернуться к собеседованию",
     "alsoDetected": "Также обнаружено",
@@ -54,9 +46,7 @@
     "finalWarning": "Это последнее предупреждение. Ещё одно нарушение завершит собеседование."
   },
   "autoSubmitLoader": {
-    "noInternet": "Нет подключения к интернету",
     "submissionFailed": "Ошибка отправки",
-    "interviewSubmitted": "Собеседование отправлено!",
     "submittingInterview": "Отправка вашего собеседования",
     "waitingForConnection": "Ожидание подключения",
     "actionNeeded": "Требуется действие",
@@ -74,7 +64,6 @@
     "tryAgain": "Повторить попытку",
     "retrying": "Повторная попытка…",
     "waitingOffline": "Мы автоматически повторим попытку, как только вы снова окажетесь в сети.",
-    "waitingError": "Нажмите «Повторить попытку», чтобы отправить снова. Ваш прогресс сохранён.",
     "waitingSuccess": "Перенаправляем к результатам…",
     "waitingSubmitting": "Пожалуйста, подождите, не закрывайте и не обновляйте страницу."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "Понятно",
     "countdown": "Автоматическое продолжение через {count} с",
     "violationLimit": {
       "title": "Собеседование завершено",

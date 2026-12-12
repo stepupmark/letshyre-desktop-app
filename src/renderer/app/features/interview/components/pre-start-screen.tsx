@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -16,6 +16,22 @@ const FAILURE_COPY = {
     description: "startFailed.rejected.description",
   },
 } as const;
+
+// Also shown while the interview first loads, so the screen doesn't move when it arrives.
+export function Preparing({ children }: { children: ReactNode }) {
+  const { t } = useTranslation("interview");
+  const { t: tCommon } = useTranslation("common");
+  return (
+    <>
+      <div className="flex flex-col items-center gap-4 text-center" role="status">
+        <LoaderCircle aria-hidden className="size-7 animate-spin text-primary" />
+        <PageTitle size="notice">{tCommon("initialLoading.heading")}</PageTitle>
+        <p className="text-pretty text-muted-foreground">{t("preStart.preparing")}</p>
+      </div>
+      {children}
+    </>
+  );
+}
 
 export function PreStartScreen({ view }: { view: InterviewView }) {
   const { t } = useTranslation("interview");
@@ -56,12 +72,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
             </div>
           </>
         ) : (
-          <>
-            <div className="flex flex-col items-center gap-4 text-center" role="status">
-              <LoaderCircle aria-hidden className="size-7 animate-spin text-primary" />
-              <PageTitle size="notice">{tCommon("initialLoading.heading")}</PageTitle>
-              <p className="text-pretty text-muted-foreground">{t("preStart.preparing")}</p>
-            </div>
+          <Preparing>
             <Button
               className="self-center"
               variant="ghost"
@@ -70,7 +81,7 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
             >
               {t("preStart.cancel")}
             </Button>
-          </>
+          </Preparing>
         )}
       </div>
     </div>

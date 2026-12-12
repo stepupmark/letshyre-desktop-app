@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "전체 {total}문항 중 {attempted}문항 응시함",
-    "complianceFlags": "규정 위반 표시: {violations}/{max}",
-    "complianceSecure": "규정 준수: 안전함",
-    "monitoringActive": "모니터링 활성화됨",
-    "recording": "녹화 중"
-  },
   "scoreCard": {
     "recommendations": "권장 사항",
     "correct": "정답",
@@ -46,7 +39,6 @@
     "securityFlag": "위반 {violationCount} / {total}",
     "warning": "경고",
     "identityCheck": "본인 확인 {count}/{total}",
-    "defaultTitle": "창 전환 경고",
     "defaultDescription": "인터뷰 화면을 벗어나는 행위는 위반 사항으로 기록됩니다",
     "defaultButtonText": "확인했습니다, 인터뷰로 돌아가기",
     "alsoDetected": "추가 감지됨",
@@ -54,9 +46,7 @@
     "finalWarning": "마지막 경고입니다. 한 번 더 위반하면 면접이 종료됩니다."
   },
   "autoSubmitLoader": {
-    "noInternet": "인터넷 연결 없음",
     "submissionFailed": "제출 실패",
-    "interviewSubmitted": "인터뷰가 제출되었습니다!",
     "submittingInterview": "인터뷰를 제출하는 중입니다",
     "waitingForConnection": "연결을 기다리는 중",
     "actionNeeded": "조치가 필요합니다",
@@ -74,7 +64,6 @@
     "tryAgain": "다시 시도",
     "retrying": "다시 시도하는 중…",
     "waitingOffline": "다시 온라인 상태가 되면 자동으로 재시도됩니다.",
-    "waitingError": "다시 제출하려면 \"다시 시도\"를 누르세요. 진행 상황은 안전하게 보관됩니다.",
     "waitingSuccess": "결과 페이지로 이동하는 중…",
     "waitingSubmitting": "이 페이지를 닫거나 새로고침하지 말고 기다려 주십시오."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "확인했습니다",
     "countdown": "{count}초 후 자동으로 진행됩니다",
     "violationLimit": {
       "title": "면접 종료",

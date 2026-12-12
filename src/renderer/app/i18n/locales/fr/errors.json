@@ -1,32 +1,4 @@
 {
-  "errorPage": {
-    "badge": "Erreur système",
-    "statusLabel": "STATUT",
-    "active": "Actif",
-    "goBack": "Retour",
-    "returnHome": "Retour à l'accueil",
-    "reloadPage": "Recharger la page",
-    "default": {
-      "title": "Erreur d'application inattendue",
-      "description": "Un problème inattendu s'est produit lors du traitement de votre demande."
-    },
-    "unauthorized": {
-      "title": "Accès non autorisé",
-      "description": "Votre session actuelle n'est pas autorisée à accéder à cette ressource."
-    },
-    "forbidden": {
-      "title": "Accès restreint",
-      "description": "Vous n'avez actuellement pas la permission de continuer."
-    },
-    "notFound": {
-      "title": "Page introuvable",
-      "description": "La route demandée a peut-être été supprimée ou n'est plus disponible."
-    },
-    "serverError": {
-      "title": "Erreur interne du serveur",
-      "description": "Le serveur a rencontré un problème lors du traitement de votre demande."
-    }
-  },
   "notFoundPage": {
     "badge": "Erreur 404",
     "headingLine1": "Page",

@@ -1,32 +1,4 @@
 {
-  "errorPage": {
-    "badge": "System Error",
-    "statusLabel": "STATUS",
-    "active": "Active",
-    "goBack": "Go Back",
-    "returnHome": "Return Home",
-    "reloadPage": "Reload page",
-    "default": {
-      "title": "Unexpected application error",
-      "description": "An unexpected issue occurred while processing your request."
-    },
-    "unauthorized": {
-      "title": "Unauthorized access",
-      "description": "Your current session is not authorized to access this resource."
-    },
-    "forbidden": {
-      "title": "Access restricted",
-      "description": "You do not currently have permission to continue."
-    },
-    "notFound": {
-      "title": "Page not found",
-      "description": "The requested route may have been removed or is unavailable."
-    },
-    "serverError": {
-      "title": "Internal server error",
-      "description": "The server encountered an issue while handling your request."
-    }
-  },
   "notFoundPage": {
     "badge": "Error 404",
     "headingLine1": "Page not",

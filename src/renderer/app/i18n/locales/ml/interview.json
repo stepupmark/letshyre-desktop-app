@@ -1,11 +1,4 @@
 {
-  "header": {
-    "attempted": "{total} ചോദ്യങ്ങളിൽ {attempted} എണ്ണം ശ്രമിച്ചു",
-    "complianceFlags": "കംപ്ലയൻസ് ഫ്ലാഗുകൾ: {violations}/{max}",
-    "complianceSecure": "കംപ്ലയൻസ്: സുരക്ഷിതം",
-    "monitoringActive": "നിരീക്ഷണം സജീവമാണ്",
-    "recording": "റെക്കോർഡിംഗ്"
-  },
   "scoreCard": {
     "recommendations": "ശുപാർശകൾ",
     "correct": "ശരി",
@@ -46,7 +39,6 @@
     "securityFlag": "ലംഘനം {violationCount} / {total}",
     "warning": "മുന്നറിയിപ്പ്",
     "identityCheck": "ഐഡന്റിറ്റി പരിശോധന {total}-ൽ {count}",
-    "defaultTitle": "വിൻഡോ മാറ്റ മുന്നറിയിപ്പ്",
     "defaultDescription": "ഇന്റർവ്യൂ സ്ക്രീനിൽ നിന്ന് മാറുന്നത് ഒരു ലംഘനമായി രേഖപ്പെടുത്തുന്നു",
     "defaultButtonText": "മനസ്സിലായി, ഇന്റർവ്യൂവിലേക്ക് മടങ്ങുക",
     "alsoDetected": "ഇവയും കണ്ടെത്തി",
@@ -54,9 +46,7 @@
     "finalWarning": "ഇത് നിങ്ങളുടെ അവസാന മുന്നറിയിപ്പാണ്. ഒരു ലംഘനം കൂടി ഉണ്ടായാൽ അഭിമുഖം അവസാനിക്കും."
   },
   "autoSubmitLoader": {
-    "noInternet": "ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ല",
     "submissionFailed": "സമർപ്പണം പരാജയപ്പെട്ടു",
-    "interviewSubmitted": "ഇന്റർവ്യൂ സമർപ്പിച്ചു!",
     "submittingInterview": "നിങ്ങളുടെ ഇന്റർവ്യൂ സമർപ്പിക്കുന്നു",
     "waitingForConnection": "കണക്ഷനായി കാത്തിരിക്കുന്നു",
     "actionNeeded": "നടപടി ആവശ്യമാണ്",
@@ -74,7 +64,6 @@
     "tryAgain": "വീണ്ടും ശ്രമിക്കുക",
     "retrying": "വീണ്ടും ശ്രമിക്കുന്നു…",
     "waitingOffline": "നിങ്ങൾ വീണ്ടും ഓൺലൈനിൽ വരുമ്പോൾ ഞങ്ങൾ സ്വയമേവ വീണ്ടും ശ്രമിക്കും.",
-    "waitingError": "വീണ്ടും സമർപ്പിക്കാൻ “വീണ്ടും ശ്രമിക്കുക” ടാപ്പ് ചെയ്യുക. നിങ്ങളുടെ പുരോഗതി സുരക്ഷിതമാണ്.",
     "waitingSuccess": "നിങ്ങളുടെ ഫലങ്ങളിലേക്ക് റീഡയറക്ട് ചെയ്യുന്നു…",
     "waitingSubmitting": "ദയവായി കാത്തിരിക്കുക, ഈ പേജ് അടയ്ക്കുകയോ പുതുക്കുകയോ ചെയ്യരുത്."
   },
@@ -215,7 +204,6 @@
     }
   },
   "termination": {
-    "acknowledge": "മനസ്സിലായി",
     "countdown": "{count} സെക്കൻഡിൽ സ്വയമേവ തുടരും",
     "violationLimit": {
       "title": "അഭിമുഖം അവസാനിച്ചു",

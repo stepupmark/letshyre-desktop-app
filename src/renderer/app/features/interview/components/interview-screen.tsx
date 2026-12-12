@@ -5,8 +5,6 @@ import type { InterviewView } from "@shared/interview/interview-machine";
 import { useCameraVision } from "@/features/vision";
 import { DisplayMenu } from "@/features/display";
 import { Fill } from "@/components/motion";
-import { Loading } from "@/components/loading";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
 import { CameraHint } from "./camera-hint";
@@ -14,7 +12,7 @@ import type { ClockProps } from "../hooks/use-time-left";
 import { Countdown, TimeAnnouncer, TimeWarning } from "./countdown";
 import { ExitDialog } from "./exit-dialog";
 import { InterviewError } from "./interview-error";
-import { PreStartScreen } from "./pre-start-screen";
+import { Preparing, PreStartScreen } from "./pre-start-screen";
 import { QuestionPanel } from "./question-panel";
 import { RestoredNotice } from "./restored-notice";
 import { ScoreScreen } from "./score-screen";
@@ -131,7 +129,6 @@ function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
 }
 
 function Body({ onLeave }: { onLeave: () => void }) {
-  const { t } = useTranslation();
   const { view, isError, receivedAt } = useInterviewView();
   const [cameraChecked, setCameraChecked] = useState(false);
   const [voiceChecked, setVoiceChecked] = useState(false);
@@ -140,16 +137,13 @@ function Body({ onLeave }: { onLeave: () => void }) {
   if (isError) return <InterviewError />;
   if (!view) {
     return (
-      <Loading
-        label={t("interviewWindow.loading")}
-        className="grid min-h-screen place-items-center px-6"
-      >
-        <div className="flex w-full max-w-md flex-col items-center gap-4">
-          <Skeleton className="size-7 rounded-full" />
-          <Skeleton className="h-6 w-56" />
-          <Skeleton className="h-4 w-72 max-w-full" />
+      <div className="grid min-h-screen place-items-center px-6">
+        <div className="flex w-full max-w-md flex-col gap-4">
+          <Preparing>
+            <span aria-hidden className="h-8" />
+          </Preparing>
         </div>
-      </Loading>
+      </div>
     );
   }
 

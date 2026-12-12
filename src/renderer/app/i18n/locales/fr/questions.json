@@ -26,7 +26,6 @@
     "badge": "Question vocale",
     "verifying": "Vérification de votre identité vocale…",
     "verified": "Voix vérifiée ✓",
-    "mismatchDetected": "Incompatibilité vocale détectée",
     "matchResult": "Identité confirmée. Score de confiance : {score} %",
     "mismatchResult": "Cette voix ne correspond pas à l'échantillon enregistré. Score : {score} %. Vous pouvez tout de même soumettre votre réponse.",
     "enrolling": "Enregistrement de la voix en cours…",
@@ -64,7 +63,6 @@
   },
   "shell": {
     "submittingFinal": "Envoi de votre réponse finale...",
-    "generatingNext": "Génération de votre prochaine question d'entretien...",
     "submitting": "Envoi en cours...",
     "submitInterview": "Soumettre l'entretien",
     "nextQuestion": "Question suivante",
