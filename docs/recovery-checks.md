@@ -22,17 +22,19 @@ Mark each check pass or fail, with the Windows version and what you saw when it 
 | 9   | Unplug the camera, then start and stop a recording with a display change                                                                                              | Recording reports a problem but no screen, camera or microphone capture stays on after the interview (the camera light goes off)       |
 | 10  | Sign out of Windows mid-interview                                                                                                                                     | The app closes within about 10 s and the interview is sent at the next sign-in                                                         |
 | 11  | Offline for a day on the dashboard                                                                                                                                    | `main.log` shows one update retry every 15 minutes, not more                                                                           |
+| 12  | While locked, put the laptop to sleep for two minutes, then wake it                                                                                                   | The lockdown holds, the app is still running, and the journal has no `sentinel.exited`                                                 |
+| 13  | Open the exit dialog with Ctrl+Alt+Shift+E, then Alt+Tab or click to another app                                                                                      | One `focus_lost` violation, and focus comes back to the dialog                                                                         |
 
 ## Release (needs the certificate)
 
 | #   | Do this                                                              | Pass when                                                                   |
 | --- | -------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 12  | Read `resources/app-update.yml` in the installed signed build        | It has `publisherName` set to the certificate's subject CN                  |
-| 13  | Serve an update signed with a different certificate from a test feed | The app refuses it, and the journal or log says the publisher did not match |
-| 14  | Update a signed 2.0 install to the next signed release               | It installs and relaunches                                                  |
+| 14  | Read `resources/app-update.yml` in the installed signed build        | It has `publisherName` set to the certificate's subject CN                  |
+| 15  | Serve an update signed with a different certificate from a test feed | The app refuses it, and the journal or log says the publisher did not match |
+| 16  | Update a signed 2.0 install to the next signed release               | It installs and relaunches                                                  |
 
 ## Soak
 
 | #   | Do this                                                                       | Pass when                                                                               |
 | --- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 15  | A 30-minute recorded interview with `app.getAppMetrics()` logged every minute | Memory of the recorder and interview processes stays flat, with no once-a-minute spikes |
+| 17  | A 30-minute recorded interview with `app.getAppMetrics()` logged every minute | Memory of the recorder and interview processes stays flat, with no once-a-minute spikes |
