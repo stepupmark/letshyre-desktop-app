@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { app, BrowserWindow } from "electron";
 import { isTrustedUrl, rendererOrigin } from "@main/security/trusted-origin";
 import { logger } from "@main/platform/logger";
+import { crashWhenHung } from "./hang-watch";
 
 // Past this many crashes a minute, reloading would only loop; the window stays as it is.
 const CRASH_LIMIT = 3;
@@ -37,6 +38,7 @@ export const createSetupWindow = (): BrowserWindow => {
       void window.loadURL(`${rendererOrigin()}/`);
     }
   });
+  crashWhenHung(window, "setup");
   window.once("ready-to-show", () => window.show());
 
   void window.loadURL(`${rendererOrigin()}/`);

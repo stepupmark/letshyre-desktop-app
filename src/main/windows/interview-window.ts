@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { app, BrowserWindow, screen } from "electron";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
+import { crashWhenHung } from "./hang-watch";
 import { isTrustedUrl, rendererOrigin } from "@main/security/trusted-origin";
 import { windowsWithRole } from "@main/windows/window-registry";
 
@@ -93,6 +94,7 @@ export const createInterviewWindow = (
     if (crashes.length > CRASH_LIMIT) setTimeout(reload, SLOW_RELOAD_MS);
     else reload();
   });
+  crashWhenHung(window, "interview");
   window.once("ready-to-show", () => {
     window.show();
     if (isWin) {
