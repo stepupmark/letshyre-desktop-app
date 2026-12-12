@@ -1,10 +1,12 @@
-import { LoaderCircle, ShieldAlert, ShieldCheck } from "lucide-react";
+import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { useCameraVision } from "@/features/vision";
 import { DisplayMenu } from "@/features/display";
 import { Fill } from "@/components/motion";
+import { Loading } from "@/components/loading";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
 import { CameraHint } from "./camera-hint";
@@ -138,10 +140,16 @@ function Body({ onLeave }: { onLeave: () => void }) {
   if (isError) return <InterviewError />;
   if (!view) {
     return (
-      <div role="status" className="grid min-h-screen place-items-center">
-        <LoaderCircle aria-hidden className="size-7 animate-spin text-primary" />
-        <span className="sr-only">{t("interviewWindow.loading")}</span>
-      </div>
+      <Loading
+        label={t("interviewWindow.loading")}
+        className="grid min-h-screen place-items-center px-6"
+      >
+        <div className="flex w-full max-w-md flex-col items-center gap-4">
+          <Skeleton className="size-7 rounded-full" />
+          <Skeleton className="h-6 w-56" />
+          <Skeleton className="h-4 w-72 max-w-full" />
+        </div>
+      </Loading>
     );
   }
 

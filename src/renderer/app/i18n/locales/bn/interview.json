@@ -7,18 +7,7 @@
     "recording": "রেকর্ডিং"
   },
   "scoreCard": {
-    "overallPerformance": "সামগ্রিক কর্মক্ষমতা",
-    "overallPerformanceDesc": "সঠিকতা, যোগাযোগ এবং প্রযুক্তিগত গভীরতার ভিত্তিতে।",
-    "communicationMetrics": "যোগাযোগ পরিমাপক",
-    "metricClarity": "স্পষ্টতা",
-    "metricConfidence": "আত্মবিশ্বাস",
-    "metricRelevance": "প্রাসঙ্গিকতা",
-    "metricDepthOfThought": "চিন্তার গভীরতা",
-    "metricKeyConcepts": "মূল ধারণা",
-    "keyStrengths": "মূল শক্তি",
-    "needsImprovement": "উন্নতির প্রয়োজন",
     "recommendations": "সুপারিশ",
-    "questionBreakdown": "প্রশ্নের বিস্তারিত বিশ্লেষণ",
     "correct": "সঠিক",
     "incorrect": "ভুল",
     "question": "প্রশ্ন",

@@ -7,18 +7,7 @@
     "recording": "ರೆಕಾರ್ಡಿಂಗ್"
   },
   "scoreCard": {
-    "overallPerformance": "ಒಟ್ಟಾರೆ ಸಾಧನೆ",
-    "overallPerformanceDesc": "ನಿಖರತೆ, ಸಂವಹನ ಮತ್ತು ತಾಂತ್ರಿಕ ಆಳದ ಆಧಾರದ ಮೇಲೆ.",
-    "communicationMetrics": "ಸಂವಹನ ಮಾಪನಗಳು",
-    "metricClarity": "ಸ್ಪಷ್ಟತೆ",
-    "metricConfidence": "ಆತ್ಮವಿಶ್ವಾಸ",
-    "metricRelevance": "ಪ್ರಸ್ತುತತೆ",
-    "metricDepthOfThought": "ಚಿಂತನೆಯ ಆಳ",
-    "metricKeyConcepts": "ಪ್ರಮುಖ ಪರಿಕಲ್ಪನೆಗಳು",
-    "keyStrengths": "ಪ್ರಮುಖ ಸಾಮರ್ಥ್ಯಗಳು",
-    "needsImprovement": "ಸುಧಾರಣೆ ಅಗತ್ಯವಿದೆ",
     "recommendations": "ಶಿಫಾರಸುಗಳು",
-    "questionBreakdown": "ವಿವರವಾದ ಪ್ರಶ್ನೆ ವಿಶ್ಲೇಷಣೆ",
     "correct": "ಸರಿಯಾದ",
     "incorrect": "ತಪ್ಪಾದ",
     "question": "ಪ್ರಶ್ನೆ",

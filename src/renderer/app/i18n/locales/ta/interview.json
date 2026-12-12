@@ -7,18 +7,7 @@
     "recording": "பதிவு நடைபெறுகிறது"
   },
   "scoreCard": {
-    "overallPerformance": "ஒட்டுமொத்த செயல்திறன்",
-    "overallPerformanceDesc": "துல்லியம், தொடர்பாடல் மற்றும் தொழில்நுட்ப ஆழத்தின் அடிப்படையில்.",
-    "communicationMetrics": "தொடர்பாடல் அளவீடுகள்",
-    "metricClarity": "தெளிவு",
-    "metricConfidence": "நம்பிக்கை",
-    "metricRelevance": "பொருத்தம்",
-    "metricDepthOfThought": "சிந்தனை ஆழம்",
-    "metricKeyConcepts": "முக்கிய கருத்துக்கள்",
-    "keyStrengths": "முக்கிய பலங்கள்",
-    "needsImprovement": "மேம்பாடு தேவை",
     "recommendations": "பரிந்துரைகள்",
-    "questionBreakdown": "விரிவான கேள்வி பகுப்பாய்வு",
     "correct": "சரியானது",
     "incorrect": "தவறானது",
     "question": "கேள்வி",

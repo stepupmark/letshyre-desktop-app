@@ -57,7 +57,7 @@ Aliases: `@/` is `src/renderer/app`, `@shared/` is `src/shared`, `@main/` is `sr
 ```
 src/renderer/app/
   components/ui/          shadcn components, CLI-owned, never edited by hand
-  components/             the app's own blocks (notice, page-title, radio-card, motion/, …)
+  components/             the app's own blocks (notice, page-title, radio-card, motion/, scorecard/, …)
   features/<name>/
     components/                    React components
     loaders/                       route-loader helpers (session only)

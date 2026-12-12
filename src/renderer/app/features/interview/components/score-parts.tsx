@@ -1,18 +1,8 @@
 import { Check, ChevronRight, Minus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SectionTitle } from "@/components/section-title";
 import type { Scorecard } from "@shared/interview/interview.schema";
-import { ScoreMeter } from "@/components/score-meter";
 import { cn } from "@/lib/cn";
 import { CodeBlock, QuestionContent } from "./question-content";
-
-const METRICS = [
-  ["clarity", "scoreCard.metricClarity"],
-  ["confidence", "scoreCard.metricConfidence"],
-  ["relevance", "scoreCard.metricRelevance"],
-  ["depth_of_thought", "scoreCard.metricDepthOfThought"],
-  ["key_concept_coverage", "scoreCard.metricKeyConcepts"],
-] as const;
 
 export type Breakdown = Scorecard["question_breakdown"][number];
 
@@ -50,39 +40,6 @@ function ResultBadge({ q }: { q: Breakdown }) {
       <Icon aria-hidden className="size-4" />
       {q.is_correct ? t("scoreCard.correct") : t("scoreCard.incorrect")}
     </span>
-  );
-}
-
-export function List({ title, items }: { title: string; items: readonly string[] }) {
-  if (items.length === 0) return null;
-  return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-card p-5">
-      <SectionTitle size="label">{title}</SectionTitle>
-      <ul className="flex flex-col gap-2 text-sm text-pretty">
-        {items.map((item, index) => (
-          <li key={index} className="flex gap-2.5">
-            <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-muted-foreground" />
-            {item}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-export function Metrics({ metrics }: { metrics: Scorecard["comm_metrics"] }) {
-  const { t } = useTranslation("interview");
-  return (
-    <ul className="flex flex-col gap-3">
-      {METRICS.map(([key, label]) => (
-        <ScoreMeter
-          key={key}
-          label={t(label)}
-          value={metrics[key]}
-          unavailable={t("scoreCard.notScored", { defaultValue: "Unavailable" })}
-        />
-      ))}
-    </ul>
   );
 }
 

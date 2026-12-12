@@ -4,11 +4,11 @@ import { SectionTitle } from "@/components/section-title";
 import { useEffect, useRef } from "react";
 import type { Scorecard } from "@shared/interview/interview.schema";
 import type { EndReason } from "@shared/interview/termination";
-import { ScoreScale } from "@/components/score-scale";
+import { ScoreInsights, ScoreMetrics, ScoreSummary, hasMetrics } from "@/components/scorecard";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/page-title";
 import { finishMutation } from "../mutations/interview.mutations";
-import { List, Metrics, QuestionRow, isAnswered, isMarked } from "./score-parts";
+import { QuestionRow, isAnswered, isMarked } from "./score-parts";
 import { UploadStatus } from "./upload-status";
 
 const ENDINGS = {
@@ -60,7 +60,6 @@ export function ScoreScreen({
       ? pendingEnding
       : ENDINGS[endReason ?? "completed"];
   const questions = scorecard?.question_breakdown ?? [];
-  const overall = scorecard?.overall_score ?? null;
 
   if (!scorecard) {
     return (
@@ -92,7 +91,7 @@ export function ScoreScreen({
   }
 
   return (
-    <div className="mx-auto flex max-w-interview flex-col gap-6 px-6 py-10">
+    <div className="mx-auto flex max-w-interview flex-col gap-10 px-6 py-10">
       <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div ref={heading} tabIndex={-1} className="flex max-w-[60ch] flex-col gap-2">
           <PageTitle size="page">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
@@ -107,60 +106,61 @@ export function ScoreScreen({
 
       {!practice && <UploadStatus />}
 
-      <section className="grid overflow-hidden rounded-xl border bg-card md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-4 bg-surface-tint p-5 sm:p-7">
+      <ScoreSummary
+        score={scorecard.overall_score}
+        strength={scorecard.strengths[0] ?? null}
+        gap={scorecard.areas_for_improvement[0] ?? null}
+        animationId="completion"
+      />
+
+      {hasMetrics(scorecard.comm_metrics) && <ScoreMetrics metrics={scorecard.comm_metrics} />}
+
+      <ScoreInsights
+        groups={[
+          {
+            title: tDesktop("scorecard.strengths"),
+            items: scorecard.strengths.slice(1),
+            tone: "strength",
+          },
+          {
+            title: tDesktop("scorecard.improve"),
+            items: scorecard.areas_for_improvement.slice(1),
+            tone: "gap",
+          },
+          {
+            title: t("scoreCard.recommendations"),
+            items: scorecard.recommendations,
+            tone: "plain",
+          },
+        ]}
+      />
+
+      {questions.length > 0 && (
+        <section aria-labelledby="answers" className="flex flex-col gap-5 border-t pt-10">
           <div className="flex flex-col gap-1">
-            <SectionTitle size="label">{t("scoreCard.overallPerformance")}</SectionTitle>
-            <p className="text-sm text-pretty text-muted-foreground">
-              {t("scoreCard.overallPerformanceDesc")}
+            <SectionTitle id="answers">{tDesktop("scorecard.answers")}</SectionTitle>
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {t("scoreCard.answeredCount", {
+                answered: questions.filter(isAnswered).length,
+                total: questions.length,
+              })}
             </p>
           </div>
-          {overall === null ? (
-            <p className="text-sm text-muted-foreground">{tDesktop("scorecard.notScored")}</p>
-          ) : (
-            <ScoreScale score={Math.round(overall)} animationId="completion" />
+          <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
+            {questions.map((q, index) => (
+              <QuestionRow
+                key={`${q.question_number ?? index}`}
+                q={q}
+                index={index}
+                showCorrect={scorecard.show_correct_answers === true}
+              />
+            ))}
+          </ul>
+          {questions.some((q) => !isMarked(q)) && (
+            <p className="text-xs text-muted-foreground">{tDesktop("scorecard.notMarked")}</p>
           )}
-        </div>
-        <div className="flex min-w-0 flex-col gap-4 p-5 sm:p-7">
-          <SectionTitle size="label">{t("scoreCard.communicationMetrics")}</SectionTitle>
-          <Metrics metrics={scorecard.comm_metrics} />
-        </div>
-      </section>
-
-      <div className="flex flex-col gap-6">
-        <div className="grid gap-4 md:grid-cols-3">
-          <List title={t("scoreCard.keyStrengths")} items={scorecard.strengths} />
-          <List title={t("scoreCard.needsImprovement")} items={scorecard.areas_for_improvement} />
-          <List title={t("scoreCard.recommendations")} items={scorecard.recommendations} />
-        </div>
-
-        {questions.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <SectionTitle size="label" className="flex items-baseline gap-2">
-              {t("scoreCard.questionBreakdown")}
-              <span className="text-sm font-normal text-muted-foreground tabular-nums">
-                {t("scoreCard.answeredCount", {
-                  answered: questions.filter(isAnswered).length,
-                  total: questions.length,
-                })}
-              </span>
-            </SectionTitle>
-            <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
-              {questions.map((q, index) => (
-                <QuestionRow
-                  key={`${q.question_number ?? index}`}
-                  q={q}
-                  index={index}
-                  showCorrect={scorecard.show_correct_answers === true}
-                />
-              ))}
-            </ul>
-            {questions.some((q) => !isMarked(q)) && (
-              <p className="text-xs text-muted-foreground">{tDesktop("scorecard.notMarked")}</p>
-            )}
-          </section>
-        )}
-      </div>
+        </section>
+      )}
     </div>
   );
 }

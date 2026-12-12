@@ -7,18 +7,7 @@
     "recording": "録画中"
   },
   "scoreCard": {
-    "overallPerformance": "総合評価",
-    "overallPerformanceDesc": "正確性、コミュニケーション、専門知識の深さに基づいています。",
-    "communicationMetrics": "コミュニケーション指標",
-    "metricClarity": "明瞭さ",
-    "metricConfidence": "自信",
-    "metricRelevance": "関連性",
-    "metricDepthOfThought": "思考の深さ",
-    "metricKeyConcepts": "主要概念の理解",
-    "keyStrengths": "主な強み",
-    "needsImprovement": "改善が必要な点",
     "recommendations": "推奨事項",
-    "questionBreakdown": "詳細な設問別内訳",
     "correct": "正解",
     "incorrect": "不正解",
     "question": "設問",

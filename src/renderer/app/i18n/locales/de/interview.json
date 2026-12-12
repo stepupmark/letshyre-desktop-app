@@ -7,18 +7,7 @@
     "recording": "Aufnahme"
   },
   "scoreCard": {
-    "overallPerformance": "Gesamtleistung",
-    "overallPerformanceDesc": "Basierend auf Korrektheit, Kommunikation und fachlicher Tiefe.",
-    "communicationMetrics": "Kommunikationskennzahlen",
-    "metricClarity": "Klarheit",
-    "metricConfidence": "Selbstvertrauen",
-    "metricRelevance": "Relevanz",
-    "metricDepthOfThought": "Gedankentiefe",
-    "metricKeyConcepts": "Schlüsselkonzepte",
-    "keyStrengths": "Wesentliche Stärken",
-    "needsImprovement": "Verbesserungsbedarf",
     "recommendations": "Empfehlungen",
-    "questionBreakdown": "Detaillierte Fragenübersicht",
     "correct": "Richtig",
     "incorrect": "Falsch",
     "question": "Frage",

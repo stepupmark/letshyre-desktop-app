@@ -7,18 +7,7 @@
     "recording": "रिकॉर्डिंग जारी"
   },
   "scoreCard": {
-    "overallPerformance": "समग्र प्रदर्शन",
-    "overallPerformanceDesc": "सटीकता, संचार और तकनीकी गहराई के आधार पर।",
-    "communicationMetrics": "संचार मेट्रिक्स",
-    "metricClarity": "स्पष्टता",
-    "metricConfidence": "आत्मविश्वास",
-    "metricRelevance": "प्रासंगिकता",
-    "metricDepthOfThought": "विचार की गहराई",
-    "metricKeyConcepts": "मुख्य अवधारणाएँ",
-    "keyStrengths": "मुख्य शक्तियाँ",
-    "needsImprovement": "सुधार की आवश्यकता",
     "recommendations": "सिफारिशें",
-    "questionBreakdown": "विस्तृत प्रश्न विवरण",
     "correct": "सही",
     "incorrect": "गलत",
     "question": "प्रश्न",

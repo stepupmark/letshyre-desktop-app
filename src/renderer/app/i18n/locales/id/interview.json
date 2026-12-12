@@ -7,18 +7,7 @@
     "recording": "Merekam"
   },
   "scoreCard": {
-    "overallPerformance": "Kinerja Keseluruhan",
-    "overallPerformanceDesc": "Berdasarkan ketepatan, komunikasi, dan kedalaman teknis.",
-    "communicationMetrics": "Metrik Komunikasi",
-    "metricClarity": "Kejelasan",
-    "metricConfidence": "Kepercayaan Diri",
-    "metricRelevance": "Relevansi",
-    "metricDepthOfThought": "Kedalaman Pemikiran",
-    "metricKeyConcepts": "Konsep Utama",
-    "keyStrengths": "Kekuatan Utama",
-    "needsImprovement": "Perlu Ditingkatkan",
     "recommendations": "Rekomendasi",
-    "questionBreakdown": "Rincian Pertanyaan secara Detail",
     "correct": "Benar",
     "incorrect": "Salah",
     "question": "Pertanyaan",

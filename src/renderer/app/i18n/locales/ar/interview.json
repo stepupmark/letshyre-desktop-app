@@ -7,18 +7,7 @@
     "recording": "جارٍ التسجيل"
   },
   "scoreCard": {
-    "overallPerformance": "الأداء العام",
-    "overallPerformanceDesc": "بناءً على الدقة والتواصل والعمق التقني.",
-    "communicationMetrics": "مقاييس التواصل",
-    "metricClarity": "الوضوح",
-    "metricConfidence": "الثقة",
-    "metricRelevance": "الملاءمة",
-    "metricDepthOfThought": "عمق التفكير",
-    "metricKeyConcepts": "المفاهيم الأساسية",
-    "keyStrengths": "أبرز نقاط القوة",
-    "needsImprovement": "بحاجة إلى تحسين",
     "recommendations": "التوصيات",
-    "questionBreakdown": "التفصيل الكامل للأسئلة",
     "correct": "صحيح",
     "incorrect": "غير صحيح",
     "question": "السؤال",

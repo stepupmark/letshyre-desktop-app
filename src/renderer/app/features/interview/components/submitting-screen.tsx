@@ -3,7 +3,9 @@ import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/motion";
 import type { InterviewView } from "@shared/interview/interview-machine";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { StatusActions } from "@/components/status-screen";
 import { PageTitle } from "@/components/page-title";
 import { cn } from "@/lib/cn";
 import { exitMutation, retrySubmitMutation } from "../mutations/interview.mutations";
@@ -30,16 +32,12 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
           </div>
         )}
         {failed ? (
-          <div className="flex flex-col gap-4 border-t pt-5">
-            <div className="flex flex-col gap-1">
-              <p className="font-medium text-destructive">
-                {t("autoSubmitLoader.submissionFailed")}
-              </p>
-              <p className="text-sm text-pretty text-muted-foreground">
-                {t("autoSubmitLoader.waitingOffline")}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
+          <>
+            <Alert variant="destructive">
+              <AlertTitle>{t("autoSubmitLoader.submissionFailed")}</AlertTitle>
+              <AlertDescription>{t("autoSubmitLoader.waitingOffline")}</AlertDescription>
+            </Alert>
+            <StatusActions>
               <Button
                 disabled={retry.isPending || !view.canRetrySubmission}
                 onClick={() => retry.mutate()}
@@ -50,8 +48,8 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
               <Button variant="outline" disabled={leave.isPending} onClick={() => leave.mutate()}>
                 {t("autoSubmitLoader.leave")}
               </Button>
-            </div>
-          </div>
+            </StatusActions>
+          </>
         ) : (
           <p
             className={cn("flex items-center gap-2 font-medium", copy && "border-t pt-5")}

@@ -7,18 +7,7 @@
     "recording": "Opname"
   },
   "scoreCard": {
-    "overallPerformance": "Algemene prestatie",
-    "overallPerformanceDesc": "Gebaseerd op juistheid, communicatie en technische diepgang.",
-    "communicationMetrics": "Communicatiestatistieken",
-    "metricClarity": "Duidelijkheid",
-    "metricConfidence": "Zelfvertrouwen",
-    "metricRelevance": "Relevantie",
-    "metricDepthOfThought": "Denkdiepte",
-    "metricKeyConcepts": "Kernconcepten",
-    "keyStrengths": "Belangrijkste sterke punten",
-    "needsImprovement": "Verbeterpunten",
     "recommendations": "Aanbevelingen",
-    "questionBreakdown": "Gedetailleerd overzicht van vragen",
     "correct": "Correct",
     "incorrect": "Onjuist",
     "question": "Vraag",

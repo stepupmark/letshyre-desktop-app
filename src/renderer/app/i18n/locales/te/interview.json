@@ -7,18 +7,7 @@
     "recording": "రికార్డింగ్ జరుగుతోంది"
   },
   "scoreCard": {
-    "overallPerformance": "మొత్తం పనితీరు",
-    "overallPerformanceDesc": "సరైనతనం, కమ్యూనికేషన్ మరియు సాంకేతిక లోతు ఆధారంగా.",
-    "communicationMetrics": "కమ్యూనికేషన్ మెట్రిక్స్",
-    "metricClarity": "స్పష్టత",
-    "metricConfidence": "ఆత్మవిశ్వాసం",
-    "metricRelevance": "సంబంధిత",
-    "metricDepthOfThought": "ఆలోచన లోతు",
-    "metricKeyConcepts": "ముఖ్య భావనలు",
-    "keyStrengths": "ముఖ్య బలాలు",
-    "needsImprovement": "మెరుగుదల అవసరం",
     "recommendations": "సిఫార్సులు",
-    "questionBreakdown": "వివరణాత్మక ప్రశ్నల విభజన",
     "correct": "సరైనది",
     "incorrect": "తప్పు",
     "question": "ప్రశ్న",

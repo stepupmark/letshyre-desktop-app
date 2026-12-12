@@ -7,18 +7,7 @@
     "recording": "Идёт запись"
   },
   "scoreCard": {
-    "overallPerformance": "Общий результат",
-    "overallPerformanceDesc": "На основе правильности ответов, коммуникации и технической глубины.",
-    "communicationMetrics": "Показатели коммуникации",
-    "metricClarity": "Ясность",
-    "metricConfidence": "Уверенность",
-    "metricRelevance": "Релевантность",
-    "metricDepthOfThought": "Глубина мышления",
-    "metricKeyConcepts": "Владение ключевыми понятиями",
-    "keyStrengths": "Ключевые сильные стороны",
-    "needsImprovement": "Требует улучшения",
     "recommendations": "Рекомендации",
-    "questionBreakdown": "Подробный разбор по вопросам",
     "correct": "Верно",
     "incorrect": "Неверно",
     "question": "Вопрос",

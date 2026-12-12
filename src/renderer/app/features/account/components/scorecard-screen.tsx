@@ -1,13 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, FileSearch } from "lucide-react";
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Loading } from "@/components/loading";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SectionTitle } from "@/components/section-title";
+import {
+  ScoreChapter,
+  ScoreInsights,
+  ScoreMetrics,
+  ScoreSummary,
+  hasMetrics,
+} from "@/components/scorecard";
 import { Link } from "react-router";
-import { METRIC_KEYS, type Scorecard } from "@shared/scorecard/scorecard.schema";
-import { cn } from "@/lib/cn";
+import type { Scorecard } from "@shared/scorecard/scorecard.schema";
 import { AppError } from "@/lib/ipc-client";
 import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
 import { dateOf } from "../lib/format";
@@ -16,37 +20,10 @@ import { changeSince } from "../lib/history";
 import { Answers, hasAnswer } from "./answers";
 import { LoadFailed, PageMessage } from "./page-state";
 import { ScoreChange } from "./score-change";
-import { ScoreMeter } from "@/components/score-meter";
-import { ScoreScale } from "@/components/score-scale";
 import { PageTitle } from "@/components/page-title";
 
 const isMissing = (error: Error | null) =>
   error instanceof AppError && (error.code === "REJECTED" || error.code === "BAD_INPUT");
-
-function Chapter({
-  id,
-  title,
-  hint,
-  children,
-}: {
-  id: string;
-  title: string;
-  hint?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      aria-labelledby={id}
-      className="grid gap-6 border-t pt-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12"
-    >
-      <div className="flex flex-col gap-1">
-        <SectionTitle id={id}>{title}</SectionTitle>
-        {hint && <p className="text-sm text-pretty text-muted-foreground">{hint}</p>}
-      </div>
-      <div className="min-w-0">{children}</div>
-    </section>
-  );
-}
 
 function SectionScores({ sections }: { sections: Scorecard["sections"] }) {
   const { t } = useTranslation();
@@ -89,85 +66,11 @@ function SectionScores({ sections }: { sections: Scorecard["sections"] }) {
   );
 }
 
-function InsightGroup({
-  title,
-  items,
-  tone,
-}: {
-  title: string;
-  items: string[];
-  tone: "strength" | "gap";
-}) {
-  if (items.length === 0) return null;
-  return (
-    <div className="flex flex-col gap-3">
-      <SectionTitle as="h3" size="label">
-        {title}
-      </SectionTitle>
-      <ul className="flex flex-col gap-2.5 text-sm">
-        {items.map((item) => (
-          <li key={item} className="flex gap-3 text-pretty">
-            <span
-              aria-hidden
-              className={cn(
-                "mt-2 size-1.5 shrink-0 rounded-full",
-                tone === "strength" ? "bg-band-strong" : "bg-band-partial",
-              )}
-            />
-            {item}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Summary({ report, id }: { report: Scorecard; id: string }) {
-  const { t } = useTranslation();
-  const strength = report.strengths[0] ?? null;
-  const gap = report.improve[0] ?? null;
-  const hasFeedback = Boolean(strength || gap);
-
-  return (
-    <section
-      className={cn(
-        "grid overflow-hidden rounded-xl border bg-card",
-        hasFeedback && "md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]",
-      )}
-    >
-      <div className="flex min-w-0 flex-col justify-center gap-4 p-6 lg:p-8">
-        {report.score === null ? (
-          <p className="text-muted-foreground">{t("scorecard.notScored")}</p>
-        ) : (
-          <ScoreScale score={report.score} animationId={id} />
-        )}
-      </div>
-      {hasFeedback && (
-        <dl className="flex flex-col justify-center divide-y border-t bg-surface-tint md:border-s md:border-t-0">
-          {strength && (
-            <div className="flex flex-col gap-1.5 p-6">
-              <dt className="text-sm font-semibold text-band-strong">{t("scorecard.strength")}</dt>
-              <dd className="text-sm text-pretty">{strength}</dd>
-            </div>
-          )}
-          {gap && (
-            <div className="flex flex-col gap-1.5 p-6">
-              <dt className="text-sm font-semibold text-band-partial">{t("scorecard.workOn")}</dt>
-              <dd className="text-sm text-pretty">{gap}</dd>
-            </div>
-          )}
-        </dl>
-      )}
-    </section>
-  );
-}
-
 function Report({ id, report }: { id: string; report: Scorecard }) {
   const { t } = useTranslation();
   const date = dateOf(report.takenAt);
   const list = useQuery(scorecardsQuery()).data;
   const change = list ? changeSince(list, id) : null;
-  const hasMetrics = METRIC_KEYS.some((key) => report.metrics[key] != null);
 
   return (
     <article className="flex flex-col gap-10">
@@ -184,49 +87,28 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
         </p>
       </header>
 
-      <Summary key={id} report={report} id={id} />
+      <ScoreSummary
+        key={id}
+        score={report.score}
+        strength={report.strengths[0] ?? null}
+        gap={report.improve[0] ?? null}
+        animationId={id}
+      />
 
-      {hasMetrics && (
-        <Chapter
-          id="communication"
-          title={t("scorecard.communication")}
-          hint={t("scorecard.communicationHint")}
-        >
-          <ul className="flex max-w-2xl flex-col gap-4">
-            {METRIC_KEYS.map((key) => (
-              <ScoreMeter
-                key={key}
-                label={t(`scorecard.metrics.${key}`)}
-                value={report.metrics[key] ?? null}
-                unavailable={t("scorecard.notScored")}
-              />
-            ))}
-          </ul>
-        </Chapter>
-      )}
+      {hasMetrics(report.metrics) && <ScoreMetrics metrics={report.metrics} />}
 
       {report.sections.length > 0 && (
-        <Chapter id="types" title={t("scorecard.types")} hint={t("scorecard.typesHint")}>
+        <ScoreChapter id="types" title={t("scorecard.types")} hint={t("scorecard.typesHint")}>
           <SectionScores sections={report.sections} />
-        </Chapter>
+        </ScoreChapter>
       )}
 
-      {(report.strengths.length > 1 || report.improve.length > 1) && (
-        <Chapter id="insights" title={t("scorecard.insights")}>
-          <div className="grid gap-8 md:grid-cols-2">
-            <InsightGroup
-              title={t("scorecard.strengths")}
-              items={report.strengths.slice(1)}
-              tone="strength"
-            />
-            <InsightGroup
-              title={t("scorecard.improve")}
-              items={report.improve.slice(1)}
-              tone="gap"
-            />
-          </div>
-        </Chapter>
-      )}
+      <ScoreInsights
+        groups={[
+          { title: t("scorecard.strengths"), items: report.strengths.slice(1), tone: "strength" },
+          { title: t("scorecard.improve"), items: report.improve.slice(1), tone: "gap" },
+        ]}
+      />
 
       <Answers id={id} questions={report.questions} />
     </article>

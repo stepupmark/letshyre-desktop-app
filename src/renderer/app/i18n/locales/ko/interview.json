@@ -7,18 +7,7 @@
     "recording": "녹화 중"
   },
   "scoreCard": {
-    "overallPerformance": "종합 성과",
-    "overallPerformanceDesc": "정확성, 의사소통 능력, 기술적 깊이를 기반으로 합니다.",
-    "communicationMetrics": "의사소통 지표",
-    "metricClarity": "명료성",
-    "metricConfidence": "자신감",
-    "metricRelevance": "관련성",
-    "metricDepthOfThought": "사고의 깊이",
-    "metricKeyConcepts": "핵심 개념",
-    "keyStrengths": "주요 강점",
-    "needsImprovement": "개선이 필요한 부분",
     "recommendations": "권장 사항",
-    "questionBreakdown": "질문별 상세 분석",
     "correct": "정답",
     "incorrect": "오답",
     "question": "질문",

@@ -7,18 +7,7 @@
     "recording": "Enregistrement en cours"
   },
   "scoreCard": {
-    "overallPerformance": "Performance globale",
-    "overallPerformanceDesc": "Basé sur l'exactitude, la communication et la profondeur technique.",
-    "communicationMetrics": "Indicateurs de communication",
-    "metricClarity": "Clarté",
-    "metricConfidence": "Confiance",
-    "metricRelevance": "Pertinence",
-    "metricDepthOfThought": "Profondeur de réflexion",
-    "metricKeyConcepts": "Maîtrise des concepts clés",
-    "keyStrengths": "Points forts",
-    "needsImprovement": "Axes d'amélioration",
     "recommendations": "Recommandations",
-    "questionBreakdown": "Détail des questions",
     "correct": "Correct",
     "incorrect": "Incorrect",
     "question": "Question",

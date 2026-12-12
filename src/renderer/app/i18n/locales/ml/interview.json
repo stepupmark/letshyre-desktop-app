@@ -7,18 +7,7 @@
     "recording": "റെക്കോർഡിംഗ്"
   },
   "scoreCard": {
-    "overallPerformance": "മൊത്തത്തിലുള്ള പ്രകടനം",
-    "overallPerformanceDesc": "കൃത്യത, ആശയവിനിമയം, സാങ്കേതിക ആഴം എന്നിവയെ അടിസ്ഥാനമാക്കി.",
-    "communicationMetrics": "ആശയവിനിമയ അളവുകൾ",
-    "metricClarity": "വ്യക്തത",
-    "metricConfidence": "ആത്മവിശ്വാസം",
-    "metricRelevance": "പ്രസക്തി",
-    "metricDepthOfThought": "ചിന്തയുടെ ആഴം",
-    "metricKeyConcepts": "പ്രധാന ആശയങ്ങൾ",
-    "keyStrengths": "പ്രധാന ശക്തികൾ",
-    "needsImprovement": "മെച്ചപ്പെടുത്തേണ്ടവ",
     "recommendations": "ശുപാർശകൾ",
-    "questionBreakdown": "വിശദമായ ചോദ്യ വിശകലനം",
     "correct": "ശരി",
     "incorrect": "തെറ്റ്",
     "question": "ചോദ്യം",

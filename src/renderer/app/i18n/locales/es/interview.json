@@ -7,18 +7,7 @@
     "recording": "Grabando"
   },
   "scoreCard": {
-    "overallPerformance": "Desempeño general",
-    "overallPerformanceDesc": "Basado en la precisión, la comunicación y la profundidad técnica.",
-    "communicationMetrics": "Métricas de comunicación",
-    "metricClarity": "Claridad",
-    "metricConfidence": "Confianza",
-    "metricRelevance": "Relevancia",
-    "metricDepthOfThought": "Profundidad de pensamiento",
-    "metricKeyConcepts": "Dominio de conceptos clave",
-    "keyStrengths": "Puntos fuertes",
-    "needsImprovement": "Áreas de mejora",
     "recommendations": "Recomendaciones",
-    "questionBreakdown": "Desglose detallado de preguntas",
     "correct": "Correcto",
     "incorrect": "Incorrecto",
     "question": "Pregunta",

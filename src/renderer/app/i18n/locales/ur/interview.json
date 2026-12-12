@@ -7,18 +7,7 @@
     "recording": "ریکارڈنگ"
   },
   "scoreCard": {
-    "overallPerformance": "مجموعی کارکردگی",
-    "overallPerformanceDesc": "درستگی، ابلاغ اور تکنیکی گہرائی کی بنیاد پر۔",
-    "communicationMetrics": "ابلاغ کے پیمانے",
-    "metricClarity": "وضاحت",
-    "metricConfidence": "اعتماد",
-    "metricRelevance": "مطابقت",
-    "metricDepthOfThought": "فکر کی گہرائی",
-    "metricKeyConcepts": "اہم تصورات",
-    "keyStrengths": "اہم خوبیاں",
-    "needsImprovement": "بہتری کی ضرورت ہے",
     "recommendations": "سفارشات",
-    "questionBreakdown": "سوالات کی تفصیلی رپورٹ",
     "correct": "درست",
     "incorrect": "غلط",
     "question": "سوال",

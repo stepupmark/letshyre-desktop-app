@@ -7,18 +7,7 @@
     "recording": "Registrazione"
   },
   "scoreCard": {
-    "overallPerformance": "Prestazione complessiva",
-    "overallPerformanceDesc": "Basata su correttezza, comunicazione e profondità tecnica.",
-    "communicationMetrics": "Metriche di comunicazione",
-    "metricClarity": "Chiarezza",
-    "metricConfidence": "Sicurezza",
-    "metricRelevance": "Pertinenza",
-    "metricDepthOfThought": "Profondità di pensiero",
-    "metricKeyConcepts": "Concetti chiave",
-    "keyStrengths": "Punti di forza principali",
-    "needsImprovement": "Aree da migliorare",
     "recommendations": "Raccomandazioni",
-    "questionBreakdown": "Dettaglio delle domande",
     "correct": "Corretto",
     "incorrect": "Errato",
     "question": "Domanda",
