@@ -3,8 +3,7 @@ import { Info, LoaderCircle, RefreshCw } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { SetupStep, useAdvance } from "@/features/setup";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
@@ -60,6 +59,7 @@ export function SecurityScreen() {
     <SetupStep
       title={t("preflight.title")}
       lead={t("preflight.sub")}
+      error={refusalKey && t(refusalKey)}
       statusTone={scan.isError ? "error" : result?.canProceed ? "success" : "muted"}
       status={
         <>
@@ -73,12 +73,11 @@ export function SecurityScreen() {
             <RefreshCw aria-hidden />
             {t("preflight.rescan")}
           </Button>
-          <Button
-            disabled={!result?.canProceed || isAdvancing || isBusy}
+          <SetupContinue
+            pending={isAdvancing}
+            disabled={!result?.canProceed || isBusy}
             onClick={() => advance(() => rescan())}
-          >
-            {t("languageSelection.continue")}
-          </Button>
+          />
         </>
       }
     >
@@ -86,7 +85,7 @@ export function SecurityScreen() {
         <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
           <p className="text-sm text-muted-foreground">{t("preflight.firstRunHint")}</p>
           {[0, 1, 2].map((row) => (
-            <div key={row} className="flex items-center gap-4">
+            <div key={row} aria-hidden className="flex items-center gap-4">
               <Skeleton className="size-9 rounded-lg" />
               <div className="flex flex-1 flex-col gap-2">
                 <Skeleton className="h-3.5 w-40" />
@@ -137,12 +136,6 @@ export function SecurityScreen() {
       ))}
 
       {result && <PassedChecks passed={issues.passed} />}
-
-      {refusalKey && (
-        <Alert variant="destructive">
-          <AlertDescription>{t(refusalKey)}</AlertDescription>
-        </Alert>
-      )}
     </SetupStep>
   );
 }

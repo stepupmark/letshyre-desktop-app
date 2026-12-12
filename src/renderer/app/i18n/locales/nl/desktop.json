@@ -94,7 +94,6 @@
     "allowed": "✓ Toegestaan",
     "denied": "✗ Geweigerd",
     "tryAgain": "Opnieuw proberen",
-    "starting": "Starten…",
     "allGranted": "Alle machtigingen zijn verleend — je kunt beginnen.",
     "startUnavailable": "Kan niet doorgaan — start de app opnieuw.",
     "startTimedOut": "Dit duurde te lang. Probeer het opnieuw.",
@@ -240,7 +239,6 @@
     "sidebarPhotoDesc": "Een korte live foto wordt vergeleken met je geregistreerde profielfoto.",
     "sidebarResultTitle": "Verificatieresultaat",
     "sidebarResultDesc": "Ons systeem heeft je identiteitscontrole verwerkt. Bijna klaar!",
-    "submitting": "Verzenden…",
     "pause": "Pauzeren",
     "loading": "Laden…",
     "verifyingIdentity": "Identiteit verifiëren…",
@@ -438,8 +436,7 @@
   "languageSelection": {
     "titleMain": "Taal",
     "titleAccent": "Selectie",
-    "sub": "Kies de taal die je voor je interview wilt gebruiken.",
-    "continue": "Doorgaan"
+    "sub": "Kies de taal die je voor je interview wilt gebruiken."
   },
   "flowSteps": {
     "progress": "Stap {number} van {total} · {name}",
@@ -448,7 +445,8 @@
     "permissions": "Toestemmingen",
     "identity": "Identiteitscontrole",
     "role": "Functie",
-    "rules": "Gespreksregels"
+    "rules": "Gespreksregels",
+    "continue": "Doorgaan"
   },
   "practice": {
     "title": "Mijn computer controleren",

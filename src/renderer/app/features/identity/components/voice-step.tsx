@@ -4,11 +4,10 @@ import { AnimatePresence, m } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "@/components/section-title";
-import { SetupBack, SetupStep } from "@/features/setup";
+import { SetupBack, SetupContinue, SetupStep } from "@/features/setup";
 import { useDevicesStore } from "@/features/permissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Spinner, useLeavingProps } from "@/components/motion";
+import { useLeavingProps } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { fadeRise } from "@/lib/motion";
 import { submitVoice } from "../services/identity.service";
@@ -42,17 +41,20 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
     ? submitErrorKey(submit.error, "identity.voiceSubmitFailed")
     : null;
   const errorKey = recorder.error ?? submitError;
+  const recorderError = recorder.error;
   const reading = recorder.state === "recording";
 
   return (
     <SetupStep
       title={t("identity.title")}
       lead={t("identity.sidebarVoiceDesc")}
+      error={submitError && t(submitError)}
       status={recorder.recording ? t("identity.voiceReady") : t("identity.voiceNeeded")}
       back={<SetupBack disabled={submit.isPending} />}
       actions={
-        <Button
-          disabled={!recorder.recording || recorder.state !== "recorded" || submit.isPending}
+        <SetupContinue
+          pending={submit.isPending}
+          disabled={!recorder.recording || recorder.state !== "recorded"}
           onClick={() => {
             const { recording } = recorder;
             if (!recording) return;
@@ -60,10 +62,7 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
             if (recording === kept) onSubmitted(recording);
             else submit.mutate(recording.blob, { onSuccess: () => onSubmitted(recording) });
           }}
-        >
-          <Spinner show={submit.isPending} />
-          {submit.isPending ? t("identity.submitting") : t("languageSelection.continue")}
-        </Button>
+        />
       }
     >
       {progress}
@@ -92,9 +91,9 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
         <VoiceDeck recorder={recorder} locked={submit.isPending} />
 
         <AnimatePresence initial={false}>
-          {errorKey && (
+          {recorderError && (
             <m.div
-              key={errorKey}
+              key={recorderError}
               variants={fadeRise}
               initial="hidden"
               animate="shown"
@@ -102,7 +101,7 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
               {...leaving}
             >
               <Alert variant="destructive">
-                <AlertDescription>{t(errorKey)}</AlertDescription>
+                <AlertDescription>{t(recorderError)}</AlertDescription>
               </Alert>
             </m.div>
           )}

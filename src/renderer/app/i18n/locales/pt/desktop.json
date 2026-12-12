@@ -94,7 +94,6 @@
     "allowed": "✓ Permitido",
     "denied": "✗ Negado",
     "tryAgain": "Tentar novamente",
-    "starting": "Iniciando…",
     "allGranted": "Todas as permissões foram concedidas — você está pronto para começar.",
     "startUnavailable": "Não é possível continuar — reinicie o aplicativo.",
     "startTimedOut": "Isso demorou demais. Tente novamente.",
@@ -240,7 +239,6 @@
     "sidebarPhotoDesc": "Uma foto rápida ao vivo será comparada com sua imagem de perfil registrada.",
     "sidebarResultTitle": "Resultado da verificação",
     "sidebarResultDesc": "Nosso sistema processou sua verificação de identidade. Quase lá!",
-    "submitting": "Enviando…",
     "pause": "Pausar",
     "loading": "Carregando…",
     "verifyingIdentity": "Verificando identidade…",
@@ -438,8 +436,7 @@
   "languageSelection": {
     "titleMain": "Idioma",
     "titleAccent": "Seleção",
-    "sub": "Escolha o idioma que deseja usar em sua entrevista.",
-    "continue": "Continuar"
+    "sub": "Escolha o idioma que deseja usar em sua entrevista."
   },
   "flowSteps": {
     "progress": "Etapa {number} de {total} · {name}",
@@ -448,7 +445,8 @@
     "permissions": "Permissões",
     "identity": "Verificação de identidade",
     "role": "Função",
-    "rules": "Regras da entrevista"
+    "rules": "Regras da entrevista",
+    "continue": "Continuar"
   },
   "practice": {
     "title": "Verificar meu computador",

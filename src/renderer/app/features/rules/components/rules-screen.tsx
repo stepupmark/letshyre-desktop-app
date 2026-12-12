@@ -3,12 +3,9 @@ import { Clock } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "@/components/section-title";
-import { SetupStep, useAdvance } from "@/features/setup";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Loading } from "@/components/loading";
 import { currentLocale } from "@/i18n/i18n";
@@ -28,6 +25,7 @@ export function RulesScreen() {
     <SetupStep
       title={t("rules.title")}
       lead={t("rules.intro")}
+      error={refusalKey && t(refusalKey)}
       leading={
         <div className="flex items-center gap-3">
           <Checkbox
@@ -41,10 +39,9 @@ export function RulesScreen() {
         </div>
       }
       actions={
-        <Button disabled={!hasAgreed || isPending} onClick={() => advance()}>
-          <Spinner show={isPending} />
+        <SetupContinue pending={isPending} disabled={!hasAgreed} onClick={() => advance()}>
           {t("rules.start")}
-        </Button>
+        </SetupContinue>
       }
     >
       <div className="grid items-start gap-4 md:grid-cols-2">
@@ -115,12 +112,6 @@ export function RulesScreen() {
           </button>
         </p>
       </section>
-
-      {refusalKey && (
-        <Alert variant="destructive">
-          <AlertDescription>{t(refusalKey)}</AlertDescription>
-        </Alert>
-      )}
     </SetupStep>
   );
 }

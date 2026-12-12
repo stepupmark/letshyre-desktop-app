@@ -53,6 +53,9 @@
   --radius: 0.75rem;
 }
 
+/* the minimum 960×640 window and anything as short: setup chrome tightens to leave room */
+@custom-variant short (@media (height < 45rem));
+
 /* full HD, then 2K and 4K at 100% scale */
 @theme {
   --breakpoint-3xl: 120rem;

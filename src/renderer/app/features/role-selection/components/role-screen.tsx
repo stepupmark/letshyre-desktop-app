@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profileQuery } from "@/features/profile";
-import { SetupStep } from "@/features/setup";
+import { SetupContinue, SetupStep } from "@/features/setup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner, Swap } from "@/components/motion";
@@ -52,9 +52,8 @@ export function RoleScreen() {
   }
 
   const { current, isBusy } = flow;
-  const spinner = isBusy && <LoaderCircle aria-hidden className="animate-spin" />;
   const backButton = (
-    <Button variant="ghost" className="h-10 px-3" disabled={isBusy} onClick={flow.back}>
+    <Button variant="ghost" disabled={isBusy} onClick={flow.back}>
       <ArrowLeft aria-hidden className="rtl:rotate-180" />
       {t("role.back")}
     </Button>
@@ -90,14 +89,13 @@ export function RoleScreen() {
         actions: (
           <>
             {backButton}
-            <Button
-              className="h-10 px-4"
-              disabled={isBusy || !flow.picked}
+            <SetupContinue
+              pending={isBusy}
+              disabled={!flow.picked}
               onClick={() => flow.lookUp(flow.picked)}
             >
               {t("role.confirmSelection")}
-              {spinner || <ArrowRight aria-hidden className="rtl:rotate-180" />}
-            </Button>
+            </SetupContinue>
           </>
         ),
       };
@@ -117,14 +115,10 @@ export function RoleScreen() {
         actions: (
           <>
             {backButton}
-            <Button
-              className="h-10 px-4"
-              disabled={isBusy}
+            <SetupContinue
+              pending={isBusy}
               onClick={() => flow.choose({ custom: true, role: current.role, skills: flow.kept })}
-            >
-              {t("languageSelection.continue")}
-              {spinner || <ArrowRight aria-hidden className="rtl:rotate-180" />}
-            </Button>
+            />
           </>
         ),
       };
@@ -147,25 +141,26 @@ export function RoleScreen() {
       actions: (
         <>
           {assignedRole && backButton}
-          <Button type="submit" form={formId} className="h-10 px-4" disabled={isBusy}>
-            {flow.isLookingUp ? t("role.checkingRole") : t("role.continueToInterview")}
-            {spinner || <ArrowRight aria-hidden className="rtl:rotate-180" />}
-          </Button>
+          <SetupContinue type="submit" form={formId} pending={isBusy}>
+            {t("role.continueToInterview")}
+          </SetupContinue>
         </>
       ),
     };
   })();
 
   return (
-    <SetupStep centered title={view.title ?? title} lead={view.lead} actions={view.actions}>
+    <SetupStep
+      centered
+      title={view.title ?? title}
+      lead={view.lead}
+      status={flow.isLookingUp ? t("role.checkingRole") : undefined}
+      error={flow.errorKey && t(flow.errorKey)}
+      actions={view.actions}
+    >
       <Swap id={current.name} direction={flow.direction}>
         {view.content}
       </Swap>
-      {flow.errorKey && (
-        <Alert variant="destructive">
-          <AlertDescription>{t(flow.errorKey)}</AlertDescription>
-        </Alert>
-      )}
     </SetupStep>
   );
 }

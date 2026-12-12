@@ -26,7 +26,7 @@ export default function SetupLayout() {
         <AccountBar className="max-w-setup" confirmLeave={(go) => setLeaveTo(() => go)} />
         <SetupStepsBar current={current} />
       </header>
-      <main className="mx-auto flex w-full max-w-setup flex-1 flex-col gap-4 px-4 pt-5 pb-4 sm:px-8">
+      <main className="mx-auto flex w-full max-w-setup flex-1 flex-col gap-4 px-4 pt-5 pb-4 sm:px-8 short:pt-3">
         {practice && (
           <p className="rounded-lg border bg-accent p-3 text-sm text-accent-foreground">
             <strong className="me-1.5">{t("practice.badge")}</strong>

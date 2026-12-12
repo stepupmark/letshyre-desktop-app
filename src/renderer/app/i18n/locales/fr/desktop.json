@@ -94,7 +94,6 @@
     "allowed": "✓ Autorisé",
     "denied": "✗ Refusé",
     "tryAgain": "Réessayer",
-    "starting": "Démarrage…",
     "allGranted": "Toutes les autorisations sont accordées — vous êtes prêt à commencer.",
     "startUnavailable": "Impossible de continuer — veuillez redémarrer l'application.",
     "startTimedOut": "Cela a pris trop de temps. Veuillez réessayer.",
@@ -240,7 +239,6 @@
     "sidebarPhotoDesc": "Une photo en direct rapide sera comparée à votre photo de profil enregistrée.",
     "sidebarResultTitle": "Résultat de la vérification",
     "sidebarResultDesc": "Notre système a traité votre vérification d'identité. Presque terminé !",
-    "submitting": "Envoi en cours…",
     "pause": "Pause",
     "loading": "Chargement…",
     "verifyingIdentity": "Vérification de l'identité…",
@@ -438,8 +436,7 @@
   "languageSelection": {
     "titleMain": "Langue",
     "titleAccent": "Sélection",
-    "sub": "Choisissez la langue que vous souhaitez utiliser pour votre entretien.",
-    "continue": "Continuer"
+    "sub": "Choisissez la langue que vous souhaitez utiliser pour votre entretien."
   },
   "flowSteps": {
     "progress": "Étape {number} sur {total} · {name}",
@@ -448,7 +445,8 @@
     "permissions": "Autorisations",
     "identity": "Vérification d'identité",
     "role": "Poste",
-    "rules": "Règles de l'entretien"
+    "rules": "Règles de l'entretien",
+    "continue": "Continuer"
   },
   "practice": {
     "title": "Vérifier mon ordinateur",

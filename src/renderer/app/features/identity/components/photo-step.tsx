@@ -4,9 +4,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { useDevicesStore } from "@/features/permissions";
-import { SetupBackButton, SetupStep } from "@/features/setup";
+import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
-import { DoneMark, Spinner } from "@/components/motion";
+import { DoneMark } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -127,7 +127,6 @@ export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoSt
   const submitError = submit.isError
     ? submitErrorKey(submit.error, "identity.faceVerificationFailed")
     : null;
-  const errorKey = cameraError ?? submitError;
 
   const isFramed = framing === "ok";
 
@@ -135,14 +134,17 @@ export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoSt
     <SetupStep
       title={t("identity.title")}
       lead={t("identity.sidebarPhotoDesc")}
+      error={submitError && t(submitError)}
       status={
-        photo
-          ? photo === kept
-            ? t("identity.photoKept")
-            : t("identity.photoReady")
-          : canCapture
-            ? t("identity.framing.ok")
-            : t("identity.photoNeeded")
+        submit.isPending
+          ? t("identity.verifyingIdentity")
+          : photo
+            ? photo === kept
+              ? t("identity.photoKept")
+              : t("identity.photoReady")
+            : canCapture
+              ? t("identity.framing.ok")
+              : t("identity.photoNeeded")
       }
       back={
         <SetupBackButton
@@ -157,22 +159,21 @@ export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoSt
             <Button variant="outline" onClick={handleRetake}>
               {t("identity.retake")}
             </Button>
-            <Button onClick={onKept}>{t("languageSelection.continue")}</Button>
+            <SetupContinue onClick={onKept} />
           </>
         ) : photo ? (
           <>
             <Button variant="outline" disabled={submit.isPending} onClick={handleRetake}>
               {t("identity.retake")}
             </Button>
-            <Button
-              disabled={submit.isPending}
+            <SetupContinue
+              pending={submit.isPending}
               onClick={() =>
                 submit.mutate(photo.blob, { onSuccess: (result) => onChecked(photo, result) })
               }
             >
-              <Spinner show={submit.isPending} />
-              {submit.isPending ? t("identity.verifyingIdentity") : t("identity.confirmSubmit")}
-            </Button>
+              {t("identity.confirmSubmit")}
+            </SetupContinue>
           </>
         ) : (
           <Button disabled={!canCapture} onClick={() => void handleCapture()}>
@@ -218,9 +219,9 @@ export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoSt
         </div>
       </section>
 
-      {errorKey && (
+      {cameraError && (
         <Alert variant="destructive">
-          <AlertDescription>{t(errorKey)}</AlertDescription>
+          <AlertDescription>{t(cameraError)}</AlertDescription>
         </Alert>
       )}
       <DeviceRecovery errorKey={cameraError} />

@@ -94,7 +94,6 @@
     "allowed": "✓ Erlaubt",
     "denied": "✗ Abgelehnt",
     "tryAgain": "Erneut versuchen",
-    "starting": "Wird gestartet…",
     "allGranted": "Alle Berechtigungen erteilt — Sie können jetzt beginnen.",
     "startUnavailable": "Fortfahren nicht möglich — bitte starten Sie die App neu.",
     "startTimedOut": "Das hat zu lange gedauert. Bitte versuchen Sie es erneut.",
@@ -240,7 +239,6 @@
     "sidebarPhotoDesc": "Ein kurzes Live-Foto wird mit Ihrem registrierten Profilbild verglichen.",
     "sidebarResultTitle": "Verifizierungsergebnis",
     "sidebarResultDesc": "Unser System hat Ihre Identitätsprüfung verarbeitet. Fast geschafft!",
-    "submitting": "Wird gesendet…",
     "pause": "Pause",
     "loading": "Wird geladen…",
     "verifyingIdentity": "Identität wird überprüft…",
@@ -438,8 +436,7 @@
   "languageSelection": {
     "titleMain": "Sprache",
     "titleAccent": "Auswahl",
-    "sub": "Wählen Sie die Sprache, die Sie für Ihr Interview verwenden möchten.",
-    "continue": "Weiter"
+    "sub": "Wählen Sie die Sprache, die Sie für Ihr Interview verwenden möchten."
   },
   "flowSteps": {
     "progress": "Schritt {number} von {total} · {name}",
@@ -448,7 +445,8 @@
     "permissions": "Berechtigungen",
     "identity": "Identitätsprüfung",
     "role": "Rolle",
-    "rules": "Interviewregeln"
+    "rules": "Interviewregeln",
+    "continue": "Weiter"
   },
   "practice": {
     "title": "Meinen Computer prüfen",

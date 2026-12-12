@@ -94,7 +94,6 @@
     "allowed": "✓ Consentito",
     "denied": "✗ Negato",
     "tryAgain": "Riprova",
-    "starting": "Avvio…",
     "allGranted": "Tutti i permessi sono stati concessi — sei pronto per iniziare.",
     "startUnavailable": "Impossibile continuare — riavvia l'app.",
     "startTimedOut": "L'operazione ha impiegato troppo tempo. Riprova.",
@@ -240,7 +239,6 @@
     "sidebarPhotoDesc": "Una foto dal vivo rapida verrà confrontata con la tua immagine del profilo registrata.",
     "sidebarResultTitle": "Risultato della verifica",
     "sidebarResultDesc": "Il nostro sistema ha elaborato il controllo della tua identità. Ci siamo quasi!",
-    "submitting": "Invio in corso…",
     "pause": "Pausa",
     "loading": "Caricamento…",
     "verifyingIdentity": "Verifica dell'identità in corso…",
@@ -438,8 +436,7 @@
   "languageSelection": {
     "titleMain": "Lingua",
     "titleAccent": "Selezione",
-    "sub": "Scegli la lingua che desideri usare per il tuo colloquio.",
-    "continue": "Continua"
+    "sub": "Scegli la lingua che desideri usare per il tuo colloquio."
   },
   "flowSteps": {
     "progress": "Passaggio {number} di {total} · {name}",
@@ -448,7 +445,8 @@
     "permissions": "Autorizzazioni",
     "identity": "Verifica dell'identità",
     "role": "Ruolo",
-    "rules": "Regole del colloquio"
+    "rules": "Regole del colloquio",
+    "continue": "Continua"
   },
   "practice": {
     "title": "Controlla il mio computer",

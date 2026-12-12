@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/motion";
-import { SetupStep, useAdvance } from "@/features/setup";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { screenAccessQuery } from "../queries/permissions.queries";
 import { useDeviceCheck } from "../hooks/use-device-check";
@@ -42,6 +41,7 @@ export function PermissionsScreen() {
     <SetupStep
       title={t("perm.title")}
       lead={t("perm.sub")}
+      error={refusalKey ? t(refusalKey) : screen.isError ? t("perm.screenCheckFailed") : null}
       statusTone={isReady ? "success" : "muted"}
       status={
         isReady ? t("perm.allGranted") : missing > 0 ? t("perm.missing", { count: missing }) : ""
@@ -50,6 +50,7 @@ export function PermissionsScreen() {
         <>
           {screen.isError ? (
             <Button disabled={screen.isFetching} onClick={() => void screen.refetch()}>
+              <Spinner show={screen.isFetching} />
               {t("perm.retryScreenCheck")}
             </Button>
           ) : (
@@ -60,13 +61,12 @@ export function PermissionsScreen() {
               </Button>
             )
           )}
-          <Button
+          <SetupContinue
             variant={untouched.length > 0 ? "outline" : "default"}
-            disabled={!isReady || isPending}
+            pending={isPending}
+            disabled={!isReady}
             onClick={() => advance()}
-          >
-            {isPending ? t("perm.starting") : t("languageSelection.continue")}
-          </Button>
+          />
         </>
       }
     >
@@ -84,17 +84,6 @@ export function PermissionsScreen() {
           <ScreenAccessRow access={screen} />
         </ul>
       </div>
-
-      {refusalKey && (
-        <Alert variant="destructive">
-          <AlertDescription>{t(refusalKey)}</AlertDescription>
-        </Alert>
-      )}
-      {screen.isError && (
-        <Alert variant="destructive">
-          <AlertDescription>{t("perm.screenCheckFailed")}</AlertDescription>
-        </Alert>
-      )}
     </SetupStep>
   );
 }

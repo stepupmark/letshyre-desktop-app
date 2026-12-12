@@ -124,7 +124,6 @@
     "allowed": "✓ Allowed",
     "denied": "✗ Denied",
     "tryAgain": "Try again",
-    "starting": "Starting…",
     "allGranted": "All permissions granted — you're ready to begin.",
     "startUnavailable": "Unable to continue — please restart the app.",
     "startTimedOut": "That took too long. Please try again.",
@@ -326,7 +325,6 @@
     "sidebarPhotoDesc": "A quick live photo will be compared against your registered profile image.",
     "sidebarResultTitle": "Verification Result",
     "sidebarResultDesc": "Our system has processed your identity check. Almost there!",
-    "submitting": "Submitting…",
     "pause": "Pause",
     "loading": "Loading your identity check…",
     "verifyingIdentity": "Verifying…",
@@ -589,8 +587,7 @@
   "languageSelection": {
     "titleMain": "Language",
     "titleAccent": "Selection",
-    "sub": "Choose the language you'd like to use for your interview.",
-    "continue": "Continue"
+    "sub": "Choose the language you'd like to use for your interview."
   },
   "flowSteps": {
     "progress": "Step {number} of {total} · {name}",
@@ -599,7 +596,8 @@
     "permissions": "Permissions",
     "identity": "Identity check",
     "role": "Role",
-    "rules": "Interview rules"
+    "rules": "Interview rules",
+    "continue": "Continue"
   },
   "practice": {
     "badge": "Practice",

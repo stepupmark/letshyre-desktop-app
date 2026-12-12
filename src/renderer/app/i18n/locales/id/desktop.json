@@ -94,7 +94,6 @@
     "allowed": "✓ Diizinkan",
     "denied": "✗ Ditolak",
     "tryAgain": "Coba lagi",
-    "starting": "Memulai…",
     "allGranted": "Semua izin telah diberikan — Anda siap untuk memulai.",
     "startUnavailable": "Tidak dapat melanjutkan — silakan mulai ulang aplikasi.",
     "startTimedOut": "Prosesnya terlalu lama. Silakan coba lagi.",
@@ -240,7 +239,6 @@
     "sidebarPhotoDesc": "Foto langsung akan dibandingkan dengan foto profil terdaftar Anda.",
     "sidebarResultTitle": "Hasil Verifikasi",
     "sidebarResultDesc": "Sistem kami telah memproses pemeriksaan identitas Anda. Hampir selesai!",
-    "submitting": "Mengirim…",
     "pause": "Jeda",
     "loading": "Memuat…",
     "verifyingIdentity": "Memverifikasi Identitas…",
@@ -438,8 +436,7 @@
   "languageSelection": {
     "titleMain": "Bahasa",
     "titleAccent": "Pemilihan",
-    "sub": "Pilih bahasa yang ingin Anda gunakan untuk wawancara Anda.",
-    "continue": "Lanjutkan"
+    "sub": "Pilih bahasa yang ingin Anda gunakan untuk wawancara Anda."
   },
   "flowSteps": {
     "progress": "Langkah {number} dari {total} · {name}",
@@ -448,7 +445,8 @@
     "permissions": "Izin",
     "identity": "Pemeriksaan identitas",
     "role": "Peran",
-    "rules": "Aturan wawancara"
+    "rules": "Aturan wawancara",
+    "continue": "Lanjutkan"
   },
   "practice": {
     "title": "Periksa komputer saya",

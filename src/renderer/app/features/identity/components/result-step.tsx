@@ -1,10 +1,8 @@
 import { RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Spinner } from "@/components/motion";
 import type { PhotoResult } from "@shared/setup/setup.schema";
-import { SetupBackButton, SetupStep, useAdvance } from "@/features/setup";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { SetupBackButton, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { formatClock } from "@/lib/format-clock";
 import { useCountdown } from "@/lib/use-countdown";
@@ -32,6 +30,7 @@ export function ResultStep({ progress, photo, result, retryAt, onRetry, onBack }
     <SetupStep
       title={t("identity.title")}
       lead={t("identity.sidebarResultDesc")}
+      error={refusalKey && t(refusalKey)}
       statusTone={match ? "success" : "muted"}
       back={
         <SetupBackButton
@@ -51,10 +50,7 @@ export function ResultStep({ progress, photo, result, retryAt, onRetry, onBack }
       }
       actions={
         match ? (
-          <Button disabled={isPending} onClick={() => advance()}>
-            <Spinner show={isPending} />
-            {t("languageSelection.continue")}
-          </Button>
+          <SetupContinue pending={isPending} onClick={() => advance()} />
         ) : (
           <Button disabled={wait > 0} onClick={onRetry}>
             <RotateCcw aria-hidden />
@@ -80,12 +76,6 @@ export function ResultStep({ progress, photo, result, retryAt, onRetry, onBack }
         />
         <PhotoComparison photo={photo} match={match} />
       </section>
-
-      {refusalKey && (
-        <Alert variant="destructive">
-          <AlertDescription>{t(refusalKey)}</AlertDescription>
-        </Alert>
-      )}
     </SetupStep>
   );
 }

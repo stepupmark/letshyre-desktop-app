@@ -3,12 +3,11 @@ import i18next from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, type LanguageCode } from "@shared/i18n/languages";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { RadioCard } from "@/components/radio-card";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { languageMutation } from "../mutations/setup.mutations";
 import { useAdvance } from "../hooks/use-advance";
+import { SetupContinue } from "./setup-continue";
 import { SetupStep } from "./setup-step";
 
 // Each language is listed in its own script, so a candidate can find theirs.
@@ -25,10 +24,9 @@ export function LanguageScreen() {
     <SetupStep
       title={t("languageSelection.titleMain") + " " + t("languageSelection.titleAccent")}
       lead={t("languageSelection.sub")}
+      error={refusalKey && t(refusalKey)}
       actions={
-        <Button disabled={isPending || choose.isPending} onClick={() => advance()}>
-          {t("languageSelection.continue")}
-        </Button>
+        <SetupContinue pending={isPending} disabled={choose.isPending} onClick={() => advance()} />
       }
     >
       <RadioGroup
@@ -48,11 +46,6 @@ export function LanguageScreen() {
           </RadioCard>
         ))}
       </RadioGroup>
-      {refusalKey && (
-        <Alert variant="destructive">
-          <AlertDescription>{t(refusalKey)}</AlertDescription>
-        </Alert>
-      )}
     </SetupStep>
   );
 }

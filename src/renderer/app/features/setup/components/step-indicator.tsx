@@ -14,7 +14,7 @@ export function StepIndicator({ current }: StepIndicatorProps) {
 
   return (
     <nav
-      className="min-w-0 flex-1"
+      className="@container min-w-0 flex-1"
       aria-label={
         step &&
         t("flowSteps.progress", {
@@ -34,11 +34,11 @@ export function StepIndicator({ current }: StepIndicatorProps) {
               className="flex items-center gap-2.5 not-last:flex-1"
               aria-current={isCurrent ? "step" : undefined}
             >
-              {/* A dot that changes state pops once: done draws its tick, current fills in. */}
+              {/* Only a finished step pops, since the spring is kept for a success. */}
               <AnimatePresence initial={false}>
                 <m.span
                   key={isDone ? "done" : isCurrent ? "current" : "todo"}
-                  initial={{ scale: 0.8 }}
+                  initial={isDone ? { scale: 0.8 } : false}
                   animate={{ scale: 1 }}
                   transition={successSpring}
                   className={cn(
@@ -54,6 +54,7 @@ export function StepIndicator({ current }: StepIndicatorProps) {
               <span
                 className={cn(
                   "text-sm sm:whitespace-nowrap",
+                  !isCurrent && "sr-only @3xl:not-sr-only",
                   isCurrent ? "font-medium text-foreground" : "text-muted-foreground",
                   isDone && "text-foreground",
                 )}
