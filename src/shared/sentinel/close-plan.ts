@@ -73,8 +73,16 @@ export const startsApp = (image: string, name: string): boolean => {
   return lowered === image || companionsOf(image).includes(lowered);
 };
 
-const targetsOf = (target: CloseTarget, procs: readonly ProcessInfo[]): ProcessInfo[] => {
-  if (target.kind === "pid") return procs.filter((proc) => proc.pid === target.pid);
+// A PID is closed only while it still runs the program the scan saw; Windows reuses PIDs.
+const targetsOf = (
+  target: CloseTarget,
+  procs: readonly ProcessInfo[],
+  scannedName?: string,
+): ProcessInfo[] => {
+  if (target.kind === "pid")
+    return procs.filter(
+      (proc) => proc.pid === target.pid && !!scannedName && lower(proc.name) === scannedName,
+    );
   return procs.filter((proc) => {
     const name = lower(proc.name);
     if (name === target.process) return true;
@@ -92,8 +100,9 @@ export const planClose = (
   target: CloseTarget,
   procs: readonly ProcessInfo[],
   shielded: ReadonlySet<number>,
+  scannedName?: string,
 ): number[] => {
-  const roots = targetsOf(target, procs)
+  const roots = targetsOf(target, procs, scannedName)
     .map((proc) => proc.pid)
     .filter((pid) => !shielded.has(pid));
   const tree = new Set([...roots, ...descendants(procs, roots, shielded)]);

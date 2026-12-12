@@ -45,3 +45,10 @@ test("a shared updater is closed only inside the blocked app's own folder", () =
   const plan = planClose({ kind: "app", process: "discord.exe" }, procs, new Set());
   expect(plan.toSorted((a, b) => a - b)).toEqual([10, 11]);
 });
+
+test("a PID is closed only while it runs the program the scan saw", () => {
+  const procs = [proc(1, 0, "explorer.exe"), proc(300, 1, "Notepad.exe"), proc(301, 300, "x.exe")];
+  expect(planClose({ kind: "pid", pid: 300 }, procs, new Set(), "notepad.exe")).toEqual([300, 301]);
+  expect(planClose({ kind: "pid", pid: 300 }, procs, new Set(), "obs64.exe")).toEqual([]);
+  expect(planClose({ kind: "pid", pid: 300 }, procs, new Set())).toEqual([]);
+});

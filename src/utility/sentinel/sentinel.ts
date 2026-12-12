@@ -104,6 +104,8 @@ const start = (): void => {
   const scan = platform && createMachineScan(platform, ownPaths, devAllowed);
   const closeApp = platform && createCloseApp(platform, ownPaths);
 
+  // Names behind each PID at the last scan, so a close by PID can check it is still the same.
+  let scannedNames = new Map<number, string>();
   let keepClosed = new Set<string>();
   const reclosing = new Set<string>();
   const reclose = async (image: string): Promise<void> => {
@@ -144,7 +146,14 @@ const start = (): void => {
       return Promise.reject(new Error(`native layer unavailable: ${failure}`));
     if (command.op === "foreground")
       return Promise.resolve({ name: platform?.foregroundProcess() ?? null });
-    return command.op === "close" ? closeApp(command.input) : Promise.resolve(scan());
+    if (command.op === "close") {
+      const target = command.input;
+      return closeApp(target, target.kind === "pid" ? scannedNames.get(target.pid) : undefined);
+    }
+    scannedNames = new Map(
+      platform?.processes().map((proc) => [proc.pid, proc.name.toLowerCase()]),
+    );
+    return Promise.resolve(scan());
   };
 
   process.parentPort.on("message", ({ data }: { data: MainMessage }) => {
