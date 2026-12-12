@@ -50,6 +50,9 @@ export const startRestoreGuard = (): (() => void) => {
 
 // The guard's whole life: wait for main to go, then let the sentinel undo what it left.
 export const runRestoreGuard = async (pid: number): Promise<void> => {
+  // It lives as long as the interview, so it keeps off main's profile and starts no GPU process.
+  app.disableHardwareAcceleration();
+  app.setPath("sessionData", join(app.getPath("temp"), "letshyre-restore-guard"));
   while (isRunning(pid)) await new Promise((resolve) => setTimeout(resolve, POLL_MS));
   await app.whenReady();
   const restoreFile = restoreFilePath();
