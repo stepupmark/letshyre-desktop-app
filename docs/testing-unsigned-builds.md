@@ -2,7 +2,8 @@
 
 Until the signing certificates exist, testers use the unsigned installers from the **Test
 build** workflow. This covers getting them installed, the soak and update tests, and what to
-send back. The checks themselves are the lab matrix in `audit-plan.md` section 3.
+send back. The checks themselves are the lab matrix in `audit-plan.md` section 3, and the recovery
+checks in `recovery-checks.md`.
 
 Unsigned builds are for test machines only. Never give one to a candidate.
 
