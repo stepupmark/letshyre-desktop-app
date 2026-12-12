@@ -5,6 +5,7 @@ import {
   type SessionSnapshot,
 } from "@shared/session/session-machine";
 import { record } from "@main/journal/event-journal";
+import { logger } from "@main/platform/logger";
 import { broadcast } from "@main/windows/window-registry";
 
 type Listener = (next: SessionSnapshot, prev: SessionSnapshot) => void;
@@ -29,7 +30,14 @@ export const dispatchSession = (event: SessionEvent): boolean => {
   }
   state = next;
   record({ type: `session.${event.type}`, step: next.step });
-  for (const listener of listeners) listener(next, prev);
+  // One failing listener must not stop the others or leave the pages a step behind.
+  for (const listener of listeners) {
+    try {
+      listener(next, prev);
+    } catch (error) {
+      logger.error(`session listener failed on ${next.step}`, error);
+    }
+  }
   broadcast("session.changed", next, next.step === "locked" ? "setup" : undefined);
   return true;
 };
