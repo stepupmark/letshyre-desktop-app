@@ -81,11 +81,14 @@ not the client, is to have the final word on strikes and termination (plan secti
 **The machine (built on Windows).** The sentinel releases every OS-level change if main stops
 answering for 10 seconds and takes the interview window out of always-on-top. If main is still
 silent after 40 seconds in a packaged build, the sentinel ends it; the interview is already
-saved and goes at the next sign-in. Killing main also kills the sentinel, so at lock main starts
+saved and goes at the next sign-in. Both sides restart their silence count when their own timer
+fires late, so sleep and resume or a stall on our side never reads as the other going quiet, and
+main pins its window again after any stall of its own. Killing main also kills the sentinel, so at lock main starts
 a detached copy of the app (`--restore-guard`) that waits for main to exit and restores the
 taskbar from the restore file; the next launch does the same. A page that stops responding for
 10 seconds is reloaded. An emergency key chord always opens the exit dialog, and neither that
-dialog nor anything else our own process shows counts as lost focus. Three stray errors in main
+dialog nor anything else our own process shows counts as lost focus; "our own" is matched by PID,
+not image name, and moving from that dialog to another app still counts. Three stray errors in main
 within a minute while locked open the exit dialog too.
 
 ## Known gaps
