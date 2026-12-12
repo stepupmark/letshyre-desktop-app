@@ -69,6 +69,9 @@ koffi.unregister(proc);
 const WM_QUIT = 0x12;
 const SW_HIDE = 0;
 const SW_SHOWNA = 8;
+const HWND_NOTOPMOST = -2;
+// No size, no move, no activation, and posted rather than sent: the window's thread may be hung.
+const SWP_UNPIN = 0x0001 | 0x0002 | 0x0010 | 0x4000;
 const TASKBAR_CLASSES = ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
 
 export type InputReport = { injected: number; printScreen: number };
@@ -77,6 +80,8 @@ export type Lockdown = {
   start: () => Promise<boolean>;
   stop: () => void;
   isActive: () => boolean;
+  // Takes windows out of always-on-top, so a hung app's kiosk window stops covering everything.
+  unpin: (hwnds: readonly number[]) => void;
 };
 
 export const createWin32Lockdown = (
@@ -89,6 +94,9 @@ export const createWin32Lockdown = (
   );
   const IsWindowVisible = user32.func("int32_t __stdcall IsWindowVisible(intptr_t hwnd)");
   const ShowWindow = user32.func("int32_t __stdcall ShowWindow(intptr_t hwnd, int32_t cmd)");
+  const SetWindowPos = user32.func(
+    "int32_t __stdcall SetWindowPos(intptr_t hwnd, intptr_t after, int32_t x, int32_t y, int32_t cx, int32_t cy, uint32_t flags)",
+  );
   const PostThreadMessageW = user32.func(
     "int32_t __stdcall PostThreadMessageW(uint32_t thread, uint32_t msg, uintptr_t w, intptr_t l)",
   );
@@ -162,5 +170,8 @@ export const createWin32Lockdown = (
       showTaskbars();
     },
     isActive: () => active,
+    unpin: (hwnds) => {
+      for (const hwnd of hwnds) SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_UNPIN);
+    },
   };
 };

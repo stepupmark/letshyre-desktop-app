@@ -18,6 +18,9 @@ const MAX_STARTS_PER_POLL = 50;
 // Main pings every 2 s. A main process that hangs never closes our port, so after this much
 // silence the sentinel gives the candidate their machine back on its own.
 const DEAD_MAN_MS = 10_000;
+// Still silent this long and main is ended, which closes its frozen kiosk window. The interview
+// was saved to disk as it went and is sent at the next sign-in.
+const GIVE_UP_MS = 40_000;
 
 const send = (message: SentinelMessage): void => process.parentPort.postMessage(message);
 
@@ -31,6 +34,9 @@ const devAllowed = new Set(
     .split(",") ?? [],
 );
 
+// Main passes this only in a packaged build, so a paused debugger never ends it.
+const endHungMain = process.argv.includes("--end-hung-main");
+
 const restoreFile = process.argv
   .find((arg) => arg.startsWith("--restore-file="))
   ?.slice("--restore-file=".length);
@@ -40,6 +46,7 @@ const noLockdown: Lockdown = {
   start: async () => false,
   stop: () => undefined,
   isActive: () => false,
+  unpin: () => undefined,
 };
 
 const createPlatform = (): Platform =>
@@ -85,15 +92,6 @@ const start = (): void => {
     lockdown = noLockdown;
   }
 
-  // Set when silence released the lockdown, so it comes back once main answers again.
-  let releasedBySilence = false;
-  setInterval(() => {
-    if (lockdown.isActive() && Date.now() - lastPing > DEAD_MAN_MS) {
-      lockdown.stop();
-      releasedBySilence = true;
-    }
-  }, 1000);
-
   let platform: Platform | null = null;
   let failure = "";
   try {
@@ -101,6 +99,32 @@ const start = (): void => {
   } catch (error) {
     failure = error instanceof Error ? error.message : String(error);
   }
+
+  const mainWindows = (): number[] => {
+    try {
+      return (platform?.windows() ?? [])
+        .filter((win) => win.pid === process.ppid)
+        .map((win) => Number(win.id));
+    } catch {
+      return [];
+    }
+  };
+
+  // Set when silence released the lockdown, so it comes back once main answers again.
+  let releasedBySilence = false;
+  let mainEnded = false;
+  setInterval(() => {
+    const silence = Date.now() - lastPing;
+    if (lockdown.isActive() && silence > DEAD_MAN_MS) {
+      lockdown.stop();
+      lockdown.unpin(mainWindows());
+      releasedBySilence = true;
+    }
+    if (releasedBySilence && endHungMain && !mainEnded && silence > GIVE_UP_MS) {
+      mainEnded = true;
+      platform?.terminate(process.ppid);
+    }
+  }, 1000);
   const scan = platform && createMachineScan(platform, ownPaths, devAllowed);
   const closeApp = platform && createCloseApp(platform, ownPaths);
 
@@ -160,6 +184,7 @@ const start = (): void => {
     lastPing = Date.now();
     if (releasedBySilence) {
       releasedBySilence = false;
+      mainEnded = false;
       void lockdown.start();
     }
     if (data.op === "ping") send({ type: "pong" });

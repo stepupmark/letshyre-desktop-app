@@ -171,6 +171,8 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
       window.restore();
       options.onViolation("window_minimize");
     }
+    // The sentinel takes this away when main goes quiet; it comes back once main does.
+    if (!window.isAlwaysOnTop()) window.setAlwaysOnTop(true, "screen-saver");
     if (!window.isKiosk() || !window.isFullScreen()) {
       window.setKiosk(true);
       window.setFullScreen(true);
