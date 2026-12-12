@@ -1,12 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import { Camera, LoaderCircle } from "lucide-react";
+import { Camera } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { useDevicesStore } from "@/features/permissions";
 import { SetupBackButton, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
-import { DoneMark } from "@/components/motion";
+import { DoneMark, Spinner } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -170,7 +170,7 @@ export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoSt
                 submit.mutate(photo.blob, { onSuccess: (result) => onChecked(photo, result) })
               }
             >
-              {submit.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+              <Spinner show={submit.isPending} />
               {submit.isPending ? t("identity.verifyingIdentity") : t("identity.confirmSubmit")}
             </Button>
           </>

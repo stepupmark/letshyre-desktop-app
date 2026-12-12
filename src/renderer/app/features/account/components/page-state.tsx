@@ -2,7 +2,6 @@ import { CloudOff, LoaderCircle, RotateCw, type LucideIcon } from "lucide-react"
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
 import { PageTitle } from "@/components/page-title";
 import { StatusIcon } from "@/components/status-screen";
 
@@ -48,19 +47,6 @@ export function LoadFailed({ onRetry, retrying }: { onRetry: () => void; retryin
       }
     />
   );
-}
-
-export function Loading({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div role="status" className="flex flex-col gap-6">
-      <span className="sr-only">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-export function Block({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("animate-pulse rounded-xl bg-muted", className)} />;
 }
 
 export function PageHeader({

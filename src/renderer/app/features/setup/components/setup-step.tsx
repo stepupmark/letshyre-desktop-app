@@ -58,7 +58,7 @@ export function SetupStep({
         content
       )}
       {(actions != null || leading != null || status != null) && (
-        <footer className="sticky bottom-0 z-10 -mx-6 -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-6 py-3">
+        <footer className="sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-4 py-3 sm:-mx-8 sm:px-8">
           {leading ? (
             <div className="me-auto min-w-0">{leading}</div>
           ) : (

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Spinner } from "@/components/motion";
 import { SetupStep, useAdvance } from "@/features/setup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -55,7 +55,7 @@ export function PermissionsScreen() {
           ) : (
             untouched.length > 0 && (
               <Button disabled={isRequesting} onClick={() => void requestAll()}>
-                {isRequesting && <LoaderCircle aria-hidden className="animate-spin" />}
+                <Spinner show={isRequesting} />
                 {allowLabel}
               </Button>
             )

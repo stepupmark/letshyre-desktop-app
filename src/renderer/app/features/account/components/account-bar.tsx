@@ -12,7 +12,7 @@ export function AccountBar({
   return (
     <div
       className={cn(
-        "mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-8 3xl:max-w-7xl",
+        "mx-auto flex h-14 items-center justify-between gap-4 px-4 sm:h-16 sm:px-8",
         className,
       )}
     >

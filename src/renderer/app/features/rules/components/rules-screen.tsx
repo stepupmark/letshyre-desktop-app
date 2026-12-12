@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Clock } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SectionTitle } from "@/components/section-title";
 import { SetupStep, useAdvance } from "@/features/setup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Loading } from "@/components/loading";
 import { currentLocale } from "@/i18n/i18n";
 import { invokeQuietly } from "@/lib/ipc-client";
 import { rulesQuery } from "../queries/rules.queries";
@@ -62,7 +64,7 @@ export function RulesScreen() {
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-semibold">{t("rules.limitsTitle")}</h2>
+        <SectionTitle size="label">{t("rules.limitsTitle")}</SectionTitle>
         {limits ? (
           <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
             <Limit value={limits.strikes}>
@@ -85,19 +87,18 @@ export function RulesScreen() {
             </Limit>
           </ul>
         ) : rules.isPending ? (
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4" role="status">
-            <span className="sr-only">{t("rules.loading")}</span>
+          <Loading label={t("rules.loading")} className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
             {[0, 1, 2, 3].map((tile) => (
               <Skeleton key={tile} className="h-24 rounded-lg" />
             ))}
-          </div>
+          </Loading>
         ) : (
           <p className="text-sm text-muted-foreground">{t("rules.limitsLater")}</p>
         )}
       </section>
 
       <section className="flex flex-col gap-3 rounded-xl border bg-card px-5 py-4">
-        <h2 className="text-sm font-semibold">{t("rules.goodToKnow")}</h2>
+        <SectionTitle size="label">{t("rules.goodToKnow")}</SectionTitle>
         <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
           <Clock aria-hidden className="mt-0.5 size-4 shrink-0" />
           {t("rules.timerNote")}

@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { Spinner } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { leaveMutation } from "../mutations/setup.mutations";
@@ -23,7 +23,7 @@ export function LeaveSetupDialog({ go, onStay }: { go: (() => void) | null; onSt
             {t("setupMenu.stay")}
           </Button>
           <Button variant="destructive" disabled={leave.isPending} onClick={() => leave.mutate()}>
-            {leave.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+            <Spinner show={leave.isPending} />
             {t("setupMenu.leave")}
           </Button>
         </div>

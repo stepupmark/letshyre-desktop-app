@@ -77,7 +77,7 @@ function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
 
   return (
     <header className="z-20 border-b bg-card lg:sticky lg:top-0">
-      <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex min-h-16 max-w-workspace flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <h1 className="flex items-baseline gap-2 text-sm">
             <span className="font-semibold">
@@ -185,8 +185,8 @@ function Body({ onLeave }: { onLeave: () => void }) {
         className={cn(
           "mx-auto flex w-full flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6",
           view.question?.kind === "code" && view.question.options.length === 0
-            ? "max-w-7xl"
-            : "max-w-4xl",
+            ? "max-w-workspace"
+            : "max-w-interview",
         )}
       >
         <div className="flex flex-col items-start gap-2 empty:hidden">

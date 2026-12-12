@@ -2,6 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, FileSearch } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Loading } from "@/components/loading";
+import { Skeleton } from "@/components/ui/skeleton";
+import { SectionTitle } from "@/components/section-title";
 import { Link } from "react-router";
 import { METRIC_KEYS, type Scorecard } from "@shared/scorecard/scorecard.schema";
 import { cn } from "@/lib/cn";
@@ -11,7 +14,7 @@ import { dateOf } from "../lib/format";
 import { isMarked } from "../lib/sections";
 import { changeSince } from "../lib/history";
 import { Answers, hasAnswer } from "./answers";
-import { Block, LoadFailed, Loading, PageMessage } from "./page-state";
+import { LoadFailed, PageMessage } from "./page-state";
 import { ScoreChange } from "./score-change";
 import { ScoreMeter } from "@/components/score-meter";
 import { ScoreScale } from "@/components/score-scale";
@@ -37,9 +40,7 @@ function Chapter({
       className="grid gap-6 border-t pt-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12"
     >
       <div className="flex flex-col gap-1">
-        <h2 id={id} className="text-lg font-semibold tracking-tight">
-          {title}
-        </h2>
+        <SectionTitle id={id}>{title}</SectionTitle>
         {hint && <p className="text-sm text-pretty text-muted-foreground">{hint}</p>}
       </div>
       <div className="min-w-0">{children}</div>
@@ -100,7 +101,9 @@ function InsightGroup({
   if (items.length === 0) return null;
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-sm font-medium">{title}</h3>
+      <SectionTitle as="h3" size="label">
+        {title}
+      </SectionTitle>
       <ul className="flex flex-col gap-2.5 text-sm">
         {items.map((item) => (
           <li key={item} className="flex gap-3 text-pretty">
@@ -255,8 +258,8 @@ export function ScorecardScreen({ id }: { id: string }) {
         <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />
       ) : (
         <Loading label={t("scorecard.loading")}>
-          <Block className="h-10 w-72" />
-          <Block className="h-72" />
+          <Skeleton className="h-10 w-72 rounded-xl" />
+          <Skeleton className="h-72 rounded-xl" />
         </Loading>
       )}
     </div>

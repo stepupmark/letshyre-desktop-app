@@ -1,13 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
-import { LoaderCircle, Mic } from "lucide-react";
+import { Mic } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { SectionTitle } from "@/components/section-title";
 import { SetupBack, SetupStep } from "@/features/setup";
 import { useDevicesStore } from "@/features/permissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { useLeavingProps } from "@/components/motion";
+import { Spinner, useLeavingProps } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { fadeRise } from "@/lib/motion";
 import { submitVoice } from "../services/identity.service";
@@ -60,7 +61,7 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
             else submit.mutate(recording.blob, { onSuccess: () => onSubmitted(recording) });
           }}
         >
-          {submit.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+          <Spinner show={submit.isPending} />
           {submit.isPending ? t("identity.submitting") : t("languageSelection.continue")}
         </Button>
       }
@@ -68,7 +69,7 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
       {progress}
       <section className="flex flex-col gap-5 rounded-xl border bg-card p-6">
         <div className="flex flex-col gap-1">
-          <h2 className="font-semibold">{t("identity.voiceLabel")}</h2>
+          <SectionTitle size="label">{t("identity.voiceLabel")}</SectionTitle>
           <p className="text-sm text-pretty text-muted-foreground">{t("identity.voiceSub")}</p>
         </div>
 

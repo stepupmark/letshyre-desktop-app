@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Loading } from "@/components/loading";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { CandidateProfile } from "@shared/profile/profile.schema";
 import { profileQuery } from "@/features/profile";
 import { dateOf, lakhsOf } from "../lib/format";
-import { Block, LoadFailed } from "./page-state";
+import { LoadFailed } from "./page-state";
 import { ProfileBackground } from "./profile/profile-background";
 import { ProfileHeader } from "./profile/profile-header";
 import { ProfileInterviews } from "./profile/profile-interviews";
@@ -57,15 +59,16 @@ function Loaded({ profile }: { profile: CandidateProfile }) {
 }
 
 export function ProfileScreen() {
+  const { t } = useTranslation();
   const query = useQuery(profileQuery());
   if (query.data) return <Loaded profile={query.data} />;
   if (query.isError) {
     return <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />;
   }
   return (
-    <div className="flex flex-col gap-8">
-      <Block className="h-24" />
-      <Block className="h-80" />
-    </div>
+    <Loading label={t("profilePage.loading")} className="gap-8">
+      <Skeleton className="h-24 rounded-xl" />
+      <Skeleton className="h-80 rounded-xl" />
+    </Loading>
   );
 }

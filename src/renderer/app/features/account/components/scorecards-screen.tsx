@@ -1,6 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Loading } from "@/components/loading";
+import { Skeleton } from "@/components/ui/skeleton";
+import { SectionTitle } from "@/components/section-title";
 import { Link, type LinkProps } from "react-router";
 import { bandOf, type ScorecardItem } from "@shared/scorecard/scorecard.schema";
 import { profileQuery } from "@/features/profile";
@@ -11,7 +14,7 @@ import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
 import { dateOf, shortDateOf } from "../lib/format";
 import { changeSince } from "../lib/history";
 import { ScoreChange } from "./score-change";
-import { Block, LoadFailed, Loading, PageHeader } from "./page-state";
+import { LoadFailed, PageHeader } from "./page-state";
 import { MiniScale } from "@/components/score-scale";
 
 const SKILLS = 5;
@@ -45,9 +48,9 @@ function Latest({ item }: { item: ScorecardItem }) {
   return (
     <div className="flex min-w-0 flex-col gap-5 p-6">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold tracking-tight first-letter:uppercase">
+        <SectionTitle className="first-letter:uppercase">
           {item.role ?? t("scorecards.interview")}
-        </h2>
+        </SectionTitle>
         <p className="text-sm text-muted-foreground">
           {t("scorecards.latest")}
           {date && `, ${date}`}
@@ -122,7 +125,7 @@ function History({ items }: { items: ScorecardItem[] }) {
                 </span>
                 <span
                   className={cn(
-                    "block size-full origin-bottom rounded-t-[3px]",
+                    "block size-full origin-bottom rounded-t-xs",
                     BAND_SOLID[bandOf(score)],
                     !newest && "opacity-45",
                   )}
@@ -150,9 +153,9 @@ function Rows({ items }: { items: ScorecardItem[] }) {
   const { t } = useTranslation();
   return (
     <section aria-labelledby="earlier" className="flex flex-col gap-3">
-      <h2 id="earlier" className="text-base font-semibold tracking-tight">
+      <SectionTitle id="earlier" size="label">
         {t("scorecards.earlier")}
-      </h2>
+      </SectionTitle>
       <ul className="divide-y overflow-hidden rounded-xl border bg-card">
         {items.map((item) => {
           const band = item.score === null ? null : bandOf(item.score);
@@ -196,7 +199,7 @@ function Empty() {
   const { t } = useTranslation();
   return (
     <section className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-8">
-      <h2 className="text-lg font-semibold tracking-tight">{t("scorecards.emptyTitle")}</h2>
+      <SectionTitle>{t("scorecards.emptyTitle")}</SectionTitle>
       <p className="max-w-[52ch] text-sm text-pretty text-muted-foreground">
         {t("scorecards.emptyBody")}
       </p>
@@ -222,7 +225,7 @@ export function ScorecardsScreen() {
         <LoadFailed onRetry={() => void list.refetch()} retrying={list.isRefetching} />
       ) : (
         <Loading label={t("scorecards.loading")}>
-          <Block className="h-80" />
+          <Skeleton className="h-80 rounded-xl" />
         </Loading>
       );
     }

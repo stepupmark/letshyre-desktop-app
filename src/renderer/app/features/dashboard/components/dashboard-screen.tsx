@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowRight, Headphones, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { SectionTitle } from "@/components/section-title";
 import { useNavigate } from "react-router";
 import { useSessionStore } from "@/features/session";
 import { HAS_LANGUAGE_CHOICE, useAdvance } from "@/features/setup";
@@ -54,9 +55,7 @@ export function DashboardScreen() {
           <div className="grid items-end gap-6 p-6 @3xl:grid-cols-[minmax(0,1fr)_auto] @3xl:p-7">
             <div className="flex flex-col gap-2">
               <ShieldCheck aria-hidden className="mb-2 size-6 text-interview-panel-muted" />
-              <h2 className="text-2xl font-semibold tracking-tight">
-                {t("dashboard.interviewTitle")}
-              </h2>
+              <SectionTitle>{t("dashboard.interviewTitle")}</SectionTitle>
               <p className="max-w-[45ch] text-sm text-pretty text-interview-panel-muted">
                 {t("dashboard.securityNote")}
               </p>
@@ -107,7 +106,7 @@ export function DashboardScreen() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
             <Headphones aria-hidden className="size-5 shrink-0 text-primary" />
             <div className="flex min-w-44 flex-1 flex-col gap-1">
-              <h2 className="font-semibold">{t("dashboard.practiceTitle")}</h2>
+              <SectionTitle size="label">{t("dashboard.practiceTitle")}</SectionTitle>
               <p className="text-sm text-pretty text-muted-foreground">
                 {t("dashboard.practiceNote")}
               </p>

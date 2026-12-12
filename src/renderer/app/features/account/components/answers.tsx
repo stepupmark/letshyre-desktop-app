@@ -3,6 +3,7 @@ import { Check, ChevronDown, LoaderCircle, Play, X } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { useTranslation } from "react-i18next";
+import { SectionTitle } from "@/components/section-title";
 import type { Scorecard } from "@shared/scorecard/scorecard.schema";
 import { CodeBlock, QuestionContent } from "@/features/interview";
 import { useLeavingProps } from "@/components/motion";
@@ -162,9 +163,7 @@ export function Answers({ id, questions }: { id: string; questions: Scorecard["q
     <section aria-labelledby="answers" className="flex flex-col gap-5 border-t pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h2 id="answers" className="text-lg font-semibold tracking-tight">
-            {t("scorecard.answers")}
-          </h2>
+          <SectionTitle id="answers">{t("scorecard.answers")}</SectionTitle>
           <p className="text-sm text-muted-foreground">{t("scorecard.answersHint")}</p>
         </div>
         {anyWrong && (

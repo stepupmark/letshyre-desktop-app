@@ -1,7 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CircleAlert, CircleCheck, CircleHelp, LoaderCircle, MonitorCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, CircleHelp, MonitorCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Spinner } from "@/components/motion";
+import { SectionTitle } from "@/components/section-title";
 import { BITRATE_LADDER } from "@shared/recording/bitrate";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { openScreenSettingsMutation, screenAccessQuery } from "@/features/permissions";
@@ -73,11 +75,11 @@ export function CheckupCard() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <MonitorCheck aria-hidden className="size-5 shrink-0 text-primary" />
         <div className="flex min-w-44 flex-1 flex-col gap-1">
-          <h2 className="font-semibold">{t("checkup.title")}</h2>
+          <SectionTitle size="label">{t("checkup.title")}</SectionTitle>
           <p className="text-sm text-pretty text-muted-foreground">{t("checkup.sub")}</p>
         </div>
         <Button variant="outline" disabled={checking} onClick={run}>
-          {checking && <LoaderCircle aria-hidden className="animate-spin" />}
+          <Spinner show={checking} />
           {checking ? t("checkup.running") : result ? t("checkup.again") : t("checkup.run")}
         </Button>
       </div>

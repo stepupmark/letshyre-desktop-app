@@ -2,12 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BriefcaseBusiness, ListChecks, LoaderCircle, Search } from "lucide-react";
 import { useId, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioCard } from "@/components/radio-card";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Loading } from "@/components/loading";
 import type { RoleInputError } from "../lib/role-errors";
 import { assignedSkillsQuery } from "../queries/role.queries";
 
@@ -26,28 +28,22 @@ export function ConfirmStage({ role, isBusy, onKeepRole, onChangeRole }: Confirm
   const skills = lookup.data?.kind === "skills" ? lookup.data.skills : [];
 
   return (
-    <section
-      aria-labelledby={roleId}
-      className="overflow-hidden rounded-2xl border bg-card shadow-sm"
-    >
+    <section aria-labelledby={roleId} className="overflow-hidden rounded-xl border bg-card">
       <header className="flex items-start gap-4 bg-interview-panel px-5 py-6 text-interview-panel-foreground sm:items-center sm:gap-5 sm:px-8 sm:py-8">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-interview-panel-foreground/15 bg-interview-panel-foreground/10 text-interview-panel-muted sm:size-13">
           <BriefcaseBusiness aria-hidden className="size-5 sm:size-6" />
         </span>
         <div className="min-w-0">
           <p className="text-sm font-medium text-interview-panel-muted">{t("role.assignedRole")}</p>
-          <h2
-            id={roleId}
-            className="mt-1 text-2xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-3xl"
-          >
+          <SectionTitle id={roleId} className="mt-1 wrap-anywhere">
             {role}
-          </h2>
+          </SectionTitle>
         </div>
       </header>
       <section aria-labelledby={skillsId} className="grid gap-4 px-5 py-6 sm:px-8">
-        <h3 id={skillsId} className="text-lg font-semibold tracking-tight">
+        <SectionTitle as="h3" id={skillsId} size="label">
           {t("role.assignedSkillsTitle")}
-        </h3>
+        </SectionTitle>
         {skills.length > 0 ? (
           <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {skills.map((skill) => (
@@ -66,14 +62,14 @@ export function ConfirmStage({ role, isBusy, onKeepRole, onChangeRole }: Confirm
             ))}
           </ul>
         ) : lookup.isFetching ? (
-          <div role="status">
-            <span className="sr-only">{t("role.assignedSkillsLoading")}</span>
-            <div aria-hidden className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              <Skeleton className="h-12 rounded-lg" />
-              <Skeleton className="hidden h-12 rounded-lg sm:block" />
-              <Skeleton className="hidden h-12 rounded-lg lg:block" />
-            </div>
-          </div>
+          <Loading
+            label={t("role.assignedSkillsLoading")}
+            className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            <Skeleton className="h-12 rounded-lg" />
+            <Skeleton className="hidden h-12 rounded-lg sm:block" />
+            <Skeleton className="hidden h-12 rounded-lg lg:block" />
+          </Loading>
         ) : (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
             <p role="status" className="text-muted-foreground">
@@ -144,9 +140,7 @@ export function ClarifyStage({
   const { t } = useTranslation();
   return (
     <section className="flex flex-col gap-5 rounded-xl border bg-card p-5 sm:p-7">
-      <h2 id={id} className="text-xl font-semibold tracking-tight">
-        {t("role.clarifyTitle", { role: asked })}
-      </h2>
+      <SectionTitle id={id}>{t("role.clarifyTitle", { role: asked })}</SectionTitle>
       <RadioGroup
         aria-labelledby={id}
         value={picked}
@@ -199,9 +193,7 @@ export function RoleInputForm({
         <span className="grid size-10 place-items-center rounded-lg bg-interview-panel-foreground/10 text-interview-panel-muted">
           <BriefcaseBusiness aria-hidden className="size-5" />
         </span>
-        <h2 className="max-w-64 text-2xl leading-tight font-semibold tracking-tight text-balance">
-          {t("role.inputTitle")}
-        </h2>
+        <SectionTitle className="max-w-64 text-balance">{t("role.inputTitle")}</SectionTitle>
         <p className="max-w-64 text-sm text-pretty text-interview-panel-muted">
           {t("role.inputSub")}
         </p>

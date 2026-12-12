@@ -9,6 +9,7 @@ import {
 import { AnimatePresence, m } from "motion/react";
 import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { SectionTitle } from "@/components/section-title";
 import type { Verdict } from "@shared/policy/scan.schema";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -160,7 +161,6 @@ type IssuePanelProps = {
   className?: string;
 };
 
-// Everything that stops the candidate, one row each, with a way to close apps in bulk.
 export function IssuePanel({
   apps,
   manual,
@@ -184,10 +184,10 @@ export function IssuePanel({
     >
       {heading && (
         <header className="flex min-h-14 items-center justify-between gap-4 border-b px-5 py-2">
-          <h2 id={headingId} className="flex items-baseline gap-2 text-sm font-semibold">
+          <SectionTitle id={headingId} size="label" className="flex items-baseline gap-2">
             {heading}
             <span className="font-normal text-muted-foreground tabular-nums">{total}</span>
-          </h2>
+          </SectionTitle>
           {apps.length > 1 && (
             <Button
               size="sm"

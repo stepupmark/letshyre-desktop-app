@@ -1,6 +1,7 @@
-import { LoaderCircle, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Spinner } from "@/components/motion";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { SetupBackButton, SetupStep, useAdvance } from "@/features/setup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -51,7 +52,7 @@ export function ResultStep({ progress, photo, result, retryAt, onRetry, onBack }
       actions={
         match ? (
           <Button disabled={isPending} onClick={() => advance()}>
-            {isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+            <Spinner show={isPending} />
             {t("languageSelection.continue")}
           </Button>
         ) : (

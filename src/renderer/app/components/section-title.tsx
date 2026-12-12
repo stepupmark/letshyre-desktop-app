@@ -1,0 +1,19 @@
+import type { ComponentProps } from "react";
+import { clsx } from "cn";
+
+export function SectionTitle({
+  as: Heading = "h2",
+  size = "section",
+  className,
+  children,
+  ...props
+}: ComponentProps<"h2"> & { as?: "h2" | "h3"; size?: "section" | "label" }) {
+  return (
+    <Heading
+      className={clsx(size === "section" ? "text-section" : "text-label", className)}
+      {...props}
+    >
+      {children}
+    </Heading>
+  );
+}

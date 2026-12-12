@@ -1,5 +1,6 @@
 import { Check, ChevronRight, Minus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { SectionTitle } from "@/components/section-title";
 import type { Scorecard } from "@shared/interview/interview.schema";
 import { ScoreMeter } from "@/components/score-meter";
 import { cn } from "@/lib/cn";
@@ -56,7 +57,7 @@ export function List({ title, items }: { title: string; items: readonly string[]
   if (items.length === 0) return null;
   return (
     <section className="flex flex-col gap-3 rounded-xl border bg-card p-5">
-      <h2 className="text-sm font-semibold">{title}</h2>
+      <SectionTitle size="label">{title}</SectionTitle>
       <ul className="flex flex-col gap-2 text-sm text-pretty">
         {items.map((item, index) => (
           <li key={index} className="flex gap-2.5">

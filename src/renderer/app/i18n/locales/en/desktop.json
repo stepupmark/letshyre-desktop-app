@@ -747,6 +747,7 @@
   },
   "profilePage": {
     "title": "Your profile",
+    "loading": "Loading your profile…",
     "fromResume": "From your resume. Employers see this when our AI matches you to a job.",
     "editOnWeb": "To change it, edit your profile on letshyre.ai.",
     "verified": "Verified",

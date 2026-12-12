@@ -6,7 +6,7 @@ import { profileQuery } from "@/features/profile";
 import { SetupStep } from "@/features/setup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Swap } from "@/components/motion";
+import { Spinner, Swap } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoleFlow } from "../hooks/use-role-flow";
 import { ClarifyStage, ConfirmStage, RoleInputForm } from "./role-stages";
@@ -39,7 +39,7 @@ export function RoleScreen() {
         title={title}
         actions={
           <Button disabled={profile.isFetching} onClick={() => void profile.refetch()}>
-            {profile.isFetching && <LoaderCircle aria-hidden className="animate-spin" />}
+            <Spinner show={profile.isFetching} />
             {t("role.retry")}
           </Button>
         }

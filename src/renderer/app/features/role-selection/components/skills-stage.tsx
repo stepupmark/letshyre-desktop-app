@@ -1,6 +1,7 @@
 import { Check, ListChecks } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { SectionTitle } from "@/components/section-title";
 import { MIN_SKILLS } from "@shared/setup/setup.schema";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -24,9 +25,7 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
         <span className="grid size-10 place-items-center rounded-lg bg-interview-panel-foreground/10 text-interview-panel-muted">
           <ListChecks aria-hidden className="size-5" />
         </span>
-        <h2 className="text-2xl leading-tight font-semibold tracking-tight wrap-anywhere">
-          {t("role.skillsTitle", { role })}
-        </h2>
+        <SectionTitle className="wrap-anywhere">{t("role.skillsTitle", { role })}</SectionTitle>
         {skills.length > 0 && (
           <div className="mt-1 flex w-full max-w-64 flex-col gap-2">
             <p

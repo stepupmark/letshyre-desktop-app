@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Spinner } from "@/components/motion";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/page-title";
@@ -19,7 +20,7 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
 
   return (
     <div className="grid min-h-screen place-items-center px-6">
-      <div className="flex w-full max-w-md flex-col gap-5 rounded-xl border border-t-4 border-t-primary bg-card p-8">
+      <div className="flex w-full max-w-md flex-col gap-5 rounded-xl border bg-card p-8">
         {copy && (
           <div className="flex flex-col gap-2">
             <PageTitle size="notice">{t(copy.title)}</PageTitle>
@@ -43,7 +44,7 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
                 disabled={retry.isPending || !view.canRetrySubmission}
                 onClick={() => retry.mutate()}
               >
-                {retry.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+                <Spinner show={retry.isPending} />
                 {t("autoSubmitLoader.tryAgain")}
               </Button>
               <Button variant="outline" disabled={leave.isPending} onClick={() => leave.mutate()}>

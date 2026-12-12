@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { SectionTitle } from "@/components/section-title";
 import { Kbd } from "@/components/ui/kbd";
 import { emergencyKeys } from "@/lib/emergency-keys";
 import { cn } from "@/lib/cn";
@@ -39,9 +40,10 @@ export function RuleList({
 }) {
   return (
     <section className="flex flex-col rounded-xl border bg-card">
-      <h2
+      <SectionTitle
+        size="label"
         className={cn(
-          "flex items-center gap-2 rounded-t-xl border-b px-4 py-2.5 text-sm font-semibold",
+          "flex items-center gap-2 rounded-t-xl border-b px-4 py-2.5",
           tone === "strike"
             ? "bg-destructive-muted text-destructive"
             : "bg-warning-muted text-warning",
@@ -52,7 +54,7 @@ export function RuleList({
           className={cn("size-2 rounded-full", tone === "strike" ? "bg-destructive" : "bg-warning")}
         />
         {title}
-      </h2>
+      </SectionTitle>
       <ul className="flex flex-col gap-1.5 px-4 py-3">
         {items.map(({ key, icon: Icon, text }) => (
           <li key={key} className="flex items-start gap-3 text-sm text-pretty">

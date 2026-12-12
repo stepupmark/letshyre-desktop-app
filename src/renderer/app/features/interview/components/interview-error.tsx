@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { LoaderCircle, RotateCw, TriangleAlert } from "lucide-react";
+import { RotateCw, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Spinner } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/page-title";
 import { StatusActions, StatusIcon, StatusScreen, StatusText } from "@/components/status-screen";
@@ -23,7 +24,7 @@ export function InterviewError() {
           {t("interviewWindow.reload")}
         </Button>
         <Button variant="outline" disabled={exit.isPending} onClick={() => exit.mutate()}>
-          {exit.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+          <Spinner show={exit.isPending} />
           {t("interviewWindow.exit")}
         </Button>
       </StatusActions>

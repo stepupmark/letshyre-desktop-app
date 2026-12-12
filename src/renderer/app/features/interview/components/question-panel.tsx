@@ -123,7 +123,7 @@ export function QuestionPanel({
         aria-busy={busy}
         inert={busy}
         className={cn(
-          "grid items-start overflow-hidden rounded-2xl border bg-card shadow-sm",
+          "grid items-start overflow-hidden rounded-xl border bg-card",
           kind === "code" && "xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
         )}
       >

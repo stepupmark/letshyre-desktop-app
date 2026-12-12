@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Spinner } from "@/components/motion";
 import type { GuardState } from "@shared/policy/guard-machine";
 import type { Verdict } from "@shared/policy/scan.schema";
 import { leaveMutation } from "@/features/setup";
@@ -23,7 +23,6 @@ const asVerdicts = (guard: GuardState): Verdict[] =>
     ...(issue.threats ? { threats: issue.threats } : {}),
   }));
 
-// Blocks the setup steps after the security check while main's guard is not clear.
 export function GuardModal() {
   const { t } = useTranslation();
   const guard = useGuardStore((state) => state.guard);
@@ -82,7 +81,7 @@ export function GuardModal() {
                 {t("securityGuard.leave")}
               </Button>
               <Button disabled={check.isPending || closer.isClosing} onClick={() => check.mutate()}>
-                {check.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
+                <Spinner show={check.isPending} />
                 {check.isPending ? t("securityGuard.checking") : t("securityGuard.checkAgain")}
               </Button>
             </div>
