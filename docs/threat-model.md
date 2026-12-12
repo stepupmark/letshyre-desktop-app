@@ -85,11 +85,13 @@ saved and goes at the next sign-in. Both sides restart their silence count when 
 fires late, so sleep and resume or a stall on our side never reads as the other going quiet, and
 main pins its window again after any stall of its own. Killing main also kills the sentinel, so at lock main starts
 a detached copy of the app (`--restore-guard`) that waits for main to exit and restores the
-taskbar from the restore file; the next launch does the same. A page that stops responding for
+taskbar from the restore file; the next launch does the same. The guard knows main by PID and
+start time and holds a handle to it, so a reused PID never keeps it waiting or sets it off. A page that stops responding for
 10 seconds is reloaded. An emergency key chord always opens the exit dialog, and neither that
 dialog nor anything else our own process shows counts as lost focus; "our own" is matched by PID,
-not image name, and moving from that dialog to another app still counts. Three stray errors in main
-within a minute while locked open the exit dialog too.
+not image name, and moving from that dialog to another app still counts. Three failures that can leave the
+lock or session half done (a throw escaping a handler, a failing session listener) within a minute
+while locked open the exit dialog too, once per lock; unawaited rejections don't count.
 
 ## Known gaps
 
