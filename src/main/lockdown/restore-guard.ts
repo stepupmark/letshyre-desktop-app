@@ -12,29 +12,33 @@ const RESTORE_WAIT_MS = 10_000;
 
 export const restoreFilePath = (): string => join(app.getPath("userData"), "lockdown-restore.json");
 
-export const restoreGuardTarget = (argv: readonly string[]): number | null => {
-  const pid = Number(argv.find((arg) => arg.startsWith(FLAG))?.slice(FLAG.length));
-  return Number.isInteger(pid) && pid > 0 ? pid : null;
-};
+type GuardTarget = { pid: number; startedAt: number };
 
-const isRunning = (pid: number): boolean => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
+// Main is named by PID and start time, since Windows reuses PIDs.
+export const restoreGuardTarget = (argv: readonly string[]): GuardTarget | null => {
+  const value = argv.find((arg) => arg.startsWith(FLAG))?.slice(FLAG.length);
+  if (value === undefined) return null;
+  const [pid = 0, startedAt = 0] = value.split(":").map(Number);
+  return Number.isInteger(pid) && pid > 0 && startedAt > 0 ? { pid, startedAt } : null;
 };
 
 // A killed or crashed main takes the sentinel with it, so nothing would bring the taskbar
 // back. This copy of the app waits outside main's process tree to do it.
 export const startRestoreGuard = (): (() => void) => {
   if (process.platform !== "win32") return () => undefined;
+  const startedAt = app.getAppMetrics().find((metric) => metric.pid === process.pid)?.creationTime;
+  if (!startedAt) {
+    logger.warn("Restore guard not started: main's start time is unknown");
+    return () => undefined;
+  }
   let guard: ChildProcess | null = null;
   try {
     guard = spawn(
       process.execPath,
-      [...(app.isPackaged ? [] : [app.getAppPath()]), `${FLAG}${process.pid}`],
+      [
+        ...(app.isPackaged ? [] : [app.getAppPath()]),
+        `${FLAG}${process.pid}:${Math.round(startedAt)}`,
+      ],
       { detached: true, stdio: "ignore", windowsHide: true },
     );
     guard.on("error", (error) => logger.warn("Restore guard could not start", error));
@@ -49,11 +53,23 @@ export const startRestoreGuard = (): (() => void) => {
 };
 
 // The guard's whole life: wait for main to go, then let the sentinel undo what it left.
-export const runRestoreGuard = async (pid: number): Promise<void> => {
+export const runRestoreGuard = async ({ pid, startedAt }: GuardTarget): Promise<void> => {
   // It lives as long as the interview, so it keeps off main's profile and starts no GPU process.
   app.disableHardwareAcceleration();
   app.setPath("sessionData", join(app.getPath("temp"), "letshyre-restore-guard"));
-  while (isRunning(pid)) await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+  const alive =
+    process.platform === "win32"
+      ? await import("./process-watch")
+          .then(({ watchProcess }) => watchProcess(pid, startedAt))
+          .catch(() => null)
+      : null;
+  // Not the main that started us: restoring now could undo a live interview's lockdown, and the
+  // next launch restores anything left behind anyway.
+  if (!alive) {
+    app.exit(0);
+    return;
+  }
+  while (alive()) await new Promise((resolve) => setTimeout(resolve, POLL_MS));
   await app.whenReady();
   const restoreFile = restoreFilePath();
   if (existsSync(restoreFile)) {
