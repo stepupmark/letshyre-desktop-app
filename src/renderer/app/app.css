@@ -59,9 +59,8 @@
   --breakpoint-4xl: 160rem;
 }
 
-/* page widths: setup and the interview read in one column, code questions get the workspace */
+/* page widths: the interview reads in one column, code questions get the workspace */
 @theme {
-  --container-setup: 56rem;
   --container-interview: 56rem;
   --container-account: 72rem;
   --container-workspace: 80rem;

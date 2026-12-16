@@ -17,8 +17,9 @@ pages had their own pulsing `Block` next to shadcn's `Skeleton`.
   (2.125rem), `text-step` (1.75rem), `text-section` (1.25rem) and `text-label` (1rem).
   `PageTitle` uses the first two (`notice` uses `text-section`); everything below an `h1` uses
   `SectionTitle`, `section` for a page section or panel and `label` for a card or group.
-- Width tokens: `max-w-setup` and `max-w-interview` (56rem), `max-w-account` (72rem, 80rem from
-  the `3xl` breakpoint) and `max-w-workspace` (80rem, code questions and the interview bar).
+- Width tokens: `max-w-interview` (56rem), `max-w-account` (72rem, 80rem from the `3xl`
+  breakpoint) and `max-w-workspace` (80rem, code questions and the interview bar). Setup used its
+  own 56rem until 2026-12-16; it now shares `max-w-account` so its header lines up with Home's.
   The setup header, step bar, content and footer share the same width and padding.
 - A pending button shows `Spinner` before its label; a button that already has an icon swaps it
   for the spinner. Content pages load with `Skeleton` inside `Loading`, which carries the

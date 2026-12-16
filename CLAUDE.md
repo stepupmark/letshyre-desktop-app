@@ -111,9 +111,9 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
   or object (lint).
 - Depth comes from a 1px border; shadows are for dialogs and menus only. One card level, radius
   up to `rounded-xl`, no accent stripes. Grey `background` canvas with white cards.
-- Widths: sign-in `max-w-sm`, notices `max-w-md`, setup `max-w-setup`, interview
-  `max-w-interview` (code questions `max-w-workspace`), signed-in pages `max-w-account`
-  (decision 0018). The setup header, step bar, content and footer share one width and padding.
+- Widths: sign-in `max-w-sm`, notices `max-w-md`, interview `max-w-interview` (code questions
+  `max-w-workspace`), signed-in pages and setup `max-w-account` (decision 0018). The setup header,
+  step bar, content and footer share Home's width and padding.
 - Type: `text-page`, `text-step`, `text-section`, `text-label`, nothing arbitrary. Page titles use
   `PageTitle` (`page`, `step`, `notice`); every heading under it uses `SectionTitle` (`section`
   for a page section or panel, `label` for a card or group).
