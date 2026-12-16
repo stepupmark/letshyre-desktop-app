@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profileQuery } from "@/features/profile";
-import { SetupContinue, SetupStep } from "@/features/setup";
+import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner, Swap } from "@/components/motion";
@@ -16,6 +15,7 @@ type StageView = {
   title?: string;
   lead?: string;
   leading?: ReactNode;
+  back?: ReactNode;
   content: ReactNode;
   actions: ReactNode;
 };
@@ -59,10 +59,11 @@ export function RoleScreen() {
 
   const { current, isBusy } = flow;
   const backButton = (
-    <Button variant="ghost" disabled={isBusy} onClick={flow.back}>
-      <ArrowLeft aria-hidden className="rtl:rotate-180" />
-      {t("role.back")}
-    </Button>
+    <SetupBackButton
+      label={current.name === "input" ? t("role.assignedRole") : title}
+      disabled={isBusy}
+      onClick={flow.back}
+    />
   );
 
   const view = ((): StageView => {
@@ -100,17 +101,15 @@ export function RoleScreen() {
             onPick={flow.setPicked}
           />
         ),
+        back: backButton,
         actions: (
-          <>
-            {backButton}
-            <SetupContinue
-              pending={isBusy}
-              disabled={!flow.picked}
-              onClick={() => flow.lookUp(flow.picked)}
-            >
-              {t("role.confirmSelection")}
-            </SetupContinue>
-          </>
+          <SetupContinue
+            pending={isBusy}
+            disabled={!flow.picked}
+            onClick={() => flow.lookUp(flow.picked)}
+          >
+            {t("role.confirmSelection")}
+          </SetupContinue>
         ),
       };
     }
@@ -126,14 +125,12 @@ export function RoleScreen() {
             onChange={flow.setKept}
           />
         ),
+        back: backButton,
         actions: (
-          <>
-            {backButton}
-            <SetupContinue
-              pending={isBusy}
-              onClick={() => flow.choose({ custom: true, role: current.role, skills: flow.kept })}
-            />
-          </>
+          <SetupContinue
+            pending={isBusy}
+            onClick={() => flow.choose({ custom: true, role: current.role, skills: flow.kept })}
+          />
         ),
       };
     }
@@ -152,13 +149,11 @@ export function RoleScreen() {
           }}
         />
       ),
+      back: assignedRole ? backButton : undefined,
       actions: (
-        <>
-          {assignedRole && backButton}
-          <SetupContinue type="submit" form={formId} pending={isBusy}>
-            {t("role.continueToInterview")}
-          </SetupContinue>
-        </>
+        <SetupContinue type="submit" form={formId} pending={isBusy}>
+          {t("role.continueToInterview")}
+        </SetupContinue>
       ),
     };
   })();
@@ -171,6 +166,7 @@ export function RoleScreen() {
       status={flow.isLookingUp ? t("role.checkingRole") : undefined}
       error={flow.errorKey ? t(flow.errorKey) : null}
       leading={view.leading}
+      back={view.back}
       actions={view.actions}
     >
       <Swap id={current.name} direction={flow.direction}>

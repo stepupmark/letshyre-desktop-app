@@ -12,7 +12,7 @@ import { VerdictHeader } from "./verdict-header";
 
 // `photo` is null when the match came from before the app was last opened.
 type ResultStepProps = {
-  progress: ReactNode;
+  part: ReactNode;
   photo: CapturedPhoto | null;
   result: PhotoResult;
   retryAt: number | null;
@@ -20,7 +20,7 @@ type ResultStepProps = {
   onBack: () => void;
 };
 
-export function ResultStep({ progress, photo, result, retryAt, onRetry, onBack }: ResultStepProps) {
+export function ResultStep({ part, photo, result, retryAt, onRetry, onBack }: ResultStepProps) {
   const { t } = useTranslation();
   const { advance, refusalKey, isPending } = useAdvance("role");
   const { match, reason, attemptsLeft } = result;
@@ -28,6 +28,7 @@ export function ResultStep({ progress, photo, result, retryAt, onRetry, onBack }
 
   return (
     <SetupStep
+      eyebrow={part}
       title={t("identity.title")}
       lead={t("identity.sidebarResultDesc")}
       error={refusalKey && t(refusalKey)}
@@ -59,7 +60,6 @@ export function ResultStep({ progress, photo, result, retryAt, onRetry, onBack }
         )
       }
     >
-      {progress}
       <section className="flex flex-col overflow-hidden rounded-xl border bg-card">
         <VerdictHeader
           match={match}

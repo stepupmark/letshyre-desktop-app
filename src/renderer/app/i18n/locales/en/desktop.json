@@ -209,7 +209,6 @@
     "sessionExpired": "Your session has expired. Please restart the app and sign in again.",
     "profileFailed": "We could not load your assigned role. Check your connection and try again.",
     "retry": "Try again",
-    "back": "Back",
     "invalidRole": "We don't recognise that as a job role. Check the spelling or try a more common title.",
     "skillsEditable": "You can remove any you don't want, keeping at least {min}.",
     "skillsAllIncluded": "All listed skills are included in your interview.",
@@ -347,7 +346,6 @@
     "reloadPhoto": "Try again",
     "alreadyVerified": "Your identity is already verified for this session.",
     "title": "Identity check",
-    "progressLabel": "Identity check progress",
     "voiceReady": "Recording saved. Listen back, or continue.",
     "voiceNeeded": "Record yourself reading the statement to continue.",
     "photoReady": "Check the photo, then submit it.",
@@ -357,12 +355,7 @@
     "turnRight": "Turn right",
     "faceInFrame": "Face in frame",
     "retakePhoto": "Retake photo",
-    "stage": {
-      "done": "Done",
-      "current": "In progress",
-      "next": "Up next",
-      "failed": "Not matched"
-    }
+    "part": "Part {number} of {total} · {name}"
   },
   "preflightResults": {
     "scanning": "Checking",

@@ -19,13 +19,13 @@ import { DeviceRecovery } from "./device-recovery";
 import { VoiceDeck } from "./voice-deck";
 
 type VoiceStepProps = {
-  progress: ReactNode;
+  part: ReactNode;
   // The take main already accepted, when the candidate stepped back to it.
   kept: Recording | null;
   onSubmitted: (recording: Recording) => void;
 };
 
-export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
+export function VoiceStep({ part, kept, onSubmitted }: VoiceStepProps) {
   const { t } = useTranslation();
   const microphoneId = useDevicesStore((state) => state.microphoneId);
   const recorder = useVoiceRecorder(microphoneId, kept);
@@ -44,6 +44,7 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
 
   return (
     <SetupStep
+      eyebrow={part}
       title={t("identity.title")}
       lead={t("identity.sidebarVoiceDesc")}
       error={submitError && t(submitError)}
@@ -63,7 +64,6 @@ export function VoiceStep({ progress, kept, onSubmitted }: VoiceStepProps) {
         />
       }
     >
-      {progress}
       <section className="flex flex-col gap-5 rounded-xl border bg-card p-6">
         <div className="flex flex-col gap-1">
           <SectionTitle size="label">{t("identity.voiceLabel")}</SectionTitle>

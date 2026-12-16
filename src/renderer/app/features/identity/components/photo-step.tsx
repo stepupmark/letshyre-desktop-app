@@ -19,7 +19,7 @@ import { CameraViewfinder } from "./camera-viewfinder";
 import { DeviceRecovery } from "./device-recovery";
 
 type PhotoStepProps = {
-  progress: ReactNode;
+  part: ReactNode;
   // The photo main already matched, when the candidate stepped back to it.
   kept: CapturedPhoto | null;
   onBack: () => void;
@@ -63,7 +63,7 @@ const clamp = (value: number) => Math.min(1, Math.max(-1, value));
 const stateOf = (done: boolean, isNext: boolean): CheckState =>
   done ? "done" : isNext ? "current" : "waiting";
 
-export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoStepProps) {
+export function PhotoStep({ part, kept, onBack, onKept, onChecked }: PhotoStepProps) {
   const { t } = useTranslation();
   const cameraId = useDevicesStore((state) => state.cameraId);
   const { videoRef, video, isLive, error: cameraError, start, capture } = useCamera(cameraId);
@@ -132,6 +132,7 @@ export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoSt
 
   return (
     <SetupStep
+      eyebrow={part}
       title={t("identity.title")}
       lead={t("identity.sidebarPhotoDesc")}
       error={submitError && t(submitError)}
@@ -183,7 +184,6 @@ export function PhotoStep({ progress, kept, onBack, onKept, onChecked }: PhotoSt
         )
       }
     >
-      {progress}
       {/* Takes the height left in the window, and the camera keeps 4:3 inside it, so the
           candidate sees themselves without scrolling. */}
       <section className="grid min-h-48 flex-1 items-center gap-5 rounded-xl border bg-card p-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">

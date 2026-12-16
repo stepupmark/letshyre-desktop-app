@@ -9,7 +9,7 @@ import { identityKeys, identityProgressQuery } from "../queries/identity.queries
 import { useIdentityTakesStore } from "../stores/identity-takes.store";
 import { PhotoStep } from "./photo-step";
 import { ResultStep } from "./result-step";
-import { StageTrack, stageIndex, type StageName } from "./stage-track";
+import { StagePart, stageIndex } from "./stage-part";
 import { VoiceStep } from "./voice-step";
 
 type Stage =
@@ -35,11 +35,9 @@ export function IdentityScreen() {
   const progress = useQuery(identityProgressQuery());
   const [chosen, setChosenState] = useState<Stage | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
-  const [from, setFrom] = useState<StageName | null>(null);
   const stage = chosen ?? (progress.data ? resumeAt(progress.data) : null);
   const setChosen = (next: Stage) => {
     setDirection(stage && stageIndex(next.name) < stageIndex(stage.name) ? -1 : 1);
-    setFrom(stage?.name ?? null);
     setChosenState(next);
   };
 
@@ -61,10 +59,9 @@ export function IdentityScreen() {
   }
   const current = stage ?? { name: "voice" as const };
 
-  const stageBar = (
-    <StageTrack
+  const part = (
+    <StagePart
       current={current.name}
-      from={from}
       outcome={current.name === "result" ? (current.result.match ? "matched" : "failed") : null}
     />
   );
@@ -73,7 +70,7 @@ export function IdentityScreen() {
     <Swap id={current.name} direction={direction} className="flex flex-1 flex-col">
       {current.name === "voice" && (
         <VoiceStep
-          progress={stageBar}
+          part={part}
           kept={keptVoice}
           onSubmitted={(recording) => {
             keepVoice(recording);
@@ -84,7 +81,7 @@ export function IdentityScreen() {
       )}
       {current.name === "photo" && (
         <PhotoStep
-          progress={stageBar}
+          part={part}
           kept={keptPhoto}
           onBack={() => setChosen({ name: "voice" })}
           onKept={() => setChosen(MATCHED)}
@@ -101,7 +98,7 @@ export function IdentityScreen() {
       )}
       {current.name === "result" && (
         <ResultStep
-          progress={stageBar}
+          part={part}
           photo={photo}
           result={current.result}
           retryAt={current.retryAt}
