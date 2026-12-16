@@ -143,7 +143,6 @@
   "identity": {
     "stepVoice": "Suara",
     "stepPhoto": "Foto",
-    "stepResult": "Hasil",
     "sidebarVoiceDesc": "Kami memerlukan sampel audio singkat untuk memverifikasi identitas Anda dan memastikan sesi yang aman.",
     "voiceLabel": "Rekaman Suara",
     "voiceSub": "Bacakan pernyataan dengan jelas agar kami dapat memverifikasi identitas Anda.",

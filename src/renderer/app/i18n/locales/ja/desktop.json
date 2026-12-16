@@ -143,7 +143,6 @@
   "identity": {
     "stepVoice": "音声",
     "stepPhoto": "写真",
-    "stepResult": "結果",
     "sidebarVoiceDesc": "本人確認と安全なセッションのため、短い音声サンプルが必要です。",
     "voiceLabel": "音声録音",
     "voiceSub": "本人確認ができるよう文章をはっきりと読んでください。",

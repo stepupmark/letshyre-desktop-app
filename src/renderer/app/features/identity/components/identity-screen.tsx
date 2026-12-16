@@ -9,13 +9,14 @@ import { identityKeys, identityProgressQuery } from "../queries/identity.queries
 import { useIdentityTakesStore } from "../stores/identity-takes.store";
 import { PhotoStep } from "./photo-step";
 import { ResultStep } from "./result-step";
-import { StagePart, stageIndex } from "./stage-part";
 import { VoiceStep } from "./voice-step";
 
 type Stage =
   | { name: "voice" }
   | { name: "photo" }
   | { name: "result"; result: PhotoResult; retryAt: number | null };
+
+const ORDER: Stage["name"][] = ["voice", "photo", "result"];
 
 const MATCHED: Stage = {
   name: "result",
@@ -37,7 +38,7 @@ export function IdentityScreen() {
   const [direction, setDirection] = useState<1 | -1>(1);
   const stage = chosen ?? (progress.data ? resumeAt(progress.data) : null);
   const setChosen = (next: Stage) => {
-    setDirection(stage && stageIndex(next.name) < stageIndex(stage.name) ? -1 : 1);
+    setDirection(stage && ORDER.indexOf(next.name) < ORDER.indexOf(stage.name) ? -1 : 1);
     setChosenState(next);
   };
 
@@ -59,18 +60,10 @@ export function IdentityScreen() {
   }
   const current = stage ?? { name: "voice" as const };
 
-  const part = (
-    <StagePart
-      current={current.name}
-      outcome={current.name === "result" ? (current.result.match ? "matched" : "failed") : null}
-    />
-  );
-
   return (
     <Swap id={current.name} direction={direction} className="flex flex-1 flex-col">
       {current.name === "voice" && (
         <VoiceStep
-          part={part}
           kept={keptVoice}
           onSubmitted={(recording) => {
             keepVoice(recording);
@@ -81,7 +74,6 @@ export function IdentityScreen() {
       )}
       {current.name === "photo" && (
         <PhotoStep
-          part={part}
           kept={keptPhoto}
           onBack={() => setChosen({ name: "voice" })}
           onKept={() => setChosen(MATCHED)}
@@ -98,7 +90,6 @@ export function IdentityScreen() {
       )}
       {current.name === "result" && (
         <ResultStep
-          part={part}
           photo={photo}
           result={current.result}
           retryAt={current.retryAt}

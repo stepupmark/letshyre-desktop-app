@@ -228,7 +228,6 @@
   "identity": {
     "stepVoice": "Voice",
     "stepPhoto": "Photo",
-    "stepResult": "Result",
     "sidebarVoiceDesc": "Read one sentence aloud. We compare your voice in the interview with this sample.",
     "voiceLabel": "Voice recording",
     "voiceSub": "Read at your normal pace, in a quiet place.",
@@ -306,8 +305,7 @@
     "turnRightDetail": "Same again, the other way.",
     "faceInFrame": "Look straight at the camera",
     "faceInFrameDetail": "Keep your whole face in view.",
-    "retakePhoto": "Retake photo",
-    "part": "Part {number} of {total} · {name}"
+    "retakePhoto": "Retake photo"
   },
   "preflightResults": {
     "hdmiClear": "Only one display is in use.",

@@ -1,7 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { Mic } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "@/components/section-title";
 import { SetupBack, SetupContinue, SetupStep } from "@/features/setup";
@@ -19,13 +18,12 @@ import { DeviceRecovery } from "./device-recovery";
 import { VoiceDeck } from "./voice-deck";
 
 type VoiceStepProps = {
-  part: ReactNode;
   // The take main already accepted, when the candidate stepped back to it.
   kept: Recording | null;
   onSubmitted: (recording: Recording) => void;
 };
 
-export function VoiceStep({ part, kept, onSubmitted }: VoiceStepProps) {
+export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
   const { t } = useTranslation();
   const microphoneId = useDevicesStore((state) => state.microphoneId);
   const recorder = useVoiceRecorder(microphoneId, kept);
@@ -44,7 +42,6 @@ export function VoiceStep({ part, kept, onSubmitted }: VoiceStepProps) {
 
   return (
     <SetupStep
-      eyebrow={part}
       title={t("identity.title")}
       lead={t("identity.sidebarVoiceDesc")}
       error={submitError && t(submitError)}

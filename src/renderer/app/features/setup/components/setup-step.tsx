@@ -17,8 +17,6 @@ type SetupStepProps = {
   leading?: ReactNode;
   // Replaces the link to the previous setup step, for a step with stages of its own.
   back?: ReactNode;
-  // A line above the title, for a step made of parts.
-  eyebrow?: ReactNode;
   actions: ReactNode;
   // A refusal of the footer's own action, shown beside it so it never lands below the fold.
   error?: string | null;
@@ -39,7 +37,6 @@ export function SetupStep({
   statusTone = "muted",
   leading,
   back,
-  eyebrow,
   actions,
   error = null,
   centered = false,
@@ -48,7 +45,6 @@ export function SetupStep({
     <>
       <header className="flex flex-col gap-1">
         {back ?? <SetupBack />}
-        {eyebrow}
         <PageTitle>{title}</PageTitle>
         {lead && <p className="text-pretty text-muted-foreground">{lead}</p>}
       </header>

@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { Camera, RotateCcw } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { useDevicesStore } from "@/features/permissions";
@@ -17,7 +17,6 @@ import { DeviceRecovery } from "./device-recovery";
 import { LivenessChecks, type CheckState } from "./liveness-checks";
 
 type PhotoStepProps = {
-  part: ReactNode;
   // The photo main already matched, when the candidate stepped back to it.
   kept: CapturedPhoto | null;
   onBack: () => void;
@@ -31,7 +30,7 @@ const TURN = 0.2;
 const stateOf = (done: boolean, isNext: boolean): CheckState =>
   done ? "done" : isNext ? "current" : "waiting";
 
-export function PhotoStep({ part, kept, onBack, onKept, onChecked }: PhotoStepProps) {
+export function PhotoStep({ kept, onBack, onKept, onChecked }: PhotoStepProps) {
   const { t } = useTranslation();
   const cameraId = useDevicesStore((state) => state.cameraId);
   const { videoRef, video, isLive, error: cameraError, start, capture } = useCamera(cameraId);
@@ -95,7 +94,6 @@ export function PhotoStep({ part, kept, onBack, onKept, onChecked }: PhotoStepPr
 
   return (
     <SetupStep
-      eyebrow={part}
       title={t("identity.title")}
       lead={t("identity.sidebarPhotoDesc")}
       error={submitError && t(submitError)}

@@ -143,7 +143,6 @@
   "identity": {
     "stepVoice": "Voz",
     "stepPhoto": "Foto",
-    "stepResult": "Resultado",
     "sidebarVoiceDesc": "Precisamos de uma breve amostra de áudio para verificar sua identidade e garantir uma sessão segura.",
     "voiceLabel": "Gravação de voz",
     "voiceSub": "Leia a declaração com clareza para que possamos verificar sua identidade.",

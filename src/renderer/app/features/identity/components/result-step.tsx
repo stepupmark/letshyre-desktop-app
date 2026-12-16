@@ -1,6 +1,5 @@
 import { RotateCcw } from "lucide-react";
 import { m } from "motion/react";
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { SetupBackButton, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
@@ -15,7 +14,6 @@ import { VerdictHeader } from "./verdict-header";
 
 // `photo` is null when the match came from before the app was last opened.
 type ResultStepProps = {
-  part: ReactNode;
   photo: CapturedPhoto | null;
   result: PhotoResult;
   retryAt: number | null;
@@ -23,7 +21,7 @@ type ResultStepProps = {
   onBack: () => void;
 };
 
-export function ResultStep({ part, photo, result, retryAt, onRetry, onBack }: ResultStepProps) {
+export function ResultStep({ photo, result, retryAt, onRetry, onBack }: ResultStepProps) {
   const { t } = useTranslation();
   const { advance, refusalKey, isPending } = useAdvance("role");
   const { match, reason, attemptsLeft } = result;
@@ -33,7 +31,6 @@ export function ResultStep({ part, photo, result, retryAt, onRetry, onBack }: Re
 
   return (
     <SetupStep
-      eyebrow={part}
       title={t("identity.title")}
       error={refusalKey && t(refusalKey)}
       back={
