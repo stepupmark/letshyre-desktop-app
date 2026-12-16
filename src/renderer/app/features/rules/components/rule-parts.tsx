@@ -9,7 +9,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "@/components/section-title";
 import { Kbd } from "@/components/ui/kbd";
@@ -33,21 +33,21 @@ export function RuleList({
   title,
   tone,
   items,
+  children,
 }: {
   title: string;
   tone: "strike" | "warning";
   items: readonly { key: string; icon: LucideIcon; text: string }[];
+  // The limits that go with these rules, under the list.
+  children?: ReactNode;
 }) {
+  const titleId = useId();
   return (
-    <section className="flex flex-col rounded-xl border bg-card">
+    <section aria-labelledby={titleId} className="flex flex-col rounded-xl border bg-card">
       <SectionTitle
+        id={titleId}
         size="label"
-        className={cn(
-          "flex items-center gap-2 rounded-t-xl border-b px-4 py-2.5",
-          tone === "strike"
-            ? "bg-destructive-muted text-destructive"
-            : "bg-warning-muted text-warning",
-        )}
+        className="flex items-center gap-2 border-b px-4 py-2.5"
       >
         <span
           aria-hidden
@@ -63,16 +63,12 @@ export function RuleList({
           </li>
         ))}
       </ul>
+      {children && (
+        <div className="mt-auto flex flex-col gap-2 border-t px-4 py-3 text-sm text-pretty text-muted-foreground">
+          {children}
+        </div>
+      )}
     </section>
-  );
-}
-
-export function Limit({ value, children }: { value: ReactNode; children: ReactNode }) {
-  return (
-    <li className="flex flex-col gap-1 rounded-lg border bg-card p-3">
-      <span className="text-2xl font-semibold tracking-tight tabular-nums">{value}</span>
-      <span className="text-sm leading-snug text-pretty text-muted-foreground">{children}</span>
-    </li>
   );
 }
 

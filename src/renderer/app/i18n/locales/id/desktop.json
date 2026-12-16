@@ -97,7 +97,6 @@
     "yes": "Ya, lanjutkan",
     "inputTitle": "Untuk peran apa Anda diwawancarai?",
     "inputSub": "Masukkan jabatan pekerjaan Anda dan kami akan mempersonalisasi pengalaman wawancara Anda.",
-    "inputLabel": "Jabatan Pekerjaan / Peran",
     "inputPlaceholder": "mis. Frontend Developer, Product Manager…",
     "continueToInterview": "Lanjutkan ke Wawancara",
     "clarifyTitle": "Anda {role} jenis apa?",
@@ -128,7 +127,6 @@
       "lighting": "Pencahayaan buruk atau wajah Anda kurang jelas",
       "cameraPause": "Kamera Anda berhenti sejenak"
     },
-    "limitsTitle": "Batasnya",
     "limits": {
       "strikes": "Setelah {max} pelanggaran, wawancara berakhir dan jawaban Anda dikirim.",
       "held": "Perangkat yang dibiarkan terlihat, atau kamera yang dibiarkan mati, dihitung satu pelanggaran lagi setiap {seconds} detik.",

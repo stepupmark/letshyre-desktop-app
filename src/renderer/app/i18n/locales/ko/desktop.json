@@ -97,7 +97,6 @@
     "yes": "예, 계속",
     "inputTitle": "어떤 직무로 면접을 보시나요?",
     "inputSub": "직무명을 입력하시면 면접 경험을 맞춤화해 드립니다.",
-    "inputLabel": "직무명 / 역할",
     "inputPlaceholder": "예: 프론트엔드 개발자, 프로덕트 매니저…",
     "continueToInterview": "면접으로 계속",
     "clarifyTitle": "어떤 유형의 {role}인가요?",
@@ -128,7 +127,6 @@
       "lighting": "조명이 어둡거나 얼굴이 잘 보이지 않는 것",
       "cameraPause": "카메라가 잠깐 멈추는 것"
     },
-    "limitsTitle": "한도",
     "limits": {
       "strikes": "스트라이크가 {max}회가 되면 면접이 종료되고 답변이 제출됩니다.",
       "held": "기기가 계속 보이거나 카메라가 계속 꺼져 있으면 {seconds}초마다 스트라이크가 1회 추가됩니다.",

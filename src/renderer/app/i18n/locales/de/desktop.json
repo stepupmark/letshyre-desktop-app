@@ -97,7 +97,6 @@
     "yes": "Ja, fortfahren",
     "inputTitle": "Für welche Rolle werden Sie interviewt?",
     "inputSub": "Geben Sie Ihre Berufsbezeichnung ein, und wir personalisieren Ihr Interviewerlebnis.",
-    "inputLabel": "Berufsbezeichnung / Rolle",
     "inputPlaceholder": "z. B. Frontend-Entwickler, Produktmanager…",
     "continueToInterview": "Weiter zum Interview",
     "clarifyTitle": "Welche Art von {role} sind Sie?",
@@ -128,7 +127,6 @@
       "lighting": "Schlechte Beleuchtung oder Ihr Gesicht ist schlecht zu sehen",
       "cameraPause": "Ihre Kamera setzt kurz aus"
     },
-    "limitsTitle": "Die Grenzen",
     "limits": {
       "strikes": "Nach {max} Verstößen endet das Interview und Ihre Antworten werden abgegeben.",
       "held": "Ein Gerät, das im Bild bleibt, oder eine ausgeschaltete Kamera kostet alle {seconds} Sekunden einen weiteren Verstoß.",

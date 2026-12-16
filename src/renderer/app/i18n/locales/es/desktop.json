@@ -97,7 +97,6 @@
     "yes": "Sí, continuar",
     "inputTitle": "¿Para qué puesto estás siendo entrevistado?",
     "inputSub": "Ingresa tu título de puesto y personalizaremos tu experiencia de entrevista.",
-    "inputLabel": "Título de puesto / Rol",
     "inputPlaceholder": "ej. Desarrollador Frontend, Gerente de Producto…",
     "continueToInterview": "Continuar a la entrevista",
     "clarifyTitle": "¿Qué tipo de {role} eres?",
@@ -128,7 +127,6 @@
       "lighting": "Poca luz o una vista poco clara de tu cara",
       "cameraPause": "Tu cámara se detiene un momento"
     },
-    "limitsTitle": "Los límites",
     "limits": {
       "strikes": "Tras {max} faltas, la entrevista termina y se envían tus respuestas.",
       "held": "Un dispositivo que sigue a la vista, o una cámara apagada, cuesta otra falta cada {seconds} segundos.",

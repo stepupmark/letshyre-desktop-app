@@ -97,7 +97,6 @@
     "yes": "Oui, continuer",
     "inputTitle": "Pour quel poste passez-vous l'entretien ?",
     "inputSub": "Saisissez votre intitulé de poste et nous personnaliserons votre expérience d'entretien.",
-    "inputLabel": "Intitulé de poste / Rôle",
     "inputPlaceholder": "ex. Développeur Frontend, Chef de produit…",
     "continueToInterview": "Continuer vers l'entretien",
     "clarifyTitle": "Quel type de {role} êtes-vous ?",
@@ -128,7 +127,6 @@
       "lighting": "Un mauvais éclairage ou un visage peu visible",
       "cameraPause": "Votre caméra qui s'interrompt un instant"
     },
-    "limitsTitle": "Les limites",
     "limits": {
       "strikes": "Après {max} infractions, l'entretien se termine et vos réponses sont envoyées.",
       "held": "Un appareil laissé visible, ou une caméra laissée éteinte, coûte une infraction de plus toutes les {seconds} secondes.",

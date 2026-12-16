@@ -149,7 +149,9 @@ test("setup and the practice interview keep their layout", async () => {
     await shotFlow(setup, "setup-role");
     await button(setup, "Yes, continue").click();
 
-    await expect(setup.getByRole("heading", { name: "The limits" })).toBeVisible();
+    await expect(
+      setup.getByRole("heading", { name: "These also end the interview" }),
+    ).toBeVisible();
     await expect(setup.getByText("Loading the limits…")).toHaveCount(0);
     await shotFlow(setup, "setup-rules");
     await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();

@@ -161,12 +161,7 @@
     "yes": "Yes, continue",
     "inputTitle": "What role are you interviewing for?",
     "inputSub": "Your job title helps us choose relevant interview topics.",
-    "inputLabel": "Job title or role",
     "inputPlaceholder": "Enter a job title",
-    "examples": "Try an example",
-    "exampleEngineering": "Frontend Developer",
-    "exampleProduct": "Product Manager",
-    "exampleData": "Data Analyst",
     "continueToInterview": "Continue",
     "clarifyTitle": "Which type of {role} are you?",
     "clarifySub": "Select the option that best describes your specialisation.",
@@ -189,7 +184,8 @@
     "assignedOnly": "Your account has no assigned role to confirm. Enter your role instead.",
     "tooManyRequests": "Too many tries. Wait a minute and try again.",
     "title": "Your role",
-    "skillsCount": "{kept} of {total} selected"
+    "skillsCount": "{kept} of {total} selected",
+    "examplesHint": "For example: Data analyst, Product manager or Frontend developer."
   },
   "rules": {
     "title": "Before you begin",
@@ -207,7 +203,6 @@
       "lighting": "Poor lighting or an unclear view of your face",
       "cameraPause": "Your camera pausing for a moment"
     },
-    "limitsTitle": "The limits",
     "limits": {
       "strikes": "After {max} strikes the interview ends and your answers are submitted.",
       "held": "A device left in view, or a camera left off, costs another strike every {seconds} seconds.",
@@ -222,7 +217,10 @@
     "startUnavailable": "Unable to start the interview. Please restart the app.",
     "consent": "Your camera, microphone and screen are recorded during the interview for review by the hiring team.",
     "privacyLink": "How we use and keep this data",
-    "goodToKnow": "Good to know"
+    "goodToKnow": "Good to know",
+    "alsoEndsTitle": "These also end the interview",
+    "counterPreview": "You'll see this counter during the interview:",
+    "lockNote": "When you start, this window fills the screen and the taskbar and shortcuts stay off until you finish."
   },
   "identity": {
     "stepVoice": "Voice",

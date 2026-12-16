@@ -1,4 +1,4 @@
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { StrikeCount } from "@/components/strike-count";
 import { useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
@@ -72,8 +72,6 @@ type TopBarProps = {
 
 function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
   const { t } = useTranslation();
-  const hasStrikes = view.strikes > 0;
-  const Shield = hasStrikes ? ShieldAlert : ShieldCheck;
 
   return (
     <header className="z-20 border-b bg-card lg:sticky lg:top-0">
@@ -110,15 +108,7 @@ function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
             aria-hidden
             className="h-11 w-16 -scale-x-100 rounded-md bg-foreground object-cover"
           />
-          <p
-            className={cn(
-              "flex items-center gap-1.5 text-sm tabular-nums",
-              hasStrikes ? "font-medium text-warning" : "text-muted-foreground",
-            )}
-          >
-            <Shield aria-hidden className="size-4" />
-            {t("interviewWindow.strikes", { count: view.strikes, max: view.maxStrikes })}
-          </p>
+          <StrikeCount count={view.strikes} max={view.maxStrikes} />
           <span aria-hidden className="h-6 w-px bg-border" />
           <Countdown {...clock} />
           <DisplayMenu />

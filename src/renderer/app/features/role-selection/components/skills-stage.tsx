@@ -1,4 +1,4 @@
-import { Check, ListChecks } from "lucide-react";
+import { Check } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "@/components/section-title";
@@ -18,33 +18,20 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
   const { t } = useTranslation();
   const floor = Math.min(MIN_SKILLS, skills.length);
   const floorId = useId();
+  const titleId = useId();
 
   return (
-    <section className="grid overflow-hidden rounded-xl border bg-card md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="flex min-w-0 flex-col items-start gap-4 bg-interview-panel p-6 text-interview-panel-foreground sm:p-8">
-        <span className="grid size-10 place-items-center rounded-lg bg-interview-panel-foreground/10 text-interview-panel-muted">
-          <ListChecks aria-hidden className="size-5" />
-        </span>
-        <SectionTitle size="step" className="wrap-anywhere">
+    <section aria-labelledby={titleId} className="flex flex-col rounded-xl border bg-card">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b px-6 py-4 sm:px-8">
+        <SectionTitle id={titleId} size="label" className="wrap-anywhere">
           {t("role.skillsTitle", { role })}
         </SectionTitle>
         {skills.length > 0 && (
-          <div className="mt-1 flex w-full max-w-64 flex-col gap-2">
-            <p
-              role="status"
-              className="text-sm font-medium text-interview-panel-muted tabular-nums"
-            >
-              {t("role.skillsCount", { kept: kept.length, total: skills.length })}
-            </p>
-            <progress
-              aria-hidden="true"
-              value={kept.length}
-              max={skills.length}
-              className="h-1.5 w-full overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-interview-panel-foreground/15 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-interview-panel-muted"
-            />
-          </div>
+          <p role="status" className="text-sm text-muted-foreground tabular-nums">
+            {t("role.skillsCount", { kept: kept.length, total: skills.length })}
+          </p>
         )}
-      </div>
+      </header>
       <div className="flex min-w-0 flex-col gap-4 p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <p id={floorId} className="text-pretty text-muted-foreground">

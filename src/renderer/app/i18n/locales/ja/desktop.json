@@ -97,7 +97,6 @@
     "yes": "はい、続ける",
     "inputTitle": "どの職種の面接を受けますか?",
     "inputSub": "職種名を入力してください。面接内容をパーソナライズします。",
-    "inputLabel": "職種名 / ロール",
     "inputPlaceholder": "例: フロントエンドエンジニア、プロダクトマネージャー…",
     "continueToInterview": "面接に進む",
     "clarifyTitle": "どのタイプの{role}ですか？",
@@ -128,7 +127,6 @@
       "lighting": "照明が暗い、または顔がはっきり見えない",
       "cameraPause": "カメラが一瞬止まる"
     },
-    "limitsTitle": "上限",
     "limits": {
       "strikes": "違反が {max} 回になると面接は終了し、回答が提出されます。",
       "held": "機器を映したままにする、またはカメラをオフのままにすると、{seconds} 秒ごとに違反が1回加算されます。",

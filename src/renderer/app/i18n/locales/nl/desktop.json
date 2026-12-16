@@ -97,7 +97,6 @@
     "yes": "Ja, doorgaan",
     "inputTitle": "Voor welke functie word je geïnterviewd?",
     "inputSub": "Voer je functietitel in en we personaliseren je gesprekservaring.",
-    "inputLabel": "Functietitel / Functie",
     "inputPlaceholder": "bijv. Frontend Developer, Product Manager…",
     "continueToInterview": "Doorgaan naar gesprek",
     "clarifyTitle": "Welk type {role} ben je?",
@@ -128,7 +127,6 @@
       "lighting": "Slechte verlichting of je gezicht is slecht te zien",
       "cameraPause": "Je camera hapert even"
     },
-    "limitsTitle": "De limieten",
     "limits": {
       "strikes": "Na {max} overtredingen stopt het gesprek en worden je antwoorden ingediend.",
       "held": "Een apparaat dat in beeld blijft, of een camera die uit blijft, kost elke {seconds} seconden een extra overtreding.",

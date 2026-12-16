@@ -97,7 +97,6 @@
     "yes": "Sim, continuar",
     "inputTitle": "Para qual função você está sendo entrevistado?",
     "inputSub": "Digite seu cargo e personalizaremos sua experiência de entrevista.",
-    "inputLabel": "Cargo / Função",
     "inputPlaceholder": "ex. Desenvolvedor Frontend, Gerente de Produto…",
     "continueToInterview": "Continuar para a entrevista",
     "clarifyTitle": "Que tipo de {role} você é?",
@@ -128,7 +127,6 @@
       "lighting": "Pouca luz ou rosto pouco visível",
       "cameraPause": "Sua câmera parando por um momento"
     },
-    "limitsTitle": "Os limites",
     "limits": {
       "strikes": "Depois de {max} infrações, a entrevista termina e suas respostas são enviadas.",
       "held": "Um dispositivo deixado à vista, ou a câmera deixada desligada, custa outra infração a cada {seconds} segundos.",

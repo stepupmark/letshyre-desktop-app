@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { BriefcaseBusiness, ListChecks, Search } from "lucide-react";
 import { useId, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "@/components/section-title";
@@ -21,35 +20,22 @@ export function ConfirmStage({ role, isBusy }: { role: string; isBusy: boolean }
   const skills = lookup.data?.kind === "skills" ? lookup.data.skills : [];
 
   return (
-    <section aria-labelledby={roleId} className="overflow-hidden rounded-xl border bg-card">
-      <header className="flex items-start gap-4 bg-interview-panel px-5 py-6 text-interview-panel-foreground sm:items-center sm:gap-5 sm:px-8 sm:py-8">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-interview-panel-foreground/15 bg-interview-panel-foreground/10 text-interview-panel-muted sm:size-13">
-          <BriefcaseBusiness aria-hidden className="size-5 sm:size-6" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-interview-panel-muted">{t("role.assignedRole")}</p>
-          <SectionTitle id={roleId} size="step" className="mt-1 wrap-anywhere">
-            {role}
-          </SectionTitle>
-        </div>
+    <section aria-labelledby={roleId} className="rounded-xl border bg-card">
+      <header className="flex flex-col gap-1 border-b px-5 py-5 sm:px-8">
+        <p className="text-sm font-medium text-muted-foreground">{t("role.assignedRole")}</p>
+        <SectionTitle id={roleId} className="wrap-anywhere">
+          {role}
+        </SectionTitle>
       </header>
       <section aria-labelledby={skillsId} className="grid gap-4 px-5 py-6 sm:px-8">
         <SectionTitle as="h3" id={skillsId} size="label">
           {t("role.assignedSkillsTitle")}
         </SectionTitle>
         {skills.length > 0 ? (
-          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
             {skills.map((skill) => (
-              <li
-                key={skill}
-                className="flex min-h-12 items-center gap-3 rounded-lg border bg-background/55 px-3 py-2 text-sm font-medium"
-              >
-                <span
-                  aria-hidden
-                  className="grid size-7 shrink-0 place-items-center rounded-md bg-brand-muted text-brand-text"
-                >
-                  <ListChecks className="size-4" />
-                </span>
+              <li key={skill} className="flex items-center gap-2.5">
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-brand" />
                 <span className="min-w-0 wrap-anywhere">{skill}</span>
               </li>
             ))}
@@ -57,11 +43,11 @@ export function ConfirmStage({ role, isBusy }: { role: string; isBusy: boolean }
         ) : lookup.isFetching ? (
           <Loading
             label={t("role.assignedSkillsLoading")}
-            className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3"
           >
-            <Skeleton className="h-12 rounded-lg" />
-            <Skeleton className="hidden h-12 rounded-lg sm:block" />
-            <Skeleton className="hidden h-12 rounded-lg lg:block" />
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="hidden h-4 w-28 sm:block" />
+            <Skeleton className="hidden h-4 w-36 lg:block" />
           </Loading>
         ) : (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
@@ -142,69 +128,38 @@ export function RoleInputForm({
   onSubmit,
 }: RoleInputFormProps) {
   const { t } = useTranslation();
-  const examples = [t("role.exampleEngineering"), t("role.exampleProduct"), t("role.exampleData")];
+  const hintId = `${inputId}-hint`;
+  const errorId = `${inputId}-error`;
   return (
     <form
       id={formId}
       noValidate
-      className="grid overflow-hidden rounded-xl border bg-card md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+      className="flex flex-col gap-3 rounded-xl border bg-card p-6 sm:p-8"
       onSubmit={onSubmit}
     >
-      <section className="flex flex-col items-start gap-4 bg-interview-panel p-6 text-interview-panel-foreground sm:p-8">
-        <span className="grid size-10 place-items-center rounded-lg bg-interview-panel-foreground/10 text-interview-panel-muted">
-          <BriefcaseBusiness aria-hidden className="size-5" />
-        </span>
-        <SectionTitle size="step" className="max-w-64 text-balance">
-          {t("role.inputTitle")}
-        </SectionTitle>
-        <p className="max-w-64 text-sm text-pretty text-interview-panel-muted">
-          {t("role.inputSub")}
+      <Label htmlFor={inputId} className="text-base font-semibold">
+        {t("role.inputTitle")}
+      </Label>
+      <p id={hintId} className="-mt-1 text-sm text-pretty text-muted-foreground">
+        {t("role.inputSub")}
+      </p>
+      <Input
+        id={inputId}
+        value={draft}
+        disabled={isBusy}
+        maxLength={120}
+        placeholder={t("role.inputPlaceholder")}
+        aria-invalid={error !== null}
+        aria-describedby={error ? `${hintId} ${errorId}` : hintId}
+        className="h-12 rounded-lg bg-background px-4 text-base"
+        onChange={(event) => onDraft(event.target.value)}
+      />
+      {error && (
+        <p id={errorId} className="text-sm text-destructive">
+          {t(error)}
         </p>
-      </section>
-      <div className="flex min-w-0 flex-col justify-center gap-3 p-6 sm:p-8">
-        <Label htmlFor={inputId} className="font-semibold">
-          {t("role.inputLabel")}
-        </Label>
-        <div className="relative">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            id={inputId}
-            value={draft}
-            disabled={isBusy}
-            maxLength={120}
-            placeholder={t("role.inputPlaceholder")}
-            aria-invalid={error !== null}
-            aria-describedby={error ? `${inputId}-error` : undefined}
-            className="h-12 rounded-lg bg-background ps-12 text-base"
-            onChange={(event) => onDraft(event.target.value)}
-          />
-        </div>
-        {error && (
-          <p id={`${inputId}-error`} className="text-sm text-destructive">
-            {t(error)}
-          </p>
-        )}
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-4">
-          <span className="basis-full text-xs font-medium text-muted-foreground">
-            {t("role.examples")}
-          </span>
-          {examples.map((example) => (
-            <button
-              key={example}
-              type="button"
-              disabled={isBusy}
-              aria-pressed={draft === example}
-              onClick={() => onDraft(example)}
-              className="min-h-9 rounded-lg border bg-background px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 aria-pressed:border-primary aria-pressed:bg-brand-muted aria-pressed:text-brand-text"
-            >
-              {example}
-            </button>
-          ))}
-        </div>
-      </div>
+      )}
+      <p className="text-sm text-pretty text-muted-foreground">{t("role.examplesHint")}</p>
     </form>
   );
 }

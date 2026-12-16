@@ -97,7 +97,6 @@
     "yes": "Sì, continua",
     "inputTitle": "Per quale ruolo stai sostenendo il colloquio?",
     "inputSub": "Inserisci il tuo titolo professionale e personalizzeremo la tua esperienza di colloquio.",
-    "inputLabel": "Titolo professionale / Ruolo",
     "inputPlaceholder": "es. Sviluppatore Frontend, Product Manager…",
     "continueToInterview": "Prosegui al colloquio",
     "clarifyTitle": "Che tipo di {role} sei?",
@@ -128,7 +127,6 @@
       "lighting": "Luce scarsa o viso poco visibile",
       "cameraPause": "La videocamera che si ferma per un momento"
     },
-    "limitsTitle": "I limiti",
     "limits": {
       "strikes": "Dopo {max} infrazioni il colloquio termina e le tue risposte vengono inviate.",
       "held": "Un dispositivo lasciato inquadrato, o una videocamera lasciata spenta, costa un'altra infrazione ogni {seconds} secondi.",
