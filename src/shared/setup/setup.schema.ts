@@ -68,6 +68,9 @@ export const photoResultSchema = z.strictObject({
 
 export type PhotoResult = z.infer<typeof photoResultSchema>;
 
+// Photo tries per setup before main pauses them.
+export const PHOTO_ATTEMPTS = 5;
+
 export const identityProgressSchema = z.strictObject({
   voiceSubmitted: z.boolean(),
   faceMatched: z.boolean(),

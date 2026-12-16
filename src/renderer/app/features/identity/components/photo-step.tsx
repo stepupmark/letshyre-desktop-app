@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Camera, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { PhotoResult } from "@shared/setup/setup.schema";
+import { PHOTO_ATTEMPTS, type PhotoResult } from "@shared/setup/setup.schema";
 import { useDevicesStore } from "@/features/permissions";
 import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
@@ -24,6 +24,7 @@ type PhotoStepProps = {
   kept: CapturedPhoto | null;
   // While main pauses photo tries after too many misses.
   retryAt: number | null;
+  attemptsLeft: number;
   onBack: () => void;
   onKept: () => void;
   onChecked: (photo: CapturedPhoto, result: PhotoResult) => void;
@@ -35,7 +36,14 @@ const TURN = 0.2;
 const stateOf = (done: boolean, isNext: boolean): CheckState =>
   done ? "done" : isNext ? "current" : "waiting";
 
-export function PhotoStep({ kept, retryAt, onBack, onKept, onChecked }: PhotoStepProps) {
+export function PhotoStep({
+  kept,
+  retryAt,
+  attemptsLeft,
+  onBack,
+  onKept,
+  onChecked,
+}: PhotoStepProps) {
   const { t } = useTranslation();
   const cameraId = useDevicesStore((state) => state.cameraId);
   const { videoRef, video, isLive, error: cameraError, start, capture } = useCamera(cameraId);
@@ -117,7 +125,9 @@ export function PhotoStep({ kept, retryAt, onBack, onKept, onChecked }: PhotoSte
                 : t("identity.photoReady")
               : canCapture
                 ? t("identity.framing.ok")
-                : t("identity.photoNeeded")
+                : attemptsLeft < PHOTO_ATTEMPTS
+                  ? t("identity.photoTriesLeft", { count: attemptsLeft })
+                  : t("identity.photoNeeded")
       }
       back={
         <SetupBackButton

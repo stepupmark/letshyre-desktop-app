@@ -297,6 +297,12 @@ export const contract = {
   },
   "role.choose": { input: roleChoiceSchema, output: z.void(), roles: SETUP, states: ["role"] },
   "role.current": { input: z.void(), output: currentRoleSchema, roles: SETUP, states: ["role"] },
+  "role.assignedSkills": {
+    input: z.void(),
+    output: roleLookupResultSchema,
+    roles: SETUP,
+    states: ["role"],
+  },
   "rules.get": { input: z.void(), output: interviewRulesSchema, roles: SETUP, states: ["rules"] },
   "interview.get": {
     input: z.void(),

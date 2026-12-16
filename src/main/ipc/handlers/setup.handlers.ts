@@ -1,6 +1,6 @@
 import { IpcError } from "@shared/ipc/result";
 import { checkDoor } from "@shared/setup/door-check";
-import { MIN_SKILLS, type RoleLookupResult } from "@shared/setup/setup.schema";
+import { MIN_SKILLS, PHOTO_ATTEMPTS, type RoleLookupResult } from "@shared/setup/setup.schema";
 import { reduceSession, type SessionStep } from "@shared/session/session-machine";
 import { toIpcError } from "@main/api/api-error";
 import type { IdentityApi } from "@main/api/identity.api";
@@ -43,6 +43,7 @@ type SetupChannel =
   | "role.lookup"
   | "role.choose"
   | "role.current"
+  | "role.assignedSkills"
   | "rules.get";
 
 const assertCurrent = (snapshot: ReturnType<typeof getSession>): void => {
@@ -61,8 +62,7 @@ const orIpcError = async <T>(work: Promise<T>): Promise<T> => {
   }
 };
 
-// Photo attempts per setup, then a pause: a held-up photo should not get endless tries.
-const PHOTO_ATTEMPTS = 5;
+// A held-up photo should not get endless tries.
 const PHOTO_COOLDOWN_MS = 10 * 60 * 1000;
 
 let photoAttempts = 0;
@@ -235,6 +235,14 @@ export const createSetupHandlers = (
     if (getSession() !== current) throw new IpcError("WRONG_STATE");
     updateEvidence({ roleChoice: choice });
     record({ type: "role.chosen", custom: choice.custom });
+  },
+
+  // Only shows the assigned role's skills; it must not replace the lookup a custom choice is
+  // checked against.
+  "role.assignedSkills": async () => {
+    const assigned = await orIpcError(assignedRole());
+    if (!assigned) throw new IpcError("REJECTED");
+    return orIpcError(role.lookup(assigned));
   },
 
   "role.current": async () => {

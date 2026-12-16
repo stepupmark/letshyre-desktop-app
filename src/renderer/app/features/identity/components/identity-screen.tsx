@@ -1,7 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { IdentityProgress, PhotoResult } from "@shared/setup/setup.schema";
+import {
+  PHOTO_ATTEMPTS,
+  type IdentityProgress,
+  type PhotoResult,
+} from "@shared/setup/setup.schema";
 import { SetupStep } from "@/features/setup";
 import { Swap } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -78,6 +82,7 @@ export function IdentityScreen() {
         <PhotoStep
           kept={keptPhoto}
           retryAt={retryAt}
+          attemptsLeft={progress.data?.attemptsLeft ?? PHOTO_ATTEMPTS}
           onBack={() => setChosen({ name: "voice" })}
           onKept={() => setChosen(MATCHED)}
           onChecked={(checked, result) => {

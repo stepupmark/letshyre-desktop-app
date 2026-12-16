@@ -297,6 +297,7 @@
     "photoReady": "Check the photo, then submit it.",
     "photoKept": "This photo is verified. Continue, or retake it.",
     "photoNeeded": "Take the photo once the three checks are done.",
+    "photoTriesLeft": "Take the photo once the three checks are done. {count, plural, one {# try} other {# tries}} left.",
     "checksTitle": "Three quick checks",
     "checksCount": "{count} of {total} done",
     "turnLeft": "Turn your head left",

@@ -42,6 +42,7 @@ export const IPC_CHANNELS = [
   "role.lookup",
   "role.choose",
   "role.current",
+  "role.assignedSkills",
   "rules.get",
   "interview.get",
   "interview.begin",

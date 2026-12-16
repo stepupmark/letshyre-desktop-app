@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { currentRole, lookupRole } from "../services/role.service";
+import { assignedSkills, currentRole } from "../services/role.service";
 
 export const roleKeys = {
   all: ["role"] as const,
@@ -21,7 +21,7 @@ export const currentRoleQuery = () =>
 export const assignedSkillsQuery = (role: string) =>
   queryOptions({
     queryKey: [...roleKeys.lookup(), role],
-    queryFn: () => lookupRole(role),
+    queryFn: assignedSkills,
     staleTime: 5 * 60_000,
     retry: false,
   });

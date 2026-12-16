@@ -120,3 +120,21 @@ test("a back from a step the candidate already left changes nothing", async () =
   expect(await handlers["session.leave"]({ from: "identity" }, event)).toEqual({ ok: false });
   expect(await handlers["session.back"]({ from: "role" }, event)).toEqual({ ok: true });
 });
+
+test("showing the assigned role's skills keeps a custom role choosable", async () => {
+  session.current = { ...initialSession, step: "role" };
+  resetEvidence(false);
+  const event = {} as IpcMainInvokeEvent;
+  const handlers = createSetupHandlers(
+    {} as IdentityApi,
+    { lookup: async (role) => ({ kind: "skills", role, skills: [`${role} skill`] }) },
+    async () => "Frontend Engineer",
+    {} as RulesSource,
+  );
+
+  await handlers["role.lookup"]("Data Analyst", event);
+  await handlers["role.assignedSkills"](undefined, event);
+  const choice = { custom: true as const, role: "Data Analyst", skills: ["Data Analyst skill"] };
+  await handlers["role.choose"](choice, event);
+  expect(getEvidence().roleChoice).toEqual(choice);
+});
