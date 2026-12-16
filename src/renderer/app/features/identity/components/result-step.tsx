@@ -63,7 +63,7 @@ export function ResultStep({ part, photo, result, retryAt, onRetry, onBack }: Re
         )
       }
     >
-      <div className="flex flex-1 flex-col items-center justify-center gap-8 py-4 short:gap-5 short:py-0">
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 short:gap-5">
         <PhotoComparison photo={photo} match={match} play={play} />
         <m.div
           initial={play ? { opacity: 0, y: 8 } : false}
