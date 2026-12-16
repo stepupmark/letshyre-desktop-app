@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { Camera } from "lucide-react";
+import { Camera, RotateCcw } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
@@ -118,33 +118,17 @@ export function PhotoStep({ part, kept, onBack, onKept, onChecked }: PhotoStepPr
         />
       }
       actions={
-        photo === kept && kept ? (
-          <>
-            <Button variant="outline" onClick={handleRetake}>
-              {t("identity.retake")}
-            </Button>
-            <SetupContinue onClick={onKept} />
-          </>
-        ) : photo ? (
-          <>
-            <Button variant="outline" disabled={submit.isPending} onClick={handleRetake}>
-              {t("identity.retake")}
-            </Button>
-            <SetupContinue
-              pending={submit.isPending}
-              onClick={() =>
-                submit.mutate(photo.blob, { onSuccess: (result) => onChecked(photo, result) })
-              }
-            >
-              {t("identity.confirmSubmit")}
-            </SetupContinue>
-          </>
-        ) : (
-          <Button disabled={!canCapture} onClick={() => void handleCapture()}>
-            <Camera aria-hidden />
-            {t("identity.captureImage")}
-          </Button>
-        )
+        <SetupContinue
+          disabled={!photo}
+          pending={submit.isPending}
+          onClick={() => {
+            if (!photo) return;
+            if (photo === kept) onKept();
+            else submit.mutate(photo.blob, { onSuccess: (result) => onChecked(photo, result) });
+          }}
+        >
+          {photo && photo !== kept ? t("identity.confirmSubmit") : undefined}
+        </SetupContinue>
       }
     >
       {/* Takes the height left in the window, and the camera keeps 4:3 inside it, so the
@@ -158,8 +142,7 @@ export function PhotoStep({ part, kept, onBack, onKept, onChecked }: PhotoStepPr
               onPlaying={() => setHasFrame(true)}
               photo={photo}
               flash={photo !== kept}
-              ready={isFramed && alive}
-              turn={watch.unavailable || alive ? null : reach}
+              ready={!photo && isFramed && alive}
               guidance={photo ? null : guidance}
               error={
                 cameraError && (
@@ -179,15 +162,31 @@ export function PhotoStep({ part, kept, onBack, onKept, onChecked }: PhotoStepPr
             />
           </div>
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 short:gap-3">
           {!watch.unavailable && (
             <LivenessChecks
               left={photo ? "done" : stateOf(turned.left, true)}
-              right={photo ? "done" : stateOf(turned.right, turned.left)}
+              right={photo ? "done" : stateOf(turned.right, true)}
               framed={photo ? "done" : stateOf(alive && isFramed, alive)}
+              reach={reach}
             />
           )}
-          <p className="text-sm text-pretty text-muted-foreground">{t("identity.proTip")}</p>
+          <div className="flex flex-wrap gap-2">
+            {photo ? (
+              <Button variant="outline" disabled={submit.isPending} onClick={handleRetake}>
+                <RotateCcw aria-hidden />
+                {t("identity.retake")}
+              </Button>
+            ) : (
+              <Button disabled={!canCapture} onClick={() => void handleCapture()}>
+                <Camera aria-hidden />
+                {t("identity.captureImage")}
+              </Button>
+            )}
+          </div>
+          <p className="text-sm text-pretty text-muted-foreground short:hidden">
+            {t("identity.proTip")}
+          </p>
         </div>
       </div>
     </SetupStep>
