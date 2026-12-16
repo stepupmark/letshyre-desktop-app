@@ -37,7 +37,7 @@ function Portrait({
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: duration.page, ease: easeOut }}
     >
-      <div className="relative grid aspect-square w-56 place-items-center overflow-hidden rounded-xl border bg-muted short:w-40">
+      <div className="relative grid aspect-square w-64 place-items-center overflow-hidden rounded-xl border bg-muted short:w-44">
         {children}
         {matched && (
           <m.span
@@ -57,7 +57,7 @@ function Portrait({
 // Two lines reach in from the photos and meet at the mark.
 function Link({ match, play }: { match: boolean; play: boolean }) {
   return (
-    <div className="relative col-start-2 row-start-1 grid w-24 place-items-center self-center short:w-16">
+    <div className="relative col-start-2 row-start-1 grid w-36 place-items-center self-center short:w-24">
       {(["start", "end"] as const).map((side) => (
         <m.span
           key={side}
