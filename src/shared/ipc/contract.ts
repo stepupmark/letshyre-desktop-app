@@ -17,11 +17,14 @@ import { scorecardItemSchema, scorecardSchema } from "@shared/scorecard/scorecar
 import { closeOutcomeSchema, closeTargetSchema } from "@shared/sentinel/close-plan";
 import {
   advanceInputSchema,
+  backInputSchema,
   chosenDevicesSchema,
   identityProgressSchema,
   advanceResultSchema,
   interviewRulesSchema,
+  leaveInputSchema,
   mediaAccessSchema,
+  movedSchema,
   photoInputSchema,
   photoResultSchema,
   roleChoiceSchema,
@@ -227,8 +230,13 @@ export const contract = {
     roles: SETUP,
     states: SETUP_STEPS,
   },
-  "session.leave": { input: z.void(), output: z.void(), roles: SETUP, states: SETUP_STEPS },
-  "session.back": { input: z.void(), output: z.void(), roles: SETUP, states: BACK_STEPS },
+  "session.leave": {
+    input: leaveInputSchema,
+    output: movedSchema,
+    roles: SETUP,
+    states: SETUP_STEPS,
+  },
+  "session.back": { input: backInputSchema, output: movedSchema, roles: SETUP, states: BACK_STEPS },
   "preflight.run": {
     input: z.void(),
     output: preflightResultSchema,

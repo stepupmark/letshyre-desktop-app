@@ -1,8 +1,13 @@
 import { z } from "zod";
 import { DOOR_REFUSALS } from "./door-check";
-import { SESSION_STEPS } from "@shared/session/session-machine";
+import { BACK_STEPS, SESSION_STEPS, SETUP_STEPS } from "@shared/session/session-machine";
 
 export const advanceInputSchema = z.strictObject({ to: z.enum(SESSION_STEPS) });
+
+// Back and leave name the step the candidate saw, so a late request can't move a newer one.
+export const backInputSchema = z.strictObject({ from: z.enum(BACK_STEPS) });
+export const leaveInputSchema = z.strictObject({ from: z.enum(SETUP_STEPS) });
+export const movedSchema = z.strictObject({ ok: z.boolean() });
 
 export const MEDIA_ACCESS = [
   "granted",
@@ -66,6 +71,8 @@ export type PhotoResult = z.infer<typeof photoResultSchema>;
 export const identityProgressSchema = z.strictObject({
   voiceSubmitted: z.boolean(),
   faceMatched: z.boolean(),
+  attemptsLeft: z.number().int().min(0),
+  retryInSeconds: z.number().int().min(0),
 });
 
 export type IdentityProgress = z.infer<typeof identityProgressSchema>;

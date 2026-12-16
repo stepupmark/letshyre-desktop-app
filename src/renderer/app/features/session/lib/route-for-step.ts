@@ -1,4 +1,4 @@
-import type { SessionStep } from "@shared/session/session-machine";
+import { SETUP_STEPS, type SessionStep, type SetupStep } from "@shared/session/session-machine";
 
 // Steps past rules belong to the interview window.
 const ROUTES: Record<SessionStep, string> = {
@@ -16,3 +16,9 @@ const ROUTES: Record<SessionStep, string> = {
 };
 
 export const routeForStep = (step: SessionStep): string => ROUTES[step];
+
+// The setup step whose page is showing, which can trail main's step while a page changes.
+export const setupStepAt = (pathname: string): SetupStep | null =>
+  pathname === "/setup/language"
+    ? "authenticated"
+    : (SETUP_STEPS.find((step) => ROUTES[step] === pathname) ?? null);

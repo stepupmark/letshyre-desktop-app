@@ -7,10 +7,16 @@ import { initialSession } from "@shared/session/session-machine";
 import { getEvidence, resetEvidence } from "@main/setup/setup-evidence";
 import { createSetupHandlers } from "./setup.handlers";
 
-const session = vi.hoisted(() => ({ current: {} }));
+const session = vi.hoisted(() => ({
+  current: {},
+  changed: (_next: { step: string }): void => undefined,
+}));
 vi.mock("@main/session/session-store", () => ({
   getSession: () => session.current,
-  onSessionChange: () => undefined,
+  onSessionChange: (listener: (next: { step: string }) => void) => {
+    session.changed = listener;
+  },
+  dispatchSession: () => true,
 }));
 vi.mock("@main/update/version-gate", () => ({}));
 vi.mock("@main/guard/flow-guard", () => ({}));
@@ -20,6 +26,7 @@ vi.mock("@main/scanners/scanners", () => ({}));
 vi.mock("@main/sentinel/sentinel-client", () => ({}));
 vi.mock("@main/setup/media-access", () => ({ openScreenSettings: vi.fn() }));
 vi.mock("@main/setup/preflight", () => ({}));
+vi.mock("@main/setup/reference-photo", () => ({ setReferencePhoto: () => undefined }));
 
 test("a voice verification from the previous setup cannot authorize a new setup", async () => {
   session.current = { ...initialSession, step: "identity" };
@@ -70,3 +77,46 @@ test.each(["Frontend Engineer", null])(
     expect(getEvidence().roleChoice).toEqual(choice);
   },
 );
+
+test("leaving setup keeps the photo pause, logging out ends it", async () => {
+  session.current = { ...initialSession, step: "identity" };
+  const event = {} as IpcMainInvokeEvent;
+  const identity: IdentityApi = {
+    submitVoice: vi.fn(),
+    submitPhoto: async () => ({ match: false, reason: null }),
+  };
+  const handlers = createSetupHandlers(
+    identity,
+    {} as RoleApi,
+    async () => null,
+    {} as RulesSource,
+  );
+  const photo = { jpeg: new Uint8Array([1]), deviceId: "camera" };
+  for (let i = 0; i < 5; i += 1) await handlers["identity.submitPhoto"](photo, event);
+
+  session.changed({ step: "authenticated" });
+  await expect(handlers["identity.submitPhoto"](photo, event)).rejects.toMatchObject({
+    code: "RATE_LIMITED",
+  });
+  expect(await handlers["identity.progress"](undefined, event)).toMatchObject({
+    attemptsLeft: 0,
+    retryInSeconds: 600,
+  });
+
+  session.changed({ step: "idle" });
+  expect(await handlers["identity.progress"](undefined, event)).toMatchObject({ attemptsLeft: 5 });
+});
+
+test("a back from a step the candidate already left changes nothing", async () => {
+  session.current = { ...initialSession, step: "role" };
+  const handlers = createSetupHandlers(
+    {} as IdentityApi,
+    {} as RoleApi,
+    async () => null,
+    {} as RulesSource,
+  );
+  const event = {} as IpcMainInvokeEvent;
+  expect(await handlers["session.back"]({ from: "identity" }, event)).toEqual({ ok: false });
+  expect(await handlers["session.leave"]({ from: "identity" }, event)).toEqual({ ok: false });
+  expect(await handlers["session.back"]({ from: "role" }, event)).toEqual({ ok: true });
+});

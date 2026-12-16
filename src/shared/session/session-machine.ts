@@ -55,7 +55,9 @@ export type SessionEvent =
 
 export const initialSession: SessionSnapshot = { step: "idle", user: null, practice: false };
 
-const isSetupStep = (step: SessionStep): boolean =>
+export type SetupStep = (typeof SETUP_STEPS)[number];
+
+export const isSetupStep = (step: SessionStep): step is SetupStep =>
   (SETUP_STEPS as readonly SessionStep[]).includes(step);
 
 const nextStep = (step: SessionStep): SessionStep | undefined =>
@@ -70,7 +72,9 @@ export const BACK_STEPS = [
   "rules",
 ] as const satisfies readonly SessionStep[];
 
-const isBackStep = (step: SessionStep): boolean =>
+export type BackStep = (typeof BACK_STEPS)[number];
+
+export const isBackStep = (step: SessionStep): step is BackStep =>
   (BACK_STEPS as readonly SessionStep[]).includes(step);
 
 // Returns the same object when an event is not allowed, so callers can tell.

@@ -70,12 +70,20 @@ let photoLockedUntil = 0;
 let lookupSequence = 0;
 let lastLookup: Extract<RoleLookupResult, { kind: "skills" }> | null = null;
 
+// Leaving setup keeps the photo tries and pause, or Home would hand out fresh ones.
 onSessionChange(({ step }) => {
   if (step !== "idle" && step !== "authenticated") return;
+  lastLookup = null;
+  if (step !== "idle") return;
   photoAttempts = 0;
   photoLockedUntil = 0;
-  lastLookup = null;
 });
+
+const photoTries = (now: number) => {
+  const retryInSeconds = Math.max(0, Math.ceil((photoLockedUntil - now) / 1000));
+  const used = photoAttempts >= PHOTO_ATTEMPTS && retryInSeconds === 0 ? 0 : photoAttempts;
+  return { attemptsLeft: PHOTO_ATTEMPTS - used, retryInSeconds };
+};
 
 export const createSetupHandlers = (
   identity: IdentityApi,
@@ -110,13 +118,16 @@ export const createSetupHandlers = (
       : { ok: false, refusal: "outOfOrder" };
   },
 
-  "session.leave": async () => {
-    dispatchSession({ type: "setupLeft" });
+  "session.leave": async ({ from }) => {
+    if (getSession().step !== from) return { ok: false };
+    return { ok: dispatchSession({ type: "setupLeft" }) };
   },
 
-  "session.back": async () => {
-    const from = getSession().step;
-    if (dispatchSession({ type: "steppedBack" })) record({ type: "setup.steppedBack", from });
+  "session.back": async ({ from }) => {
+    if (getSession().step !== from) return { ok: false };
+    const ok = dispatchSession({ type: "steppedBack" });
+    if (ok) record({ type: "setup.steppedBack", from });
+    return { ok };
   },
 
   "session.practice": async ({ on }) => {
@@ -193,7 +204,7 @@ export const createSetupHandlers = (
 
   "identity.progress": async () => {
     const { voiceSubmitted, faceMatched } = getEvidence();
-    return { voiceSubmitted, faceMatched };
+    return { voiceSubmitted, faceMatched, ...photoTries(Date.now()) };
   },
 
   "role.lookup": async (name) => {

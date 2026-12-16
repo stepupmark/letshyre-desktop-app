@@ -2,8 +2,10 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { BackLink } from "@/components/back-link";
-import { routeForStep, useSessionStore } from "@/features/session";
+import { isBackStep } from "@shared/session/session-machine";
+import { routeForStep } from "@/features/session";
 import { backTarget } from "../lib/setup-steps";
+import { useShownStep } from "../hooks/use-shown-step";
 import { backMutation, leaveMutation } from "../mutations/setup.mutations";
 
 type SetupBackButtonProps = {
@@ -29,18 +31,16 @@ export function SetupBackButton({ label, onClick, disabled, pending }: SetupBack
 export function SetupBack({ disabled = false }: { disabled?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const step = useSessionStore((state) => state.snapshot.step);
-  const target = backTarget(step);
-  const back = useMutation(backMutation());
-  const leave = useMutation(leaveMutation());
-
-  if (!target) return null;
-  // The destination is fixed at the click: main's push moves the step before the call returns.
-  const goBack = () => {
-    const onSuccess = () => void navigate(routeForStep(target.to));
-    if (target.to === "authenticated") leave.mutate(undefined, { onSuccess });
-    else back.mutate(undefined, { onSuccess });
+  const step = useShownStep();
+  const target = step && backTarget(step);
+  const arrive = ({ ok }: { ok: boolean }) => {
+    if (ok && target) void navigate(routeForStep(target.to));
   };
+  const back = useMutation({ ...backMutation(), onSuccess: arrive });
+  const leave = useMutation({ ...leaveMutation(), onSuccess: arrive });
+
+  if (!step || !target) return null;
+  const goBack = () => (isBackStep(step) ? back.mutate(step) : leave.mutate(step));
 
   return (
     <SetupBackButton

@@ -27,7 +27,11 @@ export function DeviceRecovery({
       disabled={back.isPending}
       className="self-start"
       onClick={() =>
-        back.mutate(undefined, { onSuccess: () => void navigate(routeForStep("permissions")) })
+        back.mutate("identity", {
+          onSuccess: ({ ok }) => {
+            if (ok) void navigate(routeForStep("permissions"));
+          },
+        })
       }
     >
       <Spinner show={back.isPending} />

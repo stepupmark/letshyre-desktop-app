@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/motion";
 import type { GuardState } from "@shared/policy/guard-machine";
 import type { Verdict } from "@shared/policy/scan.schema";
-import { leaveMutation } from "@/features/setup";
+import { leaveMutation, useShownStep } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { guardCheckMutation } from "../mutations/preflight.mutations";
@@ -28,6 +28,7 @@ export function GuardModal() {
   const guard = useGuardStore((state) => state.guard);
   const [isLeaving, setIsLeaving] = useState(false);
   const check = useMutation(guardCheckMutation());
+  const step = useShownStep();
   const leave = useMutation(leaveMutation());
   const closer = useCloseApps(guard, () => check.mutate());
   const issues = useMemo(() => buildIssues(asVerdicts(guard)), [guard]);
@@ -57,7 +58,7 @@ export function GuardModal() {
               <Button
                 variant="destructive"
                 disabled={leave.isPending}
-                onClick={() => leave.mutate()}
+                onClick={() => step && leave.mutate(step)}
               >
                 {t("securityGuard.leave")}
               </Button>
