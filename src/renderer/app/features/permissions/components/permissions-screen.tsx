@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Fill, Spinner } from "@/components/motion";
+import { Spinner } from "@/components/motion";
 import { SectionTitle } from "@/components/section-title";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { Button } from "@/components/ui/button";
@@ -85,25 +85,12 @@ export function PermissionsScreen() {
               <SectionTitle id={listId} size="label">
                 {t("perm.listTitle")}
               </SectionTitle>
-              <div className="flex items-center gap-3 text-sm">
-                <div className="flex w-24 gap-1.5" aria-hidden>
-                  {allowed.map((done, index) => (
-                    <Fill
-                      key={index}
-                      amount={done ? 1 : 0}
-                      play={false}
-                      className="h-1.5 flex-1 rounded-full bg-muted"
-                      fillClassName="bg-success"
-                    />
-                  ))}
-                </div>
-                <span className="text-muted-foreground tabular-nums">
-                  {t("perm.allowedCount", {
-                    count: allowed.filter(Boolean).length,
-                    total: allowed.length,
-                  })}
-                </span>
-              </div>
+              <span className="text-sm text-muted-foreground tabular-nums">
+                {t("perm.allowedCount", {
+                  count: allowed.filter(Boolean).length,
+                  total: allowed.length,
+                })}
+              </span>
             </div>
             <ul className="flex flex-col border-b">
               <DeviceRow
