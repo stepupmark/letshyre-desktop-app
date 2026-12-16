@@ -14,6 +14,8 @@ const show = (video: HTMLVideoElement, stream: MediaStream): void => {
 export function useCamera(cameraId: string | null) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  // Bumped by every stop, so a camera that opens after the stage left is shut straight away.
+  const generation = useRef(0);
   const [isLive, setIsLive] = useState(false);
   const [error, setError] = useState<MediaErrorKey | "identity.cameraLost" | null>(null);
 
@@ -24,6 +26,7 @@ export function useCamera(cameraId: string | null) {
   }, []);
 
   const stop = useCallback(() => {
+    generation.current += 1;
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     setIsLive(false);
@@ -31,11 +34,16 @@ export function useCamera(cameraId: string | null) {
 
   const start = useCallback(async () => {
     stop();
+    const run = generation.current;
     setError(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: cameraId ? { deviceId: { exact: cameraId } } : true,
       });
+      if (run !== generation.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
       if (videoRef.current) show(videoRef.current, stream);
       // An unplugged camera leaves a frozen picture that must not be captured.
@@ -46,7 +54,7 @@ export function useCamera(cameraId: string | null) {
       });
       setIsLive(true);
     } catch (failure) {
-      setError(mediaErrorKey(failure));
+      if (run === generation.current) setError(mediaErrorKey(failure));
     }
   }, [cameraId, stop]);
 

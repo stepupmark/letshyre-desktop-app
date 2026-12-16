@@ -28,6 +28,8 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
   const levelRef = useRef(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const timerRef = useRef<number | null>(null);
+  // Bumped on release, so a mic that opens after the stage left is shut straight away.
+  const generation = useRef(0);
 
   const stopTimer = useCallback(() => {
     if (timerRef.current !== null) window.clearInterval(timerRef.current);
@@ -40,6 +42,7 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
   }, [stopTimer]);
 
   const release = useCallback(() => {
+    generation.current += 1;
     stop();
     recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
   }, [stop]);
@@ -58,6 +61,8 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
 
   const start = useCallback(async () => {
     if (recorderRef.current?.state === "recording") return;
+    const run = generation.current;
+    const stale = () => run !== generation.current;
     setState("starting");
     setError(null);
     setRecording(null);
@@ -68,8 +73,13 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
         audio: microphoneId ? { deviceId: { exact: microphoneId } } : true,
       });
     } catch (failure) {
+      if (stale()) return;
       setError(mediaErrorKey(failure));
       setState("idle");
+      return;
+    }
+    if (stale()) {
+      stream.getTracks().forEach((track) => track.stop());
       return;
     }
     let lost = false;
@@ -79,6 +89,11 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
       setLevel(next);
     };
     const listener = await listenForSpeech(stream, onLevel).catch(() => null);
+    if (stale()) {
+      stream.getTracks().forEach((track) => track.stop());
+      void listener?.finish();
+      return;
+    }
     const samples: number[] = [];
     let elapsed = 0;
     const mimeType = PREFERRED_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
@@ -97,6 +112,7 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
       setLevel(0);
       setState("processing");
       const speech = (await listener?.finish()) ?? null;
+      if (stale()) return;
       if (lost) {
         setError("identity.micLost");
         setState("idle");

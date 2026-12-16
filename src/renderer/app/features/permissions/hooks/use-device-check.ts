@@ -8,9 +8,9 @@ export type DeviceKind = "camera" | "microphone";
 export type DeviceState =
   { status: "idle" | "requesting" | "allowed" } | { status: "denied"; errorKey: MediaErrorKey };
 
-const CONSTRAINTS: Record<DeviceKind, MediaStreamConstraints> = {
-  camera: { video: true },
-  microphone: { audio: true },
+const constraints = (kind: DeviceKind, id: string | null): MediaStreamConstraints => {
+  const track = id ? { deviceId: { exact: id } } : true;
+  return kind === "camera" ? { video: track } : { audio: track };
 };
 
 const knownDevice = (kind: DeviceKind) => {
@@ -18,14 +18,15 @@ const knownDevice = (kind: DeviceKind) => {
   return kind === "camera" ? devices.cameraId : devices.microphoneId;
 };
 
-// Opens the device once to prove it works, records which one, and closes it again.
-const openDevice = async (kind: DeviceKind): Promise<DeviceState> => {
+// Opens the device once to prove it works, records which one, and closes it again. A recheck
+// opens the one already chosen, so a camera that went away shows here instead of being swapped.
+const openDevice = async (kind: DeviceKind, id: string | null = null): Promise<DeviceState> => {
   try {
     const access = await requestMediaAccess();
     if (access[kind] === "denied" || access[kind] === "restricted") {
       return { status: "denied", errorKey: "perm.errorBlocked" };
     }
-    const stream = await navigator.mediaDevices.getUserMedia(CONSTRAINTS[kind]);
+    const stream = await navigator.mediaDevices.getUserMedia(constraints(kind, id));
     const deviceId = stream.getTracks()[0]?.getSettings().deviceId;
     stream.getTracks().forEach((track) => track.stop());
     if (deviceId) useDevicesStore.getState().setDevice(kind, deviceId);
@@ -43,10 +44,11 @@ export function useDeviceCheck(kind: DeviceKind) {
   );
 
   useEffect(() => {
-    if (!knownDevice(kind)) return undefined;
+    const known = knownDevice(kind);
+    if (!known) return undefined;
     let live = true;
     const recheck = async () => {
-      const next = await openDevice(kind);
+      const next = await openDevice(kind, known);
       if (live) setState(next);
     };
     void recheck();
