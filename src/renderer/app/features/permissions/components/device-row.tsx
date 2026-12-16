@@ -34,11 +34,11 @@ export function PermissionRow({
   done = false,
 }: PermissionRowProps) {
   return (
-    <li className="flex flex-col gap-2 border-t px-5 py-4 first:border-t-0">
+    <li className="flex flex-col gap-2 border-t py-4 first:border-t-0">
       <div className="flex items-center gap-3">
         <span
           className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-(--duration-base)",
+            "flex size-9 shrink-0 items-center justify-center rounded-lg border bg-card transition-colors duration-(--duration-base)",
             done && "border-transparent bg-success-muted text-success",
           )}
         >

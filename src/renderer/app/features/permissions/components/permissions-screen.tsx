@@ -80,11 +80,8 @@ export function PermissionsScreen() {
         <div className="grid min-h-0 flex-1 gap-4 md:max-h-[calc((100cqw-1rem)*0.375+60px)] md:grid-cols-2">
           <DevicePreview cameraOn={cameraOn} micOn={micOn} />
 
-          <section
-            aria-labelledby={listId}
-            className="flex flex-col overflow-hidden rounded-xl border bg-card"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-5 py-4">
+          <section aria-labelledby={listId} className="flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pt-1 pb-3">
               <SectionTitle id={listId} size="label">
                 {t("perm.listTitle")}
               </SectionTitle>
@@ -108,7 +105,7 @@ export function PermissionsScreen() {
                 </span>
               </div>
             </div>
-            <ul className="flex flex-col">
+            <ul className="flex flex-col border-b">
               <DeviceRow
                 kind="camera"
                 state={camera.state}

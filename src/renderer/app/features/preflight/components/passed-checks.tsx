@@ -16,8 +16,8 @@ export function PassedChecks({
   if (passed.length === 0) return null;
 
   return (
-    <Collapsible defaultOpen={allClear} className="rounded-xl border bg-card">
-      <CollapsibleTrigger className="group flex min-h-12 w-full items-center gap-2.5 rounded-xl px-5 text-start text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring">
+    <Collapsible defaultOpen={allClear} className="border-y">
+      <CollapsibleTrigger className="group flex min-h-12 w-full items-center gap-2.5 rounded-md text-start text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring">
         {allClear ? (
           <CheckDraw className="size-4 text-success" />
         ) : (
@@ -32,13 +32,13 @@ export function PassedChecks({
         />
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <ul className="flex flex-col border-t px-5 py-2">
+        <ul className="flex flex-col divide-y border-t">
           {passed.map((verdict) => {
             const copy = CHECK_COPY[verdict.id];
             return (
               <li
                 key={verdict.id}
-                className="flex items-baseline justify-between gap-4 py-2 text-sm"
+                className="flex items-baseline justify-between gap-4 py-2.5 text-sm"
               >
                 <span>{t(copy.title)}</span>
                 <span className="text-end text-muted-foreground">{t(copy.clear)}</span>

@@ -53,7 +53,7 @@ export function RulesScreen() {
         </SetupContinue>
       }
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
         <RuleList
           title={t("rules.strikesTitle")}
           tone="strike"
@@ -63,7 +63,7 @@ export function RulesScreen() {
             <>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>{t("rules.counterPreview")}</span>
-                <span className="rounded-md border bg-background px-2 py-1">
+                <span className="rounded-md border bg-card px-2 py-1">
                   <StrikeCount count={0} max={limits.strikes} />
                 </span>
               </div>
@@ -90,10 +90,7 @@ export function RulesScreen() {
       </div>
 
       {limits && (
-        <section
-          aria-labelledby={alsoId}
-          className="flex flex-col gap-2 rounded-xl border bg-card px-5 py-4"
-        >
+        <section aria-labelledby={alsoId} className="flex flex-col gap-2 border-b pb-4">
           <SectionTitle id={alsoId} size="label">
             {t("rules.alsoEndsTitle")}
           </SectionTitle>
@@ -106,7 +103,7 @@ export function RulesScreen() {
         </section>
       )}
 
-      <section className="flex flex-col gap-3 rounded-xl border bg-card px-5 py-4">
+      <section className="flex flex-col gap-3">
         <SectionTitle size="label">{t("rules.goodToKnow")}</SectionTitle>
         <p className="flex items-start gap-2 text-sm text-pretty text-muted-foreground">
           <Clock aria-hidden className="mt-0.5 size-4 shrink-0" />

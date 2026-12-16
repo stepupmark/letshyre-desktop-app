@@ -43,19 +43,15 @@ export function RuleList({
 }) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="flex flex-col rounded-xl border bg-card">
-      <SectionTitle
-        id={titleId}
-        size="label"
-        className="flex items-center gap-2 border-b px-4 py-2.5"
-      >
+    <section aria-labelledby={titleId} className="flex flex-col border-b">
+      <SectionTitle id={titleId} size="label" className="flex items-center gap-2 border-b pb-2.5">
         <span
           aria-hidden
           className={cn("size-2 rounded-full", tone === "strike" ? "bg-destructive" : "bg-warning")}
         />
         {title}
       </SectionTitle>
-      <ul className="flex flex-col gap-1.5 px-4 py-3">
+      <ul className="flex flex-col gap-2 py-3">
         {items.map(({ key, icon: Icon, text }) => (
           <li key={key} className="flex items-start gap-3 text-sm text-pretty">
             <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -64,7 +60,7 @@ export function RuleList({
         ))}
       </ul>
       {children && (
-        <div className="mt-auto flex flex-col gap-2 border-t px-4 py-3 text-sm text-pretty text-muted-foreground">
+        <div className="mt-auto flex flex-col gap-2 border-t py-3 text-sm text-pretty text-muted-foreground">
           {children}
         </div>
       )}
