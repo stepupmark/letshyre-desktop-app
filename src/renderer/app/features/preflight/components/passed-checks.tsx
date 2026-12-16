@@ -4,12 +4,18 @@ import type { Verdict } from "@shared/policy/scan.schema";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { CHECK_COPY } from "../lib/check-copy";
 
-export function PassedChecks({ passed }: { passed: readonly Verdict[] }) {
+export function PassedChecks({
+  passed,
+  defaultOpen,
+}: {
+  passed: readonly Verdict[];
+  defaultOpen: boolean;
+}) {
   const { t } = useTranslation();
   if (passed.length === 0) return null;
 
   return (
-    <Collapsible className="rounded-xl border bg-card">
+    <Collapsible defaultOpen={defaultOpen} className="rounded-xl border bg-card">
       <CollapsibleTrigger className="group flex min-h-12 w-full items-center gap-2.5 rounded-xl px-5 text-start text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring">
         <CircleCheck aria-hidden className="size-4 text-success" />
         {t("preflightIssues.passed", { count: passed.length })}

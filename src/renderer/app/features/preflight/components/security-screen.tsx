@@ -41,6 +41,7 @@ export function SecurityScreen() {
   }, [isBlocked, isBusy, rescan, scan.submittedAt]);
 
   const toFix = issues.apps.length + issues.manual.length;
+  const allClear = toFix + issues.unverified.length === 0;
   const status = scan.isPending
     ? t(result ? "preflightResults.checkingAgain" : "preflight.runningDiagnostics")
     : scan.isError
@@ -135,7 +136,14 @@ export function SecurityScreen() {
         </p>
       ))}
 
-      {result && <PassedChecks passed={issues.passed} />}
+      {result && (
+        // Remounts when the last problem clears, so the list opens then.
+        <PassedChecks
+          key={allClear ? "clear" : "issues"}
+          passed={issues.passed}
+          defaultOpen={allClear}
+        />
+      )}
     </SetupStep>
   );
 }
