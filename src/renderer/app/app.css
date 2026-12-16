@@ -170,8 +170,8 @@
   /* Thin, arrowless scrollbars; Windows high contrast keeps the system ones */
   @media (forced-colors: none) {
     ::-webkit-scrollbar {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
     }
     ::-webkit-scrollbar-track,
     ::-webkit-scrollbar-corner {
@@ -184,11 +184,11 @@
       border: 2px solid transparent;
       border-radius: 9999px;
       background-clip: padding-box;
-      background-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+      background-color: color-mix(in oklab, var(--muted-foreground) 25%, transparent);
     }
     ::-webkit-scrollbar-thumb:hover,
     ::-webkit-scrollbar-thumb:active {
-      background-color: var(--muted-foreground);
+      background-color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
     }
   }
   /* Tailwind 4 gives buttons the arrow cursor; the hand tells a candidate what can be pressed */
