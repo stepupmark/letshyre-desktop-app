@@ -53,6 +53,7 @@ export const toProfile = (body: unknown, fallbackName: string): CandidateProfile
     location: str(data["location"]),
     address: addressOf(data["address"]),
     verified: data["is_verified"] === true,
+    profileComplete: data["is_profile"] === true,
     years: num(data["total_experience_years"]),
     company: str(data["present_or_last_working_company"]),
     lastDay: str(data["last_day_of_working"]),

@@ -21,12 +21,13 @@ export const chooseDevice = (patch: Partial<ChosenDevices>): void => {
   devices = { ...devices, ...patch };
 };
 
-// Leaving setup keeps the attempt count from the profile; logging out forgets everything.
-export const resetEvidence = (keepAttempts: boolean): void => {
+// Leaving setup keeps what the profile said; logging out forgets everything.
+export const resetEvidence = (keepProfile: boolean): void => {
   setReferencePhoto(null);
   devices = noDevices;
   evidence = {
     ...emptyEvidence,
-    attemptsRemaining: keepAttempts ? evidence.attemptsRemaining : null,
+    attemptsRemaining: keepProfile ? evidence.attemptsRemaining : null,
+    profileComplete: keepProfile ? evidence.profileComplete : null,
   };
 };

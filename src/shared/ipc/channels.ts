@@ -16,6 +16,7 @@ export const IPC_CHANNELS = [
   "auth.logout",
   "profile.get",
   "profile.photo",
+  "profile.openWeb",
   "password.sendCode",
   "password.verifyCode",
   "password.reset",

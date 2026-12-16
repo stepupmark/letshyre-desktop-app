@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fromAccountMenu, launchDesktop, signedOut } from "./desktop";
+import { expectAccessible, fromAccountMenu, launchDesktop, signedOut, signIn } from "./desktop";
 
 // The mock's reset code is always 123456; the password is set back to the one the other
 // tests sign in with.
@@ -39,6 +39,28 @@ test("a candidate resets their password and reviews interview answers", async ()
     await page.getByText("Question 5").click();
     await page.getByRole("button", { name: "Play your answer" }).click();
     await expect(page.locator("audio")).toHaveAttribute("src", /^blob:/);
+  } finally {
+    await app.close();
+  }
+});
+
+test("an unfinished profile keeps the real interview shut but not practice", async () => {
+  const app = await launchDesktop();
+  try {
+    const page = await app.firstWindow();
+    await signIn(page, { email: "newcomer@example.test", password: "Mock-Pass-104" });
+    await expect(page.getByText("Complete your profile first")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Take interview" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Practice first" })).toBeEnabled();
+    await page.getByRole("button", { name: "Check again" }).click();
+    await expect(
+      page.getByText("Your profile still isn’t complete.", { exact: false }),
+    ).toBeVisible();
+    await expectAccessible(page, "home with an unfinished profile");
+
+    await fromAccountMenu(page, "Profile");
+    await expect(page.getByRole("heading", { name: "Complete your profile first" })).toBeVisible();
+    await expectAccessible(page, "profile with an unfinished profile");
   } finally {
     await app.close();
   }

@@ -15,6 +15,7 @@ const ACCOUNTS = [
     name: "Asha Rao",
     role: "Candidate",
     active: true,
+    profileComplete: true,
   },
   {
     id: 102,
@@ -23,6 +24,7 @@ const ACCOUNTS = [
     name: "Ravi Iyer",
     role: "Recruiter",
     active: true,
+    profileComplete: true,
   },
   {
     id: 103,
@@ -31,6 +33,16 @@ const ACCOUNTS = [
     name: "Old Account",
     role: "Candidate",
     active: false,
+    profileComplete: true,
+  },
+  {
+    id: 104,
+    email: "newcomer@example.test",
+    password: "Mock-Pass-104",
+    name: "Neha Shah",
+    role: "Candidate",
+    active: true,
+    profileComplete: false,
   },
 ];
 
@@ -418,6 +430,7 @@ const server = createServer((request, response) => {
           max_interviews_allowed: 3,
           interview_attempts_remaining: 2,
           is_verified: true,
+          is_profile: account.profileComplete,
           location: "Bengaluru, Karnataka",
           address: { city: "Bengaluru", state: "Karnataka" },
           total_experience_years: 3.5,

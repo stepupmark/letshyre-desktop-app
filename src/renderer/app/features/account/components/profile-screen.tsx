@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Loading } from "@/components/loading";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CandidateProfile } from "@shared/profile/profile.schema";
-import { profileQuery } from "@/features/profile";
+import { ProfileGateCard, profileQuery } from "@/features/profile";
 import { dateOf, lakhsOf } from "../lib/format";
 import { LoadFailed } from "./page-state";
 import { ProfileBackground } from "./profile/profile-background";
@@ -18,6 +18,7 @@ function Loaded({ profile }: { profile: CandidateProfile }) {
 
   return (
     <article className="@container flex flex-col gap-6">
+      {!profile.profileComplete && <ProfileGateCard />}
       <div className="flex flex-col gap-5 rounded-xl border bg-card p-6 lg:p-7">
         <ProfileHeader profile={profile} />
         <p className="max-w-[70ch] border-t pt-4 text-sm text-pretty text-muted-foreground">

@@ -4,6 +4,7 @@ import { checkDoor, emptyEvidence, PREFLIGHT_MAX_AGE_MS, type SetupEvidence } fr
 const now = 1_000_000;
 const ready: SetupEvidence = {
   attemptsRemaining: 2,
+  profileComplete: true,
   preflightPassedAt: now - 1000,
   media: { camera: "granted", microphone: "granted" },
   voiceSubmitted: true,
@@ -20,6 +21,10 @@ test("every door opens once its evidence is in main", () => {
 
 test("missing or stale evidence keeps the door shut", () => {
   expect(checkDoor("security", { ...ready, attemptsRemaining: 0 }, now)).toBe("noAttempts");
+  for (const profileComplete of [false, null]) {
+    expect(checkDoor("security", { ...ready, profileComplete }, now)).toBe("profileIncomplete");
+    expect(checkDoor("locked", { ...ready, profileComplete }, now)).toBe("profileIncomplete");
+  }
   expect(checkDoor("permissions", emptyEvidence, now)).toBe("preflightStale");
   expect(
     checkDoor("permissions", { ...ready, preflightPassedAt: now - PREFLIGHT_MAX_AGE_MS - 1 }, now),

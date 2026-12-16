@@ -97,9 +97,10 @@ export const createSetupHandlers = (
     if (guard && guard !== "clear") return { ok: false, refusal: "guardBlocked" };
     if (to === "identity") updateEvidence({ media: readMediaAccess() });
 
-    // Practice uses no attempt, so it is open with none left.
+    // Practice uses no attempt and needs no finished profile.
     const found = checkDoor(to, getEvidence(), Date.now());
-    const refusal = found === "noAttempts" && current.practice ? null : found;
+    const practiceOpen = found === "noAttempts" || found === "profileIncomplete";
+    const refusal = practiceOpen && current.practice ? null : found;
     if (refusal) {
       record({ type: "setup.doorRefused", to, refusal });
       return { ok: false, refusal };

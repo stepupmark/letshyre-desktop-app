@@ -45,7 +45,9 @@ face, a submitted voice sample, a recorded role. A candidate may step back one s
 check, which goes back by leaving setup); main keeps that evidence and checks it again on every
 forward move, so stepping back cannot skip a check. Between the security check and the interview a
 guard re-scans every two seconds and blocks the page when something reappears; a scan that
-cannot answer blocks too.
+cannot answer blocks too. The real interview also needs the profile API to have said
+`is_profile: true` this session; anything else, including no answer, keeps it shut, and practice
+stays open.
 
 **The sentinel (built on Windows; macOS partial).** A separate utility process scans processes,
 windows, devices and displays through koffi (decision 0004). Main restarts it if it exits or

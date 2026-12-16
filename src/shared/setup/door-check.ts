@@ -6,6 +6,7 @@ export const PREFLIGHT_MAX_AGE_MS = 60_000;
 
 export const DOOR_REFUSALS = [
   "noAttempts",
+  "profileIncomplete",
   "preflightStale",
   "mediaDenied",
   "identityIncomplete",
@@ -19,6 +20,7 @@ export type DoorRefusal = (typeof DOOR_REFUSALS)[number];
 
 export type SetupEvidence = {
   attemptsRemaining: number | null;
+  profileComplete: boolean | null;
   preflightPassedAt: number | null;
   media: MediaAccess | null;
   voiceSubmitted: boolean;
@@ -29,6 +31,7 @@ export type SetupEvidence = {
 
 export const emptyEvidence: SetupEvidence = {
   attemptsRemaining: null,
+  profileComplete: null,
   preflightPassedAt: null,
   media: null,
   voiceSubmitted: false,
@@ -41,7 +44,8 @@ export const emptyEvidence: SetupEvidence = {
 export const checkDoor = (to: SessionStep, e: SetupEvidence, now: number): DoorRefusal | null => {
   switch (to) {
     case "security":
-      return e.attemptsRemaining !== null && e.attemptsRemaining <= 0 ? "noAttempts" : null;
+      if (e.attemptsRemaining !== null && e.attemptsRemaining <= 0) return "noAttempts";
+      return e.profileComplete === true ? null : "profileIncomplete";
     case "permissions":
       return e.preflightPassedAt !== null && now - e.preflightPassedAt <= PREFLIGHT_MAX_AGE_MS
         ? null
@@ -61,6 +65,7 @@ export const checkDoor = (to: SessionStep, e: SetupEvidence, now: number): DoorR
       return e.roleChoice ? null : "roleMissing";
     case "locked":
       if (e.guard !== "clear") return "guardBlocked";
+      if (e.profileComplete !== true) return "profileIncomplete";
       return e.roleChoice ? null : "roleMissing";
     default:
       return null;

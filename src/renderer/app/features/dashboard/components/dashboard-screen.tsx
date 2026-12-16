@@ -11,7 +11,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/motion";
 import { practiceModeMutation } from "../mutations/dashboard.mutations";
-import { profileQuery } from "@/features/profile";
+import { ProfileGateNote, profileQuery } from "@/features/profile";
 import { AttemptTracker } from "./attempt-tracker";
 import { CheckupCard } from "./checkup-card";
 import { KeystoreWarning } from "./keystore-warning";
@@ -24,7 +24,9 @@ export function DashboardScreen() {
   const navigate = useNavigate();
   const profile = useQuery(profileQuery());
   const attempts = profile.data?.attempts;
-  const canInterview = (attempts?.remaining ?? 0) > 0 && !profile.isError;
+  const profileIncomplete = profile.data?.profileComplete === false;
+  const canInterview =
+    (attempts?.remaining ?? 0) > 0 && !profile.isError && profile.data?.profileComplete === true;
   const { advance, refusalKey, isPending: isAdvancing } = useAdvance("security");
   const start = useMutation({
     ...practiceModeMutation(),
@@ -77,6 +79,7 @@ export function DashboardScreen() {
               <ArrowRight aria-hidden className="rtl:-scale-x-100" />
             </Button>
           </div>
+          {profileIncomplete && <ProfileGateNote />}
           <div className="border-t px-6 py-4 @3xl:px-7">
             {profile.isError || (!attempts && !profile.isPending) ? (
               <div className="flex flex-wrap items-center justify-between gap-3 text-sm">

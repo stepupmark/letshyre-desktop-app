@@ -12,6 +12,8 @@ export const candidateProfileSchema = z.strictObject({
   location: text,
   address: text,
   verified: z.boolean(),
+  // Only a complete profile may take the real interview; practice is open either way.
+  profileComplete: z.boolean(),
   years: z.number().nullable(),
   company: text,
   lastDay: text,

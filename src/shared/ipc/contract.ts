@@ -184,6 +184,12 @@ export const contract = {
     roles: ["setup"],
     states: SETUP_STEPS,
   },
+  "profile.openWeb": {
+    input: z.void(),
+    output: z.void(),
+    roles: ["setup"],
+    states: ["authenticated"],
+  },
   "locale.get": {
     input: z.void(),
     output: languageSchema,

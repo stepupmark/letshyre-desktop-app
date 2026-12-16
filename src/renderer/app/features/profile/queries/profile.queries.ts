@@ -5,6 +5,7 @@ export const profileKeys = {
   all: ["profile"] as const,
   detail: () => [...profileKeys.all, "detail"] as const,
   photo: () => [...profileKeys.all, "photo"] as const,
+  openWeb: () => [...profileKeys.all, "openWeb"] as const,
 };
 
 export const profileQuery = () =>

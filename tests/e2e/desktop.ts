@@ -57,10 +57,13 @@ export const signedOut = async (page: Page) => {
   return email;
 };
 
-export const signIn = async (page: Page) => {
+export const signIn = async (
+  page: Page,
+  account = { email: "candidate@example.test", password: "Mock-Pass-101" },
+) => {
   const email = await signedOut(page);
-  await email.fill("candidate@example.test");
-  await page.getByLabel("Password", { exact: true }).fill("Mock-Pass-101");
+  await email.fill(account.email);
+  await page.getByLabel("Password", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "Sign in" }).click();
 };
 

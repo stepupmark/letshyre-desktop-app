@@ -710,5 +710,18 @@
     "audioFailed": "The recording didn't load. Press play to try again.",
     "audioUnsupported": "This recording can't be played here.",
     "noAudio": "No recording was saved for this answer."
+  },
+  "profileGate": {
+    "title": "Complete your profile first",
+    "note": "Finish your profile on app.letshyre.ai before you take the real interview. You can still practise here.",
+    "pageBody": "Your real interview opens once your profile on app.letshyre.ai is complete. You can practise here in the meantime.",
+    "open": "Complete my profile",
+    "checkAgain": "Check again",
+    "checking": "Checking your profile…",
+    "stillIncomplete": "Your profile still isn’t complete. Finish it on app.letshyre.ai, then check again.",
+    "stepFinish": "Finish your profile on app.letshyre.ai",
+    "stepCheck": "Come back here and check again",
+    "stepInterview": "Take your real interview",
+    "refused": "Complete your profile on app.letshyre.ai before you take the real interview."
   }
 }
