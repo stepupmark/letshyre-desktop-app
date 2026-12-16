@@ -65,7 +65,7 @@ export function SetupStep({
         content
       )}
       {(actions != null || leading != null || status != null || error) && (
-        <footer className="sticky bottom-0 z-10 -mx-4 mt-auto -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-4 py-3 [view-transition-name:setup-footer] sm:-mx-8 sm:px-8 short:py-2 [&_[data-slot=button]]:h-11 [&_[data-slot=button]]:px-5 [&_[data-slot=button]]:text-base short:[&_[data-slot=button]]:h-10">
+        <footer className="sticky bottom-0 z-10 -mx-4 mt-auto -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-4 py-3 [view-transition-name:setup-footer] sm:-mx-8 sm:px-8 short:py-2 [&_[data-slot=button]]:h-11 [&_[data-slot=button]]:px-5 [&_[data-slot=button]]:text-base short:[&_[data-slot=button]]:h-10 [[inert]_&]:[view-transition-name:none]">
           {error && (
             <p
               role="alert"

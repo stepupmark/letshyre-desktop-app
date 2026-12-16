@@ -35,7 +35,7 @@ export function SetupBack({ disabled = false }: { disabled?: boolean }) {
   const target = step && backTarget(step);
   const resync = useSessionResync();
   const arrive = ({ ok }: { ok: boolean }) => {
-    if (ok && target) void navigate(routeForStep(target.to));
+    if (ok && target) void navigate(routeForStep(target.to), { replace: true });
     else void resync();
   };
   const onError = () => void resync();

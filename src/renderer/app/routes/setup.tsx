@@ -6,7 +6,12 @@ import { SETUP_STEPS } from "@shared/session/session-machine";
 import { AccountBar } from "@/features/account";
 import { GuardModal, useGuardSync } from "@/features/preflight";
 import { requireStep, useSessionStore } from "@/features/session";
-import { LeaveSetupDialog, SetupStepsBar } from "@/features/setup";
+import {
+  LeaveSetupDialog,
+  SetupStepsBar,
+  useHoldHistoryButtons,
+  useShownStep,
+} from "@/features/setup";
 
 export async function clientLoader() {
   await requireStep(SETUP_STEPS);
@@ -16,7 +21,11 @@ export async function clientLoader() {
 export default function SetupLayout() {
   const { t } = useTranslation();
   useGuardSync();
-  const step = useSessionStore((state) => state.snapshot.step);
+  useHoldHistoryButtons();
+  // The page on screen, not main's step, which moves a moment before the page does.
+  const shown = useShownStep();
+  const mainStep = useSessionStore((state) => state.snapshot.step);
+  const step = shown ?? mainStep;
   const practice = useSessionStore((state) => state.snapshot.practice);
   const current = step === "authenticated" ? "language" : step;
   const motion = usePageMotion(

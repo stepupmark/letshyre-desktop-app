@@ -30,7 +30,7 @@ export function DeviceRecovery({
       onClick={() =>
         back.mutate("identity", {
           onSuccess: ({ ok }) => {
-            if (ok) void navigate(routeForStep("permissions"));
+            if (ok) void navigate(routeForStep("permissions"), { replace: true });
             else void resync();
           },
         })
