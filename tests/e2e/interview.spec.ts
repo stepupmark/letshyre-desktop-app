@@ -25,7 +25,7 @@ test("the native sentinel can return a preflight result", async () => {
     await expect(
       page.getByRole("status").filter({
         hasText:
-          /All checks passed|Close \d+ apps? to continue|Fix \d+ things? to continue|Some checks couldn't be completed/,
+          /All checks passed|Close the apps above to continue|Fix the items above to continue|Some checks couldn't be completed/,
       }),
     ).toBeVisible({ timeout: 15_000 });
     await expect(button(page, "Rescan")).toBeEnabled();

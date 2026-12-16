@@ -66,11 +66,13 @@ function Row({ icon: Icon, title, detail, action, note, tone = "default" }: RowP
 
 function AppRow({
   app,
+  why,
   state,
   disabled,
   onClose,
 }: {
   app: AppIssue;
+  why: string | null;
   state: RowState | undefined;
   disabled: boolean;
   onClose: () => void;
@@ -105,7 +107,12 @@ function AppRow({
     <Row
       icon={AppWindow}
       title={app.name}
-      detail={reasonText(t, app.reasons)}
+      detail={
+        <>
+          {reasonText(t, app.reasons)}
+          {why && <span className="block">{why}</span>}
+        </>
+      }
       action={action}
       note={failure}
     />
@@ -177,6 +184,14 @@ export function IssuePanel({
   const [confirming, setConfirming] = useState<readonly AppIssue[]>([]);
   const open = apps.filter((app) => rows[app.key]?.status !== "closing");
   const total = apps.length + manual.length + unverified.length;
+  // Why a kind of app has to close is said once, on the first app of that kind.
+  const explained = new Set<string>();
+  const whyFor = (app: AppIssue) => {
+    const reason = app.reasons.find((each) => each.kind === "check");
+    if (reason?.kind !== "check" || explained.has(reason.check)) return null;
+    explained.add(reason.check);
+    return t(CHECK_COPY[reason.check].why);
+  };
 
   return (
     <section
@@ -211,6 +226,7 @@ export function IssuePanel({
             <AppRow
               key={app.key}
               app={app}
+              why={whyFor(app)}
               state={rows[app.key]}
               disabled={isClosing}
               onClose={() => setConfirming([app])}

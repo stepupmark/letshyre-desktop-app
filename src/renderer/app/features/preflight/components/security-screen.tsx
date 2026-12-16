@@ -5,13 +5,14 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Notice } from "@/components/notice";
 import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
 import { runPreflightMutation } from "../mutations/preflight.mutations";
 import { useCloseApps } from "../hooks/use-close-apps";
 import { buildIssues } from "../lib/build-issues";
 import { IssuePanel } from "./issue-panel";
+import { CheckingList } from "./checking-list";
 import { PassedChecks } from "./passed-checks";
 
 // Coming back to the window usually means they quit something, so check again.
@@ -53,8 +54,8 @@ export function SecurityScreen() {
           : toFix === 0
             ? t("preflightResults.someUnverified", { rescan: t("preflight.rescan") })
             : issues.manual.length === 0
-              ? t("preflightIssues.closeToContinue", { count: toFix })
-              : t("preflightIssues.fixToContinue", { count: toFix });
+              ? t("preflightIssues.closeToContinue")
+              : t("preflightIssues.fixToContinue");
 
   return (
     <SetupStep
@@ -82,20 +83,7 @@ export function SecurityScreen() {
         </>
       }
     >
-      {!result && scan.isPending && (
-        <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
-          <p className="text-sm text-muted-foreground">{t("preflight.firstRunHint")}</p>
-          {[0, 1, 2].map((row) => (
-            <div key={row} aria-hidden className="flex items-center gap-4">
-              <Skeleton className="size-9 rounded-lg" />
-              <div className="flex flex-1 flex-col gap-2">
-                <Skeleton className="h-3.5 w-40" />
-                <Skeleton className="h-3 w-64" />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      {!result && scan.isPending && <CheckingList />}
 
       <AnimatePresence initial={false}>
         {result && toFix + issues.unverified.length > 0 && (
@@ -121,19 +109,21 @@ export function SecurityScreen() {
         )}
       </AnimatePresence>
 
-      {issues.notices.map((notice) => (
-        <p
-          key={notice}
-          className="flex items-start gap-2 text-sm text-pretty text-muted-foreground"
-        >
-          <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>
-            <span className="font-medium text-foreground">
-              {t("preflightResults.noticeVirtualCamera", { name: notice })}
-            </span>{" "}
-            {t("preflightResults.noticeVirtualCameraHint")}
-          </span>
+      {isBlocked && (
+        <p className="-mt-1 text-sm text-pretty text-muted-foreground">
+          {t("preflightIssues.focusHint")}
         </p>
+      )}
+
+      {issues.notices.map((notice) => (
+        <Notice
+          key={notice}
+          tone="info"
+          icon={Info}
+          title={t("preflightResults.noticeVirtualCamera", { name: notice })}
+        >
+          {t("preflightResults.noticeVirtualCameraHint")}
+        </Notice>
       ))}
 
       {result && (
@@ -141,7 +131,7 @@ export function SecurityScreen() {
         <PassedChecks
           key={allClear ? "clear" : "issues"}
           passed={issues.passed}
-          defaultOpen={allClear}
+          allClear={allClear}
         />
       )}
     </SetupStep>
