@@ -167,6 +167,30 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
+  /* Thin, arrowless scrollbars; Windows high contrast keeps the system ones */
+  @media (forced-colors: none) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+    ::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 9999px;
+      background-clip: padding-box;
+      background-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+    }
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--muted-foreground);
+    }
+  }
   /* Tailwind 4 gives buttons the arrow cursor; the hand tells a candidate what can be pressed */
   :is(
     button,
