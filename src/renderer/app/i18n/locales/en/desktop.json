@@ -505,7 +505,6 @@
     "uplinkValue": "{mbps} Mbps",
     "uplinkSlow": "Too slow for the recording. Move closer to your router, use a cable, or pause other uploads and downloads.",
     "uplinkFailed": "We couldn't reach our servers. Check your internet connection.",
-    "notChecked": "Not checked",
     "results": "Computer check results",
     "failed": "Some checks couldn’t run. Try again.",
     "permissionNeeded": "Permission needed",
@@ -517,7 +516,17 @@
     "tierSlow": "Close other apps and browser tabs before you start.",
     "camera": "Camera",
     "microphone": "Microphone",
-    "working": "Working"
+    "working": "Working",
+    "uplinkDetail": "The recording needs at least {mbps} Mbps.",
+    "uplinkUnknown": "We can’t measure upload speed from here yet. Use a steady connection for your interview, ideally a cable.",
+    "notMeasured": "Not measured",
+    "offline": "No connection",
+    "speedDetail": "How quickly this computer runs the camera checks.",
+    "deviceDetail": "We turned it on briefly to test it.",
+    "notWorking": "Not working",
+    "summaryReady": "Everything looks ready for your interview.",
+    "summaryIssues": "{count, plural, one {# thing needs your attention.} other {# things need your attention.}}",
+    "summaryUnknown": "No problems found. {count, plural, one {# check} other {# checks}} couldn’t be measured."
   },
   "forgot": {
     "stepOf": "Step {step} of 3",
