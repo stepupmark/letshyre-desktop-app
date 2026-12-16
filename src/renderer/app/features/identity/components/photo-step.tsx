@@ -7,6 +7,8 @@ import { useDevicesStore } from "@/features/permissions";
 import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
 import { Button } from "@/components/ui/button";
+import { formatClock } from "@/lib/format-clock";
+import { useCountdown } from "@/lib/use-countdown";
 import { submitPhoto } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
 import { useCamera } from "../hooks/use-camera";
@@ -15,10 +17,13 @@ import { submitErrorKey } from "../lib/identity-errors";
 import { CameraViewfinder } from "./camera-viewfinder";
 import { DeviceRecovery } from "./device-recovery";
 import { LivenessChecks, type CheckState } from "./liveness-checks";
+import { RetakeVerifiedDialog } from "./retake-verified-dialog";
 
 type PhotoStepProps = {
   // The photo main already matched, when the candidate stepped back to it.
   kept: CapturedPhoto | null;
+  // While main pauses photo tries after too many misses.
+  retryAt: number | null;
   onBack: () => void;
   onKept: () => void;
   onChecked: (photo: CapturedPhoto, result: PhotoResult) => void;
@@ -30,13 +35,15 @@ const TURN = 0.2;
 const stateOf = (done: boolean, isNext: boolean): CheckState =>
   done ? "done" : isNext ? "current" : "waiting";
 
-export function PhotoStep({ kept, onBack, onKept, onChecked }: PhotoStepProps) {
+export function PhotoStep({ kept, retryAt, onBack, onKept, onChecked }: PhotoStepProps) {
   const { t } = useTranslation();
   const cameraId = useDevicesStore((state) => state.cameraId);
   const { videoRef, video, isLive, error: cameraError, start, capture } = useCamera(cameraId);
   const [photo, setPhoto] = useState<CapturedPhoto | null>(kept);
   const [opensOnKept] = useState(kept !== null);
   const [hasFrame, setHasFrame] = useState(false);
+  const [askRetake, setAskRetake] = useState(false);
+  const wait = useCountdown(retryAt);
   const watch = useFaceWatch(video, isLive && !photo);
   const submit = useMutation({
     mutationKey: identityKeys.photo(),
@@ -68,7 +75,8 @@ export function PhotoStep({ kept, onBack, onKept, onChecked }: PhotoStepProps) {
   const alive = turned.left && turned.right;
   const framing = watch.sample?.framing ?? null;
   // The on-device model is a help, never a gate: without it the candidate can still go on.
-  const canCapture = isLive && hasFrame && (watch.unavailable || (alive && framing === "ok"));
+  const canCapture =
+    wait === 0 && isLive && hasFrame && (watch.unavailable || (alive && framing === "ok"));
   // The turns are led by the cues on the picture and the list beside it; only framing needs words.
   const guidance =
     watch.unavailable || !alive || !framing || framing === "ok"
@@ -81,6 +89,7 @@ export function PhotoStep({ kept, onBack, onKept, onChecked }: PhotoStepProps) {
   };
 
   const handleRetake = () => {
+    setAskRetake(false);
     setPhoto(null);
     setHasFrame(false);
     void start();
@@ -100,13 +109,15 @@ export function PhotoStep({ kept, onBack, onKept, onChecked }: PhotoStepProps) {
       status={
         submit.isPending
           ? t("identity.verifyingIdentity")
-          : photo
-            ? photo === kept
-              ? t("identity.photoKept")
-              : t("identity.photoReady")
-            : canCapture
-              ? t("identity.framing.ok")
-              : t("identity.photoNeeded")
+          : wait > 0 && photo !== kept
+            ? t("identity.retryIn", { time: formatClock(wait * 1000) })
+            : photo
+              ? photo === kept
+                ? t("identity.photoKept")
+                : t("identity.photoReady")
+              : canCapture
+                ? t("identity.framing.ok")
+                : t("identity.photoNeeded")
       }
       back={
         <SetupBackButton
@@ -117,7 +128,7 @@ export function PhotoStep({ kept, onBack, onKept, onChecked }: PhotoStepProps) {
       }
       actions={
         <SetupContinue
-          disabled={!photo}
+          disabled={!photo || (wait > 0 && photo !== kept)}
           pending={submit.isPending}
           onClick={() => {
             if (!photo) return;
@@ -171,7 +182,11 @@ export function PhotoStep({ kept, onBack, onKept, onChecked }: PhotoStepProps) {
           )}
           <div className="flex flex-wrap gap-2">
             {photo ? (
-              <Button variant="outline" disabled={submit.isPending} onClick={handleRetake}>
+              <Button
+                variant="outline"
+                disabled={submit.isPending}
+                onClick={() => (photo === kept ? setAskRetake(true) : handleRetake())}
+              >
                 <RotateCcw aria-hidden />
                 {t("identity.retake")}
               </Button>
@@ -185,6 +200,11 @@ export function PhotoStep({ kept, onBack, onKept, onChecked }: PhotoStepProps) {
           <p className="text-sm text-pretty text-muted-foreground short:hidden">
             {t("identity.proTip")}
           </p>
+          <RetakeVerifiedDialog
+            open={askRetake}
+            onKeep={() => setAskRetake(false)}
+            onRetake={handleRetake}
+          />
         </div>
       </div>
     </SetupStep>

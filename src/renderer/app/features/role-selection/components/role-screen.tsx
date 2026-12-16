@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner, Swap } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoleFlow } from "../hooks/use-role-flow";
+import { currentRoleQuery } from "../queries/role.queries";
 import { ClarifyStage, ConfirmStage, RoleInputForm } from "./role-stages";
 import { SkillsStage } from "./skills-stage";
 
@@ -26,10 +27,11 @@ export function RoleScreen() {
   const formId = useId();
   const profile = useQuery(profileQuery());
   const assignedRole = profile.data?.role ?? null;
-  const flow = useRoleFlow(assignedRole);
+  const held = useQuery(currentRoleQuery());
+  const flow = useRoleFlow(assignedRole, held.data);
   const title = t("role.title");
 
-  if (profile.isPending) {
+  if (profile.isPending || held.isPending) {
     return (
       <SetupStep centered title={title} status={t("role.loading")} actions={null}>
         <Skeleton className="h-32 rounded-xl" />

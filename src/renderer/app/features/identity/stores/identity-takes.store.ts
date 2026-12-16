@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { isSetupStep } from "@shared/session/session-machine";
+import { useSessionStore } from "@/features/session";
 
 // The waveform is the speech level sampled every tick, 0 to 1.
 export type Recording = { blob: Blob; url: string; waveform: number[]; durationMs: number };
@@ -29,3 +31,12 @@ export const useIdentityTakesStore = create<IdentityTakesStore>()((set, get) => 
     set({ photo });
   },
 }));
+
+// Takes belong to one setup: drop them when it ends.
+useSessionStore.subscribe(({ snapshot }, previous) => {
+  const ended = snapshot.step === "idle" || snapshot.step === "authenticated";
+  if (!ended || !isSetupStep(previous.snapshot.step)) return;
+  const { keepVoice, keepPhoto } = useIdentityTakesStore.getState();
+  keepVoice(null);
+  keepPhoto(null);
+});

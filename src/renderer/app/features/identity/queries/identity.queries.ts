@@ -15,4 +15,5 @@ export const identityProgressQuery = () =>
     queryFn: () => invoke("identity.progress"),
     staleTime: 0,
     retry: false,
+    meta: { setup: true },
   });

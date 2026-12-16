@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import type { CurrentRole } from "@shared/setup/setup.schema";
 import { useAdvance } from "@/features/setup";
 import { chooseRoleMutation, lookupRoleMutation } from "../mutations/role.mutations";
 import { roleErrorKey, type RoleInputError } from "../lib/role-errors";
@@ -11,12 +12,15 @@ export type Stage =
   | { name: "skills"; role: string; skills: string[] };
 
 // The role step's stages, the candidate's answers in each, and the calls that move between them.
-export function useRoleFlow(assignedRole: string | null) {
+export function useRoleFlow(assignedRole: string | null, held: CurrentRole | undefined) {
   const [stage, setStage] = useState<Stage | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
-  const [draft, setDraft] = useState("");
+  const [draftState, setDraft] = useState<string | null>(null);
   const [picked, setPicked] = useState("");
-  const [kept, setKept] = useState<string[]>([]);
+  const [keptState, setKept] = useState<string[] | null>(null);
+  const custom = held?.choice?.custom ? held.choice : null;
+  const draft = draftState ?? custom?.role ?? "";
+  const kept = keptState ?? custom?.skills ?? [];
   const [inputError, setInputError] = useState<RoleInputError | null>(null);
   const { advance, refusalKey, isPending: isAdvancing } = useAdvance("rules");
 
@@ -42,7 +46,14 @@ export function useRoleFlow(assignedRole: string | null) {
   });
   const choose = useMutation({ ...chooseRoleMutation(), onSuccess: () => advance() });
 
-  const first: Stage = assignedRole ? { name: "confirm" } : { name: "input" };
+  const start: Stage = assignedRole ? { name: "confirm" } : { name: "input" };
+  const first: Stage = custom
+    ? {
+        name: "skills",
+        role: custom.role,
+        skills: held?.options.length ? held.options : custom.skills,
+      }
+    : start;
   const current = stage ?? first;
 
   // An old error belongs to the stage it happened on.
@@ -75,7 +86,7 @@ export function useRoleFlow(assignedRole: string | null) {
     inputError,
     submitDraft,
     go,
-    back: () => go(current.name === "input" ? first : { name: "input" }, -1),
+    back: () => go(current.name === "input" ? start : { name: "input" }, -1),
     lookUp: lookup.mutate,
     isLookingUp: lookup.isPending,
     choose: choose.mutate,

@@ -102,6 +102,14 @@ export const roleChoiceSchema = z.discriminatedUnion("custom", [
 
 export type RoleChoice = z.infer<typeof roleChoiceSchema>;
 
+// The role main holds, and for a custom one the skills it was picked from.
+export const currentRoleSchema = z.strictObject({
+  choice: roleChoiceSchema.nullable(),
+  options: z.array(z.string().max(ROLE_MAX_LENGTH)).max(50),
+});
+
+export type CurrentRole = z.infer<typeof currentRoleSchema>;
+
 export const interviewRulesSchema = z.strictObject({
   strikes: z.number(),
   faceInARow: z.number(),

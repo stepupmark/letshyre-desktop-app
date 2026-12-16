@@ -46,6 +46,8 @@ export function IdentityScreen() {
   // A take is offered again only while main still holds it as accepted.
   const keptVoice = progress.data?.voiceSubmitted ? voice : null;
   const keptPhoto = progress.data?.faceMatched ? photo : null;
+  const retryInSeconds = progress.data?.retryInSeconds ?? 0;
+  const retryAt = retryInSeconds > 0 ? progress.dataUpdatedAt + retryInSeconds * 1000 : null;
   const record = (change: Partial<IdentityProgress>) =>
     queryClient.setQueryData(identityKeys.progress(), (old: IdentityProgress | undefined) =>
       old ? { ...old, ...change } : old,
@@ -75,11 +77,16 @@ export function IdentityScreen() {
       {current.name === "photo" && (
         <PhotoStep
           kept={keptPhoto}
+          retryAt={retryAt}
           onBack={() => setChosen({ name: "voice" })}
           onKept={() => setChosen(MATCHED)}
           onChecked={(checked, result) => {
             keepPhoto(checked);
-            record({ faceMatched: result.match });
+            record({
+              faceMatched: result.match,
+              attemptsLeft: result.attemptsLeft,
+              retryInSeconds: result.retryInSeconds,
+            });
             setChosen({
               name: "result",
               result,

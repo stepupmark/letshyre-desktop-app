@@ -42,6 +42,7 @@ type SetupChannel =
   | "permissions.openScreenSettings"
   | "role.lookup"
   | "role.choose"
+  | "role.current"
   | "rules.get";
 
 const assertCurrent = (snapshot: ReturnType<typeof getSession>): void => {
@@ -234,6 +235,12 @@ export const createSetupHandlers = (
     if (getSession() !== current) throw new IpcError("WRONG_STATE");
     updateEvidence({ roleChoice: choice });
     record({ type: "role.chosen", custom: choice.custom });
+  },
+
+  "role.current": async () => {
+    const choice = getEvidence().roleChoice;
+    const options = choice?.custom && lastLookup?.role === choice.role ? lastLookup.skills : [];
+    return { choice, options };
   },
 
   "rules.get": async () => {

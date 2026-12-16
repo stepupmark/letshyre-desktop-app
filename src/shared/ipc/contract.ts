@@ -19,6 +19,7 @@ import {
   advanceInputSchema,
   backInputSchema,
   chosenDevicesSchema,
+  currentRoleSchema,
   identityProgressSchema,
   advanceResultSchema,
   interviewRulesSchema,
@@ -295,6 +296,7 @@ export const contract = {
     states: ["role"],
   },
   "role.choose": { input: roleChoiceSchema, output: z.void(), roles: SETUP, states: ["role"] },
+  "role.current": { input: z.void(), output: currentRoleSchema, roles: SETUP, states: ["role"] },
   "rules.get": { input: z.void(), output: interviewRulesSchema, roles: SETUP, states: ["rules"] },
   "interview.get": {
     input: z.void(),

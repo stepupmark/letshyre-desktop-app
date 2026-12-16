@@ -305,7 +305,11 @@
     "turnRightDetail": "Same again, the other way.",
     "faceInFrame": "Look straight at the camera",
     "faceInFrameDetail": "Keep your whole face in view.",
-    "retakePhoto": "Retake photo"
+    "retakePhoto": "Retake photo",
+    "retakeVerifiedTitle": "Take a new photo?",
+    "retakeVerifiedBody": "This photo is already verified. A new one replaces it, has to match again and uses one of your tries.",
+    "retakeVerifiedKeep": "Keep this photo",
+    "retakeVerifiedConfirm": "Take a new photo"
   },
   "preflightResults": {
     "hdmiClear": "Only one display is in use.",
