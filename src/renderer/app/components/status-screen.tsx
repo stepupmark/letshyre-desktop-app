@@ -28,7 +28,7 @@ export function StatusIcon({
 
 // A whole window given to one message: a crash, a missing page, an interview that cannot render.
 // It stays free of providers and motion, since what failed may be one of them.
-export function StatusScreen({ children, ...props }: ComponentProps<"div">) {
+export function StatusScreen({ children, className, ...props }: ComponentProps<"div">) {
   return (
     <main className="grid min-h-screen grid-rows-[auto_1fr] bg-background">
       <header className="px-6 py-5 sm:px-8">
@@ -36,7 +36,10 @@ export function StatusScreen({ children, ...props }: ComponentProps<"div">) {
       </header>
       <div className="grid place-items-center px-6 pb-[12vh]">
         <div
-          className="flex w-full max-w-md flex-col items-start gap-5 rounded-xl border bg-card p-8"
+          className={cn(
+            "flex w-full max-w-md flex-col items-start gap-5 rounded-xl border bg-card p-8",
+            className,
+          )}
           {...props}
         >
           {children}
