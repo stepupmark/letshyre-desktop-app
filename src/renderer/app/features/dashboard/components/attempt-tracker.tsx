@@ -23,23 +23,20 @@ export function AttemptTracker({ attempts }: AttemptTrackerProps) {
                 key={index}
                 amount={index < attempts.remaining ? 1 : 0}
                 play={false}
-                className="h-1.5 flex-1 rounded-full bg-interview-panel-line"
-                fillClassName="bg-interview-panel-foreground"
+                className="h-1.5 flex-1 rounded-full bg-muted"
+                fillClassName="bg-brand"
               />
             ))}
           </div>
         )}
         <span
-          className={cn(
-            "tabular-nums",
-            isExhausted ? "font-semibold" : "text-interview-panel-muted",
-          )}
+          className={cn("tabular-nums", isExhausted ? "font-semibold" : "text-muted-foreground")}
         >
           {t("account.attemptsLeft", { remaining: attempts.remaining, max: attempts.max })}
         </span>
       </div>
       {isExhausted && (
-        <p className="text-sm text-pretty text-interview-panel-muted">
+        <p className="text-sm text-pretty text-muted-foreground">
           {t("dashboard.attemptsExhausted")}
         </p>
       )}

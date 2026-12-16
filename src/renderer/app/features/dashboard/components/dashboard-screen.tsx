@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowRight, Headphones, ShieldCheck } from "lucide-react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "@/components/section-title";
 import { useNavigate } from "react-router";
@@ -18,6 +19,7 @@ import { PageTitle } from "@/components/page-title";
 
 export function DashboardScreen() {
   const { t } = useTranslation();
+  const interviewId = useId();
   const user = useSessionStore((state) => state.snapshot.user);
   const navigate = useNavigate();
   const profile = useQuery(profileQuery());
@@ -51,18 +53,22 @@ export function DashboardScreen() {
 
       <div className="flex min-w-0 flex-col gap-5">
         <KeystoreWarning />
-        <section className="overflow-hidden rounded-xl bg-interview-panel text-interview-panel-foreground">
-          <div className="grid items-end gap-6 p-6 @3xl:grid-cols-[minmax(0,1fr)_auto] @3xl:p-7">
-            <div className="flex flex-col gap-2">
-              <ShieldCheck aria-hidden className="mb-2 size-6 text-interview-panel-muted" />
-              <SectionTitle size="step">{t("dashboard.interviewTitle")}</SectionTitle>
-              <p className="max-w-[45ch] text-sm text-pretty text-interview-panel-muted">
-                {t("dashboard.securityNote")}
-              </p>
+        <section aria-labelledby={interviewId} className="rounded-xl border bg-card">
+          <div className="grid items-center gap-5 p-6 @3xl:grid-cols-[minmax(0,1fr)_auto] @3xl:p-7">
+            <div className="flex items-start gap-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-muted text-brand-text">
+                <ShieldCheck aria-hidden className="size-5" />
+              </span>
+              <div className="flex flex-col gap-1">
+                <SectionTitle id={interviewId}>{t("dashboard.interviewTitle")}</SectionTitle>
+                <p className="max-w-[45ch] text-sm text-pretty text-muted-foreground">
+                  {t("dashboard.securityNote")}
+                </p>
+              </div>
             </div>
             <Button
               size="lg"
-              className="justify-self-start bg-card text-interview-panel hover:bg-interview-panel-muted focus-visible:ring-interview-panel-foreground @3xl:justify-self-end"
+              className="justify-self-start @3xl:justify-self-end"
               disabled={!canInterview || isStarting}
               onClick={() => start.mutate(false)}
             >
@@ -70,33 +76,32 @@ export function DashboardScreen() {
               {t("dashboard.takeInterview")}
               <ArrowRight aria-hidden className="rtl:-scale-x-100" />
             </Button>
-            <div className="border-t border-interview-panel-line/70 pt-4 @3xl:col-span-2">
-              {profile.isError || (!attempts && !profile.isPending) ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                  <p role="status">{t("dashboard.attemptsUnavailable")}</p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="bg-transparent text-interview-panel-foreground hover:bg-card hover:text-interview-panel"
-                    disabled={profile.isFetching}
-                    onClick={() => void profile.refetch()}
-                  >
-                    {t(
-                      profile.isFetching ? "dashboard.checkingAttempts" : "dashboard.retryAttempts",
-                    )}
-                  </Button>
-                </div>
-              ) : attempts ? (
-                <AttemptTracker attempts={attempts} />
-              ) : (
-                <p role="status" className="text-sm text-interview-panel-muted">
-                  {t("dashboard.checkingAttempts")}
+          </div>
+          <div className="border-t px-6 py-4 @3xl:px-7">
+            {profile.isError || (!attempts && !profile.isPending) ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                <p role="status" className="text-muted-foreground">
+                  {t("dashboard.attemptsUnavailable")}
                 </p>
-              )}
-            </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={profile.isFetching}
+                  onClick={() => void profile.refetch()}
+                >
+                  {t(profile.isFetching ? "dashboard.checkingAttempts" : "dashboard.retryAttempts")}
+                </Button>
+              </div>
+            ) : attempts ? (
+              <AttemptTracker attempts={attempts} />
+            ) : (
+              <p role="status" className="text-sm text-muted-foreground">
+                {t("dashboard.checkingAttempts")}
+              </p>
+            )}
           </div>
           {(refusalKey || start.isError) && (
-            <Alert variant="destructive" className="m-4 w-auto">
+            <Alert variant="destructive" className="mx-6 mb-5 w-auto @3xl:mx-7">
               <AlertDescription>{t(refusalKey ?? "dashboard.startFailed")}</AlertDescription>
             </Alert>
           )}

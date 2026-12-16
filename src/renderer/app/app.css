@@ -8,9 +8,6 @@
   --background: #f4f6fa;
   --surface-tint: #edf2fa;
   --interview-panel: #172841;
-  --interview-panel-foreground: #f8faff;
-  --interview-panel-muted: #d0dced;
-  --interview-panel-line: #62758e;
   --foreground: #111111;
   --card: #ffffff;
   --card-foreground: #111111;
@@ -86,9 +83,6 @@
   --color-background: var(--background);
   --color-surface-tint: var(--surface-tint);
   --color-interview-panel: var(--interview-panel);
-  --color-interview-panel-foreground: var(--interview-panel-foreground);
-  --color-interview-panel-muted: var(--interview-panel-muted);
-  --color-interview-panel-line: var(--interview-panel-line);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
