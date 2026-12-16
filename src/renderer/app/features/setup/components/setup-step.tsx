@@ -17,6 +17,8 @@ type SetupStepProps = {
   leading?: ReactNode;
   // Replaces the link to the previous setup step, for a step with stages of its own.
   back?: ReactNode;
+  // Something is running that going back would cut off.
+  busy?: boolean;
   actions: ReactNode;
   // A refusal of the footer's own action, shown beside it so it never lands below the fold.
   error?: string | null;
@@ -37,6 +39,7 @@ export function SetupStep({
   statusTone = "muted",
   leading,
   back,
+  busy = false,
   actions,
   error = null,
   centered = false,
@@ -44,7 +47,7 @@ export function SetupStep({
   const content = (
     <>
       <header className="flex flex-col gap-1">
-        {back ?? <SetupBack />}
+        {back ?? <SetupBack disabled={busy} />}
         <PageTitle>{title}</PageTitle>
         {lead && <p className="text-pretty text-muted-foreground">{lead}</p>}
       </header>

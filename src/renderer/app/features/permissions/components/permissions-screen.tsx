@@ -45,6 +45,7 @@ export function PermissionsScreen() {
     <SetupStep
       title={t("perm.title")}
       lead={t("perm.sub")}
+      busy={isPending || isRequesting}
       error={refusalKey ? t(refusalKey) : screen.isError ? t("perm.screenCheckFailed") : null}
       statusTone={isReady ? "success" : "muted"}
       status={

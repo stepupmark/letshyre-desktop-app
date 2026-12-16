@@ -79,7 +79,9 @@ export function useRoleFlow(assignedRole: string | null) {
     lookUp: lookup.mutate,
     isLookingUp: lookup.isPending,
     choose: choose.mutate,
-    isBusy: lookup.isPending || choose.isPending || isAdvancing,
+    // Busy from the choice until the advance answers, so "Yes" can't be sent twice.
+    isBusy:
+      lookup.isPending || choose.isPending || isAdvancing || (choose.isSuccess && !refusalKey),
     errorKey: lookup.isError
       ? roleErrorKey(lookup.error)
       : choose.isError

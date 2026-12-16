@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/motion";
 import type { GuardState } from "@shared/policy/guard-machine";
 import type { Verdict } from "@shared/policy/scan.schema";
+import { useSessionResync } from "@/features/session";
 import { leaveMutation, useShownStep } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -29,7 +30,12 @@ export function GuardModal() {
   const [isLeaving, setIsLeaving] = useState(false);
   const check = useMutation(guardCheckMutation());
   const step = useShownStep();
-  const leave = useMutation(leaveMutation());
+  const resync = useSessionResync();
+  const leave = useMutation({
+    ...leaveMutation(),
+    onSuccess: ({ ok }) => !ok && void resync(),
+    onError: () => void resync(),
+  });
   const closer = useCloseApps(guard, () => check.mutate());
   const issues = useMemo(() => buildIssues(asVerdicts(guard)), [guard]);
 

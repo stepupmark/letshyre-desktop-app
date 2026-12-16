@@ -167,6 +167,7 @@ export function RoleScreen() {
       error={flow.errorKey ? t(flow.errorKey) : null}
       leading={view.leading}
       back={view.back}
+      busy={isBusy}
       actions={view.actions}
     >
       <Swap id={current.name} direction={flow.direction}>

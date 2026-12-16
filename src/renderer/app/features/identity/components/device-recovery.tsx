@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { routeForStep } from "@/features/session";
+import { routeForStep, useSessionResync } from "@/features/session";
 import { backMutation } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/motion";
@@ -19,7 +19,8 @@ export function DeviceRecovery({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const back = useMutation(backMutation());
+  const resync = useSessionResync();
+  const back = useMutation({ ...backMutation(), onError: () => void resync() });
   if (!errorKey || !GONE.has(errorKey)) return null;
   return (
     <Button
@@ -30,6 +31,7 @@ export function DeviceRecovery({
         back.mutate("identity", {
           onSuccess: ({ ok }) => {
             if (ok) void navigate(routeForStep("permissions"));
+            else void resync();
           },
         })
       }

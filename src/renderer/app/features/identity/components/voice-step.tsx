@@ -39,6 +39,8 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
     ? submitErrorKey(submit.error, "identity.voiceSubmitFailed")
     : null;
   const reading = recorder.state === "recording";
+  // Going back mid-take would drop it without a word.
+  const busyRecording = reading || recorder.state === "starting" || recorder.state === "processing";
 
   return (
     <SetupStep
@@ -46,7 +48,7 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
       lead={t("identity.sidebarVoiceDesc")}
       error={submitError && t(submitError)}
       status={recorder.recording ? t("identity.voiceReady") : t("identity.voiceNeeded")}
-      back={<SetupBack disabled={submit.isPending} />}
+      back={<SetupBack disabled={submit.isPending || busyRecording} />}
       actions={
         <SetupContinue
           pending={submit.isPending}

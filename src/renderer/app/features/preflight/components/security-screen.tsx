@@ -61,6 +61,7 @@ export function SecurityScreen() {
     <SetupStep
       title={t("preflight.title")}
       lead={t("preflight.sub")}
+      busy={isBusy || isAdvancing}
       error={refusalKey && t(refusalKey)}
       statusTone={scan.isError ? "error" : result?.canProceed ? "success" : "muted"}
       status={

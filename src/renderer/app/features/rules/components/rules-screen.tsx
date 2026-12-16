@@ -27,6 +27,7 @@ export function RulesScreen() {
     <SetupStep
       title={t("rules.title")}
       lead={t("rules.intro")}
+      busy={isPending}
       error={refusalKey && t(refusalKey)}
       leading={
         <div className="flex items-start gap-3">
