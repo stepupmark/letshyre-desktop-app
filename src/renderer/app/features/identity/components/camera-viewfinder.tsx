@@ -18,7 +18,7 @@ type CameraViewfinderProps = {
   flash: boolean;
   ready: boolean;
   // Null while the turn check is not running.
-  turn: { reach: Reach; position: number | null } | null;
+  turn: Reach | null;
   // What to do next, said on the picture where the candidate is already looking.
   guidance: string | null;
   // Shown in place of the picture when the camera can't start.
@@ -45,59 +45,46 @@ function FrameCorners({ ready }: { ready: boolean }) {
   );
 }
 
-function TurnEnd({ done, side }: { done: boolean; side: "left" | "right" }) {
-  const Chevron = side === "left" ? ChevronLeft : ChevronRight;
-  return (
-    <span
-      className={cn(
-        "grid size-5 place-items-center rounded-full transition-colors duration-(--duration-base)",
-        done ? "bg-success text-on-media" : "text-on-media",
-      )}
-    >
-      {done ? <CheckDraw className="size-3.5" /> : <Chevron className="size-4" />}
-    </span>
-  );
-}
-
-// How far the head has turned each way, drawn as it happens. The picture is mirrored, so this
-// stays left-to-right in every language: it follows the face, not the reading order.
-function TurnMeter({ reach, position }: { reach: Reach; position: number | null }) {
+// Sits on the edge the candidate should turn towards and fills as the head turns. The picture
+// is mirrored, so the sides follow the face, not the reading order.
+function TurnCue({
+  edge,
+  reach,
+  active,
+}: {
+  edge: "start" | "end";
+  reach: number;
+  active: boolean;
+}) {
+  const done = reach >= 1;
+  const Chevron = edge === "start" ? ChevronLeft : ChevronRight;
   return (
     <div
-      dir="ltr"
-      aria-hidden
-      className="flex items-center gap-2 rounded-full bg-scrim/60 px-2 py-1.5"
+      className={cn(
+        "absolute top-1/2 flex -translate-y-1/2 flex-col items-center gap-2 rounded-full bg-scrim/60 px-1.5 py-2 transition-opacity duration-(--duration-base)",
+        edge === "start" ? "start-3" : "end-3",
+        active || done ? "opacity-100" : "opacity-40",
+      )}
     >
-      <TurnEnd done={reach.left >= 1} side="left" />
-      <div className="relative h-1.5 w-36 rounded-full bg-on-media/25">
+      <span
+        className={cn(
+          "grid size-6 place-items-center rounded-full text-on-media transition-colors duration-(--duration-base)",
+          done && "bg-success",
+        )}
+      >
+        {done ? <CheckDraw className="size-4" /> : <Chevron className="size-5" />}
+      </span>
+      <span className="relative h-20 w-1.5 overflow-hidden rounded-full bg-on-media/25">
         <m.span
           className={cn(
-            "absolute inset-y-0 end-1/2 w-1/2 origin-right rounded-s-full transition-colors",
-            reach.left >= 1 ? "bg-success" : "bg-on-media/80",
+            "absolute inset-0 origin-bottom rounded-full transition-colors",
+            done ? "bg-success" : "bg-on-media",
           )}
           initial={false}
-          animate={{ scaleX: Math.min(reach.left, 1) }}
+          animate={{ scaleY: Math.min(Math.max(reach, 0), 1) }}
           transition={spring}
         />
-        <m.span
-          className={cn(
-            "absolute inset-y-0 start-1/2 w-1/2 origin-left rounded-e-full transition-colors",
-            reach.right >= 1 ? "bg-success" : "bg-on-media/80",
-          )}
-          initial={false}
-          animate={{ scaleX: Math.min(reach.right, 1) }}
-          transition={spring}
-        />
-        <m.div
-          className="absolute inset-0"
-          initial={false}
-          animate={{ x: `${(position ?? 0) * 50}%`, opacity: position === null ? 0 : 1 }}
-          transition={spring}
-        >
-          <span className="absolute start-1/2 top-1/2 -ms-2 -mt-2 size-4 rounded-full border-2 border-scrim/40 bg-on-media" />
-        </m.div>
-      </div>
-      <TurnEnd done={reach.right >= 1} side="right" />
+      </span>
     </div>
   );
 }
@@ -149,25 +136,29 @@ export function CameraViewfinder({
             className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
           />
           {hasFrame && <FrameCorners ready={ready} />}
-          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
+          <AnimatePresence>
+            {hasFrame && turn && (
+              <m.div
+                dir="ltr"
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: duration.slow, ease: easeOut }}
+              >
+                <TurnCue edge="start" reach={turn.left} active />
+                <TurnCue edge="end" reach={turn.right} active={turn.left >= 1} />
+              </m.div>
+            )}
+          </AnimatePresence>
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center">
             <p
               role="status"
               className="rounded-md bg-scrim/60 px-3 py-1.5 text-center text-sm font-medium text-on-media empty:hidden"
             >
               {hasFrame ? guidance : null}
             </p>
-            <AnimatePresence>
-              {hasFrame && turn && (
-                <m.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 4 }}
-                  transition={{ duration: duration.slow, ease: easeOut }}
-                >
-                  <TurnMeter reach={turn.reach} position={turn.position} />
-                </m.div>
-              )}
-            </AnimatePresence>
           </div>
         </>
       )}
