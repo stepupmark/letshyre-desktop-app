@@ -91,11 +91,10 @@ test("a candidate sees which computer checks could run", async () => {
     await signIn(setup);
     await button(setup, "Run the check").click();
     const results = setup.getByRole("list", { name: "Computer check results" });
-    await expect(results.getByText("Not measured", { exact: true })).toBeVisible();
     await expect(results.getByText("Working", { exact: true })).toHaveCount(2);
-    await expect(
-      setup.getByRole("status").filter({ hasText: "couldn’t be measured" }),
-    ).toBeVisible();
+    // The mock has no speed test, so the row stays out instead of showing as unknown.
+    await expect(results.getByText("Upload speed")).toBeHidden();
+    await expect(setup.getByRole("status").filter({ hasText: "looks ready" })).toBeVisible();
     await expect(button(setup, "Check again")).toBeEnabled();
   } finally {
     await closeApp(app);

@@ -518,7 +518,6 @@
     "microphone": "Microphone",
     "working": "Working",
     "uplinkDetail": "The recording needs at least {mbps} Mbps.",
-    "uplinkUnknown": "We can’t measure upload speed from here yet. Use a steady connection for your interview, ideally a cable.",
     "notMeasured": "Not measured",
     "offline": "No connection",
     "speedDetail": "How quickly this computer runs the camera checks.",

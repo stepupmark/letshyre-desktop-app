@@ -43,25 +43,26 @@ export function CheckupCard() {
       status: error ? "bad" : "good",
       fix: error && t(error),
     });
+    // Hidden while the server has no speed test, rather than shown as unknown.
+    const uplink: Check[] =
+      uplinkMbps === null && !uplinkFailed
+        ? []
+        : [
+            {
+              id: "uplink",
+              label: t("checkup.uplink"),
+              detail: t("checkup.uplinkDetail", { mbps: MIN_UPLINK_MBPS }),
+              ...(uplinkMbps === null
+                ? { value: t("checkup.offline"), status: "bad", fix: t("checkup.uplinkFailed") }
+                : {
+                    value: t("checkup.uplinkValue", { mbps: uplinkMbps }),
+                    status: uplinkMbps >= MIN_UPLINK_MBPS ? "good" : "bad",
+                    fix: t("checkup.uplinkSlow"),
+                  }),
+            },
+          ];
     return [
-      {
-        id: "uplink",
-        label: t("checkup.uplink"),
-        detail: t("checkup.uplinkDetail", { mbps: MIN_UPLINK_MBPS }),
-        ...(uplinkFailed
-          ? { value: t("checkup.offline"), status: "bad", fix: t("checkup.uplinkFailed") }
-          : uplinkMbps === null
-            ? {
-                value: t("checkup.notMeasured"),
-                status: "unknown",
-                fix: t("checkup.uplinkUnknown"),
-              }
-            : {
-                value: t("checkup.uplinkValue", { mbps: uplinkMbps }),
-                status: uplinkMbps >= MIN_UPLINK_MBPS ? "good" : "bad",
-                fix: t("checkup.uplinkSlow"),
-              }),
-      },
+      ...uplink,
       {
         id: "speed",
         label: t("checkup.speed"),
