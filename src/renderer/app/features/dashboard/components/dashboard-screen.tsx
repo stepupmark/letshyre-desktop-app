@@ -13,6 +13,7 @@ import { Spinner } from "@/components/motion";
 import { practiceModeMutation } from "../mutations/dashboard.mutations";
 import { ProfileGateNote, profileQuery } from "@/features/profile";
 import { AttemptTracker } from "./attempt-tracker";
+import { firstNameOf } from "../lib/first-name";
 import { CheckupCard } from "./checkup-card";
 import { KeystoreWarning } from "./keystore-warning";
 import { PageTitle } from "@/components/page-title";
@@ -42,15 +43,18 @@ export function DashboardScreen() {
   );
 
   if (!user) return null;
+  const firstName = firstNameOf(user.name);
 
   return (
     <div className="@container flex flex-col gap-7">
       <UpdateBanner />
-      <header className="flex max-w-[64ch] flex-col gap-2">
-        <PageTitle size="page">
-          {t("dashboard.welcomeName", { name: user.name.split(/\s+/)[0] ?? user.name })}
+      <header className="flex flex-col gap-3">
+        <PageTitle size="page" className="wrap-break-word">
+          {firstName ? t("dashboard.welcomeName", { name: firstName }) : t("dashboard.welcome")}
         </PageTitle>
-        <p className="text-pretty text-muted-foreground">{t("dashboard.cardText")}</p>
+        <p className="max-w-[72ch] text-lg/relaxed text-pretty text-muted-foreground">
+          {t("dashboard.cardText")}
+        </p>
       </header>
 
       <div className="flex min-w-0 flex-col gap-5">
