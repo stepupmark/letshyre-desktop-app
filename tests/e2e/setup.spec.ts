@@ -30,7 +30,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await button(page, "Continue").click();
 
     await expect(button(page, /^Start recording$/i)).toBeVisible();
-    await button(page, "Back to Permissions").click();
+    await page.keyboard.press("Alt+ArrowLeft");
     await expect(granted).toBeVisible();
     await expect(allow).toHaveCount(0);
     await button(page, "Continue").click();

@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { ChevronLeft, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { BackLink } from "@/components/back-link";
 import { routeForStep, useSessionStore } from "@/features/session";
 import { backTarget } from "../lib/setup-steps";
 import { backMutation, leaveMutation } from "../mutations/setup.mutations";
@@ -13,24 +13,16 @@ type SetupBackButtonProps = {
   pending?: boolean;
 };
 
-// The look of every back link in setup, for steps that also move back within themselves.
 export function SetupBackButton({ label, onClick, disabled, pending }: SetupBackButtonProps) {
   const { t } = useTranslation();
   return (
-    <button
-      type="button"
-      aria-label={t("setupBack.to", { step: label })}
-      disabled={disabled || pending}
-      onClick={onClick}
-      className="-ms-1 inline-flex min-h-6 items-center gap-1 self-start rounded-md px-1 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring disabled:text-faint-foreground"
-    >
-      {pending ? (
-        <LoaderCircle aria-hidden className="size-4 animate-spin" />
-      ) : (
-        <ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />
-      )}
-      {label}
-    </button>
+    <BackLink
+      label={label}
+      name={t("setupBack.to", { step: label })}
+      onBack={onClick}
+      disabled={disabled}
+      pending={pending}
+    />
   );
 }
 

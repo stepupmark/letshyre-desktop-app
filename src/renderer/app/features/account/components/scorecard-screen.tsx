@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, FileSearch } from "lucide-react";
+import { FileSearch } from "lucide-react";
+import { useNavigate } from "react-router";
+import { BackLink } from "@/components/back-link";
 import { useTranslation } from "react-i18next";
 import { Loading } from "@/components/loading";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,7 +12,6 @@ import {
   ScoreSummary,
   hasMetrics,
 } from "@/components/scorecard";
-import { Link } from "react-router";
 import type { Scorecard } from "@shared/scorecard/scorecard.schema";
 import { AppError } from "@/lib/ipc-client";
 import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
@@ -118,16 +119,15 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
 export function ScorecardScreen({ id }: { id: string }) {
   const { t } = useTranslation();
   const query = useQuery(scorecardQuery(id));
+  const navigate = useNavigate();
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/scorecards"
-        className="-ms-1 inline-flex items-center gap-1 self-start rounded-md px-1 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
-      >
-        <ChevronLeft aria-hidden className="size-4" />
-        {t("scorecard.back")}
-      </Link>
+      <BackLink
+        label={t("scorecard.back")}
+        name={t("setupBack.to", { step: t("scorecard.back") })}
+        onBack={() => void navigate("/scorecards")}
+      />
       {query.data ? (
         <Report id={id} report={query.data} />
       ) : isMissing(query.error) ? (
