@@ -142,11 +142,7 @@ export function RoleInputForm({
   onSubmit,
 }: RoleInputFormProps) {
   const { t } = useTranslation();
-  const examples = [
-    t("role.exampleEngineering", { defaultValue: "Frontend Developer" }),
-    t("role.exampleProduct", { defaultValue: "Product Manager" }),
-    t("role.exampleData", { defaultValue: "Data Analyst" }),
-  ];
+  const examples = [t("role.exampleEngineering"), t("role.exampleProduct"), t("role.exampleData")];
   return (
     <form
       id={formId}
@@ -193,7 +189,7 @@ export function RoleInputForm({
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-4">
           <span className="basis-full text-xs font-medium text-muted-foreground">
-            {t("role.examples", { defaultValue: "Try an example" })}
+            {t("role.examples")}
           </span>
           {examples.map((example) => (
             <button

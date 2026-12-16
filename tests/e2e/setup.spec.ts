@@ -21,7 +21,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await scan(page, "security check");
     await button(page, "Continue").click();
 
-    const granted = page.getByText("All permissions granted");
+    const granted = page.getByText("Everything is allowed");
     const allow = button(page, /^Allow/);
     await expect(allow.or(granted)).toBeVisible();
     if (await allow.isVisible()) await allow.click();

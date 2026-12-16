@@ -115,7 +115,7 @@ export function RoleScreen() {
     }
     if (current.name === "skills") {
       return {
-        title: t("role.reviewSkills", { defaultValue: "Review your skills" }),
+        title: t("role.reviewSkills"),
         content: (
           <SkillsStage
             role={current.role}

@@ -110,7 +110,7 @@ export const throughSetup = async (
   await button(setup, "Continue").click();
 
   // Devices already granted in an earlier run show as allowed.
-  const granted = setup.getByText("All permissions granted");
+  const granted = setup.getByText("Everything is allowed");
   const allow = button(setup, "Allow camera and microphone");
   await expect(allow.or(granted)).toBeVisible();
   if (await allow.isVisible()) await allow.click();

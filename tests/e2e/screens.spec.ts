@@ -119,7 +119,7 @@ test("setup and the practice interview keep their layout", async () => {
     await shotFlow(setup, "setup-security");
     await button(setup, "Continue").click();
 
-    const granted = setup.getByText("All permissions granted");
+    const granted = setup.getByText("Everything is allowed");
     const allow = button(setup, "Allow camera and microphone");
     await expect(allow.or(granted)).toBeVisible();
     if (await allow.isVisible()) await allow.click();

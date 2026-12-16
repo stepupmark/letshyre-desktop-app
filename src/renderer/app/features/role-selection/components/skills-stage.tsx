@@ -50,11 +50,7 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
           <p id={floorId} className="text-pretty text-muted-foreground">
             {skills.length === 0 && t("role.noSkillsListed")}
             {skills.length > floor && t("role.skillsEditable", { min: floor })}
-            {skills.length > 0 &&
-              skills.length === floor &&
-              t("role.skillsAllIncluded", {
-                defaultValue: "All listed skills are included in your interview.",
-              })}
+            {skills.length > 0 && skills.length === floor && t("role.skillsAllIncluded")}
           </p>
           {kept.length < skills.length && (
             <Button variant="ghost" disabled={isBusy} onClick={() => onChange(skills)}>
