@@ -8,11 +8,11 @@ import { CheckProfileAgain, OpenProfileWeb } from "./profile-gate-actions";
 export function ProfileGateNote() {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col gap-3 border-t bg-warning-muted px-6 py-4 @3xl:px-7">
+    <div className="flex flex-col gap-3 border-t bg-brand-muted px-6 py-4 @3xl:px-7">
       <div className="flex items-start gap-3">
-        <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+        <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-text" />
         <div className="flex flex-col gap-0.5 text-sm text-pretty">
-          <p className="font-semibold text-warning">{t("profileGate.title")}</p>
+          <p className="font-semibold text-foreground">{t("profileGate.title")}</p>
           <p>{t("profileGate.note")}</p>
         </div>
       </div>
@@ -36,11 +36,11 @@ export function ProfileGateCard() {
   return (
     <section
       aria-labelledby={titleId}
-      className="grid gap-6 rounded-xl border border-warning/40 bg-card p-6 lg:p-7 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]"
+      className="grid gap-6 rounded-xl border bg-card p-6 lg:p-7 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]"
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-warning-muted text-warning">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-muted text-brand-text">
             <UserRoundPen aria-hidden className="size-5" />
           </span>
           <div className="flex flex-col gap-1">
@@ -67,7 +67,7 @@ export function ProfileGateCard() {
               className={cn(
                 "grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold",
                 step.current
-                  ? "bg-warning text-primary-foreground"
+                  ? "bg-primary text-primary-foreground"
                   : "border bg-card text-muted-foreground",
               )}
             >
