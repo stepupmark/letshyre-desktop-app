@@ -112,7 +112,8 @@
     "micEmpty": "Your microphone level will show here once it's allowed.",
     "speakToTest": "Say something to test it.",
     "screenChecking": "Checking…",
-    "framingHint": "Keep your face centred and well lit."
+    "framingHint": "Keep your face centred and well lit.",
+    "heard": "We can hear you."
   },
   "preflight": {
     "title": "Security check",
@@ -301,7 +302,7 @@
     "voiceNeeded": "Record yourself reading the statement to continue.",
     "photoReady": "Check the photo, then submit it.",
     "photoKept": "This photo is verified. Continue, or retake it.",
-    "photoNeeded": "Follow the guidance beside the camera.",
+    "photoNeeded": "Follow the prompts on the camera picture.",
     "turnLeft": "Turn left",
     "turnRight": "Turn right",
     "faceInFrame": "Face in frame",

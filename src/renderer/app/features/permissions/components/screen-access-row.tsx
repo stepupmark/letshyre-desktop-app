@@ -1,5 +1,6 @@
 import { useMutation, type UseQueryResult } from "@tanstack/react-query";
 import { LoaderCircle, MonitorUp } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { openScreenSettingsMutation } from "../mutations/permissions.mutations";
@@ -13,6 +14,7 @@ export function ScreenAccessRow({ access }: { access: UseQueryResult<ScreenAcces
   const { t } = useTranslation();
   const open = useMutation(openScreenSettingsMutation());
   const granted = access.data ? !access.data.required || access.data.granted : false;
+  const [wasGranted] = useState(granted);
   const missing = access.data ? access.data.required && !access.data.granted : false;
 
   return (
@@ -22,7 +24,7 @@ export function ScreenAccessRow({ access }: { access: UseQueryResult<ScreenAcces
       desc={t("perm.screenDesc")}
       state={
         granted ? (
-          <AllowedMark />
+          <AllowedMark quiet={wasGranted} />
         ) : access.isPending ? (
           <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <LoaderCircle aria-hidden className="size-4 animate-spin" />

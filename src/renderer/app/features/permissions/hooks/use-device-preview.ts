@@ -3,6 +3,9 @@ import { mediaErrorKey, type MediaErrorKey } from "../lib/media-errors";
 
 const exact = (id: string | null) => (id ? { deviceId: { exact: id } } : true);
 
+// A level speech reaches and room noise rarely does, so a muted mic never passes.
+const HEARD = 0.15;
+
 const stopAll = (stream: MediaStream) => stream.getTracks().forEach((track) => track.stop());
 
 // Shows the camera and the mic level once allowed, so the candidate sees both work.
@@ -12,6 +15,7 @@ export function useDevicePreview(
 ) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [level, setLevel] = useState(0);
+  const [heard, setHeard] = useState(false);
   const [cameraError, setCameraError] = useState<MediaErrorKey | null>(null);
   const cameraFailed = cameraError !== null;
 
@@ -51,7 +55,9 @@ export function useDevicePreview(
         analyser.getFloatTimeDomainData(samples);
         let sum = 0;
         for (const sample of samples) sum += sample * sample;
-        setLevel(Math.min(1, Math.sqrt(sum / samples.length) * 4));
+        const value = Math.min(1, Math.sqrt(sum / samples.length) * 4);
+        setLevel(value);
+        if (value > HEARD) setHeard(true);
         frame = requestAnimationFrame(tick);
       };
       tick();
@@ -63,8 +69,9 @@ export function useDevicePreview(
       void context?.close();
       if (stream) stopAll(stream);
       setLevel(0);
+      setHeard(false);
     };
   }, [microphone.on, microphone.id]);
 
-  return { videoRef, level, cameraError, retryCamera: () => setCameraError(null) };
+  return { videoRef, level, heard, cameraError, retryCamera: () => setCameraError(null) };
 }

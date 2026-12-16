@@ -1,6 +1,6 @@
-import { Camera, LoaderCircle, Mic, type LucideIcon } from "lucide-react";
+import { Camera, Check, LoaderCircle, Mic, type LucideIcon } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { DoneMark } from "@/components/motion";
@@ -59,8 +59,22 @@ export function PermissionRow({
   );
 }
 
-export function AllowedMark() {
+// Plays only when access is granted on this visit; access from earlier just shows.
+export function AllowedMark({ quiet = false }: { quiet?: boolean }) {
   const { t } = useTranslation();
+  if (quiet) {
+    return (
+      <span className="flex items-center gap-1.5 text-sm font-medium text-success">
+        <span
+          aria-hidden
+          className="grid size-4 shrink-0 place-items-center rounded-full bg-success text-card"
+        >
+          <Check className="size-3" strokeWidth={3} />
+        </span>
+        {t("perm.allowedShort")}
+      </span>
+    );
+  }
   return (
     <m.span
       variants={pop}
@@ -80,10 +94,11 @@ export function DeviceRow({ kind, state, onRequest }: DeviceRowProps) {
   const { t } = useTranslation();
   const copy = COPY[kind];
   const label = t(copy.name);
+  const [wasAllowed] = useState(state.status === "allowed");
 
   const status =
     state.status === "allowed" ? (
-      <AllowedMark />
+      <AllowedMark quiet={wasAllowed} />
     ) : state.status === "requesting" ? (
       <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <LoaderCircle aria-hidden className="size-4 animate-spin" />

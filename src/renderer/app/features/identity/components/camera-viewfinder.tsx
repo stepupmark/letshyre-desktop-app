@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckDraw } from "@/components/motion";
 import { cn } from "@/lib/cn";
@@ -19,6 +19,10 @@ type CameraViewfinderProps = {
   ready: boolean;
   // Null while the turn check is not running.
   turn: { reach: Reach; position: number | null } | null;
+  // What to do next, said on the picture where the candidate is already looking.
+  guidance: string | null;
+  // Shown in place of the picture when the camera can't start.
+  error: ReactNode;
 };
 
 // Brackets that close in on the picture once it is good to take.
@@ -106,11 +110,17 @@ export function CameraViewfinder({
   flash,
   ready,
   turn,
+  guidance,
+  error,
 }: CameraViewfinderProps) {
   const { t } = useTranslation();
   return (
     <div className="relative aspect-4/3 w-full overflow-hidden rounded-lg bg-interview-panel">
-      {photo ? (
+      {error ? (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm text-on-media">
+          {error}
+        </div>
+      ) : photo ? (
         <>
           <img
             src={photo.url}
@@ -139,19 +149,26 @@ export function CameraViewfinder({
             className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
           />
           {hasFrame && <FrameCorners ready={ready} />}
-          <AnimatePresence>
-            {hasFrame && turn && (
-              <m.div
-                className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 4 }}
-                transition={{ duration: duration.slow, ease: easeOut }}
-              >
-                <TurnMeter reach={turn.reach} position={turn.position} />
-              </m.div>
-            )}
-          </AnimatePresence>
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
+            <p
+              role="status"
+              className="rounded-md bg-scrim/60 px-3 py-1.5 text-center text-sm font-medium text-on-media empty:hidden"
+            >
+              {hasFrame ? guidance : null}
+            </p>
+            <AnimatePresence>
+              {hasFrame && turn && (
+                <m.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: duration.slow, ease: easeOut }}
+                >
+                  <TurnMeter reach={turn.reach} position={turn.position} />
+                </m.div>
+              )}
+            </AnimatePresence>
+          </div>
         </>
       )}
     </div>

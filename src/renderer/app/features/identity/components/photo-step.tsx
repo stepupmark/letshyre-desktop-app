@@ -8,7 +8,6 @@ import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
 import { DoneMark } from "@/components/motion";
 import { cn } from "@/lib/cn";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { submitPhoto } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
@@ -201,13 +200,26 @@ export function PhotoStep({ part, kept, onBack, onKept, onChecked }: PhotoStepPr
                   ? null
                   : { reach, position: yaw === null ? null : clamp(-yaw / (TURN * 1.5)) }
               }
+              guidance={photo ? null : guidance}
+              error={
+                cameraError && (
+                  <>
+                    <p role="alert" className="text-pretty">
+                      {t(cameraError, { label: t("perm.cameraName") })}
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <Button size="sm" variant="secondary" onClick={() => void start()}>
+                        {t("perm.tryAgain")}
+                      </Button>
+                      <DeviceRecovery errorKey={cameraError} variant="secondary" />
+                    </div>
+                  </>
+                )
+              }
             />
           </div>
         </div>
         <div className="flex flex-col gap-4 rounded-lg bg-surface-tint p-4">
-          <p role="status" className="text-sm font-semibold empty:hidden">
-            {!photo && guidance}
-          </p>
           {!photo && !watch.unavailable && (
             <ul className="flex flex-col gap-2.5">
               <LivenessCheck state={stateOf(turned.left, true)}>
@@ -224,13 +236,6 @@ export function PhotoStep({ part, kept, onBack, onKept, onChecked }: PhotoStepPr
           <p className="text-sm text-pretty text-muted-foreground">{t("identity.proTip")}</p>
         </div>
       </section>
-
-      {cameraError && (
-        <Alert variant="destructive">
-          <AlertDescription>{t(cameraError)}</AlertDescription>
-        </Alert>
-      )}
-      <DeviceRecovery errorKey={cameraError} />
     </SetupStep>
   );
 }

@@ -2,6 +2,7 @@ import { Camera, Mic } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LevelMeter } from "@/features/voice";
 import { Button } from "@/components/ui/button";
+import { DoneMark } from "@/components/motion";
 import { useDevicePreview } from "../hooks/use-device-preview";
 import { useDevicesStore } from "../stores/devices.store";
 
@@ -9,7 +10,7 @@ import { useDevicesStore } from "../stores/devices.store";
 export function DevicePreview({ cameraOn, micOn }: { cameraOn: boolean; micOn: boolean }) {
   const { t } = useTranslation();
   const { cameraId, microphoneId } = useDevicesStore();
-  const { videoRef, level, cameraError, retryCamera } = useDevicePreview(
+  const { videoRef, level, heard, cameraError, retryCamera } = useDevicePreview(
     { on: cameraOn, id: cameraId },
     { on: micOn, id: microphoneId },
   );
@@ -62,7 +63,16 @@ export function DevicePreview({ cameraOn, micOn }: { cameraOn: boolean; micOn: b
           {micOn ? (
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
               <LevelMeter level={level} />
-              <span className="text-sm text-muted-foreground">{t("perm.speakToTest")}</span>
+              <span role="status" className="flex items-center gap-1.5 text-sm">
+                {heard ? (
+                  <>
+                    <DoneMark className="size-4" />
+                    <span className="font-medium text-success">{t("perm.heard")}</span>
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">{t("perm.speakToTest")}</span>
+                )}
+              </span>
             </div>
           ) : (
             <span className="text-sm text-pretty text-muted-foreground">{t("perm.micEmpty")}</span>
