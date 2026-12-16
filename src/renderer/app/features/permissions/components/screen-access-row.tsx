@@ -35,6 +35,7 @@ export function ScreenAccessRow({ access }: { access: UseQueryResult<ScreenAcces
         ) : null
       }
       stateKey={granted ? "granted" : access.isPending ? "checking" : "missing"}
+      done={granted}
       note={
         missing && (
           <div className="flex flex-col gap-3 ps-12">

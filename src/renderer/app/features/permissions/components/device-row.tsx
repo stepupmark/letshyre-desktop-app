@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { DoneMark } from "@/components/motion";
+import { cn } from "@/lib/cn";
 import { duration, easeOut, pop } from "@/lib/motion";
 import type { DeviceKind, DeviceState } from "../hooks/use-device-check";
 
@@ -20,6 +21,7 @@ type PermissionRowProps = {
   // Changes when the state does, so the new one fades over the old.
   stateKey?: string;
   note?: ReactNode;
+  done?: boolean;
 };
 
 export function PermissionRow({
@@ -29,11 +31,17 @@ export function PermissionRow({
   state,
   stateKey = "state",
   note,
+  done = false,
 }: PermissionRowProps) {
   return (
-    <li className="flex flex-col gap-2 border-t px-5 py-2.5 first:border-t-0">
+    <li className="flex flex-col gap-2 border-t px-5 py-4 first:border-t-0">
       <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border">
+        <span
+          className={cn(
+            "flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors duration-(--duration-base)",
+            done && "border-transparent bg-success-muted text-success",
+          )}
+        >
           <Icon aria-hidden className="size-4" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -119,6 +127,7 @@ export function DeviceRow({ kind, state, onRequest }: DeviceRowProps) {
       desc={t(copy.desc)}
       state={status}
       stateKey={state.status}
+      done={state.status === "allowed"}
       note={
         state.status === "denied" && (
           <p role="alert" className="ps-12 text-sm text-pretty text-destructive">

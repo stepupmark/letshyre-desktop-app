@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { Spinner } from "@/components/motion";
+import { Fill, Spinner } from "@/components/motion";
+import { SectionTitle } from "@/components/section-title";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { screenAccessQuery } from "../queries/permissions.queries";
@@ -11,6 +13,7 @@ import { ScreenAccessRow } from "./screen-access-row";
 
 export function PermissionsScreen() {
   const { t } = useTranslation();
+  const listId = useId();
   const camera = useDeviceCheck("camera");
   const microphone = useDeviceCheck("microphone");
   const { advance, refusalKey, isPending } = useAdvance("identity");
@@ -21,6 +24,7 @@ export function PermissionsScreen() {
   const screenReady = screen.data ? !screen.data.required || screen.data.granted : false;
   const screenMissing = screen.data ? screen.data.required && !screen.data.granted : false;
   const isReady = cameraOn && micOn && screenReady;
+  const allowed = [cameraOn, micOn, screenReady];
   const isRequesting =
     camera.state.status === "requesting" || microphone.state.status === "requesting";
   // Only untouched devices are asked in one go; a denied one has its own Try again.
@@ -70,19 +74,55 @@ export function PermissionsScreen() {
         </>
       }
     >
-      {/* Fills the height left in the window, so the preview grows without a scroll bar. */}
-      <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-2">
-        <DevicePreview cameraOn={cameraOn} micOn={micOn} />
+      {/* Fills the height left in the window, but stops where the preview reaches 4:3 so both
+          cards end level: half the width less the gap, times 0.75, plus the mic bar. */}
+      <div className="@container flex min-h-0 flex-1 flex-col">
+        <div className="grid min-h-0 flex-1 gap-4 md:max-h-[calc((100cqw-1rem)*0.375+60px)] md:grid-cols-2">
+          <DevicePreview cameraOn={cameraOn} micOn={micOn} />
 
-        <ul className="flex flex-col self-start overflow-hidden rounded-xl border bg-card">
-          <DeviceRow kind="camera" state={camera.state} onRequest={() => void camera.request()} />
-          <DeviceRow
-            kind="microphone"
-            state={microphone.state}
-            onRequest={() => void microphone.request()}
-          />
-          <ScreenAccessRow access={screen} />
-        </ul>
+          <section
+            aria-labelledby={listId}
+            className="flex flex-col overflow-hidden rounded-xl border bg-card"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-5 py-4">
+              <SectionTitle id={listId} size="label">
+                {t("perm.listTitle")}
+              </SectionTitle>
+              <div className="flex items-center gap-3 text-sm">
+                <div className="flex w-24 gap-1.5" aria-hidden>
+                  {allowed.map((done, index) => (
+                    <Fill
+                      key={index}
+                      amount={done ? 1 : 0}
+                      play={false}
+                      className="h-1.5 flex-1 rounded-full bg-muted"
+                      fillClassName="bg-success"
+                    />
+                  ))}
+                </div>
+                <span className="text-muted-foreground tabular-nums">
+                  {t("perm.allowedCount", {
+                    count: allowed.filter(Boolean).length,
+                    total: allowed.length,
+                  })}
+                </span>
+              </div>
+            </div>
+            <ul className="flex flex-col">
+              <DeviceRow
+                kind="camera"
+                state={camera.state}
+                onRequest={() => void camera.request()}
+              />
+              <DeviceRow
+                kind="microphone"
+                state={microphone.state}
+                onRequest={() => void microphone.request()}
+              />
+              <ScreenAccessRow access={screen} />
+            </ul>
+          </section>
+        </div>
       </div>
     </SetupStep>
   );

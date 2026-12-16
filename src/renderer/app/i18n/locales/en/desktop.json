@@ -114,7 +114,9 @@
     "speakToTest": "Say something to test it.",
     "screenChecking": "Checking…",
     "framingHint": "Keep your face centred and well lit.",
-    "heard": "We can hear you."
+    "heard": "We can hear you.",
+    "listTitle": "What the interview needs",
+    "allowedCount": "{count} of {total} allowed"
   },
   "preflight": {
     "title": "Security check",
