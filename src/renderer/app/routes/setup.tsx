@@ -1,4 +1,5 @@
 import { useState, ViewTransition } from "react";
+import { usePageMotion } from "@/lib/use-page-motion";
 import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { SETUP_STEPS } from "@shared/session/session-machine";
@@ -18,6 +19,10 @@ export default function SetupLayout() {
   const step = useSessionStore((state) => state.snapshot.step);
   const practice = useSessionStore((state) => state.snapshot.practice);
   const current = step === "authenticated" ? "language" : step;
+  const motion = usePageMotion(
+    "setup",
+    SETUP_STEPS.findIndex((each) => each === step),
+  );
   const [leaveTo, setLeaveTo] = useState<(() => void) | null>(null);
 
   return (
@@ -33,7 +38,7 @@ export default function SetupLayout() {
             {t("practice.setupNote")}
           </p>
         )}
-        <ViewTransition default="step-forward">
+        <ViewTransition default={motion}>
           <Outlet />
         </ViewTransition>
       </main>

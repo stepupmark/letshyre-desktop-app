@@ -151,6 +151,9 @@ Motion explains a change; it doesn't decorate.
 
 - `motion/react` for things that enter, leave, resize or count; CSS transitions for hover, press and
   colour; React's `<ViewTransition>` for page changes.
+- Page changes take one of three motions from `usePageMotion`: `page-fade` between peer pages,
+  `page-forward` / `page-back` (8px, following the direction) deeper into a section or through
+  setup. The navbar, step bar and setup footer never move; the interview window has none.
 - Use `m.*`, never `motion.*` (`LazyMotion strict` throws). Reach for `components/motion` first:
   `Reveal`, `Swap`, `CheckDraw`, `CountUp`, `Fill`.
 - Values come from `lib/motion.ts` or the matching `--duration-*` / `--ease-*` in `app.css`:

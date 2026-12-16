@@ -217,7 +217,7 @@
   }
 }
 
-/* Windows' animation setting, or the candidate's own "Reduce motion" (data-reduce-motion) */
+/* Windows' animation setting, or the candidate's own "Reduce motion" (data-reduce-motion); pages still fade */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -226,10 +226,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  ::view-transition-group(*) {
     animation: none !important;
+  }
+  ::view-transition-old(*) {
+    animation: var(--duration-fast) linear both page-leave !important;
+  }
+  ::view-transition-new(*) {
+    animation: var(--duration-fast) linear both page-enter !important;
   }
 }
 :root[data-reduce-motion] {
@@ -240,10 +244,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  &::view-transition-group(*),
-  &::view-transition-old(*),
-  &::view-transition-new(*) {
+  &::view-transition-group(*) {
     animation: none !important;
+  }
+  &::view-transition-old(*) {
+    animation: var(--duration-fast) linear both page-leave !important;
+  }
+  &::view-transition-new(*) {
+    animation: var(--duration-fast) linear both page-enter !important;
   }
 }
 
@@ -251,37 +259,49 @@
 :root {
   view-transition-name: none;
 }
-::view-transition-old(.page-change),
-::view-transition-old(.step-forward) {
-  animation: var(--duration-base) var(--ease-in) both page-leave;
+::view-transition-old(.page-fade),
+::view-transition-old(.page-forward),
+::view-transition-old(.page-back) {
+  animation: var(--duration-fast) var(--ease-in) both page-leave;
 }
-::view-transition-new(.page-change) {
-  animation: var(--duration-page) var(--ease-out) both page-rise;
+::view-transition-new(.page-fade) {
+  animation: var(--duration-base) var(--ease-out) both page-enter;
 }
-::view-transition-new(.step-forward) {
-  animation: var(--duration-step) var(--ease-out) both step-enter;
+::view-transition-new(.page-forward) {
+  animation: var(--duration-step) var(--ease-out) both page-from-end;
+}
+::view-transition-new(.page-back) {
+  animation: var(--duration-step) var(--ease-out) both page-from-start;
+}
+:root[dir="rtl"]::view-transition-new(.page-forward) {
+  animation-name: page-from-start;
+}
+:root[dir="rtl"]::view-transition-new(.page-back) {
+  animation-name: page-from-end;
+}
+/* the setup footer stays put; only its buttons cross-fade */
+::view-transition-group(setup-footer),
+::view-transition-old(setup-footer),
+::view-transition-new(setup-footer) {
+  animation-duration: var(--duration-fast);
 }
 @keyframes page-leave {
   to {
     opacity: 0;
   }
 }
-@keyframes page-rise {
+@keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
 }
-@keyframes step-enter {
+@keyframes page-from-end {
   from {
     opacity: 0;
     transform: translateX(8px);
   }
 }
-:root[dir="rtl"]::view-transition-new(.step-forward) {
-  animation-name: step-enter-rtl;
-}
-@keyframes step-enter-rtl {
+@keyframes page-from-start {
   from {
     opacity: 0;
     transform: translateX(-8px);

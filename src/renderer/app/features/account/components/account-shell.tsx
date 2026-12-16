@@ -1,9 +1,13 @@
 import { ViewTransition, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
+import { usePageMotion } from "@/lib/use-page-motion";
 import { AccountBar } from "./account-bar";
 
 export function AccountShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const segments = useLocation().pathname.split("/").filter(Boolean);
+  const motion = usePageMotion(segments[0] ?? "", segments.length);
 
   return (
     <div className="min-h-screen">
@@ -21,7 +25,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
         tabIndex={-1}
         className="mx-auto max-w-account px-4 pt-7 pb-16 outline-none sm:px-8 sm:pt-9"
       >
-        <ViewTransition default="page-change">{children}</ViewTransition>
+        <ViewTransition default={motion}>{children}</ViewTransition>
       </main>
     </div>
   );
