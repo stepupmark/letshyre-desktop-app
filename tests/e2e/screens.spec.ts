@@ -4,7 +4,7 @@ import {
   closeApp,
   launchDesktop,
   launchWithMedia,
-  openPage,
+  fromAccountMenu,
   recordFor,
   signedOut,
   signIn,
@@ -79,11 +79,11 @@ test("the signed-in pages keep their layout at each screen size", async () => {
 
     for (const size of SIZES) {
       await resize(page, size.width, size.height);
-      await openPage(page, "Home");
+      await fromAccountMenu(page, "Home");
       await expect(page.getByText("2 of 3 interviews left")).toBeVisible();
       await shot(page, `dashboard-${size.name}`);
 
-      await openPage(page, "Score cards");
+      await fromAccountMenu(page, "Score cards");
       await expect(page.getByText("Up 16 since Oct 28")).toBeVisible();
       if (size.pages === "all") await shot(page, `score-cards-${size.name}`);
 
@@ -92,7 +92,7 @@ test("the signed-in pages keep their layout at each screen size", async () => {
       await shot(page, `score-card-${size.name}`);
 
       if (size.pages === "all") {
-        await openPage(page, "Profile");
+        await fromAccountMenu(page, "Profile");
         await expect(page.getByText("Northwind Labs").first()).toBeVisible();
         await shot(page, `profile-${size.name}`);
       }

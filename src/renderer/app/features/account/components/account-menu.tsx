@@ -10,8 +10,7 @@ import { CandidateAvatar } from "./candidate-avatar";
 
 // Built on Base UI's Menu directly: adding shadcn's dropdown-menu makes the registry
 // resolve the other components/ui files differently and fail ui:drift.
-// Signed-in pages show the pages in the bar; setup has no bar nav, so the menu carries them, and
-// `confirmLeave` asks before any item leaves the flow.
+// In setup, `confirmLeave` asks before any item leaves the flow.
 export function AccountMenu({ confirmLeave }: { confirmLeave?: (go: () => void) => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -47,27 +46,27 @@ export function AccountMenu({ confirmLeave }: { confirmLeave?: (go: () => void) 
                 </span>
               </Menu.GroupLabel>
               <Menu.Separator className="-mx-1.5 mb-1.5 h-px bg-border" />
-              {confirmLeave &&
-                ACCOUNT_PAGES.map(({ to, key, icon: Icon }) => (
-                  <Menu.LinkItem
-                    key={to}
-                    closeOnClick
-                    render={<NavLink to={to} />}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      confirmLeave(() => void navigate(to));
-                    }}
-                    className="group/item flex min-h-9 items-center gap-2.5 rounded-md px-2 outline-hidden select-none aria-[current=page]:font-medium data-highlighted:bg-accent data-highlighted:text-accent-foreground"
-                  >
-                    <Icon
-                      aria-hidden
-                      className="size-4 shrink-0 text-muted-foreground group-aria-[current=page]/item:text-primary group-data-highlighted/item:text-accent-foreground"
-                    />
-                    {t(key)}
-                  </Menu.LinkItem>
-                ))}
+              {ACCOUNT_PAGES.map(({ to, key, icon: Icon }) => (
+                <Menu.LinkItem
+                  key={to}
+                  closeOnClick
+                  render={<NavLink to={to} />}
+                  onClick={(event) => {
+                    if (!confirmLeave) return;
+                    event.preventDefault();
+                    confirmLeave(() => void navigate(to));
+                  }}
+                  className="group/item flex min-h-9 items-center gap-2.5 rounded-md px-2 outline-hidden select-none aria-[current=page]:font-medium data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+                >
+                  <Icon
+                    aria-hidden
+                    className="size-4 shrink-0 text-muted-foreground group-aria-[current=page]/item:text-primary group-data-highlighted/item:text-accent-foreground"
+                  />
+                  {t(key)}
+                </Menu.LinkItem>
+              ))}
             </Menu.Group>
-            {confirmLeave && <Menu.Separator className="-mx-1.5 my-1.5 h-px bg-border" />}
+            <Menu.Separator className="-mx-1.5 my-1.5 h-px bg-border" />
             <Menu.Item
               closeOnClick={Boolean(confirmLeave)}
               aria-busy={logout.isPending}

@@ -1,7 +1,6 @@
 import { ViewTransition, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AccountBar } from "./account-bar";
-import { AccountNav } from "./account-nav";
 
 export function AccountShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -15,9 +14,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
         {t("account.nav.skip")}
       </a>
       <header className="top-0 z-20 border-b bg-card sm:sticky">
-        <AccountBar className="max-w-account">
-          <AccountNav />
-        </AccountBar>
+        <AccountBar className="max-w-account" />
       </header>
       <main
         id="main"
