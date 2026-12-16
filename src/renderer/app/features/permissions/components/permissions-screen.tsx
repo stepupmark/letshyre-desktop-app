@@ -71,7 +71,7 @@ export function PermissionsScreen() {
       }
     >
       {/* Fills the height left in the window, so the preview grows without a scroll bar. */}
-      <div data-fill className="grid min-h-0 flex-1 gap-4 md:grid-cols-2">
+      <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-2">
         <DevicePreview cameraOn={cameraOn} micOn={micOn} />
 
         <ul className="flex flex-col self-start overflow-hidden rounded-xl border bg-card">

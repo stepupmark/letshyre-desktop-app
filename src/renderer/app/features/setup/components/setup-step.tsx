@@ -53,7 +53,7 @@ export function SetupStep({
   );
 
   return (
-    <div className={cn("flex flex-col gap-4 has-data-fill:flex-1", centered && "flex-1")}>
+    <div className="flex flex-1 flex-col gap-4">
       {centered ? (
         <div className="flex flex-1 flex-col justify-center gap-5 pt-1 pb-4 sm:pb-10 short:pb-4">
           {content}
@@ -62,7 +62,7 @@ export function SetupStep({
         content
       )}
       {(actions != null || leading != null || status != null || error) && (
-        <footer className="sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-4 py-3 sm:-mx-8 sm:px-8 short:py-2">
+        <footer className="sticky bottom-0 z-10 -mx-4 mt-auto -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-4 py-3 sm:-mx-8 sm:px-8 short:py-2 [&_[data-slot=button]]:h-11 [&_[data-slot=button]]:px-5 [&_[data-slot=button]]:text-base short:[&_[data-slot=button]]:h-10">
           {error && (
             <p
               role="alert"
