@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Equal, EqualNot, RotateCcw, UserRound } from "lucide-react";
+import { RotateCcw, UserRound } from "lucide-react";
 import { m } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,28 +8,74 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
 import type { CapturedPhoto } from "../stores/identity-takes.store";
+import { MatchMark } from "./match-mark";
+
+type Side = "start" | "end";
 
 function Portrait({
   caption,
   matched,
+  side,
+  play,
+  className,
   children,
 }: {
   caption: string;
   matched: boolean;
+  side: Side;
+  play: boolean;
+  className?: string;
   children: ReactNode;
 }) {
+  const { i18n } = useTranslation();
+  // Each photo comes in from its own side towards the middle.
+  const towards = (side === "start" ? -1 : 1) * (i18n.dir() === "rtl" ? -1 : 1);
   return (
-    <figure className="row-span-2 grid w-full grid-rows-subgrid gap-2">
-      <div
-        className={cn(
-          "relative grid aspect-square place-items-center overflow-hidden rounded-xl border bg-muted",
-          matched && "border-success",
-        )}
-      >
+    <m.figure
+      className={cn("row-span-2 grid grid-rows-subgrid gap-3", className)}
+      initial={play ? { opacity: 0, x: towards * 12 } : false}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: duration.page, ease: easeOut }}
+    >
+      <div className="relative grid aspect-square w-56 place-items-center overflow-hidden rounded-xl border bg-muted short:w-40">
         {children}
+        {matched && (
+          <m.span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-success ring-inset"
+            initial={play ? { opacity: 0 } : false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: duration.slow, ease: easeOut, delay: 0.45 }}
+          />
+        )}
       </div>
       <figcaption className="text-center text-sm text-muted-foreground">{caption}</figcaption>
-    </figure>
+    </m.figure>
+  );
+}
+
+// Two lines reach in from the photos and meet at the mark.
+function Link({ match, play }: { match: boolean; play: boolean }) {
+  return (
+    <div className="relative col-start-2 row-start-1 grid w-24 place-items-center self-center short:w-16">
+      {(["start", "end"] as const).map((side) => (
+        <m.span
+          key={side}
+          aria-hidden
+          className={cn(
+            "absolute top-1/2 h-0.5 w-1/2 -translate-y-1/2",
+            side === "start"
+              ? "start-0 origin-[0%_50%] rtl:origin-[100%_50%]"
+              : "end-0 origin-[100%_50%] rtl:origin-[0%_50%]",
+            match ? "bg-success" : "bg-border",
+          )}
+          initial={play ? { scaleX: 0 } : false}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: duration.slow, ease: easeOut, delay: 0.22 }}
+        />
+      ))}
+      <MatchMark match={match} delay={play ? 0.4 : 0} className="relative size-10" />
+    </div>
   );
 }
 
@@ -85,29 +131,37 @@ function RegisteredPhoto() {
   );
 }
 
-// The registered and live photos side by side, with the outcome between them.
-export function PhotoComparison({ photo, match }: { photo: CapturedPhoto | null; match: boolean }) {
+// The registered and live photos side by side, joined by the outcome.
+export function PhotoComparison({
+  photo,
+  match,
+  play,
+}: {
+  photo: CapturedPhoto | null;
+  match: boolean;
+  play: boolean;
+}) {
   const { t } = useTranslation();
   return (
-    <div
-      className={cn(
-        "grid w-full grid-rows-[auto_auto] items-center gap-x-4 gap-y-1.5",
-        photo
-          ? "max-w-[36rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] short:max-w-[28rem]"
-          : "max-w-60 grid-cols-1",
-      )}
-    >
-      <Portrait caption={t("identity.registered")} matched={match && Boolean(photo)}>
+    <div className="grid grid-rows-[auto_auto] items-center gap-y-3">
+      <Portrait
+        caption={t("identity.registered")}
+        matched={match && Boolean(photo)}
+        side="start"
+        play={play}
+      >
         <RegisteredPhoto />
       </Portrait>
       {photo && (
         <>
-          {match ? (
-            <Equal aria-hidden className="size-6 text-success" />
-          ) : (
-            <EqualNot aria-hidden className="size-6 text-destructive" />
-          )}
-          <Portrait caption={t("identity.liveCapture")} matched={match}>
+          <Link match={match} play={play} />
+          <Portrait
+            caption={t("identity.liveCapture")}
+            matched={match}
+            side="end"
+            play={play}
+            className="col-start-3 row-start-1"
+          >
             <Shot src={photo.url} alt={t("identity.altLiveCapture")} />
           </Portrait>
         </>
