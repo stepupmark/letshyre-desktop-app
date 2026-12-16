@@ -70,7 +70,7 @@ export function IdentityScreen() {
   );
 
   return (
-    <Swap id={current.name} direction={direction}>
+    <Swap id={current.name} direction={direction} className="flex flex-1 flex-col">
       {current.name === "voice" && (
         <VoiceStep
           progress={stageBar}

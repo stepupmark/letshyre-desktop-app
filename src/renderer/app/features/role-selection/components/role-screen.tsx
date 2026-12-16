@@ -12,7 +12,13 @@ import { useRoleFlow } from "../hooks/use-role-flow";
 import { ClarifyStage, ConfirmStage, RoleInputForm } from "./role-stages";
 import { SkillsStage } from "./skills-stage";
 
-type StageView = { title?: string; lead?: string; content: ReactNode; actions: ReactNode };
+type StageView = {
+  title?: string;
+  lead?: string;
+  leading?: ReactNode;
+  content: ReactNode;
+  actions: ReactNode;
+};
 
 export function RoleScreen() {
   const { t } = useTranslation();
@@ -62,16 +68,23 @@ export function RoleScreen() {
   const view = ((): StageView => {
     if (current.name === "confirm" && assignedRole) {
       return {
-        content: (
-          <ConfirmStage
-            role={assignedRole}
-            isBusy={isBusy}
-            onKeepRole={() => flow.choose({ custom: false })}
-            onChangeRole={() => flow.go({ name: "input" })}
-            error={flow.errorKey ? t(flow.errorKey) : null}
-          />
+        content: <ConfirmStage role={assignedRole} isBusy={isBusy} />,
+        leading: (
+          <>
+            <p className="text-sm font-semibold">{t("role.confirmAssigned")}</p>
+            <p className="text-sm text-muted-foreground">{t("role.keepRoleHint")}</p>
+          </>
         ),
-        actions: null,
+        actions: (
+          <>
+            <Button variant="outline" disabled={isBusy} onClick={() => flow.go({ name: "input" })}>
+              {t("role.no")}
+            </Button>
+            <SetupContinue pending={isBusy} onClick={() => flow.choose({ custom: false })}>
+              {t("role.yes")}
+            </SetupContinue>
+          </>
+        ),
       };
     }
     if (current.name === "clarify") {
@@ -156,7 +169,8 @@ export function RoleScreen() {
       title={view.title ?? title}
       lead={view.lead}
       status={flow.isLookingUp ? t("role.checkingRole") : undefined}
-      error={current.name !== "confirm" && flow.errorKey ? t(flow.errorKey) : null}
+      error={flow.errorKey ? t(flow.errorKey) : null}
+      leading={view.leading}
       actions={view.actions}
     >
       <Swap id={current.name} direction={flow.direction}>

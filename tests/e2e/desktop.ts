@@ -131,10 +131,13 @@ export const throughSetup = async (
   await button(setup, "Continue").click();
 
   const confirmation = setup.getByRole("region", { name: "Frontend Engineer", exact: true });
-  await expect(confirmation.getByText("Use this role for your interview?")).toBeVisible();
+  await expect(confirmation).toBeVisible();
+  await expect(setup.getByText("Use this role for your interview?")).toBeVisible();
   await expect(button(setup, "Yes, continue")).toHaveCount(1);
   await expect(button(setup, "No, change role")).toHaveCount(1);
-  await expect(setup.locator("main footer")).toHaveCount(0);
+  await expect(
+    setup.locator("main footer").getByRole("button", { name: "Yes, continue" }),
+  ).toBeVisible();
   await chooseRole(setup);
   await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
 

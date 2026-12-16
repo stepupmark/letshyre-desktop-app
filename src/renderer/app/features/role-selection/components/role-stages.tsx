@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { BriefcaseBusiness, CircleAlert, ListChecks, Search } from "lucide-react";
+import { BriefcaseBusiness, ListChecks, Search } from "lucide-react";
 import { useId, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionTitle } from "@/components/section-title";
-import { SetupContinue } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,15 +13,7 @@ import { Loading } from "@/components/loading";
 import type { RoleInputError } from "../lib/role-errors";
 import { assignedSkillsQuery } from "../queries/role.queries";
 
-type ConfirmStageProps = {
-  role: string;
-  isBusy: boolean;
-  onKeepRole: () => void;
-  onChangeRole: () => void;
-  error: string | null;
-};
-
-export function ConfirmStage({ role, isBusy, onKeepRole, onChangeRole, error }: ConfirmStageProps) {
+export function ConfirmStage({ role, isBusy }: { role: string; isBusy: boolean }) {
   const { t } = useTranslation();
   const roleId = useId();
   const skillsId = useId();
@@ -90,38 +81,6 @@ export function ConfirmStage({ role, isBusy, onKeepRole, onChangeRole, error }: 
           </div>
         )}
       </section>
-      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-4 border-t bg-background/55 px-5 py-4 sm:px-8">
-        <div>
-          <p className="text-sm font-semibold">{t("role.confirmAssigned")}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t("role.keepRoleHint")}</p>
-        </div>
-        <div className="flex w-full flex-wrap gap-2 sm:ms-auto sm:w-auto sm:justify-end">
-          <Button
-            variant="outline"
-            className="min-h-11 flex-auto whitespace-normal sm:flex-none"
-            disabled={isBusy}
-            onClick={onChangeRole}
-          >
-            {t("role.no")}
-          </Button>
-          <SetupContinue
-            className="min-h-11 flex-auto whitespace-normal sm:flex-none"
-            pending={isBusy}
-            onClick={onKeepRole}
-          >
-            {t("role.yes")}
-          </SetupContinue>
-        </div>
-        {error && (
-          <p
-            role="alert"
-            className="flex basis-full items-start gap-2 text-sm text-pretty text-destructive"
-          >
-            <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {error}
-          </p>
-        )}
-      </div>
     </section>
   );
 }
