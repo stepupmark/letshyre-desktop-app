@@ -160,7 +160,6 @@
     "altLiveCapture": "Captura en directo",
     "proTip": "Consejo: quítate las gafas o la mascarilla para una mayor precisión.",
     "sidebarPhotoDesc": "Se comparará una foto en vivo rápida con tu imagen de perfil registrada.",
-    "sidebarResultDesc": "Nuestro sistema ha procesado tu verificación de identidad. ¡Ya casi está!",
     "pause": "Pausar",
     "loading": "Cargando…",
     "verifyingIdentity": "Verificando identidad…",
@@ -171,7 +170,6 @@
     "faceVerificationFailed": "Error en la verificación facial. Inténtalo de nuevo.",
     "noMatch": "No coincide",
     "identityVerified": "Identidad verificada",
-    "verifiedMessage": "Tu identidad se ha confirmado correctamente. Ya puedes entrar a la entrevista.",
     "verificationFailed": "Verificación fallida",
     "noMatchMessage": "No pudimos hacer coincidir tu foto en vivo con nuestros registros. Asegúrate de estar en un lugar bien iluminado y mirar directamente a la cámara.",
     "sessionExpired": "Tu sesión ha caducado. Reinicia la aplicación e inicia sesión de nuevo."

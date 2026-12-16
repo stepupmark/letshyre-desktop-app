@@ -91,9 +91,9 @@ export function PhotoComparison({ photo, match }: { photo: CapturedPhoto | null;
   return (
     <div
       className={cn(
-        "mx-auto grid w-full grid-rows-[auto_auto] items-center gap-x-4 gap-y-1.5 px-6 py-4",
+        "grid w-full grid-rows-[auto_auto] items-center gap-x-4 gap-y-1.5",
         photo
-          ? "max-w-[46rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [@media(max-height:44rem)]:max-w-[32rem]"
+          ? "max-w-[36rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] short:max-w-[28rem]"
           : "max-w-60 grid-cols-1",
       )}
     >

@@ -160,7 +160,6 @@
     "altLiveCapture": "Live-opname",
     "proTip": "Tip: zet je bril af of doe je mondkapje af voor een betere nauwkeurigheid.",
     "sidebarPhotoDesc": "Een korte live foto wordt vergeleken met je geregistreerde profielfoto.",
-    "sidebarResultDesc": "Ons systeem heeft je identiteitscontrole verwerkt. Bijna klaar!",
     "pause": "Pauzeren",
     "loading": "Laden…",
     "verifyingIdentity": "Identiteit verifiëren…",
@@ -171,7 +170,6 @@
     "faceVerificationFailed": "Gezichtsverificatie mislukt. Probeer het opnieuw.",
     "noMatch": "Geen overeenkomst",
     "identityVerified": "Identiteit geverifieerd",
-    "verifiedMessage": "Je identiteit is succesvol bevestigd. Je kunt nu deelnemen aan het interview.",
     "verificationFailed": "Verificatie mislukt",
     "noMatchMessage": "We konden je live foto niet matchen met onze gegevens. Zorg dat je in een goed verlichte ruimte bent en recht in de camera kijkt.",
     "sessionExpired": "Je sessie is verlopen. Start de app opnieuw en log opnieuw in."

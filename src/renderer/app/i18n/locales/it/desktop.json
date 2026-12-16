@@ -160,7 +160,6 @@
     "altLiveCapture": "Acquisizione dal vivo",
     "proTip": "Consiglio: togli occhiali o mascherina per una maggiore precisione.",
     "sidebarPhotoDesc": "Una foto dal vivo rapida verrà confrontata con la tua immagine del profilo registrata.",
-    "sidebarResultDesc": "Il nostro sistema ha elaborato il controllo della tua identità. Ci siamo quasi!",
     "pause": "Pausa",
     "loading": "Caricamento…",
     "verifyingIdentity": "Verifica dell'identità in corso…",
@@ -171,7 +170,6 @@
     "faceVerificationFailed": "Verifica del volto non riuscita. Riprova.",
     "noMatch": "Nessuna corrispondenza",
     "identityVerified": "Identità verificata",
-    "verifiedMessage": "La tua identità è stata confermata con successo. Ora puoi accedere al colloquio.",
     "verificationFailed": "Verifica non riuscita",
     "noMatchMessage": "Non siamo riusciti a far corrispondere la tua foto dal vivo con i nostri archivi. Assicurati di trovarti in un'area ben illuminata e di guardare direttamente la fotocamera.",
     "sessionExpired": "La sessione è scaduta. Riavvia l'app ed effettua di nuovo l'accesso."

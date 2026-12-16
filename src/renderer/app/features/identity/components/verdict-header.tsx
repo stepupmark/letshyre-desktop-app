@@ -36,24 +36,28 @@ export function VerdictHeader({
 }: {
   match: boolean;
   title: string;
-  message: string;
+  message: string | null;
 }) {
   return (
-    <div role="status" className="flex items-start gap-4 border-b px-6 py-4">
+    <div role="status" className="flex items-center gap-3">
       <span
         aria-hidden
         className={cn(
-          "grid size-10 shrink-0 place-items-center rounded-full",
+          "grid size-8 shrink-0 place-items-center rounded-full",
           match
             ? "bg-success text-on-media"
             : "border border-destructive-border bg-destructive-muted text-destructive",
         )}
       >
-        {match ? <CheckDraw className="size-5" delay={0.1} /> : <CrossDraw className="size-5" />}
+        {match ? (
+          <CheckDraw className="size-4.5" delay={0.1} />
+        ) : (
+          <CrossDraw className="size-4.5" />
+        )}
       </span>
-      <div className="flex min-w-0 flex-col gap-1 pt-0.5">
-        <p className="text-base font-semibold text-foreground">{title}</p>
-        <p className="text-sm text-pretty text-muted-foreground">{message}</p>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="text-section">{title}</p>
+        {message && <p className="text-sm text-pretty text-muted-foreground">{message}</p>}
       </div>
     </div>
   );

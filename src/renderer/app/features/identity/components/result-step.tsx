@@ -30,9 +30,7 @@ export function ResultStep({ part, photo, result, retryAt, onRetry, onBack }: Re
     <SetupStep
       eyebrow={part}
       title={t("identity.title")}
-      lead={t("identity.sidebarResultDesc")}
       error={refusalKey && t(refusalKey)}
-      statusTone={match ? "success" : "muted"}
       back={
         <SetupBackButton
           label={t("identity.stepPhoto")}
@@ -42,7 +40,7 @@ export function ResultStep({ part, photo, result, retryAt, onRetry, onBack }: Re
       }
       status={
         match
-          ? t("identity.identityVerified")
+          ? null
           : wait > 0
             ? t("identity.retryIn", { time: formatClock(wait * 1000) })
             : attemptsLeft > 0
@@ -60,14 +58,14 @@ export function ResultStep({ part, photo, result, retryAt, onRetry, onBack }: Re
         )
       }
     >
-      <section className="flex flex-col overflow-hidden rounded-xl border bg-card">
+      <div className="flex flex-col gap-6">
         <VerdictHeader
           match={match}
           title={match ? t("identity.identityVerified") : t("identity.verificationFailed")}
           message={
             match
               ? photo
-                ? t("identity.verifiedMessage")
+                ? null
                 : t("identity.alreadyVerified")
               : reason
                 ? t(`identity.reason.${reason}`)
@@ -75,7 +73,7 @@ export function ResultStep({ part, photo, result, retryAt, onRetry, onBack }: Re
           }
         />
         <PhotoComparison photo={photo} match={match} />
-      </section>
+      </div>
     </SetupStep>
   );
 }

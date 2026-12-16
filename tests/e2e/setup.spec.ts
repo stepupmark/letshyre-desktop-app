@@ -53,7 +53,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await scan(page, "photo");
     await capture.click();
     await button(page, "Use this photo").click();
-    await expect(page.getByText("Identity verified").first()).toBeVisible();
+    await expect(page.getByText("Identity verified")).toBeVisible();
     await scan(page, "identity result");
 
     // ...and the matched photo, back through every stage to permissions and forward again.
@@ -63,11 +63,11 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await button(page, "Back to Permissions").click();
     await expect(granted).toBeVisible();
     await button(page, "Continue").click();
-    await expect(page.getByText("Identity verified").first()).toBeVisible();
+    await expect(page.getByText("Identity verified")).toBeVisible();
     await expect(page.getByRole("img", { name: "Live capture" })).toBeVisible();
     await button(page, "Back to Photo").click();
     await button(page, "Continue").click();
-    await expect(page.getByText("Identity verified").first()).toBeVisible();
+    await expect(page.getByText("Identity verified")).toBeVisible();
     await button(page, "Continue").click();
 
     const skills = page.getByRole("region", { name: "Suggested interview skills" });

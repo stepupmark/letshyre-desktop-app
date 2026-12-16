@@ -160,7 +160,6 @@
     "altLiveCapture": "Live-Aufnahme",
     "proTip": "Tipp: Nehmen Sie Brille oder Maske ab, damit die Erkennung genauer ist.",
     "sidebarPhotoDesc": "Ein kurzes Live-Foto wird mit Ihrem registrierten Profilbild verglichen.",
-    "sidebarResultDesc": "Unser System hat Ihre Identitätsprüfung verarbeitet. Fast geschafft!",
     "pause": "Pause",
     "loading": "Wird geladen…",
     "verifyingIdentity": "Identität wird überprüft…",
@@ -171,7 +170,6 @@
     "faceVerificationFailed": "Gesichtsverifizierung fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "noMatch": "Keine Übereinstimmung",
     "identityVerified": "Identität bestätigt",
-    "verifiedMessage": "Ihre Identität wurde erfolgreich bestätigt. Sie können nun am Interview teilnehmen.",
     "verificationFailed": "Verifizierung fehlgeschlagen",
     "noMatchMessage": "Ihr Live-Foto konnte nicht mit unseren Unterlagen abgeglichen werden. Achten Sie auf gute Beleuchtung und schauen Sie direkt in die Kamera.",
     "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte starten Sie die App neu und melden Sie sich erneut an."

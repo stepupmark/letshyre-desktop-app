@@ -160,7 +160,6 @@
     "altLiveCapture": "Tangkapan langsung",
     "proTip": "Tips: Lepaskan kacamata atau masker agar lebih akurat.",
     "sidebarPhotoDesc": "Foto langsung akan dibandingkan dengan foto profil terdaftar Anda.",
-    "sidebarResultDesc": "Sistem kami telah memproses pemeriksaan identitas Anda. Hampir selesai!",
     "pause": "Jeda",
     "loading": "Memuat…",
     "verifyingIdentity": "Memverifikasi Identitas…",
@@ -171,7 +170,6 @@
     "faceVerificationFailed": "Verifikasi wajah gagal. Silakan coba lagi.",
     "noMatch": "Tidak Cocok",
     "identityVerified": "Identitas Terverifikasi",
-    "verifiedMessage": "Identitas Anda berhasil dikonfirmasi. Anda kini dapat memasuki wawancara.",
     "verificationFailed": "Verifikasi Gagal",
     "noMatchMessage": "Kami tidak dapat mencocokkan foto langsung Anda dengan catatan kami. Pastikan Anda berada di area dengan pencahayaan baik dan menghadap langsung ke kamera.",
     "sessionExpired": "Sesi Anda telah berakhir. Silakan mulai ulang aplikasi dan masuk kembali."

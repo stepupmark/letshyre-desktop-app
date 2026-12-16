@@ -160,7 +160,6 @@
     "altLiveCapture": "실시간 촬영",
     "proTip": "팁: 정확도를 높이려면 안경이나 마스크를 벗어 주세요.",
     "sidebarPhotoDesc": "간단한 실시간 사진을 등록된 프로필 이미지와 비교합니다.",
-    "sidebarResultDesc": "시스템이 신원 확인을 처리했습니다. 거의 다 되었습니다!",
     "pause": "일시정지",
     "loading": "로딩 중…",
     "verifyingIdentity": "신원 확인 중…",
@@ -171,7 +170,6 @@
     "faceVerificationFailed": "얼굴 인증에 실패했습니다. 다시 시도해 주세요.",
     "noMatch": "불일치",
     "identityVerified": "신원 확인됨",
-    "verifiedMessage": "신원이 성공적으로 확인되었습니다. 이제 면접에 입장할 수 있습니다.",
     "verificationFailed": "인증 실패",
     "noMatchMessage": "실시간 사진을 기록과 일치시킬 수 없었습니다. 밝은 곳에서 카메라를 정면으로 바라보고 있는지 확인하세요.",
     "sessionExpired": "세션이 만료되었습니다. 앱을 다시 시작하고 다시 로그인해 주세요."

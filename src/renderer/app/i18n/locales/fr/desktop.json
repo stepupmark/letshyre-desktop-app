@@ -160,7 +160,6 @@
     "altLiveCapture": "Capture en direct",
     "proTip": "Conseil : retirez vos lunettes ou votre masque pour une meilleure précision.",
     "sidebarPhotoDesc": "Une photo en direct rapide sera comparée à votre photo de profil enregistrée.",
-    "sidebarResultDesc": "Notre système a traité votre vérification d'identité. Presque terminé !",
     "pause": "Pause",
     "loading": "Chargement…",
     "verifyingIdentity": "Vérification de l'identité…",
@@ -171,7 +170,6 @@
     "faceVerificationFailed": "Échec de la vérification faciale. Veuillez réessayer.",
     "noMatch": "Aucune correspondance",
     "identityVerified": "Identité vérifiée",
-    "verifiedMessage": "Votre identité a été confirmée avec succès. Vous pouvez maintenant accéder à l'entretien.",
     "verificationFailed": "Échec de la vérification",
     "noMatchMessage": "Nous n'avons pas pu faire correspondre votre photo en direct avec nos enregistrements. Assurez-vous d'être dans un endroit bien éclairé et de regarder directement la caméra.",
     "sessionExpired": "Votre session a expiré. Veuillez redémarrer l'application et vous reconnecter."
