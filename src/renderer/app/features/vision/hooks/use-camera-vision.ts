@@ -13,12 +13,21 @@ const JPEG_QUALITY = 0.8;
 // Local triggers closer together than this would only repeat the same question.
 const TRIGGER_GAP_MS = 1500;
 
-const grab = (video: HTMLVideoElement, width: number) =>
-  createImageBitmap(video, {
+// The checks were tuned on 640×480, which wide webcams crop from the sensor's centre, so a
+// wide frame is cut the same way here while the candidate still sees all of it.
+const CHECK_ASPECT = 4 / 3;
+// Wide enough that a webcam answers in its native shape instead of cropping to 4:3.
+const PREVIEW_WIDTH = 1280;
+
+const grab = (video: HTMLVideoElement, width: number) => {
+  const { videoWidth, videoHeight } = video;
+  const cropWidth = Math.min(videoWidth, Math.round(videoHeight * CHECK_ASPECT));
+  return createImageBitmap(video, (videoWidth - cropWidth) / 2, 0, cropWidth, videoHeight, {
     resizeWidth: width,
-    resizeHeight: Math.round((width * video.videoHeight) / video.videoWidth),
+    resizeHeight: Math.round((width * videoHeight) / cropWidth),
     resizeQuality: "low",
   });
+};
 
 // Owns the interview's camera. Every five seconds, or sooner when main or an on-device watch
 // asks, a frame goes to main for the cloud checks. The watches run at the device tier's pace
@@ -137,7 +146,10 @@ export function useCameraVision(active: boolean) {
       let stream: MediaStream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: cameraId ? { deviceId: { exact: cameraId } } : true,
+          video: {
+            ...(cameraId && { deviceId: { exact: cameraId } }),
+            width: { ideal: PREVIEW_WIDTH },
+          },
         });
       } catch (error) {
         report(
