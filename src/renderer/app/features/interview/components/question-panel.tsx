@@ -8,13 +8,16 @@ import { cn } from "@/lib/cn";
 import { saveVoice } from "../services/interview.service";
 import { answerMutation } from "../mutations/interview.mutations";
 import { useAnswerDraft } from "../hooks/use-answer-draft";
+import { useSlow } from "../hooks/use-slow";
 import { MISSING_ANSWER, answerKindOf } from "../lib/answer-kind";
 import { AnswerField } from "./answer-field";
 import { CodeBlock, QuestionContent } from "./question-content";
 import { QuestionFooter, type DraftState } from "./question-footer";
+import { QuestionSkeleton } from "./question-skeleton";
 import type { Recording } from "./voice-recorder";
 
 const SHORT_QUESTION = 160;
+const SKELETON_AFTER_MS = 1000;
 
 type QuestionPanelProps = {
   question: Question;
@@ -113,6 +116,7 @@ export function QuestionPanel({
   };
 
   const busy = isSending || send.isPending;
+  const showSkeleton = useSlow(busy && !isLast, SKELETON_AFTER_MS);
   const showMissing = missing && payload() === null;
   const errorId = showMissing ? missingId : undefined;
   const draftState: DraftState =
@@ -124,9 +128,11 @@ export function QuestionPanel({
 
   return (
     <div className="flex flex-1 flex-col gap-4">
+      {showSkeleton && <QuestionSkeleton />}
       <section
         aria-busy={busy}
         inert={busy}
+        hidden={showSkeleton}
         className={cn(
           "grid items-start overflow-hidden rounded-xl border bg-card",
           kind === "code" && "xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",

@@ -418,5 +418,15 @@
     "preparing": "Preparing your questions. This can take up to a minute.",
     "cancel": "Cancel and go back",
     "slowDevice": "Your computer is running slowly. Close other apps for the best experience."
+  },
+  "submitSteps": {
+    "answers": "Sending your answers",
+    "recording": "Uploading your recording",
+    "score": "Preparing your score",
+    "inProgress": "In progress",
+    "waiting": "Waiting to retry",
+    "partsLeft": "{count, plural, one {# part left} other {# parts left}}",
+    "incomplete": "Not complete",
+    "next": "Next"
   }
 }

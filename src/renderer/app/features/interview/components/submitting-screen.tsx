@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/motion";
 import type { InterviewView } from "@shared/interview/interview-machine";
@@ -7,9 +6,9 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { StatusActions } from "@/components/status-screen";
 import { PageTitle } from "@/components/page-title";
-import { cn } from "@/lib/cn";
 import { exitMutation, retrySubmitMutation } from "../mutations/interview.mutations";
 import { TERMINATION_COPY } from "../lib/interview-copy";
+import { SubmitSteps } from "./submit-steps";
 
 type SubmittingScreenProps = { view: InterviewView };
 
@@ -23,14 +22,17 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
   return (
     <div className="grid min-h-screen place-items-center px-6">
       <div className="flex w-full max-w-md flex-col gap-5 rounded-xl border bg-card p-8">
-        {copy && (
-          <div className="flex flex-col gap-2">
-            <PageTitle size="notice">{t(copy.title)}</PageTitle>
+        <div className="flex flex-col gap-2">
+          <PageTitle size="notice">
+            {t(copy ? copy.title : "autoSubmitLoader.submittingInterview")}
+          </PageTitle>
+          {copy && (
             <p className="text-pretty text-muted-foreground">
               {t(copy.description, { violations: view.strikes, disconnects: view.disconnects })}
             </p>
-          </div>
-        )}
+          )}
+        </div>
+        <SubmitSteps failed={failed} />
         {failed ? (
           <>
             <Alert variant="destructive">
@@ -51,12 +53,8 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
             </StatusActions>
           </>
         ) : (
-          <p
-            className={cn("flex items-center gap-2 font-medium", copy && "border-t pt-5")}
-            role="status"
-          >
-            <LoaderCircle aria-hidden className="size-5 animate-spin text-primary" />
-            {t("autoSubmitLoader.submittingInterview")}
+          <p className="text-sm text-muted-foreground" role="status">
+            {t("autoSubmitLoader.waitingSubmitting")}
           </p>
         )}
       </div>
