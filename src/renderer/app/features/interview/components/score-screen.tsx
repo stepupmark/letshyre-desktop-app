@@ -4,11 +4,11 @@ import { SectionTitle } from "@/components/section-title";
 import { useEffect, useRef } from "react";
 import type { Scorecard } from "@shared/interview/interview.schema";
 import type { EndReason } from "@shared/interview/termination";
-import { ScoreInsights, ScoreMetrics, ScoreSummary, hasMetrics } from "@/components/scorecard";
+import { ScoreReportView } from "@/components/scorecard";
+import { fromInterview } from "@/lib/score-report";
 import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/page-title";
 import { finishMutation } from "../mutations/interview.mutations";
-import { QuestionRow, isAnswered, isMarked } from "./score-parts";
 import { UploadStatus } from "./upload-status";
 
 const ENDINGS = {
@@ -59,7 +59,6 @@ export function ScoreScreen({
     : endReason === "pending"
       ? pendingEnding
       : ENDINGS[endReason ?? "completed"];
-  const questions = scorecard?.question_breakdown ?? [];
 
   if (!scorecard) {
     return (
@@ -91,7 +90,7 @@ export function ScoreScreen({
   }
 
   return (
-    <div className="mx-auto flex max-w-interview flex-col gap-10 px-6 py-10">
+    <div className="mx-auto flex max-w-account flex-col gap-8 px-4 py-8 sm:px-8 sm:py-10">
       <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div ref={heading} tabIndex={-1} className="flex max-w-[60ch] flex-col gap-2">
           <PageTitle size="page">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
@@ -104,63 +103,16 @@ export function ScoreScreen({
         </Button>
       </header>
 
-      {!practice && <UploadStatus />}
-
-      <ScoreSummary
-        score={scorecard.overall_score}
-        strength={scorecard.strengths[0] ?? null}
-        gap={scorecard.areas_for_improvement[0] ?? null}
+      <ScoreReportView
+        report={fromInterview(scorecard)}
         animationId="completion"
+        notice={practice ? undefined : <UploadStatus />}
+        renderAudio={(q) => (
+          <p className="text-sm text-muted-foreground">
+            {tDesktop(q.hasAudio ? "scorecard.audioSaved" : "scorecard.noAudio")}
+          </p>
+        )}
       />
-
-      {hasMetrics(scorecard.comm_metrics) && <ScoreMetrics metrics={scorecard.comm_metrics} />}
-
-      <ScoreInsights
-        groups={[
-          {
-            title: tDesktop("scorecard.strengths"),
-            items: scorecard.strengths.slice(1),
-            tone: "strength",
-          },
-          {
-            title: tDesktop("scorecard.improve"),
-            items: scorecard.areas_for_improvement.slice(1),
-            tone: "gap",
-          },
-          {
-            title: t("scoreCard.recommendations"),
-            items: scorecard.recommendations,
-            tone: "plain",
-          },
-        ]}
-      />
-
-      {questions.length > 0 && (
-        <section aria-labelledby="answers" className="flex flex-col gap-5 border-t pt-10">
-          <div className="flex flex-col gap-1">
-            <SectionTitle id="answers">{tDesktop("scorecard.answers")}</SectionTitle>
-            <p className="text-sm text-muted-foreground tabular-nums">
-              {t("scoreCard.answeredCount", {
-                answered: questions.filter(isAnswered).length,
-                total: questions.length,
-              })}
-            </p>
-          </div>
-          <ul className="flex flex-col overflow-hidden rounded-xl border bg-card">
-            {questions.map((q, index) => (
-              <QuestionRow
-                key={`${q.question_number ?? index}`}
-                q={q}
-                index={index}
-                showCorrect={scorecard.show_correct_answers === true}
-              />
-            ))}
-          </ul>
-          {questions.some((q) => !isMarked(q)) && (
-            <p className="text-xs text-muted-foreground">{tDesktop("scorecard.notMarked")}</p>
-          )}
-        </section>
-      )}
     </div>
   );
 }

@@ -28,15 +28,13 @@ test("a candidate resets their password and reviews interview answers", async ()
     await expect(page.getByText("Earlier interviews")).toBeVisible();
     await page.getByRole("link", { name: "Open score card" }).click();
     await expect(page.getByRole("img", { name: /Overall score 74 out of 100/ })).toBeVisible();
-    await page.getByRole("button", { name: "Incorrect" }).click();
-    await expect(page.getByText("Question 2")).toBeVisible();
-    await expect(page.getByText("Question 1")).toBeHidden();
-    // The scorecard does not allow correct answers, so none is marked.
-    await page.getByText("Question 2").click();
+    await page.getByRole("button", { name: /^Incorrect/ }).click();
+    await expect(page.getByRole("heading", { name: /^Question 2/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Question 1/ })).toBeHidden();
+    // The scorecard does not allow correct answers, so none is shown.
     await expect(page.getByText("Correct answer")).toBeHidden();
     // A spoken answer loads through main and plays from memory.
-    await page.getByRole("button", { name: "All" }).click();
-    await page.getByText("Question 5").click();
+    await page.getByRole("button", { name: /^All/ }).click();
     await page.getByRole("button", { name: "Play your answer" }).click();
     await expect(page.locator("audio")).toHaveAttribute("src", /^blob:/);
   } finally {

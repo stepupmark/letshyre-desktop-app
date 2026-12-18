@@ -11,7 +11,7 @@ import { useAnswerDraft } from "../hooks/use-answer-draft";
 import { useSlow } from "../hooks/use-slow";
 import { MISSING_ANSWER, answerKindOf } from "../lib/answer-kind";
 import { AnswerField } from "./answer-field";
-import { CodeBlock, QuestionContent } from "./question-content";
+import { CodeBlock, QuestionContent } from "@/components/question-content";
 import { QuestionFooter, type DraftState } from "./question-footer";
 import { QuestionSkeleton } from "./question-skeleton";
 import type { Recording } from "./voice-recorder";

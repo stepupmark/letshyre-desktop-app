@@ -1,16 +1,5 @@
 {
   "scoreCard": {
-    "recommendations": "Recommendations",
-    "correct": "Correct",
-    "incorrect": "Incorrect",
-    "question": "Question",
-    "codeSnippet": "Code Snippet",
-    "yourAnswer": "Your answer",
-    "noAnswerProvided": "No answer provided",
-    "score": "Score",
-    "notAnswered": "Not answered",
-    "answeredCount": "{answered} of {total} answered",
-    "correctAnswer": "Correct answer",
     "ending": {
       "completed": {
         "title": "Interview complete",

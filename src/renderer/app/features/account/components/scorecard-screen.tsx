@@ -5,20 +5,15 @@ import { BackLink } from "@/components/back-link";
 import { useTranslation } from "react-i18next";
 import { Loading } from "@/components/loading";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  ScoreChapter,
-  ScoreInsights,
-  ScoreMetrics,
-  ScoreSummary,
-  hasMetrics,
-} from "@/components/scorecard";
+import { ScoreChapter, ScoreReportView } from "@/components/scorecard";
 import type { Scorecard } from "@shared/scorecard/scorecard.schema";
 import { AppError } from "@/lib/ipc-client";
+import { fromAccount } from "@/lib/score-report";
 import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
 import { dateOf } from "../lib/format";
 import { isMarked } from "../lib/sections";
 import { changeSince } from "../lib/history";
-import { Answers, hasAnswer } from "./answers";
+import { SpokenAnswer } from "./spoken-answer";
 import { LoadFailed, PageMessage } from "./page-state";
 import { ScoreChange } from "./score-change";
 import { PageTitle } from "@/components/page-title";
@@ -72,46 +67,40 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
   const date = dateOf(report.takenAt);
   const list = useQuery(scorecardsQuery()).data;
   const change = list ? changeSince(list, id) : null;
+  const view = fromAccount(report);
+  const answered = view.questions.filter((q) => q.result !== "unanswered").length;
 
   return (
-    <article className="flex flex-col gap-10">
+    <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
         <PageTitle size="page" className="first-letter:uppercase">
           {report.role ?? t("scorecards.interview")}
         </PageTitle>
         <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
           {date && <span>{t("scorecard.taken", { date })}</span>}
-          <span>
-            {t("scorecard.answered", { count: report.questions.filter(hasAnswer).length })}
-          </span>
+          <span>{t("scorecard.answered", { count: answered })}</span>
           {change && <ScoreChange change={change} />}
         </p>
       </header>
 
-      <ScoreSummary
+      <ScoreReportView
         key={id}
-        score={report.score}
-        strength={report.strengths[0] ?? null}
-        gap={report.improve[0] ?? null}
+        report={view}
         animationId={id}
-      />
-
-      {hasMetrics(report.metrics) && <ScoreMetrics metrics={report.metrics} />}
-
-      {report.sections.length > 0 && (
-        <ScoreChapter id="types" title={t("scorecard.types")} hint={t("scorecard.typesHint")}>
-          <SectionScores sections={report.sections} />
-        </ScoreChapter>
-      )}
-
-      <ScoreInsights
-        groups={[
-          { title: t("scorecard.strengths"), items: report.strengths.slice(1), tone: "strength" },
-          { title: t("scorecard.improve"), items: report.improve.slice(1), tone: "gap" },
-        ]}
-      />
-
-      <Answers id={id} questions={report.questions} />
+        renderAudio={(q) =>
+          q.hasAudio ? (
+            <SpokenAnswer id={id} index={q.number - 1} />
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("scorecard.noAudio")}</p>
+          )
+        }
+      >
+        {report.sections.length > 0 && (
+          <ScoreChapter id="types" title={t("scorecard.types")} hint={t("scorecard.typesHint")}>
+            <SectionScores sections={report.sections} />
+          </ScoreChapter>
+        )}
+      </ScoreReportView>
     </article>
   );
 }
@@ -141,7 +130,14 @@ export function ScorecardScreen({ id }: { id: string }) {
       ) : (
         <Loading label={t("scorecard.loading")}>
           <Skeleton className="h-10 w-72 rounded-xl" />
-          <Skeleton className="h-72 rounded-xl" />
+          <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
+            <Skeleton className="h-64 rounded-xl" />
+            <div className="flex flex-col gap-4">
+              <Skeleton className="h-28 rounded-xl" />
+              <Skeleton className="h-48 rounded-xl" />
+              <Skeleton className="h-48 rounded-xl" />
+            </div>
+          </div>
         </Loading>
       )}
     </div>
