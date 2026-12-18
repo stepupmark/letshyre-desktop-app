@@ -77,6 +77,16 @@
   --color-scrim: #000000;
 }
 
+/* code is always dark; text passes 4.5:1 and the brand ring 3:1 on both surfaces */
+@theme {
+  --color-code: #101b2d;
+  --color-code-gutter: #0b1424;
+  --color-code-foreground: #e6ebf3;
+  --color-code-muted-foreground: #9aa8bf;
+  --color-code-border: #26364f;
+  --color-code-selection: color-mix(in oklab, #266fff 45%, #101b2d);
+}
+
 @theme inline {
   --font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --color-background: var(--background);
