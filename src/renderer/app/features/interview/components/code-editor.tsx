@@ -108,22 +108,25 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
   const { line, column } = caretPosition(value, Math.min(caret, value.length));
 
   return (
-    <div className="flex flex-col gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        aria-pressed={tabMovesFocus}
-        className="min-h-8 self-start"
-        onClick={() => setTabMovesFocus(!tabMovesFocus)}
-      >
-        {t("code.tabMovesFocus", { defaultValue: "Tab moves focus" })}
-      </Button>
-      <div className="flex h-[max(15rem,45vh)] overflow-hidden rounded-lg border border-input bg-card focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/40">
+    <div className="flex flex-col overflow-hidden rounded-lg border border-code-border bg-code text-code-foreground focus-within:ring-3 focus-within:ring-ring">
+      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-code-border bg-code-gutter px-3 py-1.5">
+        <span className="text-xs font-medium text-code-muted-foreground">{t("code.yourCode")}</span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-pressed={tabMovesFocus}
+          className="min-h-7 text-xs text-code-foreground hover:bg-code-selection/60 hover:text-code-foreground aria-pressed:bg-code-selection"
+          onClick={() => setTabMovesFocus(!tabMovesFocus)}
+        >
+          {t("code.tabMovesFocus", { defaultValue: "Tab moves focus" })}
+        </Button>
+      </div>
+      <div className="flex h-[max(15rem,45vh)]">
         <div
           ref={gutterRef}
           aria-hidden
-          className="w-12 overflow-hidden border-e bg-muted py-3 pe-3 text-end font-mono text-sm leading-6 text-muted-foreground select-none"
+          className="w-12 shrink-0 overflow-hidden border-e border-code-border bg-code-gutter py-3 pe-3 text-end font-mono text-sm leading-6 text-code-muted-foreground select-none"
         >
           {Array.from({ length: lineCount }, (_, index) => (
             <div key={index}>{index + 1}</div>
@@ -157,14 +160,14 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
           aria-label={t("code.editorLabel", { number: questionNumber })}
           aria-invalid={errorId ? true : undefined}
           aria-describedby={errorId ? `${errorId} ${statusId}` : statusId}
-          className="min-w-0 flex-1 resize-none overflow-auto bg-transparent px-4 py-3 font-mono text-sm leading-6 whitespace-pre [tab-size:2] focus:outline-none"
+          className="min-w-0 flex-1 resize-none overflow-auto bg-transparent px-4 py-3 font-mono text-sm leading-6 whitespace-pre [tab-size:2] caret-code-foreground selection:bg-code-selection placeholder:text-code-muted-foreground focus:outline-none"
         />
       </div>
       <p
         id={statusId}
-        className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground"
+        className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-code-border bg-code-gutter px-3 py-2 text-xs text-code-muted-foreground"
       >
-        <span>
+        <span className="tabular-nums">
           {t("code.position", { line, column })} ·{" "}
           {t("code.characters", { count: value.length, max: CODE_ANSWER_MAX })}
         </span>
@@ -173,7 +176,11 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
             ? t("code.tabFocusHint", { defaultValue: "Use Tab or Shift+Tab to leave the editor." })
             : t("code.leaveHint")}
         </span>
-        {pasteBlocked && <span role="status">{t("code.pasteDisabled")}</span>}
+        {pasteBlocked && (
+          <span role="status" className="w-full font-medium text-code-foreground">
+            {t("code.pasteDisabled")}
+          </span>
+        )}
       </p>
     </div>
   );

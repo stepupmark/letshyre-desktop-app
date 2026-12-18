@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Mic, RotateCcw, Square } from "lucide-react";
+import { Check, Mic, RotateCcw, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { hasSpeech } from "@shared/voice/speech";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LevelMeter, listenForSpeech } from "@/features/voice";
+import { cn } from "@/lib/cn";
 import { formatClock } from "@/lib/format-clock";
 import { devicesQuery } from "../queries/interview.queries";
 
@@ -183,46 +184,59 @@ export function VoiceRecorder({
         : t("voice.readyStatus");
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-muted/30 p-4 sm:p-5">
-      <div className="flex min-h-11 flex-wrap items-center gap-4">
-        <Button
-          size="lg"
-          className="min-h-11"
-          variant={isRecording ? "destructive" : recording ? "outline" : "default"}
-          aria-describedby={errorId}
-          aria-disabled={isWorking}
-          onClick={() => {
-            if (isRecording) recorderRef.current?.stop();
-            else if (!isWorking) void start();
-          }}
-        >
-          <ActionIcon aria-hidden />
-          {t(action)}
-        </Button>
-        {isRecording && (
+    <div className="flex flex-col items-center gap-5 rounded-xl border bg-muted/40 px-4 py-6 text-center sm:px-6 sm:py-8">
+      <div className="flex min-h-16 flex-col items-center justify-center gap-3">
+        {isRecording ? (
           <>
-            <span className="flex items-center gap-2 text-sm font-medium tabular-nums" role="timer">
-              <span aria-hidden className="size-2 rounded-full bg-destructive" />
+            <span
+              className="flex items-center gap-2 text-section font-semibold tabular-nums"
+              role="timer"
+            >
+              <span aria-hidden className="size-2.5 rounded-full bg-destructive" />
               {t("voice.timeLeft", { time: formatClock(left) })}
             </span>
             <LevelMeter level={level} />
           </>
+        ) : (
+          <span
+            aria-hidden
+            className={cn(
+              "grid size-14 place-items-center rounded-full",
+              recording ? "bg-success-muted text-success" : "bg-brand-muted text-brand-text",
+            )}
+          >
+            {recording ? <Check className="size-6" /> : <Mic className="size-6" />}
+          </span>
         )}
       </div>
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="max-w-md text-sm text-pretty text-muted-foreground" role="status">
         {statusText}
       </p>
+      <Button
+        size="lg"
+        className="min-h-11"
+        variant={isRecording ? "destructive" : recording ? "outline" : "default"}
+        aria-describedby={errorId}
+        aria-disabled={isWorking}
+        onClick={() => {
+          if (isRecording) recorderRef.current?.stop();
+          else if (!isWorking) void start();
+        }}
+      >
+        <ActionIcon aria-hidden />
+        {t(action)}
+      </Button>
       {recording && status === "idle" && (
         <audio
           controls
           aria-label={t("voice.playback")}
           controlsList="nodownload noplaybackrate"
           src={recording.url}
-          className="w-full"
+          className="w-full max-w-md"
         />
       )}
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="text-start">
           <AlertDescription>
             {t(error)} {recording && t("voice.previousKept")}
           </AlertDescription>

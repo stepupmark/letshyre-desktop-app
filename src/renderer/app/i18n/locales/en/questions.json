@@ -1,30 +1,31 @@
 {
   "mcq": {
     "selectOption": "Please select an option to proceed.",
-    "badge": "MCQ"
+    "badge": "Multiple choice"
   },
   "typing": {
     "provideAnswer": "Please provide an answer to proceed.",
-    "badge": "Typing",
+    "badge": "Written answer",
     "placeholder": "Type here your answer...",
     "characters": "{count} / {max} characters",
-    "answerTip": "Answer clearly and concisely"
+    "answerTip": "Answer clearly and concisely",
+    "words": "{count, plural, one {# word} other {# words}}"
   },
   "code": {
     "selectOption": "Please select an option to proceed.",
     "provideAnswer": "Please provide your code answer to proceed.",
-    "badgePseudocode": "Pseudocode MCQ",
+    "badgePseudocode": "Pseudocode",
     "badgeCoding": "Coding",
     "placeholder": "Type your code here...",
     "editorLabel": "Code answer for question {number}",
     "position": "Ln {line}, Col {column}",
     "characters": "{count} / {max} characters",
     "pasteDisabled": "Pasting is turned off for this question. Please type your answer.",
-    "draftSaved": "Draft saved",
-    "leaveHint": "Tab indents. Press Escape, then Tab, to leave the editor."
+    "leaveHint": "Tab indents. Press Escape, then Tab, to leave the editor.",
+    "yourCode": "Your code"
   },
   "voice": {
-    "badge": "Voice question",
+    "badge": "Voice answer",
     "verifying": "Verifying your voice identity…",
     "verified": "Voice Verified ✓",
     "matchResult": "Identity confirmed. Confidence score: {score}%",
@@ -80,7 +81,9 @@
     "answersFinal": "Answers can't be changed after you move on.",
     "finalConfirmTitle": "Submit your interview?",
     "finalConfirmBody": "This ends your interview. You won't be able to change any answers.",
-    "goBack": "Go back"
+    "goBack": "Go back",
+    "draftSaved": "Draft saved",
+    "saving": "Saving…"
   },
   "loader": {
     "preparing": "Preparing your next question…"

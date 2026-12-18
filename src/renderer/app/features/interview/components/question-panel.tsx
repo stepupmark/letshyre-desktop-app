@@ -1,11 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
-import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { AnswerInput, Question } from "@shared/interview/interview.schema";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
 import { saveVoice } from "../services/interview.service";
 import { answerMutation } from "../mutations/interview.mutations";
@@ -13,7 +11,10 @@ import { useAnswerDraft } from "../hooks/use-answer-draft";
 import { MISSING_ANSWER, answerKindOf } from "../lib/answer-kind";
 import { AnswerField } from "./answer-field";
 import { CodeBlock, QuestionContent } from "./question-content";
+import { QuestionFooter, type DraftState } from "./question-footer";
 import type { Recording } from "./voice-recorder";
+
+const SHORT_QUESTION = 160;
 
 type QuestionPanelProps = {
   question: Question;
@@ -51,7 +52,6 @@ export function QuestionPanel({
   onLeave,
 }: QuestionPanelProps) {
   const { t } = useTranslation("questions");
-  const { t: tDesktop } = useTranslation();
   const badge = useBadge(question);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
@@ -64,7 +64,6 @@ export function QuestionPanel({
   const [failedRecording, setFailedRecording] = useState<Recording | null>(null);
   const recordingRevision = useRef(0);
   const [missing, setMissing] = useState(false);
-  const [isConfirming, setIsConfirming] = useState(false);
   const send = useMutation(answerMutation());
   const kind = answerKindOf(question);
 
@@ -116,6 +115,12 @@ export function QuestionPanel({
   const busy = isSending || send.isPending;
   const showMissing = missing && payload() === null;
   const errorId = showMissing ? missingId : undefined;
+  const draftState: DraftState =
+    kind === "voice" || draft.saveFailed || !draft.answer.trim()
+      ? "none"
+      : draft.saved
+        ? "saved"
+        : "saving";
 
   return (
     <div className="flex flex-1 flex-col gap-4">
@@ -129,25 +134,28 @@ export function QuestionPanel({
       >
         <div
           className={cn(
-            "flex min-w-0 flex-col gap-3 border-b bg-muted/35 p-4 sm:p-6",
+            "flex min-w-0 flex-col gap-3 border-b p-5 sm:p-7",
             kind === "code" && "xl:border-e xl:border-b-0",
           )}
         >
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="w-fit scroll-mt-28 rounded-md bg-brand-muted px-2.5 py-1 text-sm font-semibold text-brand-text focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-fit scroll-mt-28 rounded-sm text-sm font-semibold text-brand-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {badge}
           </h2>
           <QuestionContent
             source={question.text}
-            className="max-w-[68ch] text-lg leading-relaxed font-medium wrap-anywhere"
+            className={cn(
+              "max-w-[68ch] font-medium text-pretty wrap-anywhere",
+              question.text.length <= SHORT_QUESTION ? "text-section" : "text-label",
+            )}
           />
           {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
         </div>
 
-        <div ref={answerRef} className="flex min-w-0 flex-col gap-4 p-4 sm:p-6">
+        <div ref={answerRef} className="flex min-w-0 flex-col gap-4 p-5 sm:p-7">
           <AnswerField
             kind={kind}
             question={question}
@@ -195,62 +203,15 @@ export function QuestionPanel({
         </div>
       </section>
 
-      <footer className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card px-4 py-3 sm:px-5">
-        <div className="me-auto min-w-0">
-          {busy ? (
-            <p role="status" className="flex items-center gap-2 text-sm font-medium">
-              <LoaderCircle aria-hidden className="size-4 animate-spin" />
-              {isLast
-                ? tDesktop("interviewWindow.sendingFinal")
-                : tDesktop("interviewWindow.preparingNext")}
-            </p>
-          ) : (
-            status
-          )}
-        </div>
-        <span className="sr-only" id={`${missingId}-final`}>
-          {t("shell.answersFinal")}
-        </span>
-        <Button variant="ghost" size="lg" onClick={onLeave}>
-          {tDesktop("interviewWindow.exitButton")}
-        </Button>
-        <Button
-          size="lg"
-          disabled={busy}
-          aria-describedby={`${missingId}-final`}
-          onClick={() => {
-            if (!isLast) submit();
-            else if (requireAnswer()) setIsConfirming(true);
-          }}
-        >
-          {busy
-            ? t("shell.submitting")
-            : isLast
-              ? t("shell.submitInterview")
-              : t("shell.nextQuestion")}
-          {!busy && <ArrowRight aria-hidden className="rtl:-scale-x-100" />}
-        </Button>
-      </footer>
-
-      <Dialog open={isConfirming} onOpenChange={setIsConfirming}>
-        <DialogContent>
-          <DialogTitle>{t("shell.finalConfirmTitle")}</DialogTitle>
-          <DialogDescription>{t("shell.finalConfirmBody")}</DialogDescription>
-          <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setIsConfirming(false)}>
-              {t("shell.goBack")}
-            </Button>
-            <Button
-              onClick={() => {
-                setIsConfirming(false);
-                submit();
-              }}
-            >
-              {t("shell.submitInterview")}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <QuestionFooter
+        busy={busy}
+        isLast={isLast}
+        draft={draftState}
+        status={status}
+        onLeave={onLeave}
+        onNext={submit}
+        canFinish={() => requireAnswer() !== null}
+      />
     </div>
   );
 }

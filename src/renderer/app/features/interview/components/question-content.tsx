@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-// A small Markdown subset turned into React elements, never into HTML, so question text
-// from the server cannot inject markup.
+// A small Markdown subset rendered as React elements, never HTML, so server text can't
+// inject markup.
 type Block =
   | { type: "heading"; level: number; content: string }
   | { type: "code"; content: string }
@@ -87,7 +87,7 @@ const inline = (text: string, key: string): ReactNode[] =>
 
 export function CodeBlock({ code }: { code: string }) {
   return (
-    <pre className="overflow-x-auto rounded-lg border bg-muted p-4 font-mono text-sm leading-6 select-none">
+    <pre className="overflow-x-auto rounded-lg border border-code-border bg-code p-4 font-mono text-sm leading-6 text-code-foreground select-none">
       <code>{code}</code>
     </pre>
   );

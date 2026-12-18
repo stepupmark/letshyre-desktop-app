@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 
@@ -69,23 +70,29 @@ export function OptionList({ options, selected, onSelect, label, errorId }: Opti
             onClick={() => choose(index)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              "flex min-h-14 items-center gap-4 rounded-lg border px-4 py-3 text-start transition-colors select-none",
+              "flex min-h-14 items-center gap-4 rounded-lg border px-4 py-3 text-start transition-colors duration-(--duration-fast) select-none",
               "focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none",
-              isSelected ? "border-primary bg-accent" : "border-input bg-card hover:bg-muted",
+              isSelected
+                ? "border-primary bg-brand-muted"
+                : "border-border bg-card hover:border-input hover:bg-muted/50",
             )}
           >
             <span
               aria-hidden
               className={cn(
-                "grid size-5 shrink-0 place-items-center rounded-full border-2 bg-card",
-                isSelected ? "border-primary" : "border-input",
+                "grid size-8 shrink-0 place-items-center rounded-md text-sm font-semibold transition-colors duration-(--duration-fast)",
+                isSelected
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground",
               )}
             >
-              {isSelected && <span className="size-2.5 rounded-full bg-primary" />}
+              {String.fromCharCode(65 + index)}
             </span>
-            <span className="min-w-0 text-pretty wrap-anywhere">
-              {String.fromCharCode(65 + index)}. {labels[index]}
+            <span className="min-w-0 flex-1 text-pretty wrap-anywhere">
+              <span className="sr-only">{String.fromCharCode(65 + index)}. </span>
+              {labels[index]}
             </span>
+            {isSelected && <Check aria-hidden className="size-5 shrink-0 text-primary" />}
           </button>
         );
       })}

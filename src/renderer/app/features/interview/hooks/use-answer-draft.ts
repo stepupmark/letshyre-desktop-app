@@ -13,6 +13,7 @@ export function useAnswerDraft(questionNumber: number, initialDraft: string, rem
   const latest = useRef(answer);
   const revision = useRef(0);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [savedText, setSavedText] = useState(initialDraft);
   const [shownAt] = useState(() => performance.now());
   const typing = useRef<TypingStats>({ edits: 0, largestInsert: 0, firstEditMs: null });
 
@@ -26,13 +27,18 @@ export function useAnswerDraft(questionNumber: number, initialDraft: string, rem
 
   const flushDraft = useCallback(() => {
     const request = ++revision.current;
-    const settle = (failed: boolean) => {
-      if (revision.current === request) setSaveFailed(failed);
+    const text = latest.current;
+    const save = async () => {
+      try {
+        await saveDraft({ questionNumber, text });
+        if (revision.current !== request) return;
+        setSaveFailed(false);
+        setSavedText(text);
+      } catch {
+        if (revision.current === request) setSaveFailed(true);
+      }
     };
-    void saveDraft({ questionNumber, text: latest.current }).then(
-      () => settle(false),
-      () => settle(true),
-    );
+    void save();
   }, [questionNumber]);
 
   useEffect(() => {
@@ -55,6 +61,7 @@ export function useAnswerDraft(questionNumber: number, initialDraft: string, rem
     edit,
     flushDraft,
     saveFailed,
+    saved: answer === savedText,
     stats: () => ({ ...typing.current }),
   };
 }
