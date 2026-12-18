@@ -94,13 +94,13 @@ Today the interview window reads `@shared/interview` `Scorecard` (snake_case, fr
 reply) and the account page reads `@shared/scorecard` `Scorecard` (parsed in main). Map both
 into one renderer view model, so the components exist once:
 
-- `src/renderer/app/components/scorecard/lib/score-report.ts`: the `ScoreReport` type and two
+- `src/renderer/app/lib/score-report.ts`: the `ScoreReport` type and two
   pure mappers, `fromInterview(scorecard)` and `fromAccount(report)`. Questions get `number`,
-  `kind`, `text`, `codeSnippet`, `options`, `answer`, `correctAnswer`, `isCorrect`, `feedback`,
+  `kind`, `text`, `codeSnippet`, `options`, `answer`, `correctAnswer`, `feedback`,
   `hasAudio`, and a derived `result: "correct" | "incorrect" | "unmarked" | "unanswered"`.
   `correctAnswer` stays null unless `show_correct_answers` is true (N14).
-- `score-report.test.ts`: result derivation, counts, the correct-answer gate, an empty
-  breakdown, an interview that ended early. Scoring is on the list of things to test.
+- `score-report.test.ts`: result per answer type, the correct-answer gate, and the counts.
+  Scoring is on the list of things to test; nothing beyond those three.
 
 There are no IPC or main changes. The shapes main sends stay as they are.
 
@@ -290,7 +290,7 @@ pnpm lint
 pnpm knip
 pnpm ui:drift
 pnpm check:locales
-pnpm vitest run src/renderer/app/components/scorecard/lib/score-report.test.ts
+pnpm vitest run src/renderer/app/lib/score-report.test.ts
 pnpm test:e2e tests/e2e/interview.spec.ts tests/e2e/screens.spec.ts tests/e2e/accessibility.spec.ts tests/e2e/account.spec.ts
 ```
 
