@@ -17,7 +17,7 @@ export function TextAnswer({ value, onChange, onBlur, errorId }: TextAnswerProps
   const words = value.trim() ? value.trim().split(/\s+/).length : 0;
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-sm font-semibold">
+      <label htmlFor={inputId} className="sr-only">
         {t("typing.answerLabel", { defaultValue: "Your written answer" })}
       </label>
       <textarea
@@ -34,7 +34,7 @@ export function TextAnswer({ value, onChange, onBlur, errorId }: TextAnswerProps
           setPasteBlocked(true);
         }}
         placeholder={t("typing.placeholder")}
-        className="field-sizing-content max-h-[55vh] min-h-56 resize-none rounded-lg border border-input bg-muted/40 px-4 py-3 leading-relaxed transition-colors duration-(--duration-fast) placeholder:text-faint-foreground focus-visible:border-primary focus-visible:bg-card focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+        className="field-sizing-content max-h-[55vh] min-h-60 resize-none rounded-xl border border-input bg-muted/40 px-5 py-4 leading-relaxed transition-colors duration-(--duration-fast) placeholder:text-faint-foreground focus-visible:border-primary focus-visible:bg-card focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
       />
       <p
         id={`${inputId}-hint`}

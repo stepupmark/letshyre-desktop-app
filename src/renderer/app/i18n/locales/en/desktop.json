@@ -459,6 +459,7 @@
     "setupNote": "Practice uses no interview attempt. Your practice answers, camera preview, and voice playback stay on this device."
   },
   "interviewWindow": {
+    "title": "Interview questions",
     "begin": "Start interview",
     "beginNote": "The timer starts when your first question appears.",
     "leave": "Back to dashboard",
@@ -499,11 +500,12 @@
     "sendingFinal": "Submitting your interview…",
     "beforeStart": "Before the clock starts",
     "recording": "Recording",
+    "recordingWhat": "Video and audio",
     "railLabel": "Your camera and interview status",
     "railStatus": "Status",
     "railStrikes": "Strikes",
     "cameraYou": "You",
-    "cameraOn": "Camera on",
+    "cameraLive": "Live",
     "cameraOff": "Camera off",
     "lastStrike": "Last: {reason}",
     "finalStrike": "One more strike submits your interview."

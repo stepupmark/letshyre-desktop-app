@@ -31,7 +31,7 @@ export function QuestionFooter({
   const [isConfirming, setIsConfirming] = useState(false);
 
   return (
-    <footer className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card px-4 py-3 sm:px-5">
+    <footer className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-5 py-4 sm:px-8">
       <div className="me-auto flex min-w-0 flex-col gap-0.5 text-sm">
         {busy ? (
           <p role="status" className="flex items-center gap-2 font-medium">

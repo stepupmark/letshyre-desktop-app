@@ -97,6 +97,7 @@ function Body({ onLeave }: { onLeave: () => void }) {
               key={view.questionNumber}
               question={view.question}
               questionNumber={view.questionNumber}
+              totalQuestions={view.totalQuestions}
               isLast={isLast}
               practice={view.practice}
               onPracticeVoice={() => setVoiceChecked(true)}

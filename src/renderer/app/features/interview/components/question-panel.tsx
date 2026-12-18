@@ -13,15 +13,18 @@ import { MISSING_ANSWER, answerKindOf } from "../lib/answer-kind";
 import { AnswerField } from "./answer-field";
 import { CodeBlock, QuestionContent } from "@/components/question-content";
 import { QuestionFooter, type DraftState } from "./question-footer";
+import { QuestionProgress } from "./question-progress";
 import { QuestionSkeleton } from "./question-skeleton";
 import type { Recording } from "./voice-recorder";
 
-const SHORT_QUESTION = 160;
+const SHORT_QUESTION = 100;
+const MEDIUM_QUESTION = 240;
 const SKELETON_AFTER_MS = 1000;
 
 type QuestionPanelProps = {
   question: Question;
   questionNumber: number;
+  totalQuestions: number | null;
   isLast: boolean;
   practice: boolean;
   onPracticeVoice: () => void;
@@ -45,6 +48,7 @@ const useBadge = (question: Question): string => {
 export function QuestionPanel({
   question,
   questionNumber,
+  totalQuestions,
   isLast,
   practice,
   onPracticeVoice,
@@ -55,6 +59,7 @@ export function QuestionPanel({
   onLeave,
 }: QuestionPanelProps) {
   const { t } = useTranslation("questions");
+  const { t: tDesktop } = useTranslation();
   const badge = useBadge(question);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
@@ -127,41 +132,50 @@ export function QuestionPanel({
         : "saving";
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div className="overflow-hidden rounded-xl border bg-card">
+      {totalQuestions !== null && (
+        <QuestionProgress number={questionNumber} total={totalQuestions} />
+      )}
       {showSkeleton && <QuestionSkeleton />}
       <section
         aria-busy={busy}
         inert={busy}
         hidden={showSkeleton}
-        className={cn(
-          "grid items-start overflow-hidden rounded-xl border bg-card",
-          kind === "code" && "xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
-        )}
+        className="flex flex-col gap-6 px-5 pt-6 pb-7 sm:px-8 sm:pt-7"
       >
-        <div
-          className={cn(
-            "flex min-w-0 flex-col gap-3 border-b p-5 sm:p-7",
-            kind === "code" && "xl:border-e xl:border-b-0",
-          )}
-        >
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="w-fit scroll-mt-28 rounded-sm text-sm font-semibold text-brand-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            {badge}
-          </h2>
+        <div className="flex flex-col gap-5 border-b pb-6">
+          <div className="flex items-center justify-between gap-4">
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="scroll-mt-28 rounded-md bg-brand-muted px-2.5 py-1 text-xs font-medium text-brand-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              {badge}
+            </h2>
+            <span className="text-xs font-medium text-muted-foreground tabular-nums">
+              {totalQuestions === null
+                ? tDesktop("interviewWindow.question", { number: questionNumber })
+                : tDesktop("interviewWindow.questionOf", {
+                    number: questionNumber,
+                    total: totalQuestions,
+                  })}
+            </span>
+          </div>
           <QuestionContent
             source={question.text}
             className={cn(
-              "max-w-[68ch] font-medium text-pretty wrap-anywhere",
-              question.text.length <= SHORT_QUESTION ? "text-section" : "text-label",
+              "max-w-[68ch] text-pretty wrap-anywhere",
+              question.text.length <= SHORT_QUESTION
+                ? "text-step font-bold [&_p]:leading-snug"
+                : question.text.length <= MEDIUM_QUESTION
+                  ? "text-section font-bold [&_p]:leading-snug"
+                  : "text-label",
             )}
           />
           {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
         </div>
 
-        <div ref={answerRef} className="flex min-w-0 flex-col gap-4 p-5 sm:p-7">
+        <div ref={answerRef} className="flex min-w-0 flex-col gap-4">
           <AnswerField
             kind={kind}
             question={question}

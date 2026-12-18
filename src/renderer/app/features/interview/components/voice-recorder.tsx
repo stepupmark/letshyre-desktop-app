@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check, Mic, RotateCcw, Square } from "lucide-react";
+import { Mic, RotateCcw, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { hasSpeech } from "@shared/voice/speech";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { LevelMeter, listenForSpeech } from "@/features/voice";
-import { cn } from "@/lib/cn";
+import { listenForSpeech } from "@/features/voice";
 import { formatClock } from "@/lib/format-clock";
 import { devicesQuery } from "../queries/interview.queries";
+import { VoiceWave } from "./voice-wave";
 
 export type Recording = { audio: Uint8Array<ArrayBuffer>; mimeType: string; url: string };
 
@@ -184,31 +184,17 @@ export function VoiceRecorder({
         : t("voice.readyStatus");
 
   return (
-    <div className="flex flex-col items-center gap-5 rounded-xl border bg-muted/40 px-4 py-6 text-center sm:px-6 sm:py-8">
-      <div className="flex min-h-16 flex-col items-center justify-center gap-3">
-        {isRecording ? (
-          <>
-            <span
-              className="flex items-center gap-2 text-section font-semibold tabular-nums"
-              role="timer"
-            >
-              <span aria-hidden className="size-2.5 rounded-full bg-destructive" />
-              {t("voice.timeLeft", { time: formatClock(left) })}
-            </span>
-            <LevelMeter level={level} />
-          </>
-        ) : (
-          <span
-            aria-hidden
-            className={cn(
-              "grid size-14 place-items-center rounded-full",
-              recording ? "bg-success-muted text-success" : "bg-brand-muted text-brand-text",
-            )}
-          >
-            {recording ? <Check className="size-6" /> : <Mic className="size-6" />}
-          </span>
-        )}
-      </div>
+    <div className="flex flex-col items-center gap-5 rounded-xl border bg-muted/40 px-4 py-7 text-center sm:px-6">
+      <VoiceWave
+        state={isRecording ? "recording" : recording ? "recorded" : "idle"}
+        level={level}
+      />
+      {isRecording && (
+        <span className="flex items-center gap-2 text-step font-bold tabular-nums" role="timer">
+          <span aria-hidden className="size-2.5 rounded-full bg-destructive" />
+          {t("voice.timeLeft", { time: formatClock(left) })}
+        </span>
+      )}
       <p className="max-w-md text-sm text-pretty text-muted-foreground" role="status">
         {statusText}
       </p>

@@ -1,4 +1,4 @@
-import { CameraOff } from "lucide-react";
+import { CameraOff, Video } from "lucide-react";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Fill } from "@/components/motion";
@@ -46,23 +46,27 @@ export function InterviewRail({
           aria-hidden
           className="aspect-4/3 w-full -scale-x-100 object-cover"
         />
-        <figcaption className="absolute inset-x-0 bottom-0 hidden items-center gap-1.5 bg-scrim/70 px-3 py-2 text-xs font-medium text-on-media lg:flex">
-          {health.camera ? (
-            <>
-              {t("interviewWindow.cameraYou")}
-              <span aria-hidden>·</span>
-              {t("interviewWindow.cameraOn")}
-            </>
-          ) : (
-            <>
-              <CameraOff aria-hidden className="size-3.5" />
-              {t("interviewWindow.cameraOff")}
-            </>
-          )}
+        <figcaption className="hidden lg:contents">
+          <span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-scrim/75 px-2 py-1 text-xs font-semibold text-on-media">
+            {health.camera ? (
+              <>
+                <Video aria-hidden className="size-3.5" />
+                {t("interviewWindow.cameraLive")}
+              </>
+            ) : (
+              <>
+                <CameraOff aria-hidden className="size-3.5" />
+                {t("interviewWindow.cameraOff")}
+              </>
+            )}
+          </span>
+          <span className="absolute start-3 bottom-3 rounded-md bg-scrim/75 px-2 py-1 text-xs font-semibold text-on-media">
+            {t("interviewWindow.cameraYou")}
+          </span>
         </figcaption>
       </figure>
 
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2 lg:w-full lg:flex-none lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-6">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2 lg:w-full lg:flex-none lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-5 lg:rounded-xl lg:border lg:bg-card lg:p-5">
         <section aria-labelledby="rail-status" className="flex flex-col gap-2">
           <SectionTitle as="h2" size="label" id="rail-status" className="sr-only lg:not-sr-only">
             {t("interviewWindow.railStatus")}
@@ -70,7 +74,7 @@ export function InterviewRail({
           <HealthStatus health={health} practice={practice} />
         </section>
 
-        <section aria-labelledby="rail-strikes" className="flex flex-col gap-2 lg:border-t lg:pt-6">
+        <section aria-labelledby="rail-strikes" className="flex flex-col gap-2 lg:border-t lg:pt-5">
           <SectionTitle as="h2" size="label" id="rail-strikes" className="sr-only lg:not-sr-only">
             {t("interviewWindow.railStrikes")}
           </SectionTitle>

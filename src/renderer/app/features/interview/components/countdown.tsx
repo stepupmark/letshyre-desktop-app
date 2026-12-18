@@ -56,7 +56,7 @@ export function Countdown(props: ClockProps) {
     <div
       className={cn(
         "flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-semibold tabular-nums transition-colors duration-(--duration-page)",
-        tone === "calm" && "bg-card text-foreground",
+        tone === "calm" && "border-transparent bg-muted text-foreground",
         tone === "warn" && "border-warning/40 bg-warning-muted text-warning",
         tone === "urgent" && "border-destructive-border bg-destructive-muted text-destructive",
       )}

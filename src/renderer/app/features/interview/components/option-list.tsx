@@ -48,7 +48,7 @@ export function OptionList({ options, selected, onSelect, label, errorId }: Opti
 
   return (
     <div
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-3"
       role="radiogroup"
       aria-label={label}
       aria-invalid={errorId ? true : undefined}
@@ -70,19 +70,19 @@ export function OptionList({ options, selected, onSelect, label, errorId }: Opti
             onClick={() => choose(index)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              "flex min-h-14 items-center gap-4 rounded-lg border px-4 py-3 text-start transition-colors duration-(--duration-fast) select-none",
-              "focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none",
+              "flex min-h-16 items-center gap-4 rounded-xl border px-5 py-4 text-start transition-colors duration-(--duration-fast) select-none active:translate-y-px",
+              "focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
               isSelected
-                ? "border-primary bg-brand-muted"
-                : "border-border bg-card hover:border-input hover:bg-muted/50",
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-muted/40 text-muted-foreground hover:border-faint-foreground hover:text-foreground",
             )}
           >
             <span
               aria-hidden
               className={cn(
-                "grid size-8 shrink-0 place-items-center rounded-md text-sm font-semibold transition-colors duration-(--duration-fast)",
+                "grid size-8 shrink-0 place-items-center rounded-md text-xs font-bold transition-colors duration-(--duration-fast)",
                 isSelected
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary-foreground text-primary"
                   : "bg-muted text-muted-foreground",
               )}
             >
@@ -92,7 +92,7 @@ export function OptionList({ options, selected, onSelect, label, errorId }: Opti
               <span className="sr-only">{String.fromCharCode(65 + index)}. </span>
               {labels[index]}
             </span>
-            {isSelected && <Check aria-hidden className="size-5 shrink-0 text-primary" />}
+            {isSelected && <Check aria-hidden className="size-5 shrink-0" />}
           </button>
         );
       })}
