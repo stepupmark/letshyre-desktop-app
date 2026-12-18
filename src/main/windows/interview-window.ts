@@ -14,6 +14,8 @@ const CRASH_WINDOW_MS = 60_000;
 const SLOW_RELOAD_MS = 5000;
 // Kiosk resizes the window a few times after the show; it is revealed once that settles.
 const REVEAL_MS = 150;
+// Lets screenshots be taken while working on the interview screens; ignored when packaged.
+const allowCapture = (): boolean => !app.isPackaged && process.env["PROCTOR_ALLOW_CAPTURE"] === "1";
 
 // Reload and zoom would lose a voice take or break the layout; the default menu that
 // carried them is gone, and this catches what Chromium handles itself.
@@ -67,7 +69,7 @@ export const createInterviewWindow = (
 
   if (locked) {
     window.setAlwaysOnTop(true, "screen-saver");
-    window.setContentProtection(true);
+    window.setContentProtection(!allowCapture());
     if (isMac) window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   }
 

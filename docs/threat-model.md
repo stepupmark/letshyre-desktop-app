@@ -137,7 +137,7 @@ Check these on every change that touches main, the preload, the window setup or 
 - **External links.** `shell.openExternal` only with `https://` URLs fixed at build time, never
   a URL that came from the renderer or the server.
 - **Development switches.** Anything driven by an environment variable (`PROCTOR_FAKE_SCAN`,
-  `PROCTOR_DEV_ALLOW`, `PROCTOR_FAKE_VISION`) must be off in a packaged build;
+  `PROCTOR_DEV_ALLOW`, `PROCTOR_FAKE_VISION`, `PROCTOR_ALLOW_CAPTURE`) must be off in a packaged build;
   `fake-scan.test.ts` checks the scan switches. Main passes `PROCTOR_DEV_ALLOW` to the sentinel
   only in a development build, and the scan records it as a `devAllow` flag.
 - **CSP.** No new script source; a new inline script is allowed only by its hash.

@@ -236,7 +236,8 @@ pnpm test:e2e tests/e2e/screens.spec.ts
 
 `PROCTOR_FAKE_SCAN=clean pnpm dev` skips the process scan in development. `pnpm dev` also leaves
 Chrome, ChatGPT and Claude out of the real scan (`PROCTOR_DEV_ALLOW`, a comma-separated list of
-image names; `none` scans them again). Don't claim a check passes without running it.
+image names; `none` scans them again), and lets the interview window be screenshotted
+(`PROCTOR_ALLOW_CAPTURE`; `0` blocks capture again). Don't claim a check passes without running it.
 
 ## Commits and CI
 
