@@ -49,10 +49,12 @@ export function ScoreAnswers({ questions, filter, onFilter, renderAudio }: Score
               <ToggleGroupItem
                 key={value}
                 value={value}
-                className="min-h-8 gap-1.5 px-3 aria-pressed:border-primary aria-pressed:bg-brand-muted aria-pressed:text-brand-text"
+                className="group min-h-8 gap-1.5 px-3 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
               >
                 {t(`scorecard.filter.${value}`)}
-                <span className="text-muted-foreground tabular-nums">{countOf(value)}</span>
+                <span className="text-muted-foreground tabular-nums group-aria-pressed:text-primary-foreground">
+                  {countOf(value)}
+                </span>
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

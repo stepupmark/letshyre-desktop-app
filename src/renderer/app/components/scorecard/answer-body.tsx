@@ -1,4 +1,3 @@
-import { Check, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CodeBlock } from "@/components/question-content";
@@ -17,30 +16,45 @@ function Labelled({ label, children }: { label: string; children: ReactNode }) {
 function Options({ q }: { q: ReportQuestion }) {
   const { t } = useTranslation();
   return (
-    <ul className="flex flex-col gap-1.5">
+    <ul className="flex flex-col gap-2">
       {q.options.map((option, index) => {
         const chosen = option === q.answer;
         const correct = q.correctAnswer !== null && option === q.correctAnswer;
-        const wrongChoice = chosen && q.result === "incorrect";
+        const right = correct || (chosen && q.result === "correct");
+        const wrong = chosen && q.result === "incorrect";
+        const letter = String.fromCharCode(65 + index);
         return (
           <li
             key={`${option}-${index}`}
             className={cn(
-              "flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-sm",
-              chosen && q.result === "correct" && "border-band-strong/35 bg-band-strong-muted",
-              wrongChoice && "border-band-low/35 bg-band-low-muted",
-              correct && !chosen && "border-band-strong/35",
+              "flex items-center gap-3 rounded-lg border px-4 py-3 text-sm",
+              right && "border-band-strong/35 bg-band-strong-muted",
+              wrong && "border-band-low/35 bg-band-low-muted",
+              !right && !wrong && "bg-muted/40 text-muted-foreground",
             )}
           >
-            <span className="flex min-w-0 items-center gap-2 wrap-anywhere">
-              {(correct || (chosen && q.result === "correct")) && (
-                <Check aria-hidden className="size-4 shrink-0 text-band-strong" />
+            <span
+              aria-hidden
+              className={cn(
+                "grid size-7 shrink-0 place-items-center rounded-md text-xs font-bold",
+                right && "bg-band-strong text-primary-foreground",
+                wrong && "bg-band-low text-primary-foreground",
+                !right && !wrong && "bg-muted text-muted-foreground",
               )}
-              {wrongChoice && <X aria-hidden className="size-4 shrink-0 text-band-low" />}
+            >
+              {letter}
+            </span>
+            <span className="min-w-0 flex-1 wrap-anywhere">
+              <span className="sr-only">{letter}. </span>
               {option}
             </span>
             {(chosen || correct) && (
-              <span className="shrink-0 text-xs text-muted-foreground">
+              <span
+                className={cn(
+                  "shrink-0 text-xs font-semibold",
+                  right ? "text-band-strong" : "text-band-low",
+                )}
+              >
                 {chosen ? t("scorecard.yourAnswer") : t("scorecard.correctAnswer")}
               </span>
             )}
@@ -68,7 +82,7 @@ export function AnswerBody({ q, audio }: AnswerBodyProps) {
         ) : q.kind === "coding" ? (
           <CodeBlock code={q.answer} />
         ) : (
-          <p className="max-w-prose rounded-lg border bg-muted/40 px-4 py-3 text-sm text-pretty wrap-anywhere whitespace-pre-line">
+          <p className="rounded-lg border bg-muted/40 px-4 py-3.5 text-sm leading-relaxed text-pretty wrap-anywhere whitespace-pre-line">
             {q.answer}
           </p>
         )}

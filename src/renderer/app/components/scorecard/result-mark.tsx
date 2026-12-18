@@ -5,21 +5,38 @@ import { cn } from "@/lib/cn";
 
 const ICONS = { correct: Check, incorrect: X, unmarked: Minus, unanswered: Minus } as const;
 
-export function ResultMark({ result, compact }: { result: AnswerResult; compact?: boolean }) {
+export function ResultMark({ result }: { result: AnswerResult }) {
   const { t } = useTranslation();
   const Icon = ICONS[result];
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5",
-        compact ? "text-xs" : "text-sm",
-        result === "correct" && "font-medium text-band-strong",
-        result === "incorrect" && "font-medium text-band-low",
-        (result === "unmarked" || result === "unanswered") && "text-muted-foreground",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold",
+        result === "correct" && "bg-band-strong-muted text-band-strong",
+        result === "incorrect" && "bg-band-low-muted text-band-low",
+        (result === "unmarked" || result === "unanswered") && "bg-muted text-muted-foreground",
       )}
     >
-      <Icon aria-hidden className={compact ? "size-3.5" : "size-4"} />
+      <Icon aria-hidden className="size-3.5" />
       {t(`scorecard.result.${result}`)}
     </span>
+  );
+}
+
+export function ResultDot({ result }: { result: AnswerResult }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <span
+        aria-hidden
+        className={cn(
+          "size-2 shrink-0 rounded-full",
+          result === "correct" && "bg-band-strong",
+          result === "incorrect" && "bg-band-low",
+          (result === "unmarked" || result === "unanswered") && "bg-faint-foreground",
+        )}
+      />
+      <span className="sr-only">{t(`scorecard.result.${result}`)}</span>
+    </>
   );
 }

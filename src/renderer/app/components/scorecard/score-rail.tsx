@@ -4,7 +4,7 @@ import { ScoreScale } from "@/components/score-scale";
 import { countResults, type ReportQuestion } from "@/lib/score-report";
 import { cn } from "@/lib/cn";
 import { answerId } from "./answer-card";
-import { ResultMark } from "./result-mark";
+import { ResultDot } from "./result-mark";
 import { useActiveAnswer } from "./use-active-answer";
 
 type ScoreRailProps = {
@@ -13,6 +13,10 @@ type ScoreRailProps = {
   shown: ReportQuestion[];
   animationId: string;
 };
+
+// The first line of a question, without markdown, as a short label.
+const firstLine = (text: string) =>
+  (text.split("\n").find((line) => line.trim()) ?? "").replace(/^#+\s*|[`*_]/g, "").trim();
 
 export function ScoreRail({ score, questions, shown, animationId }: ScoreRailProps) {
   const { t } = useTranslation();
@@ -28,7 +32,7 @@ export function ScoreRail({ score, questions, shown, animationId }: ScoreRailPro
 
   return (
     <aside className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
-      <div className="flex flex-col gap-5 rounded-xl border bg-card p-5">
+      <div className="flex flex-col gap-5 rounded-xl border bg-card p-6">
         {score === null ? (
           <p className="text-muted-foreground">{t("scorecard.notScored")}</p>
         ) : (
@@ -37,9 +41,9 @@ export function ScoreRail({ score, questions, shown, animationId }: ScoreRailPro
         {questions.length > 0 && (
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-4 sm:grid-cols-4 lg:grid-cols-2">
             {(["correct", "incorrect", "unmarked", "unanswered"] as const).map((result) => (
-              <div key={result} className="flex flex-col">
+              <div key={result} className="flex flex-col-reverse gap-0.5">
                 <dt className="text-xs text-muted-foreground">{t(`scorecard.result.${result}`)}</dt>
-                <dd className="text-section tabular-nums">{counts[result]}</dd>
+                <dd className="text-label font-bold tabular-nums">{counts[result]}</dd>
               </div>
             ))}
           </dl>
@@ -60,12 +64,21 @@ export function ScoreRail({ score, questions, shown, animationId }: ScoreRailPro
                 aria-current={isActive ? "location" : undefined}
                 onClick={() => jump(q.number)}
                 className={cn(
-                  "flex min-h-9 items-center justify-between gap-3 rounded-lg border border-transparent px-3 py-1.5 text-start text-sm transition-colors duration-(--duration-fast) outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-ring",
-                  isActive && "border-border bg-card font-medium",
+                  "flex min-h-11 items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-start text-sm text-muted-foreground transition-colors duration-(--duration-fast) outline-none hover:border-border hover:bg-card focus-visible:ring-3 focus-visible:ring-ring",
+                  isActive && "border-border bg-card font-semibold text-foreground",
                 )}
               >
-                <span className="truncate">{t("scorecard.question", { number: q.number })}</span>
-                <ResultMark result={q.result} compact />
+                <span
+                  className={cn(
+                    "grid size-6 shrink-0 place-items-center rounded-md text-xs font-semibold tabular-nums",
+                    isActive ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  <span className="sr-only">{t("scorecard.question", { number: q.number })}</span>
+                  <span aria-hidden>{q.number}</span>
+                </span>
+                <span className="min-w-0 flex-1 truncate">{firstLine(q.text)}</span>
+                <ResultDot result={q.result} />
               </button>
             );
           })}

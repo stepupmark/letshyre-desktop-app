@@ -2,8 +2,11 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CodeBlock, QuestionContent } from "@/components/question-content";
 import type { ReportQuestion } from "@/lib/score-report";
+import { cn } from "@/lib/cn";
 import { AnswerBody } from "./answer-body";
 import { ResultMark } from "./result-mark";
+
+const SHORT_QUESTION = 160;
 
 export const answerId = (number: number) => `answer-${number}`;
 
@@ -13,32 +16,41 @@ export function AnswerCard({ q, audio }: { q: ReportQuestion; audio: ReactNode }
     <article
       id={answerId(q.number)}
       aria-labelledby={`${answerId(q.number)}-title`}
-      className="flex scroll-mt-24 flex-col gap-4 rounded-xl border bg-card p-5 sm:p-6"
+      className="flex scroll-mt-24 flex-col gap-5 rounded-xl border bg-card px-5 py-6 sm:px-7"
     >
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h3
-          id={`${answerId(q.number)}-title`}
-          tabIndex={-1}
-          className="flex items-baseline gap-2 rounded-sm text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="font-semibold tabular-nums">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="rounded-md bg-brand-muted px-2.5 py-1 text-xs font-medium text-brand-text"
+          >
+            {t(`scorecard.kind.${q.kind}`)}
+          </span>
+          <h3
+            id={`${answerId(q.number)}-title`}
+            tabIndex={-1}
+            className="rounded-sm text-xs font-medium text-muted-foreground tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             {t("scorecard.question", { number: q.number })}
-          </span>
-          <span aria-hidden className="text-muted-foreground">
-            ·
-          </span>
-          <span className="text-muted-foreground">{t(`scorecard.kind.${q.kind}`)}</span>
-        </h3>
+            <span className="sr-only"> {t(`scorecard.kind.${q.kind}`)}</span>
+          </h3>
+        </div>
         <ResultMark result={q.result} />
       </header>
-      <QuestionContent source={q.text} className="text-label font-medium wrap-anywhere" />
+      <QuestionContent
+        source={q.text}
+        className={cn(
+          "wrap-anywhere [&_p]:leading-snug",
+          q.text.length <= SHORT_QUESTION ? "text-section font-bold" : "text-label",
+        )}
+      />
       {q.codeSnippet && <CodeBlock code={q.codeSnippet} />}
       <AnswerBody q={q} audio={audio} />
       {q.feedback && (
-        <div className="flex flex-col gap-1.5 border-t pt-4">
-          <h4 className="text-xs font-medium text-muted-foreground">{t("scorecard.assessment")}</h4>
-          <p className="max-w-prose text-sm text-pretty">{q.feedback}</p>
-        </div>
+        <p className="text-sm text-pretty text-muted-foreground">
+          <strong className="font-semibold text-foreground">{t("scorecard.assessment")}</strong>{" "}
+          {q.feedback}
+        </p>
       )}
     </article>
   );
