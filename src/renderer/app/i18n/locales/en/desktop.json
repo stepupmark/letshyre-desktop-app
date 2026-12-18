@@ -492,8 +492,6 @@
     "uploadIncomplete": "A recording could not be uploaded in full. Contact support if you need help with your interview.",
     "uploadProgress": "Recording upload",
     "strikes": "{count} of {max} strikes",
-    "progressLabel": "Interview progress",
-    "progressValue": "{answered} of {total} answered",
     "minutesLeft": "{minutes, plural, one {# minute left} other {# minutes left}}",
     "secondsLeft": "30 seconds left. Your answers are submitted when time runs out.",
     "preparingNext": "Sending your answer and loading the next question…",
@@ -503,12 +501,10 @@
     "recordingWhat": "Video and audio",
     "railLabel": "Your camera and interview status",
     "railStatus": "Status",
-    "railStrikes": "Strikes",
     "cameraYou": "You",
     "cameraLive": "Live",
-    "cameraOff": "Camera off",
-    "lastStrike": "Last: {reason}",
-    "finalStrike": "One more strike submits your interview."
+    "cameraStarting": "Starting your camera…",
+    "cameraOff": "Camera off"
   },
   "checkup": {
     "title": "Check my computer",

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { ViolationCode } from "@shared/interview/violation-policy";
 import { useCameraVision } from "@/features/vision";
 import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
@@ -23,9 +22,6 @@ function Body({ onLeave }: { onLeave: () => void }) {
   const [voiceChecked, setVoiceChecked] = useState(false);
   const cameraRef = useCameraVision(view?.phase === "active" || view?.phase === "answering");
   const health = useInterviewHealth(view?.questionNumber ?? 0);
-  const [lastStrike, setLastStrike] = useState<ViolationCode | null>(null);
-  const warning = view?.warning;
-  if (warning?.kind === "strike" && warning.code !== lastStrike) setLastStrike(warning.code);
   if (isError) return <InterviewError />;
   if (!view) {
     return (
@@ -68,13 +64,15 @@ function Body({ onLeave }: { onLeave: () => void }) {
   const isCode = view.question?.kind === "code" && view.question.options.length === 0;
 
   return (
-    <div className="flex min-h-screen flex-col" data-interview>
+    <div className="flex min-h-dvh flex-col" data-interview>
       <InterviewHeader view={view} clock={clock} health={health.health} />
       <TimeAnnouncer {...clock} />
       <div
         className={cn(
-          "mx-auto grid w-full max-w-workspace flex-1 grid-rows-[auto_1fr] gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-rows-1 lg:gap-8",
-          isCode ? "lg:grid-cols-[15rem_minmax(0,1fr)]" : "lg:grid-cols-[17rem_minmax(0,1fr)]",
+          "mx-auto grid w-full max-w-(--breakpoint-3xl) flex-1 grid-rows-[auto_1fr] gap-4 px-4 py-4 sm:px-6 sm:py-6 md:grid-rows-1 md:gap-6 lg:gap-8",
+          isCode
+            ? "md:grid-cols-[clamp(14rem,22vw,20rem)_minmax(0,1fr)]"
+            : "md:grid-cols-[clamp(16rem,28vw,32rem)_minmax(0,1fr)]",
         )}
       >
         <InterviewRail
@@ -82,9 +80,6 @@ function Body({ onLeave }: { onLeave: () => void }) {
           onCameraFrame={view.practice ? () => setCameraChecked(true) : undefined}
           health={health.health}
           practice={view.practice}
-          strikes={view.strikes}
-          maxStrikes={view.maxStrikes}
-          lastStrike={lastStrike}
         />
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-col items-start gap-2 empty:hidden">

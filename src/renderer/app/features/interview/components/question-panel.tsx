@@ -13,7 +13,6 @@ import { MISSING_ANSWER, answerKindOf } from "../lib/answer-kind";
 import { AnswerField } from "./answer-field";
 import { CodeBlock, QuestionContent } from "@/components/question-content";
 import { QuestionFooter, type DraftState } from "./question-footer";
-import { QuestionProgress } from "./question-progress";
 import { QuestionSkeleton } from "./question-skeleton";
 import type { Recording } from "./voice-recorder";
 
@@ -132,10 +131,7 @@ export function QuestionPanel({
         : "saving";
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
-      {totalQuestions !== null && (
-        <QuestionProgress number={questionNumber} total={totalQuestions} />
-      )}
+    <div className="flex flex-1 flex-col rounded-xl border bg-card">
       {showSkeleton && <QuestionSkeleton />}
       <section
         aria-busy={busy}

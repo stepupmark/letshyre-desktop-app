@@ -52,6 +52,8 @@
 
 /* the minimum 960×640 window and anything as short: setup chrome tightens to leave room */
 @custom-variant short (@media (height < 45rem));
+/* 200% text in the minimum window: pinned bars would cover most of the question */
+@custom-variant cramped (@media (height < 30rem));
 
 /* full HD, then 2K and 4K at 100% scale */
 @theme {
