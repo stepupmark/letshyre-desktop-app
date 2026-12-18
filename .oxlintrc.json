@@ -133,7 +133,9 @@
         "local/no-class-constants": "off",
         "local/restricted-classes": "off",
         "local/no-literal-string": "off",
-        "jsx-a11y/label-has-associated-control": "off"
+        "jsx-a11y/label-has-associated-control": "off",
+        "eslint/no-underscore-dangle": "off",
+        "typescript/no-unsafe-type-assertion": "off"
       }
     },
     {
