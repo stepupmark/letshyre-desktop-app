@@ -15,8 +15,9 @@ styling.
 
 - **Interview window:** the header keeps "Question N of M", the segmented progress bar,
   recording state, countdown and display menu. At `lg` and up, a left rail holds a larger 4:3
-  camera preview, interview health and strikes. Below `lg` the rail is hidden and its parts go
-  back into the header. There is no question list, no Previous button and no early submit.
+  camera preview, interview health and strikes. Below `lg` the rail becomes one short row
+  above the question. It keeps the same `<video>` element, so the camera stream is never
+  reattached. There is no question list, no Previous button and no early submit.
 - **Code answers:** a dark editor on fixed `code-*` colours that don't follow the theme. Text
   passes 4.5:1 and the brand focus ring 3:1. There is no run button, language choice or test
   output; the backend takes plain text. The guarded textarea stays, because a library editor

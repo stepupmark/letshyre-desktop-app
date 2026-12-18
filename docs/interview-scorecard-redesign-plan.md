@@ -64,7 +64,8 @@ Interview, at lg (1024px) and up
 │ Strikes 1 of 3 │ ───────────────────────────────────────────────────── │
 │ ▮▯▯            │ ✓ Draft saved                 Exit   [Next question →]│
 └────────────────┴──────────────────────────────────────────────────────┘
-Under lg: one column, no rail. Camera thumbnail, strikes and health go back into the header.
+Under lg: one column. The rail becomes one short row above the question: a small camera,
+health and strike count. It's the same <video> element, so the stream is never reattached.
 Code questions without options: the rail shrinks to 15rem and the panel splits question | editor
 at xl, as today.
 ```
@@ -192,9 +193,9 @@ counts strikes; dismissing only hides the dialog.
 The window runs for up to an hour with a camera, a recorder and a vision worker, so every
 effect cleans up after itself:
 
-- The rail uses the `cameraRef` from `useCameraVision`. No second camera stream. If the camera
-  moves between header and rail on resize, keep one `<video>` element and change its place with
-  CSS, so the element (and its `srcObject`) never remounts.
+- The rail uses the `cameraRef` from `useCameraVision`. No second camera stream. The rail's one
+  `<video>` changes size with CSS at each width, so the element (and its `srcObject`) never
+  remounts.
 - Timers (`useCountdown`, the 1 s skeleton delay, the "saved" tick) are cleared in effect
   cleanups. The skeleton delay is keyed to `phase === "answering"`.
 - `subscribe("interview.health")` returns its unsubscribe from the effect (as today).
@@ -275,8 +276,8 @@ Decided 2026-12-18:
 Still open, going ahead with the recommendation unless you say otherwise:
 
 4. **Scorecard filters:** "Not marked" gets its own filter, so the counts add up.
-5. **Rail at 960px:** hidden below lg. Camera thumbnail, strikes and health go back into the
-   header.
+5. **Rail at 960px:** below lg it becomes one short row above the question, with the same
+   `<video>` element (slice 2). Hiding it would mean a second camera element in the header.
 6. **Scorecard jump list:** decision 3 is read as the interview window only. The scorecard keeps
    its rail jump list, because there every answer is already on the page. Say so if it should
    go too.

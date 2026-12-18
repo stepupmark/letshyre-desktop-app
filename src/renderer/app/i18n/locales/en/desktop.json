@@ -497,7 +497,14 @@
     "secondsLeft": "30 seconds left. Your answers are submitted when time runs out.",
     "preparingNext": "Sending your answer and loading the next question…",
     "sendingFinal": "Submitting your interview…",
-    "beforeStart": "Before the clock starts"
+    "beforeStart": "Before the clock starts",
+    "recording": "Recording",
+    "railLabel": "Your camera and interview status",
+    "railStatus": "Status",
+    "railStrikes": "Strikes",
+    "cameraYou": "You",
+    "cameraOn": "Camera on",
+    "cameraOff": "Camera off"
   },
   "checkup": {
     "title": "Check my computer",

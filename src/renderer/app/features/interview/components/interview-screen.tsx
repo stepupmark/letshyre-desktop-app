@@ -1,122 +1,20 @@
-import { StrikeCount } from "@/components/strike-count";
-import { useState, type Ref } from "react";
-import { useTranslation } from "react-i18next";
-import type { InterviewView } from "@shared/interview/interview-machine";
+import { useState } from "react";
 import { useCameraVision } from "@/features/vision";
-import { DisplayMenu } from "@/features/display";
-import { Fill } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
 import { CameraHint } from "./camera-hint";
-import type { ClockProps } from "../hooks/use-time-left";
-import { Countdown, TimeAnnouncer, TimeWarning } from "./countdown";
+import { TimeAnnouncer, TimeWarning } from "./countdown";
 import { ExitDialog } from "./exit-dialog";
 import { InterviewError } from "./interview-error";
+import { InterviewHeader } from "./interview-header";
+import { SavedNotice, useInterviewHealth } from "./interview-health";
+import { InterviewRail } from "./interview-rail";
 import { Preparing, PreStartScreen } from "./pre-start-screen";
 import { QuestionPanel } from "./question-panel";
 import { RestoredNotice } from "./restored-notice";
 import { ScoreScreen } from "./score-screen";
-import { StatusLine, useInterviewHealth } from "./status-line";
 import { SubmittingScreen } from "./submitting-screen";
 import { ViolationWarning } from "./violation-warning";
-
-const MAX_SEGMENTS = 20;
-
-function QuestionProgress({ number, total }: { number: number; total: number }) {
-  const { t } = useTranslation();
-  const label = t("interviewWindow.progressLabel");
-  const valueText = t("interviewWindow.progressValue", { answered: number - 1, total });
-  if (total > MAX_SEGMENTS) {
-    return (
-      <progress
-        aria-label={label}
-        aria-valuetext={valueText}
-        max={total}
-        value={number - 1}
-        className="h-1 w-full overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-border [&::-webkit-progress-value]:bg-primary"
-      />
-    );
-  }
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={number - 1}
-      aria-valuetext={valueText}
-      className="flex gap-1"
-    >
-      {Array.from({ length: total }, (_, index) => (
-        <Fill
-          key={index}
-          amount={index < number ? 1 : 0}
-          play={false}
-          className="h-1 flex-1 rounded-full bg-border"
-          fillClassName={cn(
-            "transition-colors duration-(--duration-base)",
-            index < number - 1 ? "bg-primary" : "bg-primary/40",
-          )}
-        />
-      ))}
-    </div>
-  );
-}
-
-type TopBarProps = {
-  view: InterviewView;
-  clock: ClockProps;
-  cameraRef: Ref<HTMLVideoElement>;
-  onCameraFrame: (() => void) | undefined;
-};
-
-function TopBar({ view, clock, cameraRef, onCameraFrame }: TopBarProps) {
-  const { t } = useTranslation();
-
-  return (
-    <header className="z-20 border-b bg-card lg:sticky lg:top-0">
-      <div className="mx-auto flex min-h-16 max-w-workspace flex-wrap items-center gap-x-8 gap-y-3 px-4 py-3 sm:px-6">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h1 className="flex items-baseline gap-2 text-sm">
-            <span className="font-semibold">
-              {view.totalQuestions === null
-                ? t("interviewWindow.question", { number: view.questionNumber })
-                : t("interviewWindow.questionOf", {
-                    number: view.questionNumber,
-                    total: view.totalQuestions,
-                  })}
-            </span>
-            {view.practice && (
-              <>
-                <span aria-hidden className="text-muted-foreground">
-                  ·
-                </span>
-                <span className="font-medium text-primary">{t("practice.badge")}</span>
-              </>
-            )}
-          </h1>
-          {view.totalQuestions !== null && (
-            <QuestionProgress number={view.questionNumber} total={view.totalQuestions} />
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <video
-            ref={cameraRef}
-            onLoadedData={onCameraFrame}
-            muted
-            playsInline
-            aria-hidden
-            className="h-11 w-16 -scale-x-100 rounded-md bg-foreground object-cover"
-          />
-          <StrikeCount count={view.strikes} max={view.maxStrikes} />
-          <span aria-hidden className="h-6 w-px bg-border" />
-          <Countdown {...clock} />
-          <DisplayMenu />
-        </div>
-      </div>
-    </header>
-  );
-}
 
 function Body({ onLeave }: { onLeave: () => void }) {
   const { view, isError, receivedAt } = useInterviewView();
@@ -163,44 +61,48 @@ function Body({ onLeave }: { onLeave: () => void }) {
 
   const isLast = view.totalQuestions !== null && view.questionNumber >= view.totalQuestions;
   const clock = { remainingMs: view.remainingMs, receivedAt, running: view.phase === "active" };
+  const isCode = view.question?.kind === "code" && view.question.options.length === 0;
 
   return (
     <div className="flex min-h-screen flex-col" data-interview>
-      <TopBar
-        view={view}
-        clock={clock}
-        cameraRef={cameraRef}
-        onCameraFrame={view.practice ? () => setCameraChecked(true) : undefined}
-      />
+      <InterviewHeader view={view} clock={clock} health={health.health} />
       <TimeAnnouncer {...clock} />
       <div
         className={cn(
-          "mx-auto flex w-full flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6",
-          view.question?.kind === "code" && view.question.options.length === 0
-            ? "max-w-workspace"
-            : "max-w-interview",
+          "mx-auto grid w-full max-w-workspace flex-1 grid-rows-[auto_1fr] gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:grid-rows-1 lg:gap-8",
+          isCode ? "lg:grid-cols-[15rem_minmax(0,1fr)]" : "lg:grid-cols-[17rem_minmax(0,1fr)]",
         )}
       >
-        <div className="flex flex-col items-start gap-2 empty:hidden">
-          <RestoredNotice />
-          <TimeWarning {...clock} />
-          <CameraHint suppressed={view.warning !== null} />
+        <InterviewRail
+          cameraRef={cameraRef}
+          onCameraFrame={view.practice ? () => setCameraChecked(true) : undefined}
+          health={health.health}
+          practice={view.practice}
+          strikes={view.strikes}
+          maxStrikes={view.maxStrikes}
+        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-col items-start gap-2 empty:hidden">
+            <RestoredNotice />
+            <TimeWarning {...clock} />
+            <CameraHint suppressed={view.warning !== null} />
+          </div>
+          {view.question && (
+            <QuestionPanel
+              key={view.questionNumber}
+              question={view.question}
+              questionNumber={view.questionNumber}
+              isLast={isLast}
+              practice={view.practice}
+              onPracticeVoice={() => setVoiceChecked(true)}
+              isSending={view.phase === "answering"}
+              initialDraft={view.draft}
+              remainingMs={view.remainingMs}
+              status={<SavedNotice saved={health.saved} />}
+              onLeave={onLeave}
+            />
+          )}
         </div>
-        {view.question && (
-          <QuestionPanel
-            key={view.questionNumber}
-            question={view.question}
-            questionNumber={view.questionNumber}
-            isLast={isLast}
-            practice={view.practice}
-            onPracticeVoice={() => setVoiceChecked(true)}
-            isSending={view.phase === "answering"}
-            initialDraft={view.draft}
-            remainingMs={view.remainingMs}
-            status={<StatusLine {...health} practice={view.practice} />}
-            onLeave={onLeave}
-          />
-        )}
       </div>
       {view.warning && <ViolationWarning warning={view.warning} />}
     </div>

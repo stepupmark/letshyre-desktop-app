@@ -1,18 +1,16 @@
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { IpcEventPayload } from "@shared/ipc/contract";
 import { subscribe } from "@/lib/ipc-client";
-import { cn } from "@/lib/cn";
 
-type Health = IpcEventPayload<"interview.health">;
+export type Health = IpcEventPayload<"interview.health">;
 
 const SAVED_SHOWN_MS = 4000;
 
 export type InterviewHealth = { health: Health; saved: number | null };
 
-// Main's view of the connection, camera and recording, plus a tick when an answer is taken.
-// It lives above the question, which remounts for every new one.
+// Lives above the question panel, which remounts for every question.
 export function useInterviewHealth(questionNumber: number): InterviewHealth {
   const [health, setHealth] = useState<Health>({
     online: true,
@@ -37,9 +35,8 @@ export function useInterviewHealth(questionNumber: number): InterviewHealth {
   return { health, saved };
 }
 
-export function StatusLine({ health, saved, practice }: InterviewHealth & { practice: boolean }) {
+export function HealthStatus({ health, practice }: { health: Health; practice: boolean }) {
   const { t } = useTranslation();
-  const { t: tQuestions } = useTranslation("questions");
   const problems = (
     [
       !health.online && "interviewWindow.statusOffline",
@@ -48,40 +45,41 @@ export function StatusLine({ health, saved, practice }: InterviewHealth & { prac
       !health.scanner && "interviewWindow.statusScanner",
     ] as const
   ).filter((problem) => problem !== false);
+
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 text-sm">
-      <div
-        role="status"
-        className={cn(
-          "flex flex-wrap items-baseline gap-x-3 gap-y-0.5",
-          problems.length ? "font-medium text-warning" : "text-muted-foreground",
-        )}
-      >
-        {problems.length ? (
-          problems.map((problem) => (
-            <span className="inline-flex items-baseline gap-1.5" key={problem}>
-              <span aria-hidden className="size-1.5 shrink-0 self-center rounded-full bg-warning" />
+    <div role="status" className="text-sm">
+      {problems.length > 0 ? (
+        <ul className="flex flex-col gap-2 font-medium text-warning">
+          {problems.map((problem) => (
+            <li key={problem} className="flex gap-2 text-pretty">
+              <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
               {t(problem)}
-            </span>
-          ))
-        ) : (
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-1.5 rounded-full bg-success" />
-            {t(practice ? "practice.statusReady" : "interviewWindow.statusGood")}
-          </span>
-        )}
-      </div>
-      <p role="status" className="flex items-center gap-1.5 text-success empty:hidden">
-        {saved !== null && (
-          <>
-            <CircleCheck aria-hidden className="size-3.5" />
-            {tQuestions("shell.answerSubmitted", {
-              number: saved,
-              defaultValue: "Answer to question {number} submitted",
-            })}
-          </>
-        )}
-      </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="flex gap-2 text-pretty text-muted-foreground">
+          <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+          {t(practice ? "practice.statusReady" : "interviewWindow.statusGood")}
+        </p>
+      )}
     </div>
+  );
+}
+
+export function SavedNotice({ saved }: { saved: number | null }) {
+  const { t } = useTranslation("questions");
+  return (
+    <p role="status" className="flex items-center gap-1.5 text-sm text-success empty:hidden">
+      {saved !== null && (
+        <>
+          <CircleCheck aria-hidden className="size-3.5" />
+          {t("shell.answerSubmitted", {
+            number: saved,
+            defaultValue: "Answer to question {number} submitted",
+          })}
+        </>
+      )}
+    </p>
   );
 }
