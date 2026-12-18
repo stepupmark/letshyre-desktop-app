@@ -76,7 +76,8 @@
     "stillDetected": "Still detected",
     "finalWarning": "This is your final warning. One more violation will end your interview.",
     "resolved": "Resolved",
-    "dismissFailed": "That didn't go through. Press the button again."
+    "dismissFailed": "That didn't go through. Press the button again.",
+    "detected": "What we found"
   },
   "autoSubmitLoader": {
     "leave": "Review submission status",

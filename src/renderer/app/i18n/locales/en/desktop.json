@@ -504,7 +504,9 @@
     "railStrikes": "Strikes",
     "cameraYou": "You",
     "cameraOn": "Camera on",
-    "cameraOff": "Camera off"
+    "cameraOff": "Camera off",
+    "lastStrike": "Last: {reason}",
+    "finalStrike": "One more strike submits your interview."
   },
   "checkup": {
     "title": "Check my computer",

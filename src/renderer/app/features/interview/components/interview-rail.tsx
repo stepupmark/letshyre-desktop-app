@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Fill } from "@/components/motion";
 import { SectionTitle } from "@/components/section-title";
 import { StrikeCount } from "@/components/strike-count";
-import { cn } from "@/lib/cn";
+import type { ViolationCode } from "@shared/interview/violation-policy";
+import { VIOLATION_COPY } from "../lib/interview-copy";
 import { HealthStatus, type Health } from "./interview-health";
 
 type InterviewRailProps = {
@@ -14,6 +15,7 @@ type InterviewRailProps = {
   practice: boolean;
   strikes: number;
   maxStrikes: number;
+  lastStrike: ViolationCode | null;
 };
 
 // One <video> for every width, so the camera stream is never reattached on resize.
@@ -24,8 +26,11 @@ export function InterviewRail({
   practice,
   strikes,
   maxStrikes,
+  lastStrike,
 }: InterviewRailProps) {
   const { t } = useTranslation();
+  const { t: tInterview } = useTranslation("interview");
+  const isFinal = strikes > 0 && strikes >= maxStrikes - 1;
 
   return (
     <aside
@@ -77,10 +82,22 @@ export function InterviewRail({
                 amount={index < strikes ? 1 : 0}
                 play={false}
                 className="h-1.5 flex-1 rounded-full bg-border"
-                fillClassName={cn(strikes >= maxStrikes - 1 ? "bg-destructive" : "bg-warning")}
+                fillClassName={isFinal ? "bg-destructive" : "bg-warning"}
               />
             ))}
           </div>
+          {lastStrike && (
+            <p className="text-sm text-muted-foreground">
+              {t("interviewWindow.lastStrike", {
+                reason: tInterview(VIOLATION_COPY[lastStrike].title),
+              })}
+            </p>
+          )}
+          {isFinal && (
+            <p className="text-sm font-medium text-destructive">
+              {t("interviewWindow.finalStrike")}
+            </p>
+          )}
         </section>
       </div>
     </aside>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ViolationCode } from "@shared/interview/violation-policy";
 import { useCameraVision } from "@/features/vision";
 import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
@@ -22,6 +23,9 @@ function Body({ onLeave }: { onLeave: () => void }) {
   const [voiceChecked, setVoiceChecked] = useState(false);
   const cameraRef = useCameraVision(view?.phase === "active" || view?.phase === "answering");
   const health = useInterviewHealth(view?.questionNumber ?? 0);
+  const [lastStrike, setLastStrike] = useState<ViolationCode | null>(null);
+  const warning = view?.warning;
+  if (warning?.kind === "strike" && warning.code !== lastStrike) setLastStrike(warning.code);
   if (isError) return <InterviewError />;
   if (!view) {
     return (
@@ -80,6 +84,7 @@ function Body({ onLeave }: { onLeave: () => void }) {
           practice={view.practice}
           strikes={view.strikes}
           maxStrikes={view.maxStrikes}
+          lastStrike={lastStrike}
         />
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-col items-start gap-2 empty:hidden">
