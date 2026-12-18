@@ -23,14 +23,17 @@ function LiveState({ still }: { still: boolean }) {
   const seconds = useRestrikeIn();
   if (!still) {
     return (
-      <p className="flex items-center gap-1.5 text-sm font-medium text-success" role="status">
+      <p
+        className="flex items-center gap-2 rounded-lg bg-success-muted px-4 py-3 text-sm font-medium text-success"
+        role="status"
+      >
         <DoneMark className="size-4" />
         {t("violationWarning.resolved")}
       </p>
     );
   }
   return (
-    <p className="text-sm text-muted-foreground" role="status">
+    <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground" role="status">
       {t("violationWarning.stillDetected")} ·{" "}
       {seconds > 0
         ? t("inInterview.held.restrikeIn", { time: `${seconds}s` })
@@ -70,48 +73,18 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
         showCloseButton={false}
         className="gap-0 p-0 sm:max-w-lg"
       >
-        <div className="flex items-start gap-4 p-6">
-          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-destructive-muted text-destructive">
-            <Icon aria-hidden className="size-5" />
-          </span>
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <DialogTitle className="text-section">{t(copy.title)}</DialogTitle>
-            <DialogDescription className="text-pretty">
-              {t(copy.description, { object: objects })}
-            </DialogDescription>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-5 px-6 pb-6">
-          {apps.length > 0 && (
-            <section aria-labelledby="violation-found" className="flex flex-col gap-2">
-              <h3 id="violation-found" className="text-xs font-medium text-muted-foreground">
-                {t("violationWarning.detected")}
-              </h3>
-              <ul className="flex flex-col divide-y rounded-lg border">
-                {apps.map((app, index) => (
-                  <li
-                    key={`${app}-${index}`}
-                    className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium"
-                  >
-                    <AppWindow aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 wrap-anywhere">{app}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium tabular-nums">
+        <div className="flex flex-col gap-4 border-b p-6">
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-destructive-muted px-2.5 py-1 text-xs font-semibold text-destructive tabular-nums">
+              <Icon aria-hidden className="size-3.5" />
               {isStrike
                 ? t("violationWarning.securityFlag", {
                     violationCount: warning.count,
                     total: warning.of,
                   })
                 : t("violationWarning.identityCheck", { count: warning.count, total: warning.of })}
-            </p>
-            <div aria-hidden className="flex gap-1">
+            </span>
+            <div aria-hidden className="flex w-28 gap-1">
               {Array.from({ length: Math.min(warning.of, 10) }, (_, index) => (
                 <Fill
                   key={index}
@@ -124,6 +97,40 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
               ))}
             </div>
           </div>
+          <div className="flex flex-col gap-1.5">
+            <DialogTitle className="text-section font-bold">{t(copy.title)}</DialogTitle>
+            <DialogDescription className="text-pretty">
+              {t(copy.description, { object: objects })}
+            </DialogDescription>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4 p-6 empty:hidden">
+          {apps.length > 0 && (
+            <section aria-labelledby="violation-found" className="flex flex-col gap-2">
+              <h3 id="violation-found" className="text-xs font-medium text-muted-foreground">
+                {t("violationWarning.detected")}
+              </h3>
+              <ul className="flex flex-col gap-2">
+                {apps.map((app, index) => (
+                  <li
+                    key={`${app}-${index}`}
+                    className="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2.5 text-sm font-medium"
+                  >
+                    <span
+                      aria-hidden
+                      className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"
+                    >
+                      <AppWindow className="size-4" />
+                    </span>
+                    <span className="min-w-0 wrap-anywhere">{app}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {isStrike && <LiveState key={warning.count} still={warning.stillDetected} />}
 
           {isStrike && warning.count === warning.of - 1 && (
             <Alert variant="destructive">
@@ -135,13 +142,18 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t bg-muted/50 px-6 py-4">
-          {isStrike ? <LiveState key={warning.count} still={warning.stillDetected} /> : <span />}
-          <Button ref={confirmRef} disabled={dismiss.isPending} onClick={() => dismiss.mutate()}>
+        <div className="flex flex-col gap-2 border-t px-6 py-4">
+          <Button
+            ref={confirmRef}
+            size="lg"
+            className="self-end"
+            disabled={dismiss.isPending}
+            onClick={() => dismiss.mutate()}
+          >
             {t("violationWarning.defaultButtonText")}
           </Button>
           {dismiss.isError && (
-            <p role="alert" className="w-full text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {t("violationWarning.dismissFailed")}
             </p>
           )}
