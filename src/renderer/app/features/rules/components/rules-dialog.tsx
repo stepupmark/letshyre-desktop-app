@@ -55,7 +55,7 @@ export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) 
           </ul>
         </div>
         <DialogFooter>
-          <DialogClose render={<Button />}>{t("setupHelp.done")}</DialogClose>
+          <DialogClose render={<Button />}>{t("rules.close")}</DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

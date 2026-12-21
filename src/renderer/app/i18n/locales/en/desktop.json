@@ -105,8 +105,6 @@
     "screenChecking": "Checking…",
     "heard": "We can hear you.",
     "allowedCount": "{count} of {total} allowed",
-    "devicesReady": "Camera, microphone and screen are ready",
-    "devicesReadyShort": "Cam · Mic · Screen",
     "allowAll": "Allow all",
     "allowShort": "Allow",
     "allowDevice": "Allow {label}",
@@ -231,7 +229,8 @@
     "fullRules": "Full proctoring rules",
     "fullRulesTitle": "Proctoring rules",
     "tickFirst": "Tick the box to start.",
-    "dontTitle": "Don't"
+    "dontTitle": "Don't",
+    "close": "Done"
   },
   "identity": {
     "stepVoice": "Voice",
@@ -397,12 +396,6 @@
   "setupBack": {
     "to": "Back to {step}",
     "short": "Back"
-  },
-  "setupMenu": {
-    "leaveTitle": "Leave setup?",
-    "leaveBody": "Setup stops here. You can start it again from your dashboard whenever you're ready.",
-    "stay": "Stay",
-    "leave": "Leave setup"
   },
   "securityGuard": {
     "titleClose": "Close these to continue",
@@ -786,30 +779,5 @@
     "stepCheck": "Come back here and check again",
     "stepInterview": "Take your real interview",
     "refused": "Complete your profile on app.letshyre.ai before you take the real interview."
-  },
-  "setupHeader": {
-    "title": "Interview setup",
-    "exit": "Exit setup"
-  },
-  "setupHelp": {
-    "open": "Help and troubleshooting",
-    "short": "Help",
-    "title": "Help and troubleshooting",
-    "sub": "Quick fixes for your camera, microphone and screen.",
-    "tips": {
-      "blocked": {
-        "title": "Camera or microphone blocked:",
-        "body": "turn on camera and microphone access for desktop apps in your computer's privacy settings, then choose Try again."
-      },
-      "inUse": {
-        "title": "Device in use:",
-        "body": "close other apps that use your camera or microphone, such as Zoom or Teams, then try again."
-      },
-      "screen": {
-        "title": "Screen and displays:",
-        "body": "disconnect any extra monitors and stop other screen sharing before you start."
-      }
-    },
-    "done": "Done"
   }
 }

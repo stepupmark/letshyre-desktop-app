@@ -1,6 +1,4 @@
 export { LanguageScreen } from "./components/language-screen";
-export { LeaveSetupDialog } from "./components/leave-setup-dialog";
-export { SetupHeader } from "./components/setup-header";
 export { SetupBack, SetupBackButton } from "./components/setup-back";
 export { SetupContinue } from "./components/setup-continue";
 export { SetupStep } from "./components/setup-step";
@@ -9,4 +7,5 @@ export { useHoldHistoryButtons } from "./hooks/use-hold-history-buttons";
 export { useShownStep } from "./hooks/use-shown-step";
 export { useIdentityStageStore } from "./stores/identity-stage.store";
 export { backMutation, leaveMutation } from "./mutations/setup.mutations";
+export { StepCounter } from "./components/step-counter";
 export { HAS_LANGUAGE_CHOICE, indicatorStage } from "./lib/setup-steps";
