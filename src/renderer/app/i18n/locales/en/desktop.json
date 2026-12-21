@@ -468,12 +468,10 @@
   },
   "flowSteps": {
     "progress": "Step {number} of {total} · {name}",
-    "language": "Language",
     "preflight": "Security check",
     "permissions": "Permissions",
     "identity": "Identity check",
     "role": "Role",
-    "rules": "Interview rules",
     "continue": "Continue",
     "short": {
       "language": "Language",
