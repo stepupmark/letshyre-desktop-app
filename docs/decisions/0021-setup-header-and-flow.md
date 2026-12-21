@@ -12,12 +12,14 @@ so a candidate could open Profile or Score cards mid-setup and lose their place.
 
 ## Decision
 
-- **Header:** setup has its own header instead of the account bar. It holds the logo, a step bar
-  with seven steps (the security check is step 1), a devices-ready badge once permissions pass,
-  Help, Display and Exit setup. Exit setup goes through the existing leave dialog, so it is the
+- **Header:** setup has its own header instead of the account bar. It holds the logo, a "Step
+  N of 6" counter with the step's name, a devices-ready badge once permissions pass, Help,
+  Display and Exit setup. The security check comes before the six steps and shows its name
+  only. A counter replaced a bar of numbered circles, which took the header's width and said
+  no more. Exit setup goes through the existing leave dialog, so it is the
   only way out and always asks first.
-- **Identity stages in the step bar:** voice, photo and the result are separate steps on the bar
-  but stay one session step in main. The renderer publishes the current stage through a small
+- **Identity stages in the counter:** voice, photo and the result count as separate steps but
+  stay one session step in main. The renderer publishes the current stage through a small
   zustand store, and main still moves the session only on its own evidence.
 - **Footer:** every step uses the same footer: Back on the left, then status or error, then the
   actions. Back also answers Alt+Left.
@@ -34,5 +36,4 @@ so a candidate could open Profile or Score cards mid-setup and lose their place.
 
 ## Consequences
 
-The account menu can't be reached during setup; tests leave setup through Exit setup. Seven
-steps fit the bar at 960px only because labels after the current one collapse to numbers.
+The account menu can't be reached during setup; tests leave setup through Exit setup.
