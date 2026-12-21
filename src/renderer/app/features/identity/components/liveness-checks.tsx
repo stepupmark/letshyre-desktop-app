@@ -76,8 +76,8 @@ export function LivenessChecks({ left, right, framed, reach }: LivenessChecksPro
   const states = [left, right, framed];
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pt-1 pb-3 short:pb-2">
+    <section aria-labelledby={titleId} className="flex flex-col rounded-xl border bg-card px-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pt-4 pb-3 short:pt-3 short:pb-2">
         <SectionTitle id={titleId} size="label">
           {t("identity.checksTitle")}
         </SectionTitle>
@@ -88,7 +88,7 @@ export function LivenessChecks({ left, right, framed, reach }: LivenessChecksPro
           })}
         </span>
       </div>
-      <ul className="flex flex-col divide-y border-b">
+      <ul className="flex flex-col divide-y">
         <LivenessCheck state={left} detail={t("identity.turnLeftDetail")} progress={reach.left}>
           {t("identity.turnLeft")}
         </LivenessCheck>

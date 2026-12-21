@@ -16,6 +16,7 @@ type CameraViewfinderProps = {
   guidance: string | null;
   // Shown in place of the picture when the camera can't start.
   error: ReactNode;
+  countdown: number | null;
 };
 
 export function CameraViewfinder({
@@ -27,10 +28,11 @@ export function CameraViewfinder({
   ready,
   guidance,
   error,
+  countdown,
 }: CameraViewfinderProps) {
   const { t } = useTranslation();
   return (
-    <div className="relative aspect-4/3 w-full overflow-hidden rounded-lg bg-interview-panel">
+    <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl border bg-interview-panel">
       {error ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm text-on-media">
           {error}
@@ -63,6 +65,21 @@ export function CameraViewfinder({
             onPlaying={onPlaying}
             className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
           />
+          <div aria-hidden className="pointer-events-none absolute inset-5">
+            <span className="absolute start-0 top-0 size-5 rounded-ss-md border-s-2 border-t-2 border-on-media/50" />
+            <span className="absolute end-0 top-0 size-5 rounded-se-md border-e-2 border-t-2 border-on-media/50" />
+            <span className="absolute start-0 bottom-0 size-5 rounded-es-md border-s-2 border-b-2 border-on-media/50" />
+            <span className="absolute end-0 bottom-0 size-5 rounded-ee-md border-e-2 border-b-2 border-on-media/50" />
+          </div>
+          {countdown !== null && (
+            <p
+              role="status"
+              className="absolute start-1/2 top-4 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-scrim px-4 py-1.5 text-sm font-medium whitespace-nowrap text-on-media rtl:translate-x-1/2"
+            >
+              <span aria-hidden className="size-2 rounded-full bg-success" />
+              {t("identity.lookAtCamera", { count: countdown })}
+            </p>
+          )}
           <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center">
             <p
               role="status"
@@ -76,7 +93,7 @@ export function CameraViewfinder({
       <span
         aria-hidden
         data-ready={ready || undefined}
-        className="pointer-events-none absolute inset-0 rounded-lg opacity-0 ring-3 ring-success transition-opacity duration-(--duration-base) ring-inset data-ready:opacity-100"
+        className="pointer-events-none absolute inset-0 rounded-xl opacity-0 ring-3 ring-success transition-opacity duration-(--duration-base) ring-inset data-ready:opacity-100"
       />
     </div>
   );

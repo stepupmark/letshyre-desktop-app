@@ -1,17 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
-import { Camera, RotateCcw } from "lucide-react";
+import { Camera, CircleCheck, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PHOTO_ATTEMPTS, type PhotoResult } from "@shared/setup/setup.schema";
 import { useDevicesStore } from "@/features/permissions";
 import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { formatClock } from "@/lib/format-clock";
 import { useCountdown } from "@/lib/use-countdown";
 import { submitPhoto } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
 import { useCamera } from "../hooks/use-camera";
+import { useCaptureCountdown } from "../hooks/use-capture-countdown";
 import { useIdentityTakesStore, type CapturedPhoto } from "../stores/identity-takes.store";
 import { submitErrorKey } from "../lib/identity-errors";
 import { CameraViewfinder } from "./camera-viewfinder";
@@ -96,6 +99,8 @@ export function PhotoStep({
     if (blob) setPhoto({ blob, url: URL.createObjectURL(blob) });
   };
 
+  const countdown = useCaptureCountdown(canCapture && !photo, () => void handleCapture());
+
   const handleRetake = () => {
     setAskRetake(false);
     setPhoto(null);
@@ -111,8 +116,17 @@ export function PhotoStep({
 
   return (
     <SetupStep
-      title={t("identity.title")}
+      title={t("identity.photoTitle")}
       lead={t("identity.sidebarPhotoDesc")}
+      aside={
+        canCapture &&
+        !photo && (
+          <Badge variant="outline" className="h-8 gap-1.5 px-3 text-sm text-success">
+            <CircleCheck aria-hidden />
+            {t("identity.readyBadge")}
+          </Badge>
+        )
+      }
       error={submitError && t(submitError)}
       status={
         submit.isPending
@@ -124,7 +138,7 @@ export function PhotoStep({
                 ? t("identity.photoKept")
                 : t("identity.photoReady")
               : canCapture
-                ? t("identity.framing.ok")
+                ? t("identity.readyToCapture")
                 : attemptsLeft < PHOTO_ATTEMPTS
                   ? t("identity.photoTriesLeft", { count: attemptsLeft })
                   : t("identity.photoNeeded")
@@ -137,23 +151,53 @@ export function PhotoStep({
         />
       }
       actions={
-        <SetupContinue
-          disabled={!photo || (wait > 0 && photo !== kept)}
-          pending={submit.isPending}
-          onClick={() => {
-            if (!photo) return;
-            if (photo === kept) onKept();
-            else submit.mutate(photo.blob, { onSuccess: (result) => onChecked(photo, result) });
-          }}
-        >
-          {photo && photo !== kept ? t("identity.confirmSubmit") : undefined}
-        </SetupContinue>
+        photo ? (
+          <>
+            <Button
+              variant="outline"
+              disabled={submit.isPending}
+              onClick={() => (photo === kept ? setAskRetake(true) : handleRetake())}
+            >
+              <RotateCcw aria-hidden />
+              {t("identity.retake")}
+            </Button>
+            <SetupContinue
+              disabled={wait > 0 && photo !== kept}
+              pending={submit.isPending}
+              onClick={() => {
+                if (photo === kept) onKept();
+                else submit.mutate(photo.blob, { onSuccess: (result) => onChecked(photo, result) });
+              }}
+            >
+              {photo === kept ? undefined : t("identity.verifyPhoto")}
+            </SetupContinue>
+          </>
+        ) : countdown.count !== null ? (
+          <Button variant="outline" onClick={countdown.cancel}>
+            {t("identity.cancelCountdown")}
+          </Button>
+        ) : (
+          <Button disabled={!canCapture} aria-keyshortcuts="Space" onClick={countdown.start}>
+            <Camera aria-hidden />
+            {t("identity.capturePhoto")}
+          </Button>
+        )
       }
     >
       {/* Takes the height left in the window, and the camera keeps 4:3 inside it, so the
           candidate sees themselves without scrolling. */}
-      <div className="grid min-h-48 flex-1 gap-x-8 gap-y-6 md:grid-cols-[minmax(0,28rem)_minmax(16rem,26rem)] md:gap-x-10">
-        <div className="@container-[size] grid min-h-40 place-items-start self-stretch">
+      <div
+        className={cn(
+          "grid min-h-48 flex-1 gap-x-8 gap-y-6 md:gap-x-10",
+          watch.unavailable ? "grid-cols-1" : "md:grid-cols-[minmax(0,28rem)_minmax(16rem,26rem)]",
+        )}
+      >
+        <div
+          className={cn(
+            "@container-[size] grid min-h-40 self-stretch",
+            watch.unavailable ? "place-items-center" : "place-items-start",
+          )}
+        >
           <div className="w-[min(100cqw,calc(100cqh*4/3),28rem)]">
             <CameraViewfinder
               videoRef={videoRef}
@@ -163,6 +207,7 @@ export function PhotoStep({
               flash={photo !== kept}
               ready={!photo && isFramed && alive}
               guidance={photo ? null : guidance}
+              countdown={countdown.count}
               error={
                 cameraError && (
                   <>
@@ -190,23 +235,6 @@ export function PhotoStep({
               reach={reach}
             />
           )}
-          <div className="flex flex-wrap gap-2">
-            {photo ? (
-              <Button
-                variant="outline"
-                disabled={submit.isPending}
-                onClick={() => (photo === kept ? setAskRetake(true) : handleRetake())}
-              >
-                <RotateCcw aria-hidden />
-                {t("identity.retake")}
-              </Button>
-            ) : (
-              <Button disabled={!canCapture} onClick={() => void handleCapture()}>
-                <Camera aria-hidden />
-                {t("identity.captureImage")}
-              </Button>
-            )}
-          </div>
           <p className="text-sm text-pretty text-muted-foreground short:hidden">
             {t("identity.proTip")}
           </p>

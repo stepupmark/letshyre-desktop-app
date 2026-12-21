@@ -236,8 +236,6 @@
     "stopWhenDone": "Stop when you have read the whole statement.",
     "playbackHint": "Saved. Listen back to check it sounds clear.",
     "listenBack": "Listen back",
-    "captureImage": "Capture image",
-    "confirmSubmit": "Use this photo",
     "registered": "From your profile",
     "liveCapture": "Captured just now",
     "altCaptured": "Captured",
@@ -313,7 +311,14 @@
       "processing": "Checking",
       "recorded": "Recorded"
     },
-    "retake": "Retake"
+    "retake": "Retake",
+    "photoTitle": "Capture a live photo",
+    "capturePhoto": "Capture photo",
+    "verifyPhoto": "Verify photo",
+    "cancelCountdown": "Cancel",
+    "readyBadge": "Ready to capture",
+    "readyToCapture": "Looks good. Press Space or choose Capture photo.",
+    "lookAtCamera": "Look at the camera · {count}"
   },
   "preflightResults": {
     "hdmiClear": "Only one display is in use.",
