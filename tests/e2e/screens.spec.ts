@@ -4,6 +4,7 @@ import {
   closeApp,
   launchDesktop,
   launchWithMedia,
+  pluggedIn,
   capturePhoto,
   fromAccountMenu,
   recordFor,
@@ -126,6 +127,7 @@ test("setup and the practice interview keep their layout", async () => {
     await setup.emulateMedia({ reducedMotion: "reduce" });
     await resize(setup, 960, 640);
     await signIn(setup);
+    await pluggedIn(setup);
     await button(setup, "Practice first").click();
 
     await expect(setup.getByText("Nothing to close. You can continue.")).toBeVisible({

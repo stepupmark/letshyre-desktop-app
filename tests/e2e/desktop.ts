@@ -32,6 +32,14 @@ export const closeApp = async (app: ElectronApplication) => {
 
 export const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
+// The runner may be a laptop on battery, which setup would rightly point out.
+export const pluggedIn = (page: Page) =>
+  page.evaluate(() => {
+    Object.defineProperty(navigator, "getBattery", {
+      value: async () => ({ charging: true, level: 1 }),
+    });
+  });
+
 // Setup has no header, so the way out is Back through every step to Home.
 export const exitSetup = async (page: Page, timeout = 0) => {
   const home = page.getByRole("button", { name: "Practice first", exact: true });
