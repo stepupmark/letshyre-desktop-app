@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { CircleCheck } from "lucide-react";
+import { Check } from "lucide-react";
 import { m } from "motion/react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Spinner, useFirstTime } from "@/components/motion";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
-import { stagger } from "@/lib/motion";
+import { cn } from "@/lib/cn";
+import { duration, easeOut } from "@/lib/motion";
 import { screenAccessQuery } from "../queries/permissions.queries";
 import { useDeviceCheck } from "../hooks/use-device-check";
 import { DeviceCard } from "./device-card";
@@ -29,6 +30,11 @@ export function PermissionsScreen() {
   const isRequesting =
     camera.state.status === "requesting" || microphone.state.status === "requesting";
   // Only untouched devices are asked in one go; a denied one has its own Try again.
+  const blocked =
+    camera.state.status === "denied" ||
+    microphone.state.status === "denied" ||
+    Boolean(screen.data?.required && !screen.data.granted);
+  const [wasReady] = useState(cameraOn && micOn);
   const untouched = [camera, microphone].filter((device) => device.state.status === "idle");
 
   const requestAll = async () => {
@@ -43,30 +49,40 @@ export function PermissionsScreen() {
       error={refusalKey ? t(refusalKey) : screen.isError ? t("perm.screenCheckFailed") : null}
       aside={
         isReady ? (
-          <Badge variant="outline" className="h-8 gap-1.5 px-3 text-sm text-success">
-            <CircleCheck aria-hidden />
+          <m.span
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: duration.base, ease: easeOut }}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-success/15 bg-success-muted px-3 text-xs font-medium text-success"
+          >
+            <Check aria-hidden className="size-3.5" strokeWidth={2.2} />
             {t("perm.allDevicesReady")}
-          </Badge>
+          </m.span>
         ) : (
           untouched.length > 1 && (
-            <Button variant="secondary" disabled={isRequesting} onClick={() => void requestAll()}>
+            <Button
+              variant="outline"
+              disabled={isRequesting}
+              onClick={() => void requestAll()}
+              className="h-8 bg-subtle px-3.5 text-[0.78rem] hover:bg-subtle-hover"
+            >
               <Spinner show={isRequesting} />
               {t("perm.allowAll")}
             </Button>
           )
         )
       }
-      statusTone={isReady ? "success" : "muted"}
+      statusTone={isReady ? "success" : blocked ? "error" : "muted"}
       status={
         <>
-          <ReadinessMeter done={allowed} />
-          <span>
-            {isReady
-              ? t("perm.allGranted")
-              : t("perm.allowedCount", {
-                  count: allowed.filter(Boolean).length,
-                  total: allowed.length,
-                })}
+          <ReadinessMeter done={allowed} ready={isReady} />
+          <span className="text-[0.78rem] font-medium tabular-nums">
+            {t("perm.grantedCount", {
+              count: allowed.filter(Boolean).length,
+              total: allowed.length,
+            })}
+            {isReady && t("perm.readySuffix")}
+            {!isReady && blocked && t("perm.actionSuffix")}
           </span>
         </>
       }
@@ -82,24 +98,32 @@ export function PermissionsScreen() {
               {t("perm.retryScreenCheck")}
             </Button>
           )}
-          <SetupContinue pending={isPending} disabled={!isReady} onClick={() => advance()} />
+          <SetupContinue
+            pending={isPending}
+            disabled={!isReady}
+            onClick={() => advance()}
+            className={cn(isReady && !wasReady && "motion-safe:animate-ready-pop")}
+          />
         </>
       }
     >
-      <m.ul
-        variants={stagger(0.05)}
-        initial={play ? "hidden" : false}
-        animate="shown"
-        className="flex flex-col gap-3"
-      >
-        <DeviceCard kind="camera" state={camera.state} onRequest={() => void camera.request()} />
+      <ul className="flex flex-col gap-3">
+        <DeviceCard
+          kind="camera"
+          state={camera.state}
+          onRequest={() => void camera.request()}
+          order={0}
+          play={play}
+        />
         <DeviceCard
           kind="microphone"
           state={microphone.state}
           onRequest={() => void microphone.request()}
+          order={1}
+          play={play}
         />
-        <ScreenAccessCard access={screen} />
-      </m.ul>
+        <ScreenAccessCard access={screen} order={2} play={play} />
+      </ul>
     </SetupStep>
   );
 }

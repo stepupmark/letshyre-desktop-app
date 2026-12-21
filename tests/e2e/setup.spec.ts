@@ -22,7 +22,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await scan(page, "security check");
     await button(page, "Continue").click();
 
-    const granted = page.getByText("Everything is allowed");
+    const granted = page.getByText("3 of 3 granted · Ready");
     const allow = button(page, "Allow all");
     await expect(allow.or(granted)).toBeVisible();
     if (await allow.isVisible()) await allow.click();
@@ -71,7 +71,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await expect(page.getByText("Identity verified")).toBeVisible();
     await button(page, "Continue").click();
 
-    const skills = page.getByRole("region", { name: "Suggested interview skills" });
+    const skills = page.getByRole("region", { name: "Frontend Engineer" });
     await expect(skills.getByRole("listitem")).toHaveText(["React", "TypeScript", "Accessibility"]);
     await scan(page, "role");
     await button(page, "Yes, continue").click();

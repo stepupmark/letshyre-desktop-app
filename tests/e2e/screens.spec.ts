@@ -120,7 +120,7 @@ test("setup and the practice interview keep their layout", async () => {
     await shotFlow(setup, "setup-security");
     await button(setup, "Continue").click();
 
-    const granted = setup.getByText("Everything is allowed");
+    const granted = setup.getByText("3 of 3 granted · Ready");
     const allow = button(setup, "Allow all");
     await expect(allow.or(granted)).toBeVisible();
     if (await allow.isVisible()) await allow.click();
@@ -140,7 +140,7 @@ test("setup and the practice interview keep their layout", async () => {
     await button(setup, "Continue").click();
 
     await expect(button(setup, "Yes, continue")).toBeVisible();
-    const skills = setup.getByRole("region", { name: "Suggested interview skills" });
+    const skills = setup.getByRole("region", { name: "Frontend Engineer" });
     await expect(skills.getByText("Accessibility", { exact: true })).toBeVisible();
     await shotFlow(setup, "setup-role");
     await button(setup, "Yes, continue").click();

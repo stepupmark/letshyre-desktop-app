@@ -114,7 +114,7 @@ export const throughSetup = async (
   app: ElectronApplication,
   practice: boolean,
   chooseRole = async (page: Page) => {
-    const skills = page.getByRole("region", { name: "Suggested interview skills" });
+    const skills = page.getByRole("region", { name: "Frontend Engineer" });
     await expect(skills.getByText("Accessibility", { exact: true })).toBeVisible();
     await expect(button(page, "Accessibility")).toHaveCount(0);
     await button(page, "Yes, continue").click();
@@ -128,7 +128,7 @@ export const throughSetup = async (
   await button(setup, "Continue").click();
 
   // Devices already granted in an earlier run show as allowed.
-  const granted = setup.getByText("Everything is allowed");
+  const granted = setup.getByText("3 of 3 granted · Ready");
   const allow = button(setup, "Allow all");
   await expect(allow.or(granted)).toBeVisible();
   if (await allow.isVisible()) await allow.click();
