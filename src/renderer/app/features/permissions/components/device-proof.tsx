@@ -1,7 +1,4 @@
 import type { RefObject } from "react";
-import { useTranslation } from "react-i18next";
-import { LevelMeter } from "@/features/voice";
-import { useMicLevel } from "../hooks/use-device-preview";
 
 export function CameraProof({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
   return (
@@ -20,24 +17,6 @@ export function CameraProof({ videoRef }: { videoRef: RefObject<HTMLVideoElement
         aria-hidden
         className="absolute end-1.5 top-1.5 size-1.5 animate-led rounded-full bg-on-media"
       />
-    </span>
-  );
-}
-
-// Its own component because the level redraws it every frame.
-export function MicProof({ id }: { id: string | null }) {
-  const { t } = useTranslation();
-  const { level, heard } = useMicLevel(true, id);
-  return (
-    <span className="flex h-9.5 items-center gap-2.5 rounded-md border bg-subtle px-3">
-      <LevelMeter level={level} className="h-1.5 w-14" />
-      <span role="status" className="hidden min-w-26 text-xs md:inline">
-        {heard ? (
-          <span className="font-medium text-success">{t("perm.heard")}</span>
-        ) : (
-          <span className="text-muted-foreground">{t("perm.speakToTest")}</span>
-        )}
-      </span>
     </span>
   );
 }

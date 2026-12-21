@@ -98,9 +98,7 @@
     "screenOpenSettings": "Open settings",
     "screenCheckAgain": "Check again",
     "screenRestart": "Turn LetsHyre on in the Screen Recording list, then quit and reopen the app.",
-    "speakToTest": "Say something to test it.",
     "screenChecking": "Checking…",
-    "heard": "We can hear you.",
     "allowAll": "Allow all",
     "allowShort": "Allow",
     "allowDevice": "Allow {label}",
@@ -311,7 +309,7 @@
     "retakeVerifiedConfirm": "Take a new photo",
     "voiceTitle": "Record a voice sample",
     "reRecord": "Re-record",
-    "submitSample": "Submit sample",
+    "submitSample": "Submit",
     "voiceState": {
       "ready": "Ready",
       "recording": "Recording",

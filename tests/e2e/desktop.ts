@@ -136,7 +136,7 @@ export const throughSetup = async (
   await button(setup, "Continue").click();
 
   await recordFor(setup, 4000);
-  await button(setup, /^(Submit sample|Continue)/).click();
+  await button(setup, /^(Submit|Continue)/).click();
   await capturePhoto(setup);
   await button(setup, "Verify photo").click();
   await button(setup, "Continue").click();

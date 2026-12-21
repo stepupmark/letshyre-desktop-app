@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useCameraPreview } from "../hooks/use-device-preview";
 import type { DeviceKind, DeviceState } from "../hooks/use-device-check";
 import { useDevicesStore } from "../stores/devices.store";
-import { CameraProof, MicProof } from "./device-proof";
+import { CameraProof } from "./device-proof";
 import { DevicePicker } from "./device-picker";
 import { BlockedPill, GrantedPill, PermissionCard, type PermissionTone } from "./permission-card";
 
@@ -78,13 +78,7 @@ export function DeviceCard({ kind, state, onRequest, order, play }: DeviceCardPr
       desc={t(copy.desc)}
       detail={allowed && <DevicePicker kind={kind} />}
       proof={
-        allowed &&
-        !camera.error &&
-        (kind === "camera" ? (
-          <CameraProof videoRef={camera.videoRef} />
-        ) : (
-          <MicProof id={deviceId} />
-        ))
+        allowed && kind === "camera" && !camera.error && <CameraProof videoRef={camera.videoRef} />
       }
       state={status}
       stateKey={tone}

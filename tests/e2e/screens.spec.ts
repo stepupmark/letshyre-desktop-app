@@ -131,7 +131,7 @@ test("setup and the practice interview keep their layout", async () => {
     await expect(button(setup, /^Start recording$/i)).toBeVisible();
     await shotFlow(setup, "setup-voice");
     await recordFor(setup, 4000);
-    await button(setup, "Submit sample").click();
+    await button(setup, "Submit").click();
 
     await expect(button(setup, "Capture photo")).toBeEnabled();
     await shotFlow(setup, "setup-photo");

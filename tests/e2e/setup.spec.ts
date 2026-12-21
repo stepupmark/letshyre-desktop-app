@@ -41,7 +41,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await scan(page, "voice");
     await expect(button(page, /^Stop recording$/i)).toBeEnabled({ timeout: 5000 });
     await button(page, /^Stop recording$/i).click();
-    await button(page, "Submit sample").click();
+    await button(page, "Submit").click();
 
     // Stepping back within identity keeps the accepted voice take.
     const capture = button(page, "Capture photo");

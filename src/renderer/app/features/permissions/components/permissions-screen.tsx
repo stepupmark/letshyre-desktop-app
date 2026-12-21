@@ -8,7 +8,6 @@ import { cn } from "@/lib/cn";
 import { screenAccessQuery } from "../queries/permissions.queries";
 import { useDeviceCheck } from "../hooks/use-device-check";
 import { DeviceCard } from "./device-card";
-import { ReadinessMeter } from "./readiness-meter";
 import { ScreenAccessCard } from "./screen-access-card";
 
 export function PermissionsScreen() {
@@ -60,17 +59,14 @@ export function PermissionsScreen() {
       }
       statusTone={isReady ? "success" : blocked ? "error" : "muted"}
       status={
-        <>
-          <ReadinessMeter done={allowed} ready={isReady} />
-          <span className="text-xs font-medium tabular-nums">
-            {t("perm.grantedCount", {
-              count: allowed.filter(Boolean).length,
-              total: allowed.length,
-            })}
-            {isReady && t("perm.readySuffix")}
-            {!isReady && blocked && t("perm.actionSuffix")}
-          </span>
-        </>
+        <span className="font-medium tabular-nums">
+          {t("perm.grantedCount", {
+            count: allowed.filter(Boolean).length,
+            total: allowed.length,
+          })}
+          {isReady && t("perm.readySuffix")}
+          {!isReady && blocked && t("perm.actionSuffix")}
+        </span>
       }
       actions={
         <>
