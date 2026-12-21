@@ -173,8 +173,8 @@ export function PhotoStep({
     >
       {/* Takes the height left in the window, and the camera keeps 4:3 inside it, so the
           candidate sees themselves without scrolling. */}
-      <div className="grid min-h-48 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-4 short:gap-3">
-        <div className="@container-[size] grid min-h-40 place-items-center">
+      <div className="grid min-h-48 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-4 short:gap-3 cramped:min-h-32">
+        <div className="@container-[size] grid min-h-40 place-items-center cramped:min-h-28">
           <div className="w-[min(100cqw,calc(100cqh*4/3),28.75rem)]">
             <CameraViewfinder
               videoRef={videoRef}
