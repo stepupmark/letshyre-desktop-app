@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Swap } from "@/components/motion";
 import { cn } from "@/lib/cn";
@@ -8,7 +9,7 @@ import { VoiceWaveform } from "./voice-waveform";
 
 // One take's state, waveform and clock. It keeps one height through every state, so the
 // footer never moves.
-export function VoiceBar({ recorder }: { recorder: VoiceRecorder }) {
+export function VoiceBar({ recorder, action }: { recorder: VoiceRecorder; action?: ReactNode }) {
   const { t } = useTranslation();
   const { state, recording } = recorder;
   const live = state === "recording" || state === "processing";
@@ -48,6 +49,7 @@ export function VoiceBar({ recorder }: { recorder: VoiceRecorder }) {
           </div>
         )}
       </Swap>
+      {action && <div className="ms-4 shrink-0 border-s ps-4">{action}</div>}
     </div>
   );
 }

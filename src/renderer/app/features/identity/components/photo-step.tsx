@@ -115,17 +115,7 @@ export function PhotoStep({
     <SetupStep
       title={t("identity.photoTitle")}
       lead={t("identity.sidebarPhotoDesc")}
-      aside={
-        <>
-          {!photo && <DevicePicker kind="camera" />}
-          {canCapture && !photo && (
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-success/15 bg-success-muted px-2.5 text-xs font-medium text-success">
-              <span aria-hidden className="size-1.5 rounded-full bg-success" />
-              {t("identity.readyBadge")}
-            </span>
-          )}
-        </>
-      }
+      aside={!photo && <DevicePicker kind="camera" showSingle={false} />}
       error={submitError && t(submitError)}
       status={
         submit.isPending

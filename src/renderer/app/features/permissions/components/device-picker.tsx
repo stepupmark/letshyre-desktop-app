@@ -6,8 +6,14 @@ import type { DeviceKind } from "../hooks/use-device-check";
 
 const KIND = { camera: "videoinput", microphone: "audioinput" } as const;
 
-// With one device there is nothing to pick, so its name just shows.
-export function DevicePicker({ kind }: { kind: DeviceKind }) {
+// With one device there is nothing to pick, so its name just shows, unless the caller hides it.
+export function DevicePicker({
+  kind,
+  showSingle = true,
+}: {
+  kind: DeviceKind;
+  showSingle?: boolean;
+}) {
   const { t } = useTranslation();
   const devices = useMediaDevices(KIND[kind], true);
   const chosen = useDevicesStore((state) =>
@@ -18,6 +24,7 @@ export function DevicePicker({ kind }: { kind: DeviceKind }) {
 
   if (devices.length === 0) return null;
   if (devices.length === 1) {
+    if (!showSingle) return null;
     return <p className="truncate text-xs text-muted-foreground">{devices[0]?.label}</p>;
   }
   return (

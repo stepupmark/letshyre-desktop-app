@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, RotateCcw } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { SetupBack, SetupContinue, SetupStep } from "@/features/setup";
@@ -71,22 +71,13 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
       back={<SetupBack disabled={submit.isPending || busyRecording} />}
       actions={
         hasTake ? (
-          <>
-            <Button
-              variant="outline"
-              disabled={submit.isPending}
-              onClick={() => void recorder.start()}
-            >
-              {t("identity.reRecord")}
-            </Button>
-            <SetupContinue
-              pending={submit.isPending}
-              disabled={state !== "recorded"}
-              onClick={submitTake}
-            >
-              {recording === kept ? undefined : t("identity.submitSample")}
-            </SetupContinue>
-          </>
+          <SetupContinue
+            pending={submit.isPending}
+            disabled={state !== "recorded"}
+            onClick={submitTake}
+          >
+            {recording === kept ? undefined : t("identity.submitSample")}
+          </SetupContinue>
         ) : (
           <span className="relative inline-flex">
             {reading && (
@@ -162,7 +153,22 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
           </blockquote>
         </figure>
 
-        <VoiceBar recorder={recorder} />
+        <VoiceBar
+          recorder={recorder}
+          action={
+            hasTake && (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={submit.isPending}
+                onClick={() => void recorder.start()}
+              >
+                <RotateCcw aria-hidden />
+                {t("identity.reRecord")}
+              </Button>
+            )
+          }
+        />
 
         <AnimatePresence initial={false}>
           {recorder.error && (

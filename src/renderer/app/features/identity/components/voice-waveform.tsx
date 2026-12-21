@@ -39,7 +39,7 @@ export function VoiceWaveform({ samples, mode, played = 0 }: VoiceWaveformProps)
             "h-full w-1 shrink-0 rounded-full transition-[transform,background-color] duration-(--duration-fast) ease-out motion-reduce:transition-none",
             mode === "live" && "bg-foreground",
             mode === "idle" && "bg-border",
-            mode === "take" && (index / BARS < played ? "bg-foreground" : "bg-input/45"),
+            mode === "take" && (index / BARS < played ? "bg-brand" : "bg-input/45"),
           )}
         />
       ))}
