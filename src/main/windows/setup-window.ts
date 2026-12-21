@@ -1,8 +1,9 @@
 import { join } from "node:path";
-import { app, BrowserWindow, dialog } from "electron";
+import { app, BrowserWindow, dialog, screen } from "electron";
 import { isTrustedUrl, rendererOrigin } from "@main/security/trusted-origin";
 import { logger } from "@main/platform/logger";
 import { crashWhenHung } from "./hang-watch";
+import { fitSetupWindow } from "./window-fit";
 
 // Past this many crashes a minute, reloading would only loop; a fresh start is offered instead.
 const CRASH_LIMIT = 3;
@@ -23,11 +24,9 @@ const offerRestart = async (window: BrowserWindow): Promise<void> => {
 };
 
 export const createSetupWindow = (): BrowserWindow => {
+  const { maximize, ...size } = fitSetupWindow(screen.getPrimaryDisplay().workAreaSize);
   const window = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    minWidth: 960,
-    minHeight: 640,
+    ...size,
     show: false,
     autoHideMenuBar: true,
     webPreferences: {
@@ -57,7 +56,10 @@ export const createSetupWindow = (): BrowserWindow => {
     }
   });
   crashWhenHung(window, "setup");
-  window.once("ready-to-show", () => window.show());
+  window.once("ready-to-show", () => {
+    if (maximize) window.maximize();
+    window.show();
+  });
 
   void window.loadURL(`${rendererOrigin()}/`);
   return window;
