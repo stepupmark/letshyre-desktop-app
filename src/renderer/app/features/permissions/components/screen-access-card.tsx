@@ -4,13 +4,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { openScreenSettingsMutation } from "../mutations/permissions.mutations";
-import { AllowedMark, PermissionRow } from "./device-row";
+import { AllowedMark, PermissionCard } from "./permission-card";
 
 type ScreenAccess = { required: boolean; granted: boolean };
 
 // Windows records the screen without asking. macOS needs Screen Recording, which has no prompt
 // of its own and takes effect after a restart.
-export function ScreenAccessRow({ access }: { access: UseQueryResult<ScreenAccess> }) {
+export function ScreenAccessCard({ access }: { access: UseQueryResult<ScreenAccess> }) {
   const { t } = useTranslation();
   const open = useMutation(openScreenSettingsMutation());
   const granted = access.data ? !access.data.required || access.data.granted : false;
@@ -18,7 +18,7 @@ export function ScreenAccessRow({ access }: { access: UseQueryResult<ScreenAcces
   const missing = access.data ? access.data.required && !access.data.granted : false;
 
   return (
-    <PermissionRow
+    <PermissionCard
       icon={MonitorUp}
       name={t("perm.screenName")}
       desc={t("perm.screenDesc")}
@@ -31,23 +31,23 @@ export function ScreenAccessRow({ access }: { access: UseQueryResult<ScreenAcces
             {t("perm.screenChecking")}
           </span>
         ) : missing ? (
-          <span className="text-sm text-muted-foreground">{t("perm.notYet")}</span>
+          <Button disabled={open.isPending} onClick={() => open.mutate()}>
+            {t("perm.screenOpenSettings")}
+          </Button>
         ) : null
       }
       stateKey={granted ? "granted" : access.isPending ? "checking" : "missing"}
       done={granted}
+      noteTone="info"
       note={
         missing && (
-          <div className="flex flex-col gap-3 ps-12">
-            <p className="text-sm text-pretty text-muted-foreground">{t("perm.screenRestart")}</p>
-            <div className="flex gap-2">
-              <Button size="sm" disabled={open.isPending} onClick={() => open.mutate()}>
-                {t("perm.screenOpenSettings")}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => void access.refetch()}>
-                {t("perm.screenCheckAgain")}
-              </Button>
-            </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="min-w-0 flex-1 text-sm text-pretty text-muted-foreground">
+              {t("perm.screenRestart")}
+            </p>
+            <Button size="sm" variant="outline" onClick={() => void access.refetch()}>
+              {t("perm.screenCheckAgain")}
+            </Button>
           </div>
         )
       }

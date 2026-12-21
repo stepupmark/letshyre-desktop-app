@@ -8,43 +8,47 @@ const HEARD = 0.15;
 
 const stopAll = (stream: MediaStream) => stream.getTracks().forEach((track) => track.stop());
 
-// Shows the camera and the mic level once allowed, so the candidate sees both work.
-export function useDevicePreview(
-  camera: { on: boolean; id: string | null },
-  microphone: { on: boolean; id: string | null },
-) {
+// Shows the allowed camera, so the candidate sees it works. The stream stops on unmount, which
+// frees the camera for the identity step.
+export function useCameraPreview(on: boolean, id: string | null) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [level, setLevel] = useState(0);
-  const [heard, setHeard] = useState(false);
-  const [cameraError, setCameraError] = useState<MediaErrorKey | null>(null);
-  const cameraFailed = cameraError !== null;
+  const [error, setError] = useState<MediaErrorKey | null>(null);
+  const failed = error !== null;
 
   useEffect(() => {
-    if (!camera.on || cameraFailed) return undefined;
+    if (!on || failed) return undefined;
     let stream: MediaStream | null = null;
     let cancelled = false;
     const open = async () => {
-      stream = await navigator.mediaDevices.getUserMedia({ video: exact(camera.id) });
+      stream = await navigator.mediaDevices.getUserMedia({ video: exact(id) });
       if (cancelled) stopAll(stream);
       else if (videoRef.current) videoRef.current.srcObject = stream;
     };
-    open().catch((error: unknown) => {
-      if (!cancelled) setCameraError(mediaErrorKey(error));
+    open().catch((caught: unknown) => {
+      if (!cancelled) setError(mediaErrorKey(caught));
     });
     return () => {
       cancelled = true;
       if (stream) stopAll(stream);
     };
-  }, [camera.on, camera.id, cameraFailed]);
+  }, [on, id, failed]);
+
+  return { videoRef, error, retry: () => setError(null) };
+}
+
+// The allowed microphone's live level, and whether it has heard speech yet.
+export function useMicLevel(on: boolean, id: string | null) {
+  const [level, setLevel] = useState(0);
+  const [heard, setHeard] = useState(false);
 
   useEffect(() => {
-    if (!microphone.on) return undefined;
+    if (!on) return undefined;
     let stream: MediaStream | null = null;
     let context: AudioContext | null = null;
     let frame = 0;
     let cancelled = false;
     const open = async () => {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: exact(microphone.id) });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: exact(id) });
       if (cancelled) return stopAll(stream);
       context = new AudioContext();
       const analyser = context.createAnalyser();
@@ -71,7 +75,7 @@ export function useDevicePreview(
       setLevel(0);
       setHeard(false);
     };
-  }, [microphone.on, microphone.id]);
+  }, [on, id]);
 
-  return { videoRef, level, heard, cameraError, retryCamera: () => setCameraError(null) };
+  return { level, heard };
 }
