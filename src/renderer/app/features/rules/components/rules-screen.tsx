@@ -45,7 +45,6 @@ export function RulesScreen() {
               aria-describedby={noteId}
               checked={hasAgreed}
               className={cn(
-                "size-4.5 rounded-sm border transition-[background-color,border-color,box-shadow,transform] duration-(--duration-base) active:scale-[0.92]",
                 nudges > 0 && !hasAgreed && "border-destructive ring-3 ring-destructive/15",
               )}
               onCheckedChange={(checked) => {
@@ -53,9 +52,7 @@ export function RulesScreen() {
                 setNudges(0);
               }}
             />
-            <Label htmlFor={agreeId} className="text-sm font-medium text-foreground">
-              {t("rules.agree")}
-            </Label>
+            <Label htmlFor={agreeId}>{t("rules.agree")}</Label>
           </div>
           <p id={noteId} className="mt-0.5 min-h-4 text-xs text-pretty text-muted-foreground">
             {nudges > 0 && !hasAgreed ? (
@@ -73,7 +70,7 @@ export function RulesScreen() {
         <SetupContinue
           pending={isPending}
           aria-disabled={!hasAgreed || undefined}
-          className="transition-opacity aria-disabled:opacity-40"
+          className="transition-opacity aria-disabled:opacity-60"
           onClick={() => (hasAgreed ? advance() : setNudges((count) => count + 1))}
         >
           {t("rules.start")}
@@ -93,36 +90,37 @@ export function RulesScreen() {
         />
       </div>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-subtle px-4 py-3">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-pretty text-muted-foreground">
-          {limits ? (
-            <span>{t("rules.limits.strikes", { max: limits.strikes })}</span>
-          ) : rules.isPending ? (
-            <Loading label={t("rules.loading")}>
-              <Skeleton className="h-4 w-64" />
-            </Loading>
-          ) : (
-            <span>{t("rules.limitsLater")}</span>
-          )}
-          <span aria-hidden className="hidden size-1 rounded-full bg-border sm:inline" />
-          <span>{t("rules.timerNote")}</span>
+      <section className="flex flex-col gap-3 rounded-lg border bg-subtle px-4 py-3 text-xs text-pretty text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            {limits ? (
+              <span>{t("rules.limits.strikes", { max: limits.strikes })}</span>
+            ) : rules.isPending ? (
+              <Loading label={t("rules.loading")}>
+                <Skeleton className="h-4 w-64" />
+              </Loading>
+            ) : (
+              <span>{t("rules.limitsLater")}</span>
+            )}
+            <span aria-hidden className="hidden size-1 rounded-full bg-border sm:inline" />
+            <span>{t("rules.timerNote")}</span>
+          </div>
+          <RulesDialog limits={limits} />
         </div>
-        <RulesDialog limits={limits} />
+        <div className="flex flex-col gap-1 border-t pt-3 [&_p]:text-xs">
+          <EmergencyNote />
+          <p>
+            {t("rules.consent")}{" "}
+            <button
+              type="button"
+              className="rounded-sm font-medium text-primary underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+              onClick={() => invokeQuietly("app.privacy")}
+            >
+              {t("rules.privacyLink")}
+            </button>
+          </p>
+        </div>
       </section>
-
-      <div className="mt-4 flex flex-col gap-1 text-xs [&_p]:text-xs">
-        <EmergencyNote />
-        <p className="text-pretty text-muted-foreground">
-          {t("rules.consent")}{" "}
-          <button
-            type="button"
-            className="rounded-sm font-medium text-primary underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
-            onClick={() => invokeQuietly("app.privacy")}
-          >
-            {t("rules.privacyLink")}
-          </button>
-        </p>
-      </div>
     </SetupStep>
   );
 }

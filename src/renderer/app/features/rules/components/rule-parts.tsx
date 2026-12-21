@@ -63,21 +63,14 @@ export function RuleCard({
         >
           <Mark className="size-3.5" strokeWidth={2.2} />
         </span>
-        <h2 id={titleId} className="text-sm font-semibold">
+        <SectionTitle id={titleId} size="label">
           {title}
-        </h2>
+        </SectionTitle>
       </div>
       <ul className="flex flex-col gap-3 text-sm leading-normal text-pretty">
-        {items.map(({ key, text }) => (
+        {items.map(({ key, icon: Icon, text }) => (
           <li key={key} className="flex items-start gap-2.5">
-            <Mark
-              aria-hidden
-              strokeWidth={2}
-              className={cn(
-                "mt-0.75 size-4 shrink-0",
-                tone === "do" ? "text-success" : "text-destructive",
-              )}
-            />
+            <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             {text}
           </li>
         ))}
