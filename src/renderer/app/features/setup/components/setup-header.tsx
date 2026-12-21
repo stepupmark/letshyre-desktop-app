@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { DisplayMenu } from "@/features/display";
 import type { IndicatorStageId } from "../lib/setup-steps";
 import { HelpDialog } from "./help-dialog";
-import { StepIndicator } from "./step-indicator";
+import { StepCounter } from "./step-counter";
 
 type SetupHeaderProps = {
   current: IndicatorStageId | null;
@@ -23,8 +23,14 @@ export function SetupHeader({ current, status, onExit }: SetupHeaderProps) {
           <img src="/logo.png" alt="LetsHyre" className="h-6 w-auto" />
           <span aria-hidden className="hidden h-5 w-px bg-border lg:block" />
           <span className="hidden text-sm font-medium lg:inline">{t("setupHeader.title")}</span>
+          {current && (
+            <>
+              <span aria-hidden className="h-5 w-px bg-border" />
+              <StepCounter current={current} />
+            </>
+          )}
         </div>
-        {current ? <StepIndicator current={current} /> : <span className="flex-1" />}
+        <span className="flex-1" />
         <div className="flex shrink-0 items-center gap-1">
           {status}
           <HelpDialog />

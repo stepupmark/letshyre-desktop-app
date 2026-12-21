@@ -6,23 +6,30 @@ export const HAS_LANGUAGE_CHOICE = LANGUAGES.length > 1;
 
 export type IdentityStage = "voice" | "photo" | "result";
 
-// The identity step shows as its three stages, so the bar matches the page on screen.
+// The identity step counts as its three stages, so the counter matches the page on screen.
+// Language and the security check come before the six counted steps.
 const ALL_STAGES = [
-  { id: "language", label: "flowSteps.short.language" },
-  { id: "security", label: "flowSteps.short.security" },
-  { id: "permissions", label: "flowSteps.short.permissions" },
-  { id: "voice", label: "flowSteps.short.voice" },
-  { id: "photo", label: "flowSteps.short.photo" },
-  { id: "result", label: "flowSteps.short.result" },
-  { id: "role", label: "flowSteps.short.role" },
-  { id: "rules", label: "flowSteps.short.rules" },
-] as const satisfies readonly { id: SessionStep | IdentityStage | "language"; label: string }[];
+  { id: "language", label: "flowSteps.short.language", counted: false },
+  { id: "security", label: "flowSteps.preflight", counted: false },
+  { id: "permissions", label: "flowSteps.short.permissions", counted: true },
+  { id: "voice", label: "flowSteps.short.voice", counted: true },
+  { id: "photo", label: "flowSteps.short.photo", counted: true },
+  { id: "result", label: "flowSteps.short.result", counted: true },
+  { id: "role", label: "flowSteps.short.role", counted: true },
+  { id: "rules", label: "flowSteps.short.rules", counted: true },
+] as const satisfies readonly {
+  id: SessionStep | IdentityStage | "language";
+  label: string;
+  counted: boolean;
+}[];
 
 export type IndicatorStageId = (typeof ALL_STAGES)[number]["id"];
 
 export const INDICATOR_STAGES = HAS_LANGUAGE_CHOICE
   ? ALL_STAGES
   : ALL_STAGES.filter((stage) => stage.id !== "language");
+
+export const COUNTED_STAGES = ALL_STAGES.filter((stage) => stage.counted);
 
 export const indicatorStage = (
   step: SessionStep,

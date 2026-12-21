@@ -467,7 +467,6 @@
     "sub": "Choose the language you'd like to use for your interview."
   },
   "flowSteps": {
-    "progress": "Step {number} of {total} · {name}",
     "preflight": "Security check",
     "permissions": "Permissions",
     "identity": "Identity check",
@@ -475,14 +474,14 @@
     "continue": "Continue",
     "short": {
       "language": "Language",
-      "security": "Check",
       "permissions": "Access",
       "voice": "Voice",
       "photo": "Photo",
       "result": "Verify",
       "role": "Role",
       "rules": "Rules"
-    }
+    },
+    "count": "Step {number} of {total}"
   },
   "practice": {
     "badge": "Practice",
