@@ -23,7 +23,12 @@ function Below({ id, children }: { id: string; children: ReactNode }) {
     <m.div
       key={id}
       initial={{ opacity: 0, y: 5, scale: 0.988 }}
-      animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.28, ease: easeOut } }}
+      animate={{
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        transition: { duration: duration.slow, ease: easeOut },
+      }}
       exit={{ opacity: 0, transition: { duration: duration.fast } }}
       {...leaving}
     >

@@ -82,7 +82,7 @@ export function PermissionCard({
                 initial={{ opacity: 0, x: 6, scale: 0.96 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}
                 exit={{ opacity: 0, transition: { duration: duration.fast } }}
-                transition={{ duration: 0.3, ease: easeOut }}
+                transition={{ duration: duration.slow, ease: easeOut }}
               >
                 {proof}
               </m.div>

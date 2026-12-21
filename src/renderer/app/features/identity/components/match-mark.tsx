@@ -22,7 +22,7 @@ function CrossDraw({ className, delay }: { className?: string; delay: number }) 
           d={d}
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: duration.base, ease: easeOut, delay: delay + index * 0.08 }}
+          transition={{ duration: duration.base, ease: easeOut, delay: delay + index * 0.04 }}
         />
       ))}
     </svg>
@@ -40,17 +40,14 @@ export function MatchMark({ match, play }: { match: boolean; play: boolean }) {
           ? "border-success/15 bg-success-muted text-success"
           : "border-destructive-border bg-destructive-muted text-destructive",
       )}
-      initial={play ? { opacity: 0, scale: 0.86 } : false}
+      initial={play ? { opacity: 0, scale: 0.96 } : false}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{
-        opacity: { duration: 0.32, ease: easeOut, delay: 0.13 },
-        scale: { duration: 0.38, ease: easeOut, delay: 0.13 },
-      }}
+      transition={{ duration: duration.slow, ease: easeOut, delay: 0.06 }}
     >
       {match ? (
-        <CheckDraw className="size-4.5" delay={play ? 0.19 : 0} drawFor={play ? 0.4 : 0} />
+        <CheckDraw className="size-4.5" delay={play ? 0.1 : 0} drawFor={play ? duration.base : 0} />
       ) : (
-        <CrossDraw className="size-4.5" delay={play ? 0.19 : 0} />
+        <CrossDraw className="size-4.5" delay={play ? 0.1 : 0} />
       )}
     </m.span>
   );
@@ -68,7 +65,7 @@ export function MatchPill({ match, play }: { match: boolean; play: boolean }) {
       )}
       initial={play ? { opacity: 0, y: 4 } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: duration.slow, ease: easeOut, delay: 0.3 }}
+      transition={{ duration: duration.slow, ease: easeOut, delay: 0.06 }}
     >
       <span
         aria-hidden

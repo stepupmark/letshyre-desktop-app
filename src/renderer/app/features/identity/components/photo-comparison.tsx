@@ -12,7 +12,6 @@ import { MatchMark, MatchPill } from "./match-mark";
 
 type Side = "start" | "end";
 
-// The two photos part from the middle, the live one a beat behind, as in the setup reference.
 function Portrait({
   caption,
   side,
@@ -25,17 +24,14 @@ function Portrait({
   children: ReactNode;
 }) {
   const { i18n } = useTranslation();
-  const from = (side === "start" ? 20 : -20) * (i18n.dir() === "rtl" ? -1 : 1);
-  const delay = side === "start" ? 0 : 0.085;
+  const from = (side === "start" ? 12 : -12) * (i18n.dir() === "rtl" ? -1 : 1);
+  const delay = side === "start" ? 0 : 0.06;
   return (
     <m.figure
       className="flex w-full max-w-84 min-w-0 flex-col items-center gap-2.5 short:max-w-64"
       initial={play ? { opacity: 0, x: from, scale: 0.975 } : false}
       animate={{ opacity: 1, x: 0, scale: 1 }}
-      transition={{
-        opacity: { duration: 0.4, ease: easeOut, delay },
-        default: { duration: 0.48, ease: easeOut, delay },
-      }}
+      transition={{ duration: duration.slow, ease: easeOut, delay }}
     >
       <div className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl border bg-subtle">
         {children}
