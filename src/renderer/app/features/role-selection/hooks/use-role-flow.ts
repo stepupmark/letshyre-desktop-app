@@ -39,6 +39,7 @@ export function useRoleFlow(assignedRole: string | null, held: CurrentRole | und
         setPicked("");
         move({ name: "clarify", asked: role, suggestions: result.suggestions });
       } else {
+        setDraft(result.role);
         setKept(result.skills);
         move({ name: "skills", role: result.role, skills: result.skills });
       }
@@ -74,10 +75,17 @@ export function useRoleFlow(assignedRole: string | null, held: CurrentRole | und
     current,
     direction,
     draft,
+    // A new search makes the matches and skills under the field stale.
     setDraft: (value: string) => {
       setDraft(value);
       setInputError(null);
       if (lookup.isError) lookup.reset();
+      if (current.name === "clarify" || current.name === "skills") move({ name: "input" }, -1);
+    },
+    lookUpExample: (role: string) => {
+      setDraft(role);
+      setInputError(null);
+      lookup.mutate(role);
     },
     picked,
     setPicked,
@@ -86,7 +94,7 @@ export function useRoleFlow(assignedRole: string | null, held: CurrentRole | und
     inputError,
     submitDraft,
     go,
-    back: () => go(current.name === "input" ? start : { name: "input" }, -1),
+    back: () => go(start, -1),
     lookUp: lookup.mutate,
     isLookingUp: lookup.isPending,
     choose: choose.mutate,

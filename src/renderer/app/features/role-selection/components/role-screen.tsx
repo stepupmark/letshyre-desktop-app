@@ -1,50 +1,53 @@
 import { useQuery } from "@tanstack/react-query";
+import { AnimatePresence, m } from "motion/react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profileQuery } from "@/features/profile";
 import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
+import { Spinner, Swap, useLeavingProps } from "@/components/motion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Spinner, Swap } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
+import { fadeRise } from "@/lib/motion";
 import { useRoleFlow } from "../hooks/use-role-flow";
 import { currentRoleQuery } from "../queries/role.queries";
-import { ClarifyStage, ConfirmStage, RoleInputForm } from "./role-stages";
+import { ConfirmStage } from "./confirm-stage";
+import { RoleMatches, RoleMatchesLoading } from "./role-matches";
+import { RoleSearch } from "./role-search";
 import { SkillsStage } from "./skills-stage";
 
-type StageView = {
-  title?: string;
-  lead?: string;
-  leading?: ReactNode;
-  back?: ReactNode;
-  content: ReactNode;
-  actions: ReactNode;
-};
+function Below({ id, children }: { id: string; children: ReactNode }) {
+  const leaving = useLeavingProps();
+  return (
+    <m.div key={id} variants={fadeRise} initial="hidden" animate="shown" exit="gone" {...leaving}>
+      {children}
+    </m.div>
+  );
+}
 
 export function RoleScreen() {
   const { t } = useTranslation();
   const inputId = useId();
   const formId = useId();
+  const clarifyId = useId();
   const profile = useQuery(profileQuery());
   const assignedRole = profile.data?.role ?? null;
   const held = useQuery(currentRoleQuery());
   const flow = useRoleFlow(assignedRole, held.data);
-  const title = t("role.title");
 
   if (profile.isPending || held.isPending) {
     return (
-      <SetupStep centered title={title} status={t("role.loading")} actions={null}>
-        <Skeleton className="h-32 rounded-xl" />
+      <SetupStep title={t("role.title")} status={t("role.loading")} actions={null}>
+        <Skeleton className="h-40 rounded-xl" />
       </SetupStep>
     );
   }
   // Without the profile there is no telling whether a role was assigned, so the custom-role
-  // form must not stand in for it.
+  // search must not stand in for it.
   if (profile.isError) {
     return (
       <SetupStep
-        centered
-        title={title}
+        title={t("role.title")}
         actions={
           <Button disabled={profile.isFetching} onClick={() => void profile.refetch()}>
             <Spinner show={profile.isFetching} />
@@ -60,25 +63,17 @@ export function RoleScreen() {
   }
 
   const { current, isBusy } = flow;
-  const backButton = (
-    <SetupBackButton
-      label={current.name === "input" ? t("role.assignedRole") : title}
-      disabled={isBusy}
-      onClick={flow.back}
-    />
-  );
+  const confirming = current.name === "confirm" && assignedRole !== null;
+  const error = flow.errorKey ? t(flow.errorKey) : null;
 
-  const view = ((): StageView => {
-    if (current.name === "confirm" && assignedRole) {
-      return {
-        content: <ConfirmStage role={assignedRole} isBusy={isBusy} />,
-        leading: (
-          <>
-            <p className="text-sm font-semibold">{t("role.confirmAssigned")}</p>
-            <p className="text-sm text-muted-foreground">{t("role.keepRoleHint")}</p>
-          </>
-        ),
-        actions: (
+  if (confirming) {
+    return (
+      <SetupStep
+        title={t("role.confirmAssigned")}
+        lead={t("role.keepRoleHint")}
+        error={error}
+        busy={isBusy}
+        actions={
           <>
             <Button variant="outline" disabled={isBusy} onClick={() => flow.go({ name: "input" })}>
               {t("role.no")}
@@ -87,93 +82,95 @@ export function RoleScreen() {
               {t("role.yes")}
             </SetupContinue>
           </>
-        ),
-      };
-    }
-    if (current.name === "clarify") {
-      return {
-        lead: t("role.clarifySub"),
-        content: (
-          <ClarifyStage
-            id={`${formId}-clarify`}
-            asked={current.asked}
-            suggestions={current.suggestions}
-            picked={flow.picked}
-            disabled={isBusy}
-            onPick={flow.setPicked}
-          />
-        ),
-        back: backButton,
-        actions: (
-          <SetupContinue
-            pending={isBusy}
-            disabled={!flow.picked}
-            onClick={() => flow.lookUp(flow.picked)}
-          >
-            {t("role.confirmSelection")}
-          </SetupContinue>
-        ),
-      };
-    }
-    if (current.name === "skills") {
-      return {
-        title: t("role.reviewSkills"),
-        content: (
-          <SkillsStage
-            role={current.role}
-            skills={current.skills}
-            kept={flow.kept}
-            isBusy={isBusy}
-            onChange={flow.setKept}
-          />
-        ),
-        back: backButton,
-        actions: (
-          <SetupContinue
-            pending={isBusy}
-            onClick={() => flow.choose({ custom: true, role: current.role, skills: flow.kept })}
-          />
-        ),
-      };
-    }
-    return {
-      content: (
-        <RoleInputForm
+        }
+      >
+        <Swap id="confirm" direction={flow.direction}>
+          <ConfirmStage role={assignedRole} isBusy={isBusy} />
+        </Swap>
+      </SetupStep>
+    );
+  }
+
+  const action =
+    current.name === "clarify" ? (
+      <SetupContinue
+        pending={isBusy}
+        disabled={!flow.picked}
+        onClick={() => flow.lookUp(flow.picked)}
+      >
+        {t("role.confirmSelection")}
+      </SetupContinue>
+    ) : current.name === "skills" ? (
+      <SetupContinue
+        pending={isBusy}
+        disabled={current.skills.length > 0 && flow.kept.length === 0}
+        onClick={() => flow.choose({ custom: true, role: current.role, skills: flow.kept })}
+      />
+    ) : (
+      <SetupContinue type="submit" form={formId} pending={isBusy} arrow={false}>
+        {t("role.findRole")}
+      </SetupContinue>
+    );
+
+  return (
+    <SetupStep
+      title={t("role.inputTitle")}
+      lead={t("role.inputSub")}
+      status={flow.isLookingUp ? t("role.checkingRole") : undefined}
+      error={error}
+      back={
+        assignedRole ? (
+          <SetupBackButton label={t("role.assignedRole")} disabled={isBusy} onClick={flow.back} />
+        ) : undefined
+      }
+      busy={isBusy}
+      actions={action}
+    >
+      <Swap id="custom" direction={flow.direction} className="flex flex-col gap-6">
+        <RoleSearch
           formId={formId}
           inputId={inputId}
           draft={flow.draft}
           error={flow.inputError}
           isBusy={isBusy}
           onDraft={flow.setDraft}
+          onExample={flow.lookUpExample}
           onSubmit={(event) => {
             event.preventDefault();
             if (!isBusy) flow.submitDraft();
           }}
         />
-      ),
-      back: assignedRole ? backButton : undefined,
-      actions: (
-        <SetupContinue type="submit" form={formId} pending={isBusy}>
-          {t("role.continueToInterview")}
-        </SetupContinue>
-      ),
-    };
-  })();
-
-  return (
-    <SetupStep
-      centered
-      title={view.title ?? title}
-      lead={view.lead}
-      status={flow.isLookingUp ? t("role.checkingRole") : undefined}
-      error={flow.errorKey ? t(flow.errorKey) : null}
-      leading={view.leading}
-      back={view.back}
-      busy={isBusy}
-      actions={view.actions}
-    >
-      <Swap id={current.name} direction={flow.direction}>
-        {view.content}
+        {/* Holds its height so the footer stays put while results come and go. */}
+        <div className="min-h-40">
+          <AnimatePresence mode="wait" initial={false}>
+            {flow.isLookingUp ? (
+              <Below id="loading">
+                <RoleMatchesLoading />
+              </Below>
+            ) : current.name === "clarify" ? (
+              <Below id={`clarify-${current.asked}`}>
+                <RoleMatches
+                  id={clarifyId}
+                  asked={current.asked}
+                  suggestions={current.suggestions}
+                  picked={flow.picked}
+                  disabled={isBusy}
+                  onPick={flow.setPicked}
+                />
+              </Below>
+            ) : current.name === "skills" ? (
+              <Below id={`skills-${current.role}`}>
+                <SkillsStage
+                  role={current.role}
+                  skills={current.skills}
+                  kept={flow.kept}
+                  isBusy={isBusy}
+                  onChange={flow.setKept}
+                />
+              </Below>
+            ) : null}
+          </AnimatePresence>
+        </div>
       </Swap>
     </SetupStep>
   );

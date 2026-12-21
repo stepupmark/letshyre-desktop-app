@@ -1,8 +1,8 @@
-import { Check } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { SectionTitle } from "@/components/section-title";
 import { MIN_SKILLS } from "@shared/setup/setup.schema";
+import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
@@ -22,7 +22,7 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col rounded-xl border bg-card">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b px-6 py-4 sm:px-8">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-5 py-3.5">
         <SectionTitle id={titleId} size="label" className="wrap-anywhere">
           {t("role.skillsTitle", { role })}
         </SectionTitle>
@@ -32,7 +32,7 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
           </p>
         )}
       </header>
-      <div className="flex min-w-0 flex-col gap-4 p-6 sm:p-8">
+      <div className="flex min-w-0 flex-col gap-3 px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <p id={floorId} className="text-pretty text-muted-foreground">
             {skills.length === 0 && t("role.noSkillsListed")}
@@ -40,12 +40,18 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
             {skills.length > 0 && skills.length === floor && t("role.skillsAllIncluded")}
           </p>
           {kept.length < skills.length && (
-            <Button variant="ghost" disabled={isBusy} onClick={() => onChange(skills)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-primary"
+              disabled={isBusy}
+              onClick={() => onChange(skills)}
+            >
               {t("role.resetSkills")}
             </Button>
           )}
         </div>
-        <ul className="grid gap-2 empty:hidden sm:grid-cols-2">
+        <ul className="flex flex-wrap gap-2 empty:hidden">
           {skills.map((skill) => {
             const isOn = kept.includes(skill);
             const atFloor = isOn && kept.length <= floor;
@@ -57,9 +63,9 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
                   disabled={isBusy || atFloor}
                   aria-describedby={atFloor ? floorId : undefined}
                   className={cn(
-                    "flex min-h-12 w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-start text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed",
+                    "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed",
                     isOn
-                      ? "border-primary/25 bg-brand-muted text-foreground enabled:hover:border-primary"
+                      ? "border-primary bg-brand-muted font-medium text-brand-text"
                       : "bg-background text-muted-foreground enabled:hover:border-primary enabled:hover:text-foreground",
                   )}
                   onClick={() =>
@@ -70,15 +76,11 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
                     )
                   }
                 >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "grid size-5 shrink-0 place-items-center rounded-md border",
-                      isOn ? "border-primary bg-primary text-primary-foreground" : "border-input",
-                    )}
-                  >
-                    {isOn && <Check className="size-3.5" />}
-                  </span>
+                  {isOn ? (
+                    <Check aria-hidden className="size-3.5" />
+                  ) : (
+                    <Plus aria-hidden className="size-3.5" />
+                  )}
                   <span className="min-w-0 wrap-anywhere">{skill}</span>
                 </button>
               </li>
