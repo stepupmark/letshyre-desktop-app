@@ -132,6 +132,15 @@ test, all passing on Windows.
 Done when: every setup screen and the interview keep Continue on screen and nothing scrolls
 sideways at 1024×576 and at zoom 2.
 
+Status: done on 2026-12-21. What differs from the plan:
+
+- The text size is not capped. WCAG 1.4.4 asks for 200% text, and at 2× in the smallest window
+  nothing scrolls sideways and the footer stays reachable. Instead the setup window opens, or is
+  made, maximised when the chosen size would leave it under 720×480 CSS pixels, and below 30rem
+  of height the setup padding and footer shrink so the photo viewfinder fits.
+- No new e2e walk: the setup screenshot test checks each step at 2× text size for sideways
+  scroll and a footer button fully on screen. The window sizing rule has a unit test.
+
 ### Phase L: device lab (5–8 days, the largest risk, can start now in parallel)
 
 Run the lab matrix in `audit-plan.md` and the steps in `docs/recovery-checks.md` on:
