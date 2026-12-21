@@ -188,7 +188,8 @@ Status: done on 2026-12-21. What differs from the plan:
 3. `docs(docs)`: `.ux-profile.md` in line with CLAUDE.md (Q4).
 4. `chore(i18n)`: remove or freeze the empty locales, once decided (Q1).
 
-Status: steps 1 to 3 done on 2026-12-21; step 4 waits on a decision.
+Status: done on 2026-12-21. Q1: the 18 empty locale files are deleted; English stays, and the
+RTL lint and `check:locales` remain for when a language returns.
 
 - Q2: `compositor.ts` is 209 lines (media helpers in `compositor-media.ts`, one MediaRecorder run
   in `webm-segment.ts`), `scorecards-screen.tsx` 188 and `issue-panel.tsx` 117. The compositor

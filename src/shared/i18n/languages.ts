@@ -1,5 +1,5 @@
-// English only until the other translations are complete; their files stay in the repo and
-// come back by adding them here (with a font in renderer/app/i18n/fonts.ts if the script needs one).
+// English only for now. A language comes back with its locale files and an entry here, plus a
+// font in renderer/app/i18n/fonts.ts if its script needs one.
 export const LANGUAGES = [{ code: "en", dir: "ltr" }] as const;
 
 export type LanguageCode = (typeof LANGUAGES)[number]["code"];
