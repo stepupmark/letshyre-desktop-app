@@ -187,7 +187,8 @@
     "inputLabel": "Job title",
     "clearInput": "Clear",
     "examples": "Try:",
-    "findRole": "Find role"
+    "findRole": "Find role",
+    "summary": "Interview role"
   },
   "rules": {
     "title": "Before you begin",
@@ -219,10 +220,18 @@
     "startUnavailable": "Unable to start the interview. Please restart the app.",
     "consent": "Your camera, microphone and screen are recorded during the interview for review by the hiring team.",
     "privacyLink": "How we use and keep this data",
-    "goodToKnow": "Good to know",
-    "alsoEndsTitle": "These also end the interview",
-    "counterPreview": "You'll see this counter during the interview:",
-    "lockNote": "When you start, this window fills the screen and the taskbar and shortcuts stay off until you finish."
+    "lockNote": "When you start, this window fills the screen and the taskbar and shortcuts stay off until you finish.",
+    "doTitle": "Do",
+    "dos": {
+      "light": "Sit facing a light, with your whole face in view",
+      "alone": "Be alone in a quiet room",
+      "camera": "Keep your camera and microphone on",
+      "window": "Stay in this window until you submit"
+    },
+    "fullRules": "Full proctoring rules",
+    "fullRulesTitle": "Proctoring rules",
+    "tickFirst": "Tick the box to start.",
+    "dontTitle": "Don't"
   },
   "identity": {
     "stepVoice": "Voice",
