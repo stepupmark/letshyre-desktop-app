@@ -46,6 +46,16 @@ jobs:
       - run: pnpm audit --prod --audit-level high
       - run: pnpm audit --audit-level high
       - run: pnpm typecheck && pnpm lint && pnpm test
+      # The rules step asks for consent beside this link, so a release must not ship without it.
+      - name: Require the privacy notice URL
+        shell: bash
+        run: |
+          if [[ -z "$PRIVACY_URL" ]]; then
+            echo "Set the PRIVACY_URL repository variable before releasing." >&2
+            exit 1
+          fi
+        env:
+          PRIVACY_URL: ${{ vars.PRIVACY_URL }}
       - run: pnpm build
         env:
           MAIN_VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
