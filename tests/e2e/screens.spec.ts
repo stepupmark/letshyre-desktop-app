@@ -4,6 +4,7 @@ import {
   closeApp,
   launchDesktop,
   launchWithMedia,
+  capturePhoto,
   fromAccountMenu,
   recordFor,
   signedOut,
@@ -120,7 +121,7 @@ test("setup and the practice interview keep their layout", async () => {
     await button(setup, "Continue").click();
 
     const granted = setup.getByText("Everything is allowed");
-    const allow = button(setup, "Allow camera and microphone");
+    const allow = button(setup, "Allow all");
     await expect(allow.or(granted)).toBeVisible();
     if (await allow.isVisible()) await allow.click();
     await expect(granted).toBeVisible();
@@ -130,17 +131,12 @@ test("setup and the practice interview keep their layout", async () => {
     await expect(button(setup, /^Start recording$/i)).toBeVisible();
     await shotFlow(setup, "setup-voice");
     await recordFor(setup, 4000);
-    await button(setup, "Continue").click();
+    await button(setup, "Submit sample").click();
 
-    const capture = button(setup, "Capture image");
-    await expect(capture).toBeEnabled();
+    await expect(button(setup, "Capture photo")).toBeEnabled();
     await shotFlow(setup, "setup-photo");
-    const confirmPhoto = button(setup, "Use this photo");
-    await expect(async () => {
-      if (await capture.isVisible()) await capture.click({ timeout: 1000 });
-      await expect(confirmPhoto).toBeVisible({ timeout: 2000 });
-    }).toPass({ timeout: 30_000 });
-    await confirmPhoto.click();
+    await capturePhoto(setup);
+    await button(setup, "Verify photo").click();
     await button(setup, "Continue").click();
 
     await expect(button(setup, "Yes, continue")).toBeVisible();
@@ -149,9 +145,7 @@ test("setup and the practice interview keep their layout", async () => {
     await shotFlow(setup, "setup-role");
     await button(setup, "Yes, continue").click();
 
-    await expect(
-      setup.getByRole("heading", { name: "These also end the interview" }),
-    ).toBeVisible();
+    await expect(setup.getByRole("heading", { name: "Before you begin" })).toBeVisible();
     await expect(setup.getByText("Loading the limits…")).toHaveCount(0);
     await shotFlow(setup, "setup-rules");
     await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();

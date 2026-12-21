@@ -118,11 +118,9 @@ test("a candidate can choose a custom role before starting the interview", async
   const app = await launchWithMedia();
   try {
     const interview = await throughSetup(app, false, async (setup) => {
-      await button(setup, "No, change role").click();
-      await setup
-        .getByRole("textbox", { name: "What role are you interviewing for?" })
-        .fill("Developer");
-      await button(setup, "Continue").click();
+      await button(setup, "Choose a different role").click();
+      await setup.getByRole("searchbox", { name: "Job title" }).fill("Developer");
+      await button(setup, "Find role").click();
       await setup.getByRole("radio", { name: "Backend Developer" }).click();
       await button(setup, "Confirm selection").click();
       await expect(

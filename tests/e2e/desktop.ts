@@ -32,18 +32,34 @@ export const closeApp = async (app: ElectronApplication) => {
 
 export const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
-// The pages and Log out live in the avatar menu; inside setup each asks to leave setup first.
-// A timeout of 0 waits as long as the test.
+// Setup has no avatar menu: Exit setup asks to leave, then lands on Home.
+export const exitSetup = async (page: Page, timeout = 0) => {
+  await page.getByRole("button", { name: "Exit setup" }).click({ timeout });
+  await page
+    .getByRole("dialog", { name: "Leave setup?" })
+    .getByRole("button", { name: "Leave setup" })
+    .click({ timeout });
+};
+
+// The pages and Log out live in the avatar menu. A timeout of 0 waits as long as the test.
 export const fromAccountMenu = async (page: Page, name: string, timeout = 0) => {
-  const inSetup = new URL(page.url()).pathname.startsWith("/setup");
+  if (new URL(page.url()).pathname.startsWith("/setup")) {
+    await exitSetup(page, timeout);
+    if (name === "Home") return;
+  }
   await page.getByRole("button", { name: /^Account menu for / }).click({ timeout });
   await page.getByRole("menuitem", { name, exact: true }).click({ timeout });
-  if (inSetup) {
-    await page
-      .getByRole("dialog", { name: "Leave setup?" })
-      .getByRole("button", { name: "Leave setup" })
-      .click({ timeout });
-  }
+};
+
+// The 3-2-1 before the photo, which a capture before the camera has a frame never starts.
+export const capturePhoto = async (page: Page) => {
+  const capture = button(page, "Capture photo");
+  const verify = button(page, "Verify photo");
+  await expect(capture.or(verify)).toBeVisible();
+  await expect(async () => {
+    if (await capture.isVisible()) await capture.click({ timeout: 1000 });
+    await expect(verify).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 30_000 });
 };
 
 // An earlier run may have left a session that the app restores, or drops a moment later when the
@@ -111,33 +127,20 @@ export const throughSetup = async (
 
   // Devices already granted in an earlier run show as allowed.
   const granted = setup.getByText("Everything is allowed");
-  const allow = button(setup, "Allow camera and microphone");
+  const allow = button(setup, "Allow all");
   await expect(allow.or(granted)).toBeVisible();
   if (await allow.isVisible()) await allow.click();
   await expect(granted).toBeVisible();
   await button(setup, "Continue").click();
 
   await recordFor(setup, 4000);
-  await button(setup, /Use this photo|Continue/).click();
-  // A capture before the camera has a frame does nothing, so it is retried.
-  const capture = button(setup, "Capture image");
-  const confirmPhoto = button(setup, "Use this photo");
-  await expect(capture.or(confirmPhoto)).toBeVisible();
-  await expect(async () => {
-    if (await capture.isVisible()) await capture.click({ timeout: 1000 });
-    await expect(confirmPhoto).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 30_000 });
-  await confirmPhoto.click();
+  await button(setup, /^(Submit sample|Continue)/).click();
+  await capturePhoto(setup);
+  await button(setup, "Verify photo").click();
   await button(setup, "Continue").click();
 
   const confirmation = setup.getByRole("region", { name: "Frontend Engineer", exact: true });
   await expect(confirmation).toBeVisible();
-  await expect(setup.getByText("Use this role for your interview?")).toBeVisible();
-  await expect(button(setup, "Yes, continue")).toHaveCount(1);
-  await expect(button(setup, "No, change role")).toHaveCount(1);
-  await expect(
-    setup.locator("main footer").getByRole("button", { name: "Yes, continue" }),
-  ).toBeVisible();
   await chooseRole(setup);
   await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
 

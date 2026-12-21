@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   button,
+  capturePhoto,
   closeApp,
   expectAccessible as scan,
   fromAccountMenu,
@@ -22,7 +23,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await button(page, "Continue").click();
 
     const granted = page.getByText("Everything is allowed");
-    const allow = button(page, /^Allow/);
+    const allow = button(page, "Allow all");
     await expect(allow.or(granted)).toBeVisible();
     if (await allow.isVisible()) await allow.click();
     await expect(granted).toBeVisible();
@@ -40,19 +41,19 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await scan(page, "voice");
     await expect(button(page, /^Stop recording$/i)).toBeEnabled({ timeout: 5000 });
     await button(page, /^Stop recording$/i).click();
-    await button(page, "Continue").click();
+    await button(page, "Submit sample").click();
 
     // Stepping back within identity keeps the accepted voice take.
-    const capture = button(page, "Capture image");
+    const capture = button(page, "Capture photo");
     await expect(capture).toBeVisible();
     await button(page, "Back to Voice").click();
-    await expect(button(page, "Retake")).toBeVisible();
+    await expect(button(page, "Re-record")).toBeVisible();
     await button(page, "Continue").click();
 
     await expect(capture).toBeEnabled();
     await scan(page, "photo");
-    await capture.click();
-    await button(page, "Use this photo").click();
+    await capturePhoto(page);
+    await button(page, "Verify photo").click();
     await expect(page.getByText("Identity verified")).toBeVisible();
     await scan(page, "identity result");
 
@@ -75,7 +76,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await scan(page, "role");
     await button(page, "Yes, continue").click();
 
-    await expect(page.getByRole("heading", { name: "These also end the interview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Before you begin" })).toBeVisible();
     await scan(page, "rules");
     await fromAccountMenu(page, "Home");
     await expect(button(page, "Take interview")).toBeVisible();
