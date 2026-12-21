@@ -60,7 +60,7 @@ export function PageHeader({
 }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-      <div className="flex max-w-[60ch] flex-col gap-2">
+      <div className="flex max-w-prose flex-col gap-2">
         <PageTitle size="page">{title}</PageTitle>
         {lead && <p className="text-pretty text-muted-foreground">{lead}</p>}
       </div>

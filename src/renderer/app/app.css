@@ -70,6 +70,8 @@
   --container-account: 72rem;
   --container-workspace: 80rem;
   --container-setup: 48.75rem;
+  /* Short lines for notes under a heading; running text uses max-w-prose */
+  --container-note: 52ch;
 }
 @media (width >= 120rem) {
   :root {

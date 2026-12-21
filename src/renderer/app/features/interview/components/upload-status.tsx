@@ -33,7 +33,7 @@ export function UploadStatus() {
       {total > 0 && (
         <progress
           aria-label={t("interviewWindow.uploadProgress")}
-          className="h-2 w-full accent-primary [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-(--duration-page)"
+          className="h-2 w-full accent-primary"
           max={total}
           value={Math.max(0, total - pending)}
         />

@@ -21,7 +21,7 @@ function Loaded({ profile }: { profile: CandidateProfile }) {
       {!profile.profileComplete && <ProfileGateCard />}
       <div className="flex flex-col gap-5 rounded-xl border bg-card p-6 lg:p-7">
         <ProfileHeader profile={profile} />
-        <p className="max-w-[70ch] border-t pt-4 text-sm text-pretty text-muted-foreground">
+        <p className="max-w-prose border-t pt-4 text-sm text-pretty text-muted-foreground">
           {t("profilePage.fromResume")} {t("profilePage.editOnWeb")}
         </p>
       </div>

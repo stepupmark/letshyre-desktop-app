@@ -120,7 +120,7 @@ function Empty() {
   return (
     <section className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-8">
       <SectionTitle>{t("scorecards.emptyTitle")}</SectionTitle>
-      <p className="max-w-[52ch] text-sm text-pretty text-muted-foreground">
+      <p className="max-w-note text-sm text-pretty text-muted-foreground">
         {t("scorecards.emptyBody")}
       </p>
       <Link

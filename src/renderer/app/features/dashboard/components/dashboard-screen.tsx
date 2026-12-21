@@ -52,7 +52,7 @@ export function DashboardScreen() {
         <PageTitle size="page" className="wrap-break-word">
           {firstName ? t("dashboard.welcomeName", { name: firstName }) : t("dashboard.welcome")}
         </PageTitle>
-        <p className="max-w-[72ch] text-lg/relaxed text-pretty text-muted-foreground">
+        <p className="max-w-prose text-lg/relaxed text-pretty text-muted-foreground">
           {t("dashboard.cardText")}
         </p>
       </header>
@@ -67,7 +67,7 @@ export function DashboardScreen() {
               </span>
               <div className="flex flex-col gap-1">
                 <SectionTitle id={interviewId}>{t("dashboard.interviewTitle")}</SectionTitle>
-                <p className="max-w-[45ch] text-sm text-pretty text-muted-foreground">
+                <p className="max-w-note text-sm text-pretty text-muted-foreground">
                   {t("dashboard.securityNote")}
                 </p>
               </div>

@@ -160,7 +160,7 @@ export function QuestionPanel({
           <QuestionContent
             source={question.text}
             className={cn(
-              "max-w-[68ch] text-pretty wrap-anywhere",
+              "max-w-prose text-pretty wrap-anywhere",
               question.text.length <= SHORT_QUESTION
                 ? "text-step font-bold [&_p]:leading-snug"
                 : question.text.length <= MEDIUM_QUESTION
