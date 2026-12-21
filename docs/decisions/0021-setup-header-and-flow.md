@@ -1,4 +1,4 @@
-# 0021: Setup header and step flow
+# 0021: Setup without a header, and its step flow
 
 Date: 2026-12-21.
 
@@ -12,12 +12,10 @@ so a candidate could open Profile or Score cards mid-setup and lose their place.
 
 ## Decision
 
-- **Header:** setup has its own header instead of the account bar. It holds the logo, a "Step
-  N of 6" counter with the step's name, a devices-ready badge once permissions pass, Help,
-  Display and Exit setup. The security check comes before the six steps and shows its name
-  only. A counter replaced a bar of numbered circles, which took the header's width and said
-  no more. Exit setup goes through the existing leave dialog, so it is the
-  only way out and always asks first.
+- **No header:** setup has no bar at all: no logo, account menu, help, display menu or exit.
+  The page starts with a "Step N of 6" counter and the step's name above the title. The security
+  check comes before the six steps and has no counter. The way out is Back, step by step, to
+  Home; Back on the security check leaves setup.
 - **Identity stages in the counter:** voice, photo and the result count as separate steps but
   stay one session step in main. The renderer publishes the current stage through a small
   zustand store, and main still moves the session only on its own evidence.
@@ -36,4 +34,5 @@ so a candidate could open Profile or Score cards mid-setup and lose their place.
 
 ## Consequences
 
-The account menu can't be reached during setup; tests leave setup through Exit setup.
+Display settings and the account menu can't be reached during setup, and leaving from a late
+step takes several Backs. Tests leave setup the same way.

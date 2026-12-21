@@ -25,4 +25,4 @@ record that supersedes the old one; old records stay as written.
 | [0018](./0018-type-and-width-tokens.md)          | Type scale, width tokens and one loading pattern                |
 | [0019](./0019-update-publisher-pinning.md)       | Windows updates pinned to the signing publisher                 |
 | [0020](./0020-interview-and-scorecard-layout.md) | Interview rail, dark code editor and one scorecard model        |
-| [0021](./0021-setup-header-and-flow.md)          | Setup header, step counter and one footer per step              |
+| [0021](./0021-setup-header-and-flow.md)          | No setup header: a step counter and one footer per step         |
