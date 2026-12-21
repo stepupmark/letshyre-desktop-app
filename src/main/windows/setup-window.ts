@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { app, BrowserWindow, dialog, screen } from "electron";
 import { isTrustedUrl, rendererOrigin } from "@main/security/trusted-origin";
 import { logger } from "@main/platform/logger";
+import { textZoom } from "@main/platform/text-size";
 import { crashWhenHung } from "./hang-watch";
 import { fitSetupWindow } from "./window-fit";
 
@@ -24,7 +25,7 @@ const offerRestart = async (window: BrowserWindow): Promise<void> => {
 };
 
 export const createSetupWindow = (): BrowserWindow => {
-  const { maximize, ...size } = fitSetupWindow(screen.getPrimaryDisplay().workAreaSize);
+  const { maximize, ...size } = fitSetupWindow(screen.getPrimaryDisplay().workAreaSize, textZoom());
   const window = new BrowserWindow({
     ...size,
     show: false,
