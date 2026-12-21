@@ -7,6 +7,7 @@ import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { Spinner, Swap, useLeavingProps } from "@/components/motion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Loading } from "@/components/loading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { duration, easeOut } from "@/lib/motion";
 import { useRoleFlow } from "../hooks/use-role-flow";
@@ -101,11 +102,11 @@ export function RoleScreen() {
     current.name === "clarify" ? (
       <SetupContinue
         pending={isBusy}
-        disabled={!flow.picked}
-        onClick={() => flow.lookUp(flow.picked)}
-      >
-        {t("role.confirmSelection")}
-      </SetupContinue>
+        disabled={!flow.options || (flow.options.skills.length > 0 && flow.kept.length === 0)}
+        onClick={() =>
+          flow.options && flow.choose({ custom: true, role: flow.options.role, skills: flow.kept })
+        }
+      />
     ) : current.name === "skills" ? (
       <SetupContinue
         pending={isBusy}
@@ -156,14 +157,35 @@ export function RoleScreen() {
               </Below>
             ) : current.name === "clarify" ? (
               <Below id={`clarify-${current.asked}`}>
-                <RoleMatches
-                  id={clarifyId}
-                  asked={current.asked}
-                  suggestions={current.suggestions}
-                  picked={flow.picked}
-                  disabled={isBusy}
-                  onPick={flow.setPicked}
-                />
+                <div className="flex flex-col gap-4">
+                  <RoleMatches
+                    id={clarifyId}
+                    asked={current.asked}
+                    suggestions={current.suggestions}
+                    picked={flow.picked}
+                    disabled={isBusy}
+                    onPick={flow.pick}
+                  />
+                  <AnimatePresence mode="wait" initial={false}>
+                    {flow.options ? (
+                      <Below id={`picked-${flow.options.role}`}>
+                        <SkillsStage
+                          role={flow.options.role}
+                          skills={flow.options.skills}
+                          kept={flow.kept}
+                          isBusy={isBusy}
+                          onChange={flow.setKept}
+                        />
+                      </Below>
+                    ) : flow.isLoadingSkills ? (
+                      <Below id="picked-loading">
+                        <Loading label={t("role.loadingSkills")}>
+                          <Skeleton className="h-30 rounded-xl" />
+                        </Loading>
+                      </Below>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
               </Below>
             ) : current.name === "skills" ? (
               <Below id={`skills-${current.role}`}>

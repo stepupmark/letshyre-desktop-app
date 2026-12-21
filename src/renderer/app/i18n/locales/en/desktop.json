@@ -166,7 +166,7 @@
     "inputSub": "Your job title helps us choose relevant interview topics.",
     "inputPlaceholder": "Enter a role, such as Backend Engineer",
     "clarifyTitle": "Which type of {role} are you?",
-    "confirmSelection": "Confirm selection",
+    "loadingSkills": "Loading skills…",
     "skillsTitle": "Skills for {role}",
     "loading": "Loading…",
     "checkingRole": "Checking role…",

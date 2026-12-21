@@ -121,8 +121,10 @@ test("a candidate can choose a custom role before starting the interview", async
       await button(setup, "Choose a different role").click();
       await setup.getByRole("searchbox", { name: "Job title" }).fill("Developer");
       await button(setup, "Find role").click();
+      await expect(
+        setup.getByRole("heading", { name: "Skills for Frontend Developer" }),
+      ).toBeVisible();
       await setup.getByRole("radio", { name: "Backend Developer" }).click();
-      await button(setup, "Confirm selection").click();
       await expect(
         setup.getByRole("heading", { name: "Skills for Backend Developer" }),
       ).toBeVisible();

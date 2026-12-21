@@ -17,6 +17,8 @@ export function useRoleFlow(assignedRole: string | null, held: CurrentRole | und
   const [direction, setDirection] = useState<1 | -1>(1);
   const [draftState, setDraft] = useState<string | null>(null);
   const [picked, setPicked] = useState("");
+  // The skills of the suggestion picked from a clarify list, once main has looked them up.
+  const [options, setOptions] = useState<{ role: string; skills: string[] } | null>(null);
   const [keptState, setKept] = useState<string[] | null>(null);
   const custom = held?.choice?.custom ? held.choice : null;
   const draft = draftState ?? custom?.role ?? "";
@@ -29,6 +31,21 @@ export function useRoleFlow(assignedRole: string | null, held: CurrentRole | und
     setStage(next);
   };
 
+  const pickLookup = useMutation({
+    ...lookupRoleMutation(),
+    onSuccess: (result) => {
+      if (result.kind !== "skills") return;
+      setKept(result.skills);
+      setOptions({ role: result.role, skills: result.skills });
+    },
+  });
+
+  const pick = (role: string) => {
+    setPicked(role);
+    setOptions(null);
+    if (role) pickLookup.mutate(role);
+  };
+
   const lookup = useMutation({
     ...lookupRoleMutation(),
     onSuccess: (result, role) => {
@@ -36,7 +53,7 @@ export function useRoleFlow(assignedRole: string | null, held: CurrentRole | und
         setInputError("role.invalidRole");
         move({ name: "input" });
       } else if (result.kind === "clarify") {
-        setPicked("");
+        pick(result.suggestions[0] ?? "");
         move({ name: "clarify", asked: role, suggestions: result.suggestions });
       } else {
         setDraft(result.role);
@@ -60,6 +77,7 @@ export function useRoleFlow(assignedRole: string | null, held: CurrentRole | und
   // An old error belongs to the stage it happened on.
   const go = (next: Stage, towards: 1 | -1 = 1) => {
     lookup.reset();
+    pickLookup.reset();
     choose.reset();
     setInputError(null);
     move(next, towards);
@@ -80,6 +98,7 @@ export function useRoleFlow(assignedRole: string | null, held: CurrentRole | und
       setDraft(value);
       setInputError(null);
       if (lookup.isError) lookup.reset();
+      if (pickLookup.isError) pickLookup.reset();
       if (current.name === "clarify" || current.name === "skills") move({ name: "input" }, -1);
     },
     lookUpExample: (role: string) => {
@@ -88,14 +107,15 @@ export function useRoleFlow(assignedRole: string | null, held: CurrentRole | und
       lookup.mutate(role);
     },
     picked,
-    setPicked,
+    pick,
+    options,
+    isLoadingSkills: pickLookup.isPending,
     kept,
     setKept,
     inputError,
     submitDraft,
     go,
     back: () => go(start, -1),
-    lookUp: lookup.mutate,
     isLookingUp: lookup.isPending,
     choose: choose.mutate,
     // Busy from the choice until the advance answers, so "Yes" can't be sent twice.
@@ -103,8 +123,10 @@ export function useRoleFlow(assignedRole: string | null, held: CurrentRole | und
       lookup.isPending || choose.isPending || isAdvancing || (choose.isSuccess && !refusalKey),
     errorKey: lookup.isError
       ? roleErrorKey(lookup.error)
-      : choose.isError
-        ? roleErrorKey(choose.error)
-        : refusalKey,
+      : pickLookup.isError
+        ? roleErrorKey(pickLookup.error)
+        : choose.isError
+          ? roleErrorKey(choose.error)
+          : refusalKey,
   };
 }
