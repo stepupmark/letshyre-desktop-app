@@ -1,16 +1,16 @@
-import { RotateCcw } from "lucide-react";
+import { CircleCheck, CircleX, Lightbulb, RotateCcw } from "lucide-react";
 import { m } from "motion/react";
 import { useTranslation } from "react-i18next";
-import type { PhotoResult } from "@shared/setup/setup.schema";
+import { PHOTO_ATTEMPTS, type PhotoResult } from "@shared/setup/setup.schema";
 import { SetupBackButton, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { useFirstTime } from "@/components/motion";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatClock } from "@/lib/format-clock";
 import { duration, easeOut } from "@/lib/motion";
 import { useCountdown } from "@/lib/use-countdown";
 import type { CapturedPhoto } from "../stores/identity-takes.store";
 import { PhotoComparison } from "./photo-comparison";
-import { VerdictHeader } from "./verdict-header";
 
 // `photo` is null when the match came from before the app was last opened.
 type ResultStepProps = {
@@ -29,10 +29,42 @@ export function ResultStep({ photo, result, retryAt, onRetry, onBack }: ResultSt
   // The reveal plays once for each new photo, not on every return to this step.
   const play = useFirstTime(`identity-result:${photo?.url ?? "kept"}`);
 
+  const lead = match
+    ? photo
+      ? t("identity.matchedLead")
+      : t("identity.alreadyVerified")
+    : reason
+      ? t(`identity.reason.${reason}`)
+      : t("identity.noMatchMessage");
+
   return (
     <SetupStep
-      title={t("identity.title")}
+      title={match ? t("identity.identityVerified") : t("identity.verificationFailed")}
+      lead={<span role="status">{lead}</span>}
       error={refusalKey && t(refusalKey)}
+      aside={
+        <>
+          {!match && (
+            <Badge variant="outline" className="h-8 px-3 text-sm text-muted-foreground">
+              {t("identity.attemptOf", {
+                number: Math.min(PHOTO_ATTEMPTS, PHOTO_ATTEMPTS - attemptsLeft),
+                total: PHOTO_ATTEMPTS,
+              })}
+            </Badge>
+          )}
+          {match ? (
+            <Badge variant="outline" className="h-8 gap-1.5 px-3 text-sm text-success">
+              <CircleCheck aria-hidden />
+              {t("identity.matched")}
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="h-8 gap-1.5 px-3 text-sm text-destructive">
+              <CircleX aria-hidden />
+              {t("identity.noMatch")}
+            </Badge>
+          )}
+        </>
+      }
       back={
         <SetupBackButton
           label={t("identity.stepPhoto")}
@@ -60,28 +92,19 @@ export function ResultStep({ photo, result, retryAt, onRetry, onBack }: ResultSt
         )
       }
     >
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 short:gap-5">
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 short:gap-4">
         <PhotoComparison photo={photo} match={match} play={play} />
-        <m.div
-          initial={play ? { opacity: 0, y: 8 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: duration.slow, ease: easeOut, delay: photo ? 0.55 : 0 }}
-        >
-          <VerdictHeader
-            match={match}
-            withMark={!photo}
-            title={match ? t("identity.identityVerified") : t("identity.verificationFailed")}
-            message={
-              match
-                ? photo
-                  ? null
-                  : t("identity.alreadyVerified")
-                : reason
-                  ? t(`identity.reason.${reason}`)
-                  : t("identity.noMatchMessage")
-            }
-          />
-        </m.div>
+        {!match && (
+          <m.p
+            initial={play ? { opacity: 0, y: 8 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: duration.slow, ease: easeOut, delay: 0.5 }}
+            className="flex items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm text-pretty text-muted-foreground"
+          >
+            <Lightbulb aria-hidden className="size-4 shrink-0 text-brand-text" />
+            {t("identity.retryTips")}
+          </m.p>
+        )}
       </div>
     </SetupStep>
   );

@@ -37,7 +37,7 @@ function Portrait({
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: duration.page, ease: easeOut }}
     >
-      <div className="relative grid aspect-square w-72 place-items-center overflow-hidden rounded-xl border bg-muted short:w-48">
+      <div className="relative grid aspect-4/3 w-72 place-items-center overflow-hidden rounded-xl border bg-muted short:w-56">
         {children}
         {matched && (
           <m.span
