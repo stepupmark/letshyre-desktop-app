@@ -2,7 +2,6 @@ import { Check, Plus } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { MIN_SKILLS } from "@shared/setup/setup.schema";
-import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
@@ -21,19 +20,22 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col rounded-xl border bg-card">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-5 py-3.5">
-        <SectionTitle id={titleId} size="label" className="wrap-anywhere">
-          {t("role.skillsTitle", { role })}
-        </SectionTitle>
+    <section aria-labelledby={titleId} className="rounded-xl border bg-subtle px-5 py-4">
+      <header className="mb-2.5 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0">
+          <h2 id={titleId} className="text-[0.78rem] font-medium wrap-anywhere">
+            {t("role.skillsTitle", { role })}
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t("role.focusLead")}</p>
+        </div>
         {skills.length > 0 && (
-          <p role="status" className="text-sm text-muted-foreground tabular-nums">
+          <p role="status" className="text-xs text-muted-foreground tabular-nums">
             {t("role.skillsCount", { kept: kept.length, total: skills.length })}
           </p>
         )}
       </header>
-      <div className="flex min-w-0 flex-col gap-3 px-5 py-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <div className="flex min-w-0 flex-col gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <p id={floorId} className="text-pretty text-muted-foreground">
             {skills.length === 0 && t("role.noSkillsListed")}
             {skills.length > floor && t("role.skillsEditable", { min: floor })}
@@ -52,21 +54,25 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
           )}
         </div>
         <ul className="flex flex-wrap gap-2 empty:hidden">
-          {skills.map((skill) => {
+          {skills.map((skill, index) => {
             const isOn = kept.includes(skill);
             const atFloor = isOn && kept.length <= floor;
             return (
-              <li key={skill}>
+              <li
+                key={skill}
+                style={{ animationDelay: `${index * 35}ms` }}
+                className="animate-item-reveal"
+              >
                 <button
                   type="button"
                   aria-pressed={isOn}
                   disabled={isBusy || atFloor}
                   aria-describedby={atFloor ? floorId : undefined}
                   className={cn(
-                    "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed",
+                    "inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.78rem] font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed",
                     isOn
-                      ? "border-primary bg-brand-muted font-medium text-brand-text"
-                      : "bg-background text-muted-foreground enabled:hover:border-primary enabled:hover:text-foreground",
+                      ? "bg-card text-foreground"
+                      : "border-dashed text-muted-foreground enabled:hover:border-foreground/30 enabled:hover:text-foreground",
                   )}
                   onClick={() =>
                     onChange(
@@ -77,7 +83,7 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
                   }
                 >
                   {isOn ? (
-                    <Check aria-hidden className="size-3.5" />
+                    <Check aria-hidden className="size-3.5 text-primary" />
                   ) : (
                     <Plus aria-hidden className="size-3.5" />
                   )}

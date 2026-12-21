@@ -8,7 +8,7 @@ import { Spinner, Swap, useLeavingProps } from "@/components/motion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fadeRise } from "@/lib/motion";
+import { duration, easeOut } from "@/lib/motion";
 import { useRoleFlow } from "../hooks/use-role-flow";
 import { currentRoleQuery } from "../queries/role.queries";
 import { ConfirmStage } from "./confirm-stage";
@@ -19,7 +19,13 @@ import { SkillsStage } from "./skills-stage";
 function Below({ id, children }: { id: string; children: ReactNode }) {
   const leaving = useLeavingProps();
   return (
-    <m.div key={id} variants={fadeRise} initial="hidden" animate="shown" exit="gone" {...leaving}>
+    <m.div
+      key={id}
+      initial={{ opacity: 0, y: 5, scale: 0.988 }}
+      animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.28, ease: easeOut } }}
+      exit={{ opacity: 0, transition: { duration: duration.fast } }}
+      {...leaving}
+    >
       {children}
     </m.div>
   );
@@ -85,7 +91,7 @@ export function RoleScreen() {
         }
       >
         <Swap id="confirm" direction={flow.direction}>
-          <ConfirmStage role={assignedRole} isBusy={isBusy} />
+          <ConfirmStage role={assignedRole} isBusy={isBusy} confirmed={isBusy} />
         </Swap>
       </SetupStep>
     );
@@ -126,13 +132,14 @@ export function RoleScreen() {
       busy={isBusy}
       actions={action}
     >
-      <Swap id="custom" direction={flow.direction} className="flex flex-col gap-6">
+      <Swap id="custom" direction={flow.direction} className="flex flex-col gap-4">
         <RoleSearch
           formId={formId}
           inputId={inputId}
           draft={flow.draft}
           error={flow.inputError}
           isBusy={isBusy}
+          isLookingUp={flow.isLookingUp}
           onDraft={flow.setDraft}
           onExample={flow.lookUpExample}
           onSubmit={(event) => {
@@ -141,7 +148,7 @@ export function RoleScreen() {
           }}
         />
         {/* Holds its height so the footer stays put while results come and go. */}
-        <div className="min-h-40">
+        <div className="min-h-65">
           <AnimatePresence mode="wait" initial={false}>
             {flow.isLookingUp ? (
               <Below id="loading">

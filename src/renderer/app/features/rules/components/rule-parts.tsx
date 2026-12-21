@@ -50,28 +50,34 @@ export function RuleCard({
   const titleId = useId();
   const Mark = tone === "do" ? Check : X;
   return (
-    <section
-      aria-labelledby={titleId}
-      className="flex flex-col gap-3 rounded-xl border bg-card px-5 py-4"
-    >
-      <SectionTitle id={titleId} size="label" className="flex items-center gap-2">
+    <section aria-labelledby={titleId} className="rounded-xl border bg-subtle p-5">
+      <div className="mb-4 flex items-center gap-2.5">
         <span
           aria-hidden
           className={cn(
-            "grid size-6 place-items-center rounded-full",
+            "grid size-6 shrink-0 place-items-center rounded-[0.4375rem]",
             tone === "do"
               ? "bg-success-muted text-success"
               : "bg-destructive-muted text-destructive",
           )}
         >
-          <Mark className="size-3.5" strokeWidth={2.5} />
+          <Mark className="size-3.5" strokeWidth={2.2} />
         </span>
-        {title}
-      </SectionTitle>
-      <ul className="flex flex-col gap-2.5">
-        {items.map(({ key, icon: Icon, text }) => (
-          <li key={key} className="flex items-start gap-3 text-sm text-pretty">
-            <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <h2 id={titleId} className="text-[0.9rem] font-semibold tracking-[-0.01em]">
+          {title}
+        </h2>
+      </div>
+      <ul className="flex flex-col gap-3 text-[0.84rem] leading-normal text-pretty">
+        {items.map(({ key, text }) => (
+          <li key={key} className="flex items-start gap-2.5">
+            <Mark
+              aria-hidden
+              strokeWidth={2}
+              className={cn(
+                "mt-0.75 size-4 shrink-0",
+                tone === "do" ? "text-success" : "text-destructive",
+              )}
+            />
             {text}
           </li>
         ))}

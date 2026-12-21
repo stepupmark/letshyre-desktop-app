@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { InterviewRules } from "@shared/setup/setup.schema";
 import { Button } from "@/components/ui/button";
@@ -17,8 +18,19 @@ export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) 
   const { t } = useTranslation();
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="link" className="h-auto p-0 text-sm text-primary" />}>
+      <DialogTrigger
+        render={
+          <Button
+            variant="link"
+            className="group/rules h-auto shrink-0 gap-1 p-0 text-[0.78rem] font-medium text-primary"
+          />
+        }
+      >
         {t("rules.fullRules")}
+        <ChevronRight
+          aria-hidden
+          className="size-3.5 transition-transform duration-200 group-hover/rules:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/rules:-translate-x-0.5"
+        />
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>

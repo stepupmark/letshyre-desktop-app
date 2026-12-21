@@ -1,15 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { Clock } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RoleSummary } from "@/features/role-selection";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { EmergencyNote } from "@/components/emergency-note";
 import { Loading } from "@/components/loading";
-import { StrikeCount } from "@/components/strike-count";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/cn";
 import { invokeQuietly } from "@/lib/ipc-client";
 import { rulesQuery } from "../queries/rules.queries";
 import { DO_RULES, RuleCard, STRIKE_RULES } from "./rule-parts";
@@ -21,7 +20,7 @@ export function RulesScreen() {
   const noteId = useId();
   const rules = useQuery(rulesQuery());
   const [hasAgreed, setHasAgreed] = useState(false);
-  const [nudged, setNudged] = useState(false);
+  const [nudges, setNudges] = useState(0);
   const { advance, refusalKey, isPending } = useAdvance("locked");
   const limits = rules.data;
 
@@ -33,31 +32,40 @@ export function RulesScreen() {
       busy={isPending}
       error={refusalKey && t(refusalKey)}
       leading={
-        <div className="flex items-start gap-3">
-          <Checkbox
-            id={agreeId}
-            className="mt-0.5"
-            aria-describedby={noteId}
-            checked={hasAgreed}
-            onCheckedChange={(checked) => {
-              setHasAgreed(checked);
-              setNudged(false);
-            }}
-          />
-          <div className="flex flex-col gap-0.5">
-            <Label htmlFor={agreeId} className="text-sm leading-snug font-medium text-foreground">
+        <div className="flex flex-col">
+          <div
+            key={nudges}
+            className={cn(
+              "flex items-center gap-2.5 py-0.5",
+              nudges > 0 && "motion-safe:animate-nudge",
+            )}
+          >
+            <Checkbox
+              id={agreeId}
+              aria-describedby={noteId}
+              checked={hasAgreed}
+              className={cn(
+                "size-4.5 rounded-[0.3125rem] border-[1.5px] transition-[background-color,border-color,box-shadow,transform] duration-(--duration-base) active:scale-[0.92]",
+                nudges > 0 && !hasAgreed && "border-destructive ring-3 ring-destructive/15",
+              )}
+              onCheckedChange={(checked) => {
+                setHasAgreed(checked);
+                setNudges(0);
+              }}
+            />
+            <Label htmlFor={agreeId} className="text-[0.8125rem] font-medium text-foreground">
               {t("rules.agree")}
             </Label>
-            <p id={noteId} className="text-sm text-pretty text-muted-foreground">
-              {nudged ? (
-                <span role="status" className="font-medium text-foreground">
-                  {t("rules.tickFirst")}
-                </span>
-              ) : (
-                t("rules.lockNote")
-              )}
-            </p>
           </div>
+          <p id={noteId} className="mt-0.5 min-h-4 text-xs text-pretty text-muted-foreground">
+            {nudges > 0 && !hasAgreed ? (
+              <span role="status" className="font-medium text-destructive">
+                {t("rules.tickFirst")}
+              </span>
+            ) : (
+              t("rules.lockNote")
+            )}
+          </p>
         </div>
       }
       actions={
@@ -65,14 +73,14 @@ export function RulesScreen() {
         <SetupContinue
           pending={isPending}
           aria-disabled={!hasAgreed || undefined}
-          className="aria-disabled:opacity-50"
-          onClick={() => (hasAgreed ? advance() : setNudged(true))}
+          className="transition-opacity aria-disabled:opacity-40"
+          onClick={() => (hasAgreed ? advance() : setNudges((count) => count + 1))}
         >
           {t("rules.start")}
         </SetupContinue>
       }
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="mb-5 grid gap-4 md:grid-cols-2">
         <RuleCard
           title={t("rules.doTitle")}
           tone="do"
@@ -85,33 +93,26 @@ export function RulesScreen() {
         />
       </div>
 
-      <section className="flex flex-col gap-3 rounded-xl border bg-card px-5 py-4">
-        {limits ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-pretty">
-            <span className="rounded-md border bg-background px-2 py-1">
-              <StrikeCount count={0} max={limits.strikes} />
-            </span>
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-[0.625rem] border bg-subtle px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[0.78rem] text-pretty text-muted-foreground">
+          {limits ? (
             <span>{t("rules.limits.strikes", { max: limits.strikes })}</span>
-          </div>
-        ) : rules.isPending ? (
-          <Loading label={t("rules.loading")} className="gap-2">
-            <Skeleton className="h-5 w-3/4" />
-          </Loading>
-        ) : (
-          <p className="text-sm text-muted-foreground">{t("rules.limitsLater")}</p>
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3">
-          <p className="flex items-center gap-2 text-sm text-pretty text-muted-foreground">
-            <Clock aria-hidden className="size-4 shrink-0" />
-            {t("rules.timerNote")}
-          </p>
-          <RulesDialog limits={limits} />
+          ) : rules.isPending ? (
+            <Loading label={t("rules.loading")}>
+              <Skeleton className="h-4 w-64" />
+            </Loading>
+          ) : (
+            <span>{t("rules.limitsLater")}</span>
+          )}
+          <span aria-hidden className="hidden size-1 rounded-full bg-border sm:inline" />
+          <span>{t("rules.timerNote")}</span>
         </div>
+        <RulesDialog limits={limits} />
       </section>
 
-      <div className="flex flex-col gap-2">
+      <div className="mt-4 flex flex-col gap-1 text-xs [&_p]:text-xs">
         <EmergencyNote />
-        <p className="text-sm text-pretty text-muted-foreground">
+        <p className="text-pretty text-muted-foreground">
           {t("rules.consent")}{" "}
           <button
             type="button"
