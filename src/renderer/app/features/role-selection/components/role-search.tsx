@@ -83,22 +83,24 @@ export function RoleSearch({
           {t(error)}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="me-1 text-xs text-faint-foreground">{t("role.examples")}</span>
-        {EXAMPLES.map((example) => (
-          <Button
-            key={example}
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isBusy}
-            className="h-7 rounded-sm bg-subtle px-2.5 text-xs font-normal text-muted-foreground hover:bg-subtle-hover hover:text-foreground active:scale-[0.982]"
-            onClick={() => onExample(example)}
-          >
-            {example}
-          </Button>
-        ))}
-      </div>
+      {!draft && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="me-1 text-xs text-faint-foreground">{t("role.examples")}</span>
+          {EXAMPLES.map((example) => (
+            <Button
+              key={example}
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isBusy}
+              className="h-7 rounded-sm bg-subtle px-2.5 text-xs font-normal text-muted-foreground hover:bg-subtle-hover hover:text-foreground active:scale-[0.982]"
+              onClick={() => onExample(example)}
+            >
+              {example}
+            </Button>
+          ))}
+        </div>
+      )}
     </form>
   );
 }

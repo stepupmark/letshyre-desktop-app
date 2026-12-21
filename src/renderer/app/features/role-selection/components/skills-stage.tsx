@@ -22,12 +22,9 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
   return (
     <section aria-labelledby={titleId} className="rounded-xl border bg-subtle px-5 py-4">
       <header className="mb-2.5 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-        <div className="min-w-0">
-          <h2 id={titleId} className="text-xs font-medium wrap-anywhere">
-            {t("role.skillsTitle", { role })}
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">{t("role.focusLead")}</p>
-        </div>
+        <h2 id={titleId} className="min-w-0 text-sm font-medium wrap-anywhere">
+          {t("role.skillsTitle", { role })}
+        </h2>
         {skills.length > 0 && (
           <p role="status" className="text-xs text-muted-foreground tabular-nums">
             {t("role.skillsCount", { kept: kept.length, total: skills.length })}
