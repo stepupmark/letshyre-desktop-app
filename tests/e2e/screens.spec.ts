@@ -114,7 +114,7 @@ test("setup and the practice interview keep their layout", async () => {
     await signIn(setup);
     await button(setup, "Practice first").click();
 
-    await expect(setup.getByText("All checks passed. You can continue.")).toBeVisible({
+    await expect(setup.getByText("Nothing to close. You can continue.")).toBeVisible({
       timeout: 30_000,
     });
     await shotFlow(setup, "setup-security");
