@@ -327,7 +327,6 @@
     "lookAtCamera": "Look at the camera · {count}",
     "matchedLead": "Your live photo matches the photo on your profile.",
     "matched": "Matched",
-    "attemptOf": "Attempt {number} of {total}",
     "retryTips": "Sit facing a light · Take off glasses or a mask · Keep your face centred"
   },
   "preflightResults": {

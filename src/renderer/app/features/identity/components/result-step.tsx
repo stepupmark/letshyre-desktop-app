@@ -1,7 +1,7 @@
 import { Lightbulb } from "lucide-react";
 import { m } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { PHOTO_ATTEMPTS, type PhotoResult } from "@shared/setup/setup.schema";
+import type { PhotoResult } from "@shared/setup/setup.schema";
 import { SetupBackButton, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { useFirstTime } from "@/components/motion";
 import { Button } from "@/components/ui/button";
@@ -41,16 +41,6 @@ export function ResultStep({ photo, result, retryAt, onRetry, onBack }: ResultSt
       title={match ? t("identity.identityVerified") : t("identity.verificationFailed")}
       lead={<span role="status">{lead}</span>}
       error={refusalKey && t(refusalKey)}
-      aside={
-        !match && (
-          <span className="inline-flex h-7 items-center rounded-md border bg-subtle px-2.5 text-xs text-muted-foreground tabular-nums">
-            {t("identity.attemptOf", {
-              number: Math.min(PHOTO_ATTEMPTS, PHOTO_ATTEMPTS - attemptsLeft),
-              total: PHOTO_ATTEMPTS,
-            })}
-          </span>
-        )
-      }
       back={
         <SetupBackButton
           label={t("identity.stepPhoto")}
