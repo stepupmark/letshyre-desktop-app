@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-
-// Windows lists its default and communications devices again under these ids.
-const ALIASES = new Set(["default", "communications"]);
+import { DEVICE_ALIASES } from "../lib/device-alias";
 
 // The cameras or microphones on this computer, kept current as devices come and go. Labels
 // are only filled in once access is allowed, so the list waits for that.
@@ -14,7 +12,9 @@ export function useMediaDevices(kind: "videoinput" | "audioinput", allowed: bool
     const load = async () => {
       const all = await navigator.mediaDevices.enumerateDevices();
       if (live) {
-        setDevices(all.filter((device) => device.kind === kind && !ALIASES.has(device.deviceId)));
+        setDevices(
+          all.filter((device) => device.kind === kind && !DEVICE_ALIASES.has(device.deviceId)),
+        );
       }
     };
     const reload = () => void load().catch(() => undefined);

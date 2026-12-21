@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { resolveAlias } from "../lib/device-alias";
 import { mediaErrorKey, type MediaErrorKey } from "../lib/media-errors";
 import { requestMediaAccess } from "../services/permissions.service";
 import { useDevicesStore } from "../stores/devices.store";
@@ -27,7 +28,14 @@ const openDevice = async (kind: DeviceKind, id: string | null = null): Promise<D
       return { status: "denied", errorKey: "perm.errorBlocked" };
     }
     const stream = await navigator.mediaDevices.getUserMedia(constraints(kind, id));
-    const deviceId = stream.getTracks()[0]?.getSettings().deviceId;
+    const reported = stream.getTracks()[0]?.getSettings().deviceId;
+    const deviceId =
+      reported &&
+      resolveAlias(
+        await navigator.mediaDevices.enumerateDevices(),
+        kind === "camera" ? "videoinput" : "audioinput",
+        reported,
+      );
     stream.getTracks().forEach((track) => track.stop());
     if (deviceId) useDevicesStore.getState().setDevice(kind, deviceId);
     return { status: "allowed" };

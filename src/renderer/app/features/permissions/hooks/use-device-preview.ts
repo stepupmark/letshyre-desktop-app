@@ -18,8 +18,15 @@ export function useCameraPreview(on: boolean, id: string | null) {
     let cancelled = false;
     const open = async () => {
       stream = await navigator.mediaDevices.getUserMedia({ video: exact(id) });
-      if (cancelled) stopAll(stream);
-      else if (videoRef.current) videoRef.current.srcObject = stream;
+      if (cancelled) {
+        stopAll(stream);
+        return;
+      }
+      // An unplugged camera ends its track and would otherwise leave a frozen picture.
+      stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+        if (!cancelled) setError("perm.errorNoDevice");
+      });
+      if (videoRef.current) videoRef.current.srcObject = stream;
     };
     open().catch((caught: unknown) => {
       if (!cancelled) setError(mediaErrorKey(caught));
