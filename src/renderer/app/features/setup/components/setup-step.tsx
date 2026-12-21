@@ -73,7 +73,7 @@ export function SetupStep({
           </p>
         )}
         {leading ? (
-          <div className="me-auto min-w-0">{leading}</div>
+          <div className="me-auto min-w-60 flex-1">{leading}</div>
         ) : (
           !error && (
             <div

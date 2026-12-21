@@ -50,8 +50,8 @@ export function RuleCard({
   const titleId = useId();
   const Mark = tone === "do" ? Check : X;
   return (
-    <section aria-labelledby={titleId} className="rounded-xl border bg-subtle p-5">
-      <div className="mb-4 flex items-center gap-2.5">
+    <section aria-labelledby={titleId} className="rounded-xl border bg-subtle p-5 short:p-4">
+      <div className="mb-4 flex items-center gap-2.5 short:mb-3">
         <span
           aria-hidden
           className={cn(
@@ -67,7 +67,7 @@ export function RuleCard({
           {title}
         </SectionTitle>
       </div>
-      <ul className="flex flex-col gap-3 text-sm leading-normal text-pretty">
+      <ul className="flex flex-col gap-3 text-sm leading-normal text-pretty short:gap-2">
         {items.map(({ key, icon: Icon, text }) => (
           <li key={key} className="flex items-start gap-2.5">
             <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

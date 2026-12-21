@@ -79,7 +79,12 @@ export function RulesScreen() {
         </SetupContinue>
       }
     >
-      <div className={cn("mb-5 grid gap-4 md:grid-cols-2", play && "animate-item-reveal")}>
+      <div
+        className={cn(
+          "mb-5 grid gap-4 md:grid-cols-2 short:mb-3 short:gap-3",
+          play && "animate-item-reveal",
+        )}
+      >
         <RuleCard
           title={t("rules.doTitle")}
           tone="do"
@@ -95,12 +100,12 @@ export function RulesScreen() {
       <section
         style={play ? { animationDelay: "60ms" } : undefined}
         className={cn(
-          "flex flex-col gap-3 rounded-lg border bg-subtle px-4 py-3 text-xs text-pretty text-muted-foreground",
+          "flex flex-col gap-3 rounded-lg border bg-subtle px-4 py-3 text-xs text-pretty text-muted-foreground short:gap-2 short:py-2.5",
           play && "animate-item-reveal",
         )}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <div className="flex min-w-0 flex-1 basis-80 flex-col gap-1">
             {limits ? (
               <span>{t("rules.limits.strikes", { max: limits.strikes })}</span>
             ) : rules.isPending ? (
@@ -110,7 +115,6 @@ export function RulesScreen() {
             ) : (
               <span>{t("rules.limitsLater")}</span>
             )}
-            <span aria-hidden className="hidden size-1 rounded-full bg-border sm:inline" />
             <span>{t("rules.timerNote")}</span>
           </div>
           <RulesDialog limits={limits} />
