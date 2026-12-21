@@ -14,6 +14,7 @@ import { buildIssues } from "../lib/build-issues";
 import { IssuePanel } from "./issue-panel";
 import { CheckingList } from "./checking-list";
 import { PassedChecks } from "./passed-checks";
+import { ReadinessNotices } from "./readiness-notices";
 
 // Coming back to the window usually means they quit something, so check again.
 const FOCUS_RESCAN_AFTER_MS = 4000;
@@ -128,6 +129,8 @@ export function SecurityScreen() {
           {t("preflightResults.noticeVirtualCameraHint")}
         </Notice>
       ))}
+
+      <ReadinessNotices />
 
       {result && (
         // Remounts when the last problem clears, so the list opens then.

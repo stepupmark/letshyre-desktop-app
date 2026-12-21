@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import type { runCheckup } from "../services/dashboard.service";
 import { checkupMutation } from "../mutations/dashboard.mutations";
 import { type Check, CheckupRow } from "./checkup-row";
+import { readinessChecks } from "./readiness-checks";
 
 // Twice the recording's top bitrate, so answers and checks still get through beside it.
 const MIN_UPLINK_MBPS = (BITRATE_LADDER[0] * 2) / 1_000_000;
@@ -33,7 +34,7 @@ export function CheckupCard() {
     void screen.refetch();
   };
 
-  const machineChecks = ({ machine, camera, microphone }: Result): Check[] => {
+  const machineChecks = ({ machine, camera, microphone, readiness }: Result): Check[] => {
     const { uplinkMbps, uplinkFailed, tier } = machine;
     const device = (id: string, label: string, error: MediaErrorKey | null): Check => ({
       id,
@@ -71,6 +72,7 @@ export function CheckupCard() {
         status: tier === "C" ? "warn" : "good",
         fix: t("checkup.tierSlow"),
       },
+      ...readinessChecks(t, readiness),
       device("camera", t("checkup.camera"), camera),
       device("microphone", t("checkup.microphone"), microphone),
     ];

@@ -379,6 +379,10 @@
     "threatVirtualCameraHint": "Turn the virtual camera off in its app (in OBS, click Stop Virtual Camera) or quit that app.",
     "noticeVirtualCamera": "Virtual camera installed: {name}.",
     "noticeVirtualCameraHint": "It isn't in use, so you can continue. Don't turn it on during the interview.",
+    "noticeBattery": "Your computer is on battery ({percent}%).",
+    "noticeBatteryHint": "Plug in your charger so it doesn't switch off during the interview.",
+    "noticeDisk": "Only {gb} GB free on this computer.",
+    "noticeDiskHint": "Your recording stays here until it uploads. Delete files you don't need or empty the bin before you start.",
     "unknownError": "Something went wrong.",
     "hdmiNamed": "Disconnect {names} so only one screen is in use.",
     "hdmiDuplicate": "Your screen is duplicated to another display. Press Win+P and choose \"PC screen only\", then unplug the other display.",
@@ -554,7 +558,16 @@
     "notWorking": "Not working",
     "summaryReady": "Everything looks ready for your interview.",
     "summaryIssues": "{count, plural, one {# thing needs your attention.} other {# things need your attention.}}",
-    "summaryUnknown": "No problems found. {count, plural, one {# check} other {# checks}} couldn’t be measured."
+    "summaryUnknown": "No problems found. {count, plural, one {# check} other {# checks}} couldn’t be measured.",
+    "power": "Power",
+    "powerDetail": "A laptop on battery can switch off before the interview ends.",
+    "powerCharging": "Plugged in",
+    "powerBattery": "On battery, {percent}%",
+    "powerFix": "Plug in your charger before you start.",
+    "disk": "Free space",
+    "diskDetail": "Your recording stays on this computer until it uploads, so keep at least {gb} GB free.",
+    "diskFree": "{gb} GB free",
+    "diskFix": "Delete files you don't need or empty the bin, then check again."
   },
   "forgot": {
     "stepOf": "Step {step} of 3",
