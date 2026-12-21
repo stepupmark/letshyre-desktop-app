@@ -1,14 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import { Camera, CircleCheck, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PHOTO_ATTEMPTS, type PhotoResult } from "@shared/setup/setup.schema";
-import { useDevicesStore } from "@/features/permissions";
+import { DevicePicker, useDevicesStore } from "@/features/permissions";
 import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
 import { formatClock } from "@/lib/format-clock";
 import { useCountdown } from "@/lib/use-countdown";
 import { submitPhoto } from "../services/identity.service";
@@ -119,13 +116,15 @@ export function PhotoStep({
       title={t("identity.photoTitle")}
       lead={t("identity.sidebarPhotoDesc")}
       aside={
-        canCapture &&
-        !photo && (
-          <Badge variant="outline" className="h-8 gap-1.5 px-3 text-sm text-success">
-            <CircleCheck aria-hidden />
-            {t("identity.readyBadge")}
-          </Badge>
-        )
+        <>
+          {!photo && <DevicePicker kind="camera" />}
+          {canCapture && !photo && (
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-success/15 bg-success-muted px-2.5 text-xs font-medium text-success">
+              <span aria-hidden className="size-1.5 rounded-full bg-success" />
+              {t("identity.readyBadge")}
+            </span>
+          )}
+        </>
       }
       error={submitError && t(submitError)}
       status={
@@ -158,7 +157,6 @@ export function PhotoStep({
               disabled={submit.isPending}
               onClick={() => (photo === kept ? setAskRetake(true) : handleRetake())}
             >
-              <RotateCcw aria-hidden />
               {t("identity.retake")}
             </Button>
             <SetupContinue
@@ -178,7 +176,6 @@ export function PhotoStep({
           </Button>
         ) : (
           <Button disabled={!canCapture} aria-keyshortcuts="Space" onClick={countdown.start}>
-            <Camera aria-hidden />
             {t("identity.capturePhoto")}
           </Button>
         )
@@ -186,19 +183,9 @@ export function PhotoStep({
     >
       {/* Takes the height left in the window, and the camera keeps 4:3 inside it, so the
           candidate sees themselves without scrolling. */}
-      <div
-        className={cn(
-          "grid min-h-48 flex-1 gap-x-8 gap-y-6 md:gap-x-10",
-          watch.unavailable ? "grid-cols-1" : "md:grid-cols-[minmax(0,28rem)_minmax(16rem,26rem)]",
-        )}
-      >
-        <div
-          className={cn(
-            "@container-[size] grid min-h-40 self-stretch",
-            watch.unavailable ? "place-items-center" : "place-items-start",
-          )}
-        >
-          <div className="w-[min(100cqw,calc(100cqh*4/3),28rem)]">
+      <div className="grid min-h-48 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-4 short:gap-3">
+        <div className="@container-[size] grid min-h-40 place-items-center">
+          <div className="w-[min(100cqw,calc(100cqh*4/3),28.75rem)]">
             <CameraViewfinder
               videoRef={videoRef}
               hasFrame={hasFrame}
@@ -208,6 +195,7 @@ export function PhotoStep({
               ready={!photo && isFramed && alive}
               guidance={photo ? null : guidance}
               countdown={countdown.count}
+              scanning={submit.isPending}
               error={
                 cameraError && (
                   <>
@@ -226,24 +214,19 @@ export function PhotoStep({
             />
           </div>
         </div>
-        <div className="flex flex-col gap-4 short:gap-3">
-          {!watch.unavailable && (
-            <LivenessChecks
-              left={photo ? "done" : stateOf(turned.left, true)}
-              right={photo ? "done" : stateOf(turned.right, true)}
-              framed={photo ? "done" : stateOf(alive && isFramed, alive)}
-              reach={reach}
-            />
-          )}
-          <p className="text-sm text-pretty text-muted-foreground short:hidden">
-            {t("identity.proTip")}
-          </p>
-          <RetakeVerifiedDialog
-            open={askRetake}
-            onKeep={() => setAskRetake(false)}
-            onRetake={handleRetake}
+        {!watch.unavailable && (
+          <LivenessChecks
+            left={photo ? "done" : stateOf(turned.left, true)}
+            right={photo ? "done" : stateOf(turned.right, true)}
+            framed={photo ? "done" : stateOf(alive && isFramed, alive)}
+            reach={reach}
           />
-        </div>
+        )}
+        <RetakeVerifiedDialog
+          open={askRetake}
+          onKeep={() => setAskRetake(false)}
+          onRetake={handleRetake}
+        />
       </div>
     </SetupStep>
   );

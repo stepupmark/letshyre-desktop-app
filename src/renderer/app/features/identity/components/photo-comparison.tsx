@@ -5,77 +5,44 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
 import type { CapturedPhoto } from "../stores/identity-takes.store";
 import { MatchMark } from "./match-mark";
 
 type Side = "start" | "end";
 
+// The two photos part from the middle, the live one a beat behind, as in the setup reference.
 function Portrait({
   caption,
-  matched,
   side,
   play,
-  className,
   children,
 }: {
   caption: string;
-  matched: boolean;
   side: Side;
   play: boolean;
-  className?: string;
   children: ReactNode;
 }) {
   const { i18n } = useTranslation();
-  // Each photo comes in from its own side towards the middle.
-  const towards = (side === "start" ? -1 : 1) * (i18n.dir() === "rtl" ? -1 : 1);
+  const from = (side === "start" ? 20 : -20) * (i18n.dir() === "rtl" ? -1 : 1);
+  const delay = side === "start" ? 0 : 0.085;
   return (
     <m.figure
-      className={cn("row-span-2 grid grid-rows-subgrid gap-3", className)}
-      initial={play ? { opacity: 0, x: towards * 12 } : false}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: duration.page, ease: easeOut }}
+      className="flex w-full max-w-70 flex-col items-center gap-2.5 short:max-w-56"
+      initial={play ? { opacity: 0, x: from, scale: 0.975 } : false}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      transition={{
+        opacity: { duration: 0.4, ease: easeOut, delay },
+        default: { duration: 0.48, ease: easeOut, delay },
+      }}
     >
-      <div className="relative grid aspect-4/3 w-72 place-items-center overflow-hidden rounded-xl border bg-muted short:w-56">
+      <div className="relative grid aspect-4/3 w-full place-items-center overflow-hidden rounded-xl border bg-subtle">
         {children}
-        {matched && (
-          <m.span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-success ring-inset"
-            initial={play ? { opacity: 0 } : false}
-            animate={{ opacity: 1 }}
-            transition={{ duration: duration.slow, ease: easeOut, delay: 0.45 }}
-          />
-        )}
       </div>
-      <figcaption className="text-center text-sm text-muted-foreground">{caption}</figcaption>
+      <figcaption className="text-[0.78rem] font-medium text-muted-foreground">
+        {caption}
+      </figcaption>
     </m.figure>
-  );
-}
-
-// Two lines reach in from the photos and meet at the mark.
-function Link({ match, play }: { match: boolean; play: boolean }) {
-  return (
-    <div className="relative col-start-2 row-start-1 grid w-48 place-items-center self-center short:w-32">
-      {(["start", "end"] as const).map((side) => (
-        <m.span
-          key={side}
-          aria-hidden
-          className={cn(
-            "absolute top-1/2 h-0.5 w-1/2 -translate-y-1/2",
-            side === "start"
-              ? "start-0 origin-[0%_50%] rtl:origin-[100%_50%]"
-              : "end-0 origin-[100%_50%] rtl:origin-[0%_50%]",
-            match ? "bg-success" : "bg-border",
-          )}
-          initial={play ? { scaleX: 0 } : false}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: duration.slow, ease: easeOut, delay: 0.22 }}
-        />
-      ))}
-      <MatchMark match={match} delay={play ? 0.4 : 0} className="relative size-10" />
-    </div>
   );
 }
 
@@ -143,25 +110,16 @@ export function PhotoComparison({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="grid grid-rows-[auto_auto] items-center gap-y-3">
-      <Portrait
-        caption={t("identity.registered")}
-        matched={match && Boolean(photo)}
-        side="start"
-        play={play}
-      >
+    <div className="flex w-full flex-col items-center justify-center gap-6 sm:flex-row sm:gap-9">
+      <Portrait caption={t("identity.registered")} side="start" play={play}>
         <RegisteredPhoto />
       </Portrait>
       {photo && (
         <>
-          <Link match={match} play={play} />
-          <Portrait
-            caption={t("identity.liveCapture")}
-            matched={match}
-            side="end"
-            play={play}
-            className="col-start-3 row-start-1"
-          >
+          <span className="sm:-mt-6">
+            <MatchMark match={match} play={play} />
+          </span>
+          <Portrait caption={t("identity.liveCapture")} side="end" play={play}>
             <Shot src={photo.url} alt={t("identity.altLiveCapture")} />
           </Portrait>
         </>

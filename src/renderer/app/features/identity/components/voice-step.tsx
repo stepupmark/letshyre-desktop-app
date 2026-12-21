@@ -1,11 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
-import { LoaderCircle, Mic, RotateCcw, Square } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { SetupBack, SetupContinue, SetupStep } from "@/features/setup";
 import { useDevicesStore } from "@/features/permissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useLeavingProps } from "@/components/motion";
 import { cn } from "@/lib/cn";
@@ -78,7 +77,6 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
               disabled={submit.isPending}
               onClick={() => void recorder.start()}
             >
-              <RotateCcw aria-hidden />
               {t("identity.reRecord")}
             </Button>
             <SetupContinue
@@ -89,41 +87,53 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
               {recording === kept ? undefined : t("identity.submitSample")}
             </SetupContinue>
           </>
-        ) : live ? (
-          <Button
-            variant="outline"
-            className="relative overflow-hidden"
-            disabled={!recorder.canStop || state === "processing"}
-            onClick={recorder.stop}
-          >
-            {/* Fills over the first seconds, showing how long until Stop works. */}
-            <m.span
-              aria-hidden
-              className="absolute inset-0 origin-left bg-destructive/10 rtl:origin-right"
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: Math.min(1, recorder.elapsedMs / MIN_RECORDING_MS) }}
-              transition={{ duration: duration.fast, ease: "linear" }}
-            />
-            {state === "processing" ? (
-              <LoaderCircle aria-hidden className="animate-spin" />
-            ) : (
-              <Square aria-hidden className="fill-destructive text-destructive" />
-            )}
-            {t("identity.stopRecording")}
-          </Button>
         ) : (
-          <Button disabled={state === "starting"} onClick={() => void recorder.start()}>
-            {state === "starting" ? (
-              <LoaderCircle aria-hidden className="animate-spin" />
-            ) : (
-              <Mic aria-hidden />
+          <span className="relative inline-flex">
+            {reading && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 animate-breath rounded-lg border border-primary motion-reduce:hidden"
+              />
             )}
-            {state === "starting"
-              ? t("identity.starting")
-              : recorder.error
-                ? t("identity.recordAgain")
-                : t("identity.startRecording")}
-          </Button>
+            <Button
+              className="relative gap-2.5 overflow-hidden"
+              disabled={
+                state === "starting" || state === "processing" || (reading && !recorder.canStop)
+              }
+              onClick={reading ? recorder.stop : () => void recorder.start()}
+            >
+              {/* Fills over the first seconds, showing how long until Stop works. */}
+              {live && (
+                <m.span
+                  aria-hidden
+                  className="absolute inset-0 origin-left bg-primary-foreground/15 rtl:origin-right"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: Math.min(1, recorder.elapsedMs / MIN_RECORDING_MS) }}
+                  transition={{ duration: duration.fast, ease: "linear" }}
+                />
+              )}
+              {state === "starting" || state === "processing" ? (
+                <LoaderCircle aria-hidden className="relative animate-spin" />
+              ) : (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "relative size-3.25 rounded-full bg-destructive transition-[border-radius,transform,background-color] duration-(--duration-slow) ease-(--ease-out)",
+                    reading && "scale-[0.86] rounded-[3px] bg-primary-foreground",
+                  )}
+                />
+              )}
+              <span className="relative">
+                {live
+                  ? t("identity.stopRecording")
+                  : state === "starting"
+                    ? t("identity.starting")
+                    : recorder.error
+                      ? t("identity.recordAgain")
+                      : t("identity.startRecording")}
+              </span>
+            </Button>
+          </span>
         )
       }
     >
@@ -131,24 +141,23 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
         {/* Lights up while the candidate reads, so it is clear which words are being taken. */}
         <figure
           className={cn(
-            "flex flex-col gap-3 rounded-xl border bg-card px-6 py-5 transition-colors duration-(--duration-slow)",
-            reading && "border-primary bg-brand-muted",
+            "rounded-xl border bg-subtle px-6 py-5 transition-colors duration-200",
+            reading && "border-primary/45 bg-card",
           )}
         >
-          <figcaption className="flex min-h-6 items-center gap-2 text-sm font-medium text-muted-foreground">
-            <Mic aria-hidden className={cn("size-4", reading && "text-primary")} />
+          <figcaption className="mb-2.5 flex min-h-5.5 items-center gap-2 text-xs font-medium text-muted-foreground">
             {t("identity.readAloud")}
             {reading && (
-              <Badge variant="outline" className="ms-1 h-6 gap-1.5 bg-card px-2.5 text-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2 py-0.5 text-foreground">
                 <span
                   aria-hidden
                   className="size-1.5 animate-pulse rounded-full bg-destructive motion-reduce:animate-none"
                 />
                 {t("identity.voiceState.recording")}
-              </Badge>
+              </span>
             )}
           </figcaption>
-          <blockquote className="text-xl leading-relaxed font-medium text-pretty">
+          <blockquote className="text-[1.0625rem] leading-[1.55] font-medium tracking-[-0.015em] text-pretty before:content-['\201C'] after:content-['\201D'] sm:text-lg">
             {statement}
           </blockquote>
         </figure>

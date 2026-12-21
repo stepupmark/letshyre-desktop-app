@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Swap } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { formatClock } from "@/lib/format-clock";
-import { MAX_RECORDING_MS, type VoiceRecorder } from "../hooks/use-voice-recorder";
+import type { VoiceRecorder } from "../hooks/use-voice-recorder";
 import { VoicePlayback } from "./voice-playback";
 import { VoiceWaveform } from "./voice-waveform";
 
@@ -20,17 +20,17 @@ export function VoiceBar({ recorder }: { recorder: VoiceRecorder }) {
         : t("identity.voiceState.ready");
 
   return (
-    <div className="flex min-h-18 items-center rounded-xl border bg-card px-5 py-3">
+    <div className="flex min-h-19 items-center rounded-xl border bg-subtle px-4 py-4 sm:px-5">
       <Swap id={recording && !live ? "take" : "capture"} className="flex min-w-0 flex-1">
         {recording && !live ? (
           <VoicePlayback recording={recording} />
         ) : (
           <div className="flex min-w-0 flex-1 items-center gap-4">
-            <span className="flex w-28 shrink-0 items-center gap-2 text-sm font-medium">
+            <span className="flex min-w-20.5 shrink-0 items-center gap-2 text-xs font-medium text-muted-foreground">
               <span
                 aria-hidden
                 className={cn(
-                  "size-2 rounded-full bg-input",
+                  "size-2 rounded-full bg-border transition-colors",
                   state === "recording" &&
                     "animate-pulse bg-destructive motion-reduce:animate-none",
                   state === "processing" && "bg-brand",
@@ -39,9 +39,11 @@ export function VoiceBar({ recorder }: { recorder: VoiceRecorder }) {
               {label}
             </span>
             <VoiceWaveform samples={recorder.waveform} mode={live ? "live" : "idle"} />
-            <span role="timer" className="shrink-0 text-sm font-medium tabular-nums">
-              {formatClock(recorder.elapsedMs, { round: Math.floor })} /{" "}
-              {formatClock(MAX_RECORDING_MS)}
+            <span
+              role="timer"
+              className="min-w-23 shrink-0 text-end font-mono text-xs font-medium tabular-nums"
+            >
+              {formatClock(recorder.elapsedMs, { round: Math.floor })}
             </span>
           </div>
         )}

@@ -1,7 +1,7 @@
 import { m } from "motion/react";
 import { CheckDraw } from "@/components/motion";
 import { cn } from "@/lib/cn";
-import { duration, easeOut, successSpring } from "@/lib/motion";
+import { duration, easeOut } from "@/lib/motion";
 
 // An ✕ that draws one stroke after the other, the counterpart of CheckDraw.
 function CrossDraw({ className, delay }: { className?: string; delay: number }) {
@@ -29,33 +29,27 @@ function CrossDraw({ className, delay }: { className?: string; delay: number }) 
 }
 
 // Colour stays on the mark, so a failed check reads calm rather than alarming.
-export function MatchMark({
-  match,
-  delay = 0,
-  className,
-}: {
-  match: boolean;
-  delay?: number;
-  className?: string;
-}) {
+export function MatchMark({ match, play }: { match: boolean; play: boolean }) {
   return (
     <m.span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-full",
+        "grid size-11 shrink-0 place-items-center rounded-full border",
         match
-          ? "bg-success text-on-media"
-          : "border border-destructive-border bg-destructive-muted text-destructive",
-        className,
+          ? "border-success/15 bg-success-muted text-success"
+          : "border-destructive-border bg-destructive-muted text-destructive",
       )}
-      initial={{ opacity: 0, scale: 0.96 }}
+      initial={play ? { opacity: 0, scale: 0.86 } : false}
       animate={{ opacity: 1, scale: 1 }}
-      transition={match ? { ...successSpring, delay } : { duration: duration.slow, delay }}
+      transition={{
+        opacity: { duration: 0.32, ease: easeOut, delay: 0.13 },
+        scale: { duration: 0.38, ease: easeOut, delay: 0.13 },
+      }}
     >
       {match ? (
-        <CheckDraw className="size-1/2" delay={delay + 0.08} />
+        <CheckDraw className="size-4.5" delay={play ? 0.19 : 0} drawFor={play ? 0.4 : 0} />
       ) : (
-        <CrossDraw className="size-1/2" delay={delay + 0.08} />
+        <CrossDraw className="size-4.5" delay={play ? 0.19 : 0} />
       )}
     </m.span>
   );

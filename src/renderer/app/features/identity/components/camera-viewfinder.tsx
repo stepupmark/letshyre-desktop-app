@@ -1,7 +1,6 @@
-import { m } from "motion/react";
 import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { duration, easeOut } from "@/lib/motion";
+import { cn } from "@/lib/cn";
 import type { CapturedPhoto } from "../stores/identity-takes.store";
 
 type CameraViewfinderProps = {
@@ -17,6 +16,8 @@ type CameraViewfinderProps = {
   // Shown in place of the picture when the camera can't start.
   error: ReactNode;
   countdown: number | null;
+  // The photo is being matched; a beam sweeps it until the answer comes.
+  scanning: boolean;
 };
 
 export function CameraViewfinder({
@@ -29,6 +30,7 @@ export function CameraViewfinder({
   guidance,
   error,
   countdown,
+  scanning,
 }: CameraViewfinderProps) {
   const { t } = useTranslation();
   return (
@@ -42,16 +44,19 @@ export function CameraViewfinder({
           <img
             src={photo.url}
             alt={t("identity.altCaptured")}
-            className="size-full -scale-x-100 object-cover"
+            className={cn("size-full -scale-x-100 object-cover", flash && "animate-settle")}
           />
           {flash && (
-            <m.span
+            <span
               key={photo.url}
               aria-hidden
-              className="pointer-events-none absolute inset-0 bg-on-media"
-              initial={{ opacity: 0.85 }}
-              animate={{ opacity: 0 }}
-              transition={{ duration: duration.page, ease: easeOut }}
+              className="pointer-events-none absolute inset-0 animate-shutter bg-on-media"
+            />
+          )}
+          {scanning && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 animate-scan bg-linear-to-b from-transparent via-on-media/30 to-transparent motion-reduce:hidden"
             />
           )}
         </>
@@ -66,17 +71,17 @@ export function CameraViewfinder({
             className="size-full -scale-x-100 object-cover opacity-0 transition-opacity duration-(--duration-slow) data-playing:opacity-100"
           />
           <div aria-hidden className="pointer-events-none absolute inset-5">
-            <span className="absolute start-0 top-0 size-5 rounded-ss-md border-s-2 border-t-2 border-on-media/50" />
-            <span className="absolute end-0 top-0 size-5 rounded-se-md border-e-2 border-t-2 border-on-media/50" />
-            <span className="absolute start-0 bottom-0 size-5 rounded-es-md border-s-2 border-b-2 border-on-media/50" />
-            <span className="absolute end-0 bottom-0 size-5 rounded-ee-md border-e-2 border-b-2 border-on-media/50" />
+            <span className="absolute start-0 top-0 size-4 rounded-ss-sm border-s-2 border-t-2 border-on-media/45" />
+            <span className="absolute end-0 top-0 size-4 rounded-se-sm border-e-2 border-t-2 border-on-media/45" />
+            <span className="absolute start-0 bottom-0 size-4 rounded-es-sm border-s-2 border-b-2 border-on-media/45" />
+            <span className="absolute end-0 bottom-0 size-4 rounded-ee-sm border-e-2 border-b-2 border-on-media/45" />
           </div>
           {countdown !== null && (
             <p
               role="status"
-              className="absolute start-1/2 top-4 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-scrim px-4 py-1.5 text-sm font-medium whitespace-nowrap text-on-media rtl:translate-x-1/2"
+              className="absolute start-1/2 top-3.5 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-scrim/85 px-3.5 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap text-on-media tabular-nums rtl:translate-x-1/2"
             >
-              <span aria-hidden className="size-2 rounded-full bg-success" />
+              <span aria-hidden className="size-2 rounded-full bg-success-muted" />
               {t("identity.lookAtCamera", { count: countdown })}
             </p>
           )}

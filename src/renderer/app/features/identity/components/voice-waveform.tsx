@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 const BARS = 48;
-// 4px of the 40px track: as tall as a bar is wide, so silence reads as a row of dots.
+// 4px of the 44px track: as tall as a bar is wide, so silence reads as a row of dots.
 const FLOOR = 0.1;
 
 // The level meter's curve: quiet speech still shows, loud speech does not clip at once.
@@ -30,19 +30,25 @@ type VoiceWaveformProps = {
 export function VoiceWaveform({ samples, mode, played = 0 }: VoiceWaveformProps) {
   const bars = mode === "take" ? squeeze(samples) : mode === "live" ? tail(samples) : [];
   return (
-    <div aria-hidden className="flex h-10 min-w-0 flex-1 items-center justify-between">
+    <div aria-hidden className="relative flex h-11 min-w-0 flex-1 items-center justify-between">
       {Array.from({ length: BARS }, (_, index) => (
         <span
           key={index}
           style={{ transform: `scaleY(${height(bars[index] ?? 0)})` }}
           className={cn(
             "h-full w-1 shrink-0 rounded-full transition-[transform,background-color] duration-(--duration-fast) ease-out motion-reduce:transition-none",
-            mode === "live" && "bg-brand",
+            mode === "live" && "bg-foreground",
             mode === "idle" && "bg-border",
-            mode === "take" && (index / BARS < played ? "bg-brand" : "bg-muted-foreground/35"),
+            mode === "take" && (index / BARS < played ? "bg-foreground" : "bg-input/45"),
           )}
         />
       ))}
+      {mode === "take" && (
+        <span
+          style={{ insetInlineStart: `${Math.min(1, played) * 100}%` }}
+          className="absolute inset-y-0.5 w-0.5 rounded-full bg-foreground"
+        />
+      )}
     </div>
   );
 }
