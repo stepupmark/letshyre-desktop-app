@@ -1,44 +1,23 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Loading } from "@/components/loading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionTitle } from "@/components/section-title";
-import { Link, type LinkProps } from "react-router";
+import { Link } from "react-router";
 import { bandOf, type ScorecardItem } from "@shared/scorecard/scorecard.schema";
 import { profileQuery } from "@/features/profile";
-import { BAND_SOLID, BAND_TEXT } from "@/lib/bands";
+import { BAND_TEXT } from "@/lib/bands";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
-import { dateOf, shortDateOf } from "../lib/format";
-import { changeSince } from "../lib/history";
-import { ScoreChange } from "./score-change";
+import { scorecardsQuery } from "../queries/account.queries";
+import { dateOf } from "../lib/format";
+import { CardLink } from "./card-link";
+import { ScoreHistory } from "./score-history";
 import { LoadFailed, PageHeader } from "./page-state";
 import { MiniScale } from "@/components/score-scale";
 
 const SKILLS = 5;
-const HISTORY = 12;
-
-// Starts loading the card as soon as the pointer or focus lands on its link.
-function CardLink({ item, ...props }: { item: ScorecardItem } & Omit<LinkProps, "to">) {
-  const client = useQueryClient();
-  const prefetch = () => void client.query(scorecardQuery(item.id)).catch(() => undefined);
-  return (
-    <Link
-      {...props}
-      to={`/scorecards/${encodeURIComponent(item.id)}`}
-      onPointerEnter={(event) => {
-        prefetch();
-        props.onPointerEnter?.(event);
-      }}
-      onFocus={(event) => {
-        prefetch();
-        props.onFocus?.(event);
-      }}
-    />
-  );
-}
 
 function Latest({ item }: { item: ScorecardItem }) {
   const { t } = useTranslation();
@@ -87,65 +66,6 @@ function Latest({ item }: { item: ScorecardItem }) {
         <ChevronRight aria-hidden data-icon="inline-end" className="rtl:-scale-x-100" />
       </CardLink>
     </div>
-  );
-}
-
-function History({ items }: { items: ScorecardItem[] }) {
-  const { t } = useTranslation();
-  const scored = items
-    .filter((item) => item.score !== null)
-    .slice(0, HISTORY)
-    .toReversed();
-  const latest = items[0];
-  const change = latest ? changeSince(items, latest.id) : null;
-  if (scored.length < 2) return null;
-  const first = shortDateOf(scored[0]?.takenAt ?? null);
-  const last = shortDateOf(scored.at(-1)?.takenAt ?? null);
-
-  return (
-    <figure className="flex flex-col gap-4 border-t bg-surface-tint p-6 @3xl:border-s @3xl:border-t-0">
-      <figcaption className="flex flex-col gap-1">
-        <span className="text-sm font-medium">{t("scorecards.history")}</span>
-        {change && <ScoreChange change={change} className="text-sm" />}
-      </figcaption>
-      <ol aria-label={t("scorecards.history")} className="flex h-29 items-end gap-2 border-b">
-        {scored.map((item, i) => {
-          const score = item.score ?? 0;
-          const newest = i === scored.length - 1;
-          return (
-            <li key={item.id} className="flex h-full max-w-12 flex-1 items-end">
-              <span className="relative w-full" style={{ height: `${Math.max(4, score) * 0.8}%` }}>
-                <span
-                  className={cn(
-                    "absolute inset-x-0 -top-5 text-center text-xs tabular-nums",
-                    newest ? "font-semibold" : "text-muted-foreground",
-                  )}
-                >
-                  {score}
-                </span>
-                <span
-                  className={cn(
-                    "block size-full origin-bottom rounded-t-xs",
-                    BAND_SOLID[bandOf(score)],
-                    !newest && "opacity-45",
-                  )}
-                />
-              </span>
-              <span className="sr-only">, {dateOf(item.takenAt) ?? t("scorecards.noDate")}</span>
-            </li>
-          );
-        })}
-      </ol>
-      {first && last && (
-        <div
-          aria-hidden
-          className="flex justify-between text-xs text-muted-foreground tabular-nums"
-        >
-          <span>{first}</span>
-          <span>{last}</span>
-        </div>
-      )}
-    </figure>
   );
 }
 
@@ -242,7 +162,7 @@ export function ScorecardsScreen() {
           )}
         >
           <Latest item={latest} />
-          <History items={list.data} />
+          <ScoreHistory items={list.data} />
         </section>
         {earlier.length > 0 && <Rows items={earlier} />}
       </div>
