@@ -4,11 +4,11 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Spinner } from "@/components/motion";
-import { Button } from "@/components/ui/button";
 import { useBackShortcut } from "@/lib/use-back-shortcut";
 import { isBackStep } from "@shared/session/session-machine";
 import { routeForStep, useSessionResync } from "@/features/session";
 import { backTarget } from "../lib/setup-steps";
+import { SetupAction } from "./setup-action";
 import { useShownStep } from "../hooks/use-shown-step";
 import { backMutation, leaveMutation } from "../mutations/setup.mutations";
 
@@ -24,7 +24,7 @@ export function SetupBackButton({ label, onClick, disabled, pending }: SetupBack
   const button = useRef<HTMLButtonElement>(null);
   useBackShortcut(button, onClick, Boolean(disabled || pending));
   return (
-    <Button
+    <SetupAction
       ref={button}
       variant="outline"
       aria-label={t("setupBack.to", { step: label })}
@@ -42,7 +42,7 @@ export function SetupBackButton({ label, onClick, disabled, pending }: SetupBack
         />
       )}
       {t("setupBack.short")}
-    </Button>
+    </SetupAction>
   );
 }
 

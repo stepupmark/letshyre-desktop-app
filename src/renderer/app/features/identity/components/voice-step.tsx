@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { LoaderCircle, RotateCcw } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { SetupBack, SetupContinue, SetupStep } from "@/features/setup";
+import { SetupAction, SetupBack, SetupContinue, SetupStep } from "@/features/setup";
 import { useDevicesStore } from "@/features/permissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -87,7 +87,7 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
                 className="pointer-events-none absolute inset-0 animate-breath rounded-lg border border-primary motion-reduce:hidden"
               />
             )}
-            <Button
+            <SetupAction
               className="relative gap-2.5 overflow-hidden"
               disabled={
                 state === "starting" || state === "processing" || (reading && !recorder.canStop)
@@ -124,7 +124,7 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
                       ? t("identity.recordAgain")
                       : t("identity.startRecording")}
               </span>
-            </Button>
+            </SetupAction>
           </span>
         )
       }

@@ -1,5 +1,6 @@
 export { LanguageScreen } from "./components/language-screen";
 export { SetupBack, SetupBackButton } from "./components/setup-back";
+export { SetupAction } from "./components/setup-action";
 export { SetupContinue } from "./components/setup-continue";
 export { SetupStep } from "./components/setup-step";
 export { useAdvance } from "./hooks/use-advance";

@@ -493,3 +493,10 @@ details[open]::details-content {
 html:has([data-setup], [data-interview]) {
   scroll-padding-block-end: 6rem;
 }
+
+/* A slight give under the pointer, for buttons that move the candidate on */
+@utility press {
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.982;
+  }
+}

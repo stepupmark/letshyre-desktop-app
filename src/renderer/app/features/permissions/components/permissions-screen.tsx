@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Spinner, useFirstTime } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
+import { SetupAction, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { cn } from "@/lib/cn";
 import { screenAccessQuery } from "../queries/permissions.queries";
 import { useDeviceCheck } from "../hooks/use-device-check";
@@ -71,14 +71,14 @@ export function PermissionsScreen() {
       actions={
         <>
           {screen.isError && (
-            <Button
+            <SetupAction
               variant="outline"
               disabled={screen.isFetching}
               onClick={() => void screen.refetch()}
             >
               <Spinner show={screen.isFetching} />
               {t("perm.retryScreenCheck")}
-            </Button>
+            </SetupAction>
           )}
           <SetupContinue
             pending={isPending}

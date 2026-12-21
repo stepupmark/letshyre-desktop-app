@@ -93,7 +93,7 @@ export function RoleSearch({
               variant="outline"
               size="sm"
               disabled={isBusy}
-              className="h-7 rounded-sm bg-subtle px-2.5 text-xs font-normal text-muted-foreground hover:bg-subtle-hover hover:text-foreground active:scale-[0.982]"
+              className="h-7 press rounded-sm bg-subtle px-2.5 text-xs font-normal text-muted-foreground hover:bg-subtle-hover hover:text-foreground"
               onClick={() => onExample(example)}
             >
               {example}

@@ -1,11 +1,14 @@
 import { ArrowRight } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/motion";
 import { cn } from "@/lib/cn";
+import { SetupAction } from "./setup-action";
 
-type SetupContinueProps = ComponentProps<typeof Button> & { pending?: boolean; arrow?: boolean };
+type SetupContinueProps = ComponentProps<typeof SetupAction> & {
+  pending?: boolean;
+  arrow?: boolean;
+};
 
 export function SetupContinue({
   pending = false,
@@ -17,7 +20,7 @@ export function SetupContinue({
 }: SetupContinueProps) {
   const { t } = useTranslation();
   return (
-    <Button
+    <SetupAction
       disabled={disabled || pending}
       aria-busy={pending || undefined}
       className={cn("group/continue", className)}
@@ -31,6 +34,6 @@ export function SetupContinue({
           className="transition-transform duration-200 ease-(--ease-out) motion-safe:group-hover/continue:translate-x-0.75 rtl:-scale-x-100 motion-safe:rtl:group-hover/continue:-translate-x-0.75"
         />
       )}
-    </Button>
+    </SetupAction>
   );
 }

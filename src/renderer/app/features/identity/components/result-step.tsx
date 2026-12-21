@@ -2,9 +2,14 @@ import { Lightbulb } from "lucide-react";
 import { m } from "motion/react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
-import { SetupBackButton, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
+import {
+  SetupAction,
+  SetupBackButton,
+  SetupContinue,
+  SetupStep,
+  useAdvance,
+} from "@/features/setup";
 import { useFirstTime } from "@/components/motion";
-import { Button } from "@/components/ui/button";
 import { formatClock } from "@/lib/format-clock";
 import { duration, easeOut } from "@/lib/motion";
 import { useCountdown } from "@/lib/use-countdown";
@@ -61,9 +66,9 @@ export function ResultStep({ photo, result, retryAt, onRetry, onBack }: ResultSt
         match ? (
           <SetupContinue pending={isPending} onClick={() => advance()} />
         ) : (
-          <Button disabled={wait > 0} onClick={onRetry}>
+          <SetupAction disabled={wait > 0} onClick={onRetry}>
             {t("identity.retakePhoto")}
-          </Button>
+          </SetupAction>
         )
       }
     >

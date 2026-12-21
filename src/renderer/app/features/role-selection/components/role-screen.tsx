@@ -3,10 +3,9 @@ import { AnimatePresence, m } from "motion/react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profileQuery } from "@/features/profile";
-import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
+import { SetupAction, SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { Spinner, Swap, useLeavingProps } from "@/components/motion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/loading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { duration, easeOut } from "@/lib/motion";
@@ -61,10 +60,10 @@ export function RoleScreen() {
       <SetupStep
         title={t("role.title")}
         actions={
-          <Button disabled={profile.isFetching} onClick={() => void profile.refetch()}>
+          <SetupAction disabled={profile.isFetching} onClick={() => void profile.refetch()}>
             <Spinner show={profile.isFetching} />
             {t("role.retry")}
-          </Button>
+          </SetupAction>
         }
       >
         <Alert variant="destructive">
@@ -87,9 +86,13 @@ export function RoleScreen() {
         busy={isBusy}
         actions={
           <>
-            <Button variant="outline" disabled={isBusy} onClick={() => flow.go({ name: "input" })}>
+            <SetupAction
+              variant="outline"
+              disabled={isBusy}
+              onClick={() => flow.go({ name: "input" })}
+            >
               {t("role.no")}
-            </Button>
+            </SetupAction>
             <SetupContinue pending={isBusy} onClick={() => flow.choose({ custom: false })}>
               {t("role.yes")}
             </SetupContinue>

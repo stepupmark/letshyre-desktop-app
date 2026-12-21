@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PHOTO_ATTEMPTS, type PhotoResult } from "@shared/setup/setup.schema";
 import { DevicePicker, useDevicesStore } from "@/features/permissions";
-import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
+import { SetupAction, SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
 import { Button } from "@/components/ui/button";
 import { formatClock } from "@/lib/format-clock";
@@ -142,13 +142,13 @@ export function PhotoStep({
       actions={
         photo ? (
           <>
-            <Button
+            <SetupAction
               variant="outline"
               disabled={submit.isPending}
               onClick={() => (photo === kept ? setAskRetake(true) : handleRetake())}
             >
               {t("identity.retake")}
-            </Button>
+            </SetupAction>
             <SetupContinue
               disabled={wait > 0 && photo !== kept}
               pending={submit.isPending}
@@ -161,13 +161,13 @@ export function PhotoStep({
             </SetupContinue>
           </>
         ) : countdown.count !== null ? (
-          <Button variant="outline" onClick={countdown.cancel}>
+          <SetupAction variant="outline" onClick={countdown.cancel}>
             {t("identity.cancelCountdown")}
-          </Button>
+          </SetupAction>
         ) : (
-          <Button disabled={!canCapture} aria-keyshortcuts="Space" onClick={countdown.start}>
+          <SetupAction disabled={!canCapture} aria-keyshortcuts="Space" onClick={countdown.start}>
             {t("identity.capturePhoto")}
-          </Button>
+          </SetupAction>
         )
       }
     >
