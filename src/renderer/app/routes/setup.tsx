@@ -1,5 +1,5 @@
 import { ViewTransition } from "react";
-import { usePageMotion } from "@/lib/use-page-motion";
+import { type PageMotion, usePageMotion } from "@/lib/use-page-motion";
 import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { SETUP_STEPS } from "@shared/session/session-machine";
@@ -12,6 +12,12 @@ import {
   useIdentityStageStore,
   useShownStep,
 } from "@/features/setup";
+
+const SETUP_MOTION: Record<PageMotion, string> = {
+  "page-fade": "page-fade",
+  "page-forward": "setup-forward",
+  "page-back": "setup-back",
+};
 
 export async function clientLoader() {
   await requireStep(SETUP_STEPS);
@@ -34,8 +40,8 @@ export default function SetupLayout() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col" data-setup>
-      <main className="mx-auto flex w-full max-w-account flex-1 flex-col gap-4 px-4 pt-8 pb-4 sm:px-8 short:pt-4">
+    <div className="flex min-h-screen flex-col bg-card" data-setup>
+      <main className="mx-auto flex w-full max-w-setup flex-1 flex-col gap-3 px-5 py-7 sm:px-8 sm:py-9 short:py-5">
         {practice && (
           <p className="rounded-lg border bg-accent p-3 text-sm text-accent-foreground">
             <strong className="me-1.5">{t("practice.badge")}</strong>
@@ -43,7 +49,7 @@ export default function SetupLayout() {
           </p>
         )}
         <StepCounter current={indicatorStage(step, identityStage)} />
-        <ViewTransition default={motion}>
+        <ViewTransition default={SETUP_MOTION[motion]}>
           <Outlet />
         </ViewTransition>
       </main>

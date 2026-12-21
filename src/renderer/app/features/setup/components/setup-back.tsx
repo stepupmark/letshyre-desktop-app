@@ -38,7 +38,7 @@ export function SetupBackButton({ label, onClick, disabled, pending }: SetupBack
       ) : (
         <ArrowLeft
           aria-hidden
-          className="text-muted-foreground transition-transform duration-(--duration-fast) motion-safe:group-hover/back:-translate-x-0.5 rtl:-scale-x-100 motion-safe:rtl:group-hover/back:translate-x-0.5"
+          className="text-muted-foreground transition-transform duration-200 ease-(--ease-out) motion-safe:group-hover/back:-translate-x-0.75 rtl:-scale-x-100 motion-safe:rtl:group-hover/back:translate-x-0.75"
         />
       )}
       {t("setupBack.short")}

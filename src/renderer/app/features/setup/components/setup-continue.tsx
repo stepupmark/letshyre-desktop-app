@@ -28,7 +28,7 @@ export function SetupContinue({
       {arrow && (
         <ArrowRight
           aria-hidden
-          className="transition-transform duration-(--duration-fast) motion-safe:group-hover/continue:translate-x-0.5 rtl:-scale-x-100 motion-safe:rtl:group-hover/continue:-translate-x-0.5"
+          className="transition-transform duration-200 ease-(--ease-out) motion-safe:group-hover/continue:translate-x-0.75 rtl:-scale-x-100 motion-safe:rtl:group-hover/continue:-translate-x-0.75"
         />
       )}
     </Button>

@@ -47,29 +47,19 @@ export function SetupStep({
   error = null,
   centered = false,
 }: SetupStepProps) {
-  const content = (
-    <>
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-1 basis-96 flex-col gap-1">
-          <PageTitle>{title}</PageTitle>
-          {lead && <p className="text-pretty text-muted-foreground">{lead}</p>}
-        </div>
-        {aside && <div className="flex shrink-0 flex-wrap items-center gap-2">{aside}</div>}
-      </header>
-      {children}
-    </>
-  );
-
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      {centered ? (
-        <div className="flex flex-1 flex-col justify-center gap-5 pt-1 pb-4 sm:pb-10 short:pb-4">
-          {content}
-        </div>
-      ) : (
-        content
-      )}
-      <footer className="sticky bottom-0 z-10 -mx-4 mt-auto -mb-4 flex flex-wrap items-center justify-end gap-3 border-t bg-background px-4 py-3 [view-transition-name:setup-footer] sm:-mx-8 sm:px-8 short:py-2 [&_[data-slot=button]]:h-11 [&_[data-slot=button]]:px-5 [&_[data-slot=button]]:text-base short:[&_[data-slot=button]]:h-10 [[inert]_&]:[view-transition-name:none]">
+    <div className="flex flex-1 flex-col">
+      <div className={cn("flex flex-1 flex-col", centered && "justify-center pb-4")}>
+        <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-80">
+            <PageTitle size="heading">{title}</PageTitle>
+            {lead && <p className="mt-1 text-sm text-pretty text-muted-foreground">{lead}</p>}
+          </div>
+          {aside && <div className="flex shrink-0 flex-wrap items-center gap-2">{aside}</div>}
+        </header>
+        {children}
+      </div>
+      <footer className="sticky bottom-0 z-10 mt-6 -mb-7 flex flex-wrap items-center justify-end gap-x-3 gap-y-2.5 border-t bg-card pt-5 pb-7 [view-transition-name:setup-footer] sm:-mb-9 sm:pb-9 short:-mb-5 short:pb-5 [&_[data-slot=button]]:h-10 [&_[data-slot=button]]:px-4 [&_[data-slot=button].bg-background]:bg-subtle [&_[data-slot=button].bg-background:hover]:bg-subtle-hover [&_[data-slot=button].bg-primary]:px-5 [&_[data-slot=button]:active:not(:disabled,[aria-disabled=true])]:scale-[0.982] [[inert]_&]:[view-transition-name:none]">
         <div className="flex shrink-0 items-center">{back ?? <SetupBack disabled={busy} />}</div>
         {error && (
           <p

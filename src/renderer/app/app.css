@@ -24,6 +24,9 @@
   --secondary-foreground: var(--brand-text);
   --muted: #f1f2f4;
   --muted-foreground: #5c5c5c;
+  /* the quiet fill setup rows and secondary buttons sit on, against a white page */
+  --subtle: #f7f8fa;
+  --subtle-hover: #eceef2;
   --faint-foreground: #6b6b6b;
   --accent: var(--brand-muted);
   --accent-foreground: var(--brand-text);
@@ -66,6 +69,7 @@
   --container-interview: 56rem;
   --container-account: 72rem;
   --container-workspace: 80rem;
+  --container-setup: 48.75rem;
 }
 @media (width >= 120rem) {
   :root {
@@ -93,6 +97,8 @@
   --font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --color-background: var(--background);
   --color-surface-tint: var(--surface-tint);
+  --color-subtle: var(--subtle);
+  --color-subtle-hover: var(--subtle-hover);
   --color-interview-panel: var(--interview-panel);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -151,6 +157,10 @@
   --text-step--line-height: 1.2;
   --text-step--letter-spacing: -0.025em;
   --text-step--font-weight: 600;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.25;
+  --text-heading--letter-spacing: -0.025em;
+  --text-heading--font-weight: 600;
   --text-section: 1.25rem;
   --text-section--line-height: 1.3;
   --text-section--letter-spacing: -0.015em;
@@ -159,6 +169,102 @@
   --text-label--line-height: 1.4;
   --text-label--font-weight: 600;
   --animate-score-marker: score-marker 280ms var(--ease-out) both;
+  --animate-item-reveal: item-reveal 280ms var(--ease-out) both;
+  --animate-ready-pop: ready-pop 340ms var(--ease-out);
+  --animate-nudge: nudge 340ms var(--ease-out);
+  --animate-shutter: shutter 220ms var(--ease-out) both;
+  --animate-settle: settle 280ms var(--ease-out);
+  /* the loops below only run while they show something live: a check, a take, a scan, a load */
+  --animate-pulse-ring: pulse-ring 1.35s var(--ease-out) infinite;
+  --animate-breath: breath 1.8s var(--ease-out) infinite;
+  --animate-led: led 2.2s ease-in-out infinite;
+  --animate-scan: scan 1.15s var(--ease-out) infinite;
+  --animate-shimmer: shimmer 1.1s var(--ease-out) infinite;
+
+  @keyframes item-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(5px) scale(0.988);
+    }
+  }
+  @keyframes ready-pop {
+    0% {
+      transform: scale(0.97);
+    }
+    55% {
+      transform: scale(1.018);
+    }
+  }
+  @keyframes nudge {
+    20% {
+      transform: translateX(-4px);
+    }
+    40% {
+      transform: translateX(4px);
+    }
+    60% {
+      transform: translateX(-3px);
+    }
+    80% {
+      transform: translateX(2px);
+    }
+  }
+  @keyframes shutter {
+    from {
+      opacity: 0.75;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes settle {
+    from {
+      transform: scale(1.02);
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      opacity: 0.36;
+      transform: scale(1);
+    }
+    75%,
+    100% {
+      opacity: 0;
+      transform: scale(1.26);
+    }
+  }
+  @keyframes breath {
+    0% {
+      opacity: 0.32;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(1.38);
+    }
+  }
+  @keyframes led {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes scan {
+    from {
+      transform: translateY(-85%);
+    }
+    to {
+      transform: translateY(85%);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
 
   @keyframes score-marker {
     from {
@@ -290,6 +396,34 @@
 }
 :root[dir="rtl"]::view-transition-new(.page-back) {
   animation-name: page-from-end;
+}
+/* setup steps glide in from the side they come from, a touch larger than other pages */
+::view-transition-new(.setup-forward),
+::view-transition-new(.setup-back) {
+  animation: 280ms var(--ease-out) both setup-from-end;
+}
+::view-transition-new(.setup-back),
+:root[dir="rtl"]::view-transition-new(.setup-forward) {
+  animation-name: setup-from-start;
+}
+:root[dir="rtl"]::view-transition-new(.setup-back) {
+  animation-name: setup-from-end;
+}
+::view-transition-old(.setup-forward),
+::view-transition-old(.setup-back) {
+  animation: var(--duration-fast) var(--ease-in) both page-leave;
+}
+@keyframes setup-from-end {
+  from {
+    opacity: 0;
+    transform: translateX(12px) scale(0.994);
+  }
+}
+@keyframes setup-from-start {
+  from {
+    opacity: 0;
+    transform: translateX(-12px) scale(0.994);
+  }
 }
 /* the setup footer stays put; only its buttons cross-fade */
 ::view-transition-group(setup-footer),
