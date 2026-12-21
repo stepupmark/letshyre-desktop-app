@@ -170,6 +170,17 @@ has a result (pass, or a filed finding) for each row.
 2. `feat(renderer)`: two new rows in "Check my computer" and notices on the security step.
 3. Unit tests for the thresholds only.
 
+Status: done on 2026-12-21. What differs from the plan:
+
+- Free space comes from main through `checkup.disk` (allowed on `authenticated` and `security`).
+  Battery comes from the page's Battery API, which main cannot read; a desktop reports itself
+  as charging.
+- On battery is fine at 60% or more, a warning below 60% and a problem below 30%. Under 1 GB
+  free is a problem. Both are advice and never block setup.
+- The security step's notices refresh every 30 s and on focus, so plugging in clears them.
+- The e2e tests pin the battery as plugged in, since a laptop runner would otherwise change the
+  screenshots.
+
 ### Phase D: tidy (1 day)
 
 1. `refactor(renderer)`: split `compositor.ts`, `scorecards-screen.tsx` and `issue-panel.tsx` (Q2).
