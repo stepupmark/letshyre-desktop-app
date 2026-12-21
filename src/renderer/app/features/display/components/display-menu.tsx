@@ -7,7 +7,7 @@ import { textSizeQuery } from "../queries/display.queries";
 import { MotionToggle } from "./motion-toggle";
 import { TextSizeSelect } from "./text-size-select";
 
-export function DisplayMenu() {
+export function DisplayMenu({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   // Loaded before the menu opens, so its first control is ready to take focus.
   useQuery(textSizeQuery());
@@ -18,12 +18,13 @@ export function DisplayMenu() {
           <Button
             variant="ghost"
             size="sm"
+            aria-label={compact ? t("account.nav.display") : undefined}
             className="text-muted-foreground hover:text-foreground"
           />
         }
       >
         <SlidersHorizontal aria-hidden />
-        {t("account.nav.display")}
+        <span className={compact ? "hidden xl:inline" : undefined}>{t("account.nav.display")}</span>
       </PopoverTrigger>
       <PopoverContent
         align="end"

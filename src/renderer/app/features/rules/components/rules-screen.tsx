@@ -11,7 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Loading } from "@/components/loading";
 import { invokeQuietly } from "@/lib/ipc-client";
 import { rulesQuery } from "../queries/rules.queries";
-import { EmergencyNote, RuleList, STRIKE_RULES, WARNING_RULES } from "./rule-parts";
+import { EmergencyNote } from "@/components/emergency-note";
+import { RuleList, STRIKE_RULES, WARNING_RULES } from "./rule-parts";
 
 export function RulesScreen() {
   const { t } = useTranslation();

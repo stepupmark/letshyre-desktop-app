@@ -1,12 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   PHOTO_ATTEMPTS,
   type IdentityProgress,
   type PhotoResult,
 } from "@shared/setup/setup.schema";
-import { SetupStep } from "@/features/setup";
+import { SetupStep, useIdentityStageStore } from "@/features/setup";
 import { Swap } from "@/components/motion";
 import { Skeleton } from "@/components/ui/skeleton";
 import { identityKeys, identityProgressQuery } from "../queries/identity.queries";
@@ -41,6 +41,10 @@ export function IdentityScreen() {
   const [chosen, setChosenState] = useState<Stage | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
   const stage = chosen ?? (progress.data ? resumeAt(progress.data) : null);
+  const stageName = stage?.name ?? null;
+  const setStage = useIdentityStageStore((state) => state.setStage);
+  useEffect(() => setStage(stageName), [setStage, stageName]);
+  useEffect(() => () => setStage(null), [setStage]);
   const setChosen = (next: Stage) => {
     setDirection(stage && ORDER.indexOf(next.name) < ORDER.indexOf(stage.name) ? -1 : 1);
     setChosenState(next);

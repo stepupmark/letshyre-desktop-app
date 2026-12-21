@@ -4,23 +4,36 @@ import type { SessionStep } from "@shared/session/session-machine";
 // With a single language there is nothing to choose, so the step is skipped.
 export const HAS_LANGUAGE_CHOICE = LANGUAGES.length > 1;
 
-// The steps shown in the indicator. Language has no session step of its own.
-const ALL_STEPS = [
-  { id: "language", label: "flowSteps.language" },
-  { id: "security", label: "flowSteps.preflight" },
-  { id: "permissions", label: "flowSteps.permissions" },
-  { id: "identity", label: "flowSteps.identity" },
-  { id: "role", label: "flowSteps.role" },
-  { id: "rules", label: "flowSteps.rules" },
-] as const satisfies readonly { id: SessionStep | "language"; label: string }[];
+export type IdentityStage = "voice" | "photo" | "result";
 
-export type IndicatorStepId = (typeof ALL_STEPS)[number]["id"];
+// The identity step shows as its three stages, so the bar matches the page on screen.
+const ALL_STAGES = [
+  { id: "language", label: "flowSteps.short.language" },
+  { id: "security", label: "flowSteps.short.security" },
+  { id: "permissions", label: "flowSteps.short.permissions" },
+  { id: "voice", label: "flowSteps.short.voice" },
+  { id: "photo", label: "flowSteps.short.photo" },
+  { id: "result", label: "flowSteps.short.result" },
+  { id: "role", label: "flowSteps.short.role" },
+  { id: "rules", label: "flowSteps.short.rules" },
+] as const satisfies readonly { id: SessionStep | IdentityStage | "language"; label: string }[];
 
-export const INDICATOR_STEPS = HAS_LANGUAGE_CHOICE
-  ? ALL_STEPS
-  : ALL_STEPS.filter((step) => step.id !== "language");
+export type IndicatorStageId = (typeof ALL_STAGES)[number]["id"];
 
-// Where each step's back link goes. The first step goes home by leaving setup.
+export const INDICATOR_STAGES = HAS_LANGUAGE_CHOICE
+  ? ALL_STAGES
+  : ALL_STAGES.filter((stage) => stage.id !== "language");
+
+export const indicatorStage = (
+  step: SessionStep,
+  identityStage: IdentityStage | null,
+): IndicatorStageId | null => {
+  const id =
+    step === "authenticated" ? "language" : step === "identity" ? (identityStage ?? "voice") : step;
+  return INDICATOR_STAGES.find((stage) => stage.id === id)?.id ?? null;
+};
+
+// Where each step's back button goes. The first step goes home by leaving setup.
 const BACK = {
   authenticated: { to: "authenticated", label: "account.nav.home" },
   security: { to: "authenticated", label: "account.nav.home" },
@@ -33,6 +46,3 @@ const BACK = {
 const hasBack = (step: SessionStep): step is keyof typeof BACK => step in BACK;
 
 export const backTarget = (step: SessionStep) => (hasBack(step) ? BACK[step] : null);
-
-export const isIndicatorStep = (id: string): id is IndicatorStepId =>
-  INDICATOR_STEPS.some((step) => step.id === id);

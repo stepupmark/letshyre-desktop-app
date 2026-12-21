@@ -116,7 +116,9 @@
     "framingHint": "Keep your face centred and well lit.",
     "heard": "We can hear you.",
     "listTitle": "What the interview needs",
-    "allowedCount": "{count} of {total} allowed"
+    "allowedCount": "{count} of {total} allowed",
+    "devicesReady": "Camera, microphone and screen are ready",
+    "devicesReadyShort": "Cam · Mic · Screen"
   },
   "preflight": {
     "title": "Security check",
@@ -451,7 +453,17 @@
     "identity": "Identity check",
     "role": "Role",
     "rules": "Interview rules",
-    "continue": "Continue"
+    "continue": "Continue",
+    "short": {
+      "language": "Language",
+      "security": "Check",
+      "permissions": "Access",
+      "voice": "Voice",
+      "photo": "Photo",
+      "result": "Verify",
+      "role": "Role",
+      "rules": "Rules"
+    }
   },
   "practice": {
     "badge": "Practice",
@@ -756,5 +768,30 @@
     "stepCheck": "Come back here and check again",
     "stepInterview": "Take your real interview",
     "refused": "Complete your profile on app.letshyre.ai before you take the real interview."
+  },
+  "setupHeader": {
+    "title": "Interview setup",
+    "exit": "Exit setup"
+  },
+  "setupHelp": {
+    "open": "Help and troubleshooting",
+    "short": "Help",
+    "title": "Help and troubleshooting",
+    "sub": "Quick fixes for your camera, microphone and screen.",
+    "tips": {
+      "blocked": {
+        "title": "Camera or microphone blocked:",
+        "body": "turn on camera and microphone access for desktop apps in your computer's privacy settings, then choose Try again."
+      },
+      "inUse": {
+        "title": "Device in use:",
+        "body": "close other apps that use your camera or microphone, such as Zoom or Teams, then try again."
+      },
+      "screen": {
+        "title": "Screen and displays:",
+        "body": "disconnect any extra monitors and stop other screen sharing before you start."
+      }
+    },
+    "done": "Done"
   }
 }

@@ -1,15 +1,17 @@
 import { useState, ViewTransition } from "react";
 import { usePageMotion } from "@/lib/use-page-motion";
 import { useTranslation } from "react-i18next";
-import { Outlet } from "react-router";
+import { Outlet, useNavigate } from "react-router";
 import { SETUP_STEPS } from "@shared/session/session-machine";
-import { AccountBar } from "@/features/account";
+import { DevicesReadyBadge } from "@/features/permissions";
 import { GuardModal, useGuardSync } from "@/features/preflight";
-import { requireStep, useSessionStore } from "@/features/session";
+import { requireStep, routeForStep, useSessionStore } from "@/features/session";
 import {
+  indicatorStage,
   LeaveSetupDialog,
-  SetupStepsBar,
+  SetupHeader,
   useHoldHistoryButtons,
+  useIdentityStageStore,
   useShownStep,
 } from "@/features/setup";
 
@@ -18,16 +20,19 @@ export async function clientLoader() {
   return null;
 }
 
+const PAST_PERMISSIONS = new Set(["identity", "role", "rules"]);
+
 export default function SetupLayout() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   useGuardSync();
   useHoldHistoryButtons();
   // The page on screen, not main's step, which moves a moment before the page does.
   const shown = useShownStep();
   const mainStep = useSessionStore((state) => state.snapshot.step);
   const step = shown ?? mainStep;
+  const identityStage = useIdentityStageStore((state) => state.stage);
   const practice = useSessionStore((state) => state.snapshot.practice);
-  const current = step === "authenticated" ? "language" : step;
   const motion = usePageMotion(
     "setup",
     SETUP_STEPS.findIndex((each) => each === step),
@@ -36,11 +41,12 @@ export default function SetupLayout() {
 
   return (
     <div className="flex min-h-screen flex-col" data-setup>
-      <header className="border-b bg-card">
-        <AccountBar className="max-w-account" confirmLeave={(go) => setLeaveTo(() => go)} />
-        <SetupStepsBar current={current} />
-      </header>
-      <main className="mx-auto flex w-full max-w-account flex-1 flex-col gap-4 px-4 pt-5 pb-4 sm:px-8 short:pt-3">
+      <SetupHeader
+        current={indicatorStage(step, identityStage)}
+        status={PAST_PERMISSIONS.has(step) && <DevicesReadyBadge />}
+        onExit={() => setLeaveTo(() => () => void navigate(routeForStep("authenticated")))}
+      />
+      <main className="mx-auto flex w-full max-w-account flex-1 flex-col gap-4 px-4 pt-6 pb-4 sm:px-8 short:pt-3">
         {practice && (
           <p className="rounded-lg border bg-accent p-3 text-sm text-accent-foreground">
             <strong className="me-1.5">{t("practice.badge")}</strong>

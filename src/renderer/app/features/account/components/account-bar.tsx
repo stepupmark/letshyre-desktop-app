@@ -2,13 +2,7 @@ import { DisplayMenu } from "@/features/display";
 import { cn } from "@/lib/cn";
 import { AccountMenu } from "./account-menu";
 
-export function AccountBar({
-  confirmLeave,
-  className,
-}: {
-  confirmLeave?: (go: () => void) => void;
-  className?: string;
-}) {
+export function AccountBar({ className }: { className?: string }) {
   return (
     <div
       className={cn(
@@ -20,7 +14,7 @@ export function AccountBar({
       <div className="flex items-center gap-2">
         <DisplayMenu />
         <span aria-hidden className="h-6 w-px bg-border" />
-        <AccountMenu {...(confirmLeave && { confirmLeave })} />
+        <AccountMenu />
       </div>
     </div>
   );

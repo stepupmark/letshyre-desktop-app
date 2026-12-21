@@ -9,8 +9,8 @@ import { leaveMutation } from "../mutations/setup.mutations";
 import { setupKeys } from "../queries/setup.queries";
 import { useShownStep } from "../hooks/use-shown-step";
 
-// Asks before the account menu takes the candidate out of setup, then runs `go` once main has
-// ended it, so the next page's step guard lets them in.
+// Asks before Exit setup takes the candidate out, then runs `go` once main has ended setup, so
+// the next page's step guard lets them in.
 export function LeaveSetupDialog({ go, onStay }: { go: (() => void) | null; onStay: () => void }) {
   const { t } = useTranslation();
   const stay = useRef<HTMLButtonElement>(null);
