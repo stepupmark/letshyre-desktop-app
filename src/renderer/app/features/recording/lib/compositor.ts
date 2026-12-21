@@ -1,7 +1,14 @@
-import { createWebmChunker } from "@shared/recording/webm-chunker";
+import {
+  drawInto,
+  HEIGHT,
+  openMicrophone,
+  pickMime,
+  playing,
+  release,
+  WIDTH,
+} from "./compositor-media";
+import { startSegment, type Segment } from "./webm-segment";
 
-const WIDTH = 1920;
-const HEIGHT = 540;
 // The interview window and the camera get the space; in kiosk mode the screen capture is
 // mostly the protected window shown black, so it is a strip.
 const WINDOW_TILE = { left: 0, width: 960 };
@@ -9,14 +16,6 @@ const CAMERA_TILE = { left: 960, width: 480 };
 const SCREEN_TILE = { left: 1440, width: 480 };
 const RECAPTURE_ATTEMPTS = 3;
 const RECAPTURE_GAP_MS = 2000;
-const CHUNK_MS = 15_000;
-const TIMESLICE_MS = 1000;
-const AUDIO_BITS_PER_SECOND = 64_000;
-// Chromium starts a Cluster at each keyframe, so every chunk cut starts on one and decodes
-// on its own. Without it only the first chunk does.
-const KEYFRAME_MS = 5000;
-const H264 = "video/webm;codecs=h264,opus";
-const FALLBACKS = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video/webm"];
 
 type CompositorOptions = {
   fps: number;
@@ -32,71 +31,7 @@ type CompositorOptions = {
   onError: (message: string) => void;
 };
 
-// Hardware H.264 when the device says it is power-efficient, otherwise VP8.
-const pickMime = async (fps: number, bitrate: number): Promise<string> => {
-  if (MediaRecorder.isTypeSupported(H264)) {
-    const info = await navigator.mediaCapabilities
-      .encodingInfo({
-        type: "record",
-        video: {
-          contentType: 'video/webm;codecs="avc1.42E01E"',
-          width: WIDTH,
-          height: HEIGHT,
-          bitrate,
-          framerate: fps,
-        },
-      })
-      .catch(() => null);
-    if (info?.powerEfficient) return H264;
-  }
-  return FALLBACKS.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
-};
-
-const playing = async (stream: MediaStream): Promise<HTMLVideoElement> => {
-  const video = document.createElement("video");
-  video.muted = true;
-  video.srcObject = stream;
-  await video.play();
-  return video;
-};
-
-type Tile = { left: number; width: number };
-
-// Fits a video into its tile of the canvas, letterboxed.
-const drawInto = (
-  context: CanvasRenderingContext2D,
-  video: HTMLVideoElement | null,
-  tile: Tile,
-) => {
-  if (!video?.videoWidth) return;
-  const scale = Math.min(tile.width / video.videoWidth, HEIGHT / video.videoHeight);
-  const width = video.videoWidth * scale;
-  const height = video.videoHeight * scale;
-  context.drawImage(
-    video,
-    tile.left + (tile.width - width) / 2,
-    (HEIGHT - height) / 2,
-    width,
-    height,
-  );
-};
-
-const release = (stream: MediaStream | null) =>
-  stream?.getTracks().forEach((track) => track.stop());
-
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const openMicrophone = (microphoneId: string | null) =>
-  navigator.mediaDevices
-    .getUserMedia({
-      audio: {
-        echoCancellation: false,
-        noiseSuppression: false,
-        ...(microphoneId ? { deviceId: { exact: microphoneId } } : {}),
-      },
-      video: false,
-    })
-    .catch(() => null);
 
 // The screen and the interview window side by side on one canvas, with the microphone,
 // recorded as standalone WebM chunks. A bitrate change starts a new MediaRecorder, since
@@ -162,51 +97,25 @@ export const startCompositor = async ({
   const videoTracks = canvas.captureStream(fps).getVideoTracks();
   let recorded = new MediaStream([...videoTracks, ...(micStream?.getAudioTracks() ?? [])]);
   const mimeType = await pickMime(fps, bitsPerSecond);
-  // Segments flush one after another so chunks reach main in recording order.
+  // Segments drain one after another so chunks reach main in recording order.
   let flushes = Promise.resolve();
-
-  const startSegment = (videoBitsPerSecond: number) => {
-    const chunker = createWebmChunker({ targetMs: CHUNK_MS, onChunk });
-    const recorder = new MediaRecorder(recorded, {
-      ...(mimeType ? { mimeType } : {}),
-      videoBitsPerSecond,
-      audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
-      videoKeyFrameIntervalDuration: KEYFRAME_MS,
-    });
-    let pushes = Promise.resolve();
-    recorder.addEventListener("dataavailable", ({ data }) => {
-      if (data.size === 0) return;
-      pushes = pushes
-        .then(async () => chunker.push(new Uint8Array(await data.arrayBuffer())))
-        .catch(() => onError("chunk push failed"));
-    });
-    recorder.addEventListener("error", () => onError("MediaRecorder error"));
-    const stopped = new Promise<void>((resolve) =>
-      recorder.addEventListener("stop", () => resolve(), { once: true }),
-    );
-    recorder.start(TIMESLICE_MS);
-
-    return {
-      finish: (): Promise<void> => {
-        if (recorder.state !== "inactive") recorder.stop();
-        flushes = flushes
-          .then(() => stopped)
-          .then(() => pushes)
-          .then(() => chunker.flush());
-        return flushes;
-      },
-    };
+  const record = (videoBitsPerSecond: number) =>
+    startSegment(recorded, { mimeType, videoBitsPerSecond, onChunk, onError });
+  const finish = (ending: Segment): Promise<void> => {
+    ending.stop();
+    flushes = flushes.then(ending.drain);
+    return flushes;
   };
 
   let currentBitrate = bitsPerSecond;
-  let segment = startSegment(currentBitrate);
+  let segment = record(currentBitrate);
   let stopped = false;
 
   // The next segment starts before this one stops, so no frames fall between them.
   const nextSegment = () => {
     const previous = segment;
-    segment = startSegment(currentBitrate);
-    void previous.finish();
+    segment = record(currentBitrate);
+    void finish(previous);
   };
 
   const drop = (stream: MediaStream) => {
@@ -293,7 +202,7 @@ export const startCompositor = async ({
       stopped = true;
       navigator.mediaDevices.removeEventListener("devicechange", onDeviceChange);
       clearInterval(timer);
-      await segment.finish();
+      await finish(segment);
       sources.forEach(release);
     },
   };
