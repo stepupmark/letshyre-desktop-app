@@ -375,7 +375,8 @@
     "threatScreenCastHint": "Disconnect the wireless display (Win+K, then Disconnect), then rescan."
   },
   "setupBack": {
-    "to": "Back to {step}"
+    "to": "Back to {step}",
+    "short": "Back"
   },
   "setupMenu": {
     "leaveTitle": "Leave setup?",

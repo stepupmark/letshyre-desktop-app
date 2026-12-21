@@ -1,7 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { BackLink } from "@/components/back-link";
+import { Spinner } from "@/components/motion";
+import { Button } from "@/components/ui/button";
+import { useBackShortcut } from "@/lib/use-back-shortcut";
 import { isBackStep } from "@shared/session/session-machine";
 import { routeForStep, useSessionResync } from "@/features/session";
 import { backTarget } from "../lib/setup-steps";
@@ -17,14 +21,28 @@ type SetupBackButtonProps = {
 
 export function SetupBackButton({ label, onClick, disabled, pending }: SetupBackButtonProps) {
   const { t } = useTranslation();
+  const button = useRef<HTMLButtonElement>(null);
+  useBackShortcut(button, onClick, Boolean(disabled || pending));
   return (
-    <BackLink
-      label={label}
-      name={t("setupBack.to", { step: label })}
-      onBack={onClick}
-      disabled={disabled}
-      pending={pending}
-    />
+    <Button
+      ref={button}
+      variant="outline"
+      aria-label={t("setupBack.to", { step: label })}
+      aria-keyshortcuts="Alt+ArrowLeft"
+      disabled={disabled || pending}
+      onClick={onClick}
+      className="group/back"
+    >
+      {pending ? (
+        <Spinner show />
+      ) : (
+        <ArrowLeft
+          aria-hidden
+          className="text-muted-foreground transition-transform duration-(--duration-fast) motion-safe:group-hover/back:-translate-x-0.5 rtl:-scale-x-100 motion-safe:rtl:group-hover/back:translate-x-0.5"
+        />
+      )}
+      {t("setupBack.short")}
+    </Button>
   );
 }
 
