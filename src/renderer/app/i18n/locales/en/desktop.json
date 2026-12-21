@@ -212,6 +212,7 @@
       "network": "If your internet drops {max} times, the interview is submitted. Drops are not strikes."
     },
     "limitsLater": "The exact limits will be shown when the interview opens.",
+    "retryLimits": "Load them now",
     "loading": "Loading the limits…",
     "agree": "I have read and understand these rules",
     "timerNote": "The timer starts when your first question appears.",

@@ -113,7 +113,17 @@ export function RulesScreen() {
                 <Skeleton className="h-4 w-64" />
               </Loading>
             ) : (
-              <span>{t("rules.limitsLater")}</span>
+              <span>
+                {t("rules.limitsLater")}{" "}
+                <button
+                  type="button"
+                  disabled={rules.isFetching}
+                  className="rounded-sm font-medium text-primary underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+                  onClick={() => void rules.refetch()}
+                >
+                  {t("rules.retryLimits")}
+                </button>
+              </span>
             )}
             <span>{t("rules.timerNote")}</span>
           </div>
