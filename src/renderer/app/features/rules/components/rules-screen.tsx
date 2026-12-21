@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { RoleSummary } from "@/features/role-selection";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { EmergencyNote } from "@/components/emergency-note";
+import { useFirstTime } from "@/components/motion";
 import { Loading } from "@/components/loading";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,7 @@ export function RulesScreen() {
   const [nudges, setNudges] = useState(0);
   const { advance, refusalKey, isPending } = useAdvance("locked");
   const limits = rules.data;
+  const play = useFirstTime("rules-cards");
 
   return (
     <SetupStep
@@ -77,7 +79,7 @@ export function RulesScreen() {
         </SetupContinue>
       }
     >
-      <div className="mb-5 grid gap-4 md:grid-cols-2">
+      <div className={cn("mb-5 grid gap-4 md:grid-cols-2", play && "animate-item-reveal")}>
         <RuleCard
           title={t("rules.doTitle")}
           tone="do"
@@ -90,7 +92,13 @@ export function RulesScreen() {
         />
       </div>
 
-      <section className="flex flex-col gap-3 rounded-lg border bg-subtle px-4 py-3 text-xs text-pretty text-muted-foreground">
+      <section
+        style={play ? { animationDelay: "60ms" } : undefined}
+        className={cn(
+          "flex flex-col gap-3 rounded-lg border bg-subtle px-4 py-3 text-xs text-pretty text-muted-foreground",
+          play && "animate-item-reveal",
+        )}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
             {limits ? (

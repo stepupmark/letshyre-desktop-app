@@ -6,7 +6,7 @@ import { SetupBack, SetupContinue, SetupStep } from "@/features/setup";
 import { useDevicesStore } from "@/features/permissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { useLeavingProps } from "@/components/motion";
+import { useFirstTime, useLeavingProps } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, fadeRise } from "@/lib/motion";
 import { submitVoice } from "../services/identity.service";
@@ -38,6 +38,7 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
   const microphoneId = useDevicesStore((state) => state.microphoneId);
   const recorder = useVoiceRecorder(microphoneId, kept);
   const leaving = useLeavingProps();
+  const play = useFirstTime("voice-step");
   const statement = t("attestation.statement");
   const submit = useMutation({
     mutationKey: identityKeys.voice(),
@@ -128,7 +129,7 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
         )
       }
     >
-      <div className="flex flex-col gap-4">
+      <div className={cn("flex flex-col gap-4", play && "animate-item-reveal")}>
         {/* Lights up while the candidate reads, so it is clear which words are being taken. */}
         <figure
           className={cn(
