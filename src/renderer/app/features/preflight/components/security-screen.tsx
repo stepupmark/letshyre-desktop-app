@@ -63,6 +63,14 @@ export function SecurityScreen() {
       lead={t("preflight.sub")}
       busy={isBusy || isAdvancing}
       error={refusalKey && t(refusalKey)}
+      aside={
+        result && (
+          <Button variant="outline" size="sm" disabled={isBusy} onClick={() => rescan()}>
+            <RefreshCw aria-hidden />
+            {t("preflight.rescan")}
+          </Button>
+        )
+      }
       statusTone={scan.isError ? "error" : result?.canProceed ? "success" : "muted"}
       status={
         <>
@@ -71,17 +79,11 @@ export function SecurityScreen() {
         </>
       }
       actions={
-        <>
-          <Button variant="outline" disabled={isBusy} onClick={() => rescan()}>
-            <RefreshCw aria-hidden />
-            {t("preflight.rescan")}
-          </Button>
-          <SetupContinue
-            pending={isAdvancing}
-            disabled={!result?.canProceed || isBusy}
-            onClick={() => advance(() => rescan())}
-          />
-        </>
+        <SetupContinue
+          pending={isAdvancing}
+          disabled={!result?.canProceed || isBusy}
+          onClick={() => advance(() => rescan())}
+        />
       }
     >
       {!result && scan.isPending && <CheckingList />}

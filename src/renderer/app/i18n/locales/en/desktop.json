@@ -355,7 +355,7 @@
     "agentUnverified": "The deep scan didn't finish. Click {rescan} to try again.",
     "checkUnverified": "We couldn't complete this check. Click {rescan} to try again.",
     "someUnverified": "Some checks couldn't be completed. Click {rescan} to try again.",
-    "allPassed": "All checks passed. You can continue.",
+    "allPassed": "Nothing to close. You can continue.",
     "checkingAgain": "Checking again…",
     "bouncedStale": "Your last check expired, so we're checking again.",
     "close": "Close",

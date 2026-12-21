@@ -1,4 +1,4 @@
-import { ChevronRight, CircleCheck } from "lucide-react";
+import { Check, ChevronRight, CircleCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Verdict } from "@shared/policy/scan.schema";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -36,12 +36,10 @@ export function PassedChecks({
           {passed.map((verdict) => {
             const copy = CHECK_COPY[verdict.id];
             return (
-              <li
-                key={verdict.id}
-                className="flex items-baseline justify-between gap-4 py-2.5 text-sm"
-              >
+              <li key={verdict.id} className="flex items-center gap-2.5 py-2.5 text-sm">
+                <Check aria-hidden className="size-4 shrink-0 text-success" />
                 <span>{t(copy.title)}</span>
-                <span className="text-end text-muted-foreground">{t(copy.clear)}</span>
+                <span className="ms-auto text-end text-muted-foreground">{t(copy.clear)}</span>
               </li>
             );
           })}
