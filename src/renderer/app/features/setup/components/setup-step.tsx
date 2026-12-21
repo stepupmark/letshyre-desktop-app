@@ -60,7 +60,6 @@ export function SetupStep({
         {children}
       </div>
       <footer className="sticky bottom-0 z-10 mt-6 -mb-7 flex flex-wrap items-center justify-end gap-x-3 gap-y-2.5 border-t bg-card pt-5 pb-7 [view-transition-name:setup-footer] sm:-mb-9 sm:pb-9 short:-mb-5 short:pb-5 [&_[data-slot=button]]:h-10 [&_[data-slot=button]]:px-4 [&_[data-slot=button].bg-background]:bg-subtle [&_[data-slot=button].bg-background:hover]:bg-subtle-hover [&_[data-slot=button].bg-primary]:px-5 [&_[data-slot=button]:active:not(:disabled,[aria-disabled=true])]:scale-[0.982] [[inert]_&]:[view-transition-name:none]">
-        <div className="flex shrink-0 items-center">{back ?? <SetupBack disabled={busy} />}</div>
         {error && (
           <p
             role="alert"
@@ -96,6 +95,7 @@ export function SetupStep({
             </div>
           )
         )}
+        <div className="flex shrink-0 items-center">{back ?? <SetupBack disabled={busy} />}</div>
         {actions}
       </footer>
     </div>
