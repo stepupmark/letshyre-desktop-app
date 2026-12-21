@@ -125,6 +125,12 @@ export const contract = {
     roles: SETUP,
     states: ["authenticated"],
   },
+  "checkup.disk": {
+    input: z.void(),
+    output: z.strictObject({ freeMegabytes: z.number().min(0).nullable() }),
+    roles: SETUP,
+    states: ["authenticated", "security"],
+  },
   "auth.login": {
     input: loginInputSchema,
     output: loginResultSchema,

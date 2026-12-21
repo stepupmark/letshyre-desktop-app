@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { statfs } from "node:fs/promises";
+import { app } from "electron";
 import { UNSUPPORTED, type ContractApi } from "@main/api/contract.api";
 import { record } from "@main/journal/event-journal";
 import type { DeviceGovernor } from "@main/vision/device-governor";
@@ -25,4 +27,14 @@ export const runCheckup = async (
   }
   record({ type: "support.checkup", tier, uplinkMbps, uplinkFailed });
   return { uplinkMbps, uplinkFailed, tier };
+};
+
+// Recording chunks, evidence and the journal all live under userData.
+export const freeMegabytes = async (): Promise<number | null> => {
+  try {
+    const stats = await statfs(app.getPath("userData"));
+    return Math.floor((stats.bavail * stats.bsize) / 1024 ** 2);
+  } catch {
+    return null;
+  }
 };
