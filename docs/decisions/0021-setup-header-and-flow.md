@@ -30,6 +30,14 @@ so a candidate could open Profile or Score cards mid-setup and lose their place.
   interview uses `aria-disabled` while the box is unticked, so a press explains why nothing
   happened. `role.current` is allowed in the rules step so the chosen role can sit beside the
   title.
+- **Look and motion:** the screens follow the design reference closely. Setup sits on a white
+  canvas in a 780px column (`max-w-setup`), with 22px titles (`text-heading`), rows and cards on
+  the `subtle` fill, and a footer under a hairline. The reference's motion is kept as drawn,
+  even where it goes past the usual limits: steps glide 12px at 280ms, the result photos part
+  20px over 480ms with the mark scaling from 0.86, and rows, chips and role cards rise in a
+  stagger. Loops run only while they show something live: the permission check, the recording
+  ring, the verify scan and the role search. Primary blue stays on the main actions where the
+  reference uses near-black.
 - **Left out:** "Test speaker", a role duration, and any field the API doesn't send.
 
 ## Consequences
