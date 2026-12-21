@@ -1,13 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check } from "lucide-react";
-import { m } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Spinner, useFirstTime } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { cn } from "@/lib/cn";
-import { duration, easeOut } from "@/lib/motion";
 import { screenAccessQuery } from "../queries/permissions.queries";
 import { useDeviceCheck } from "../hooks/use-device-check";
 import { DeviceCard } from "./device-card";
@@ -48,28 +45,17 @@ export function PermissionsScreen() {
       busy={isPending || isRequesting}
       error={refusalKey ? t(refusalKey) : screen.isError ? t("perm.screenCheckFailed") : null}
       aside={
-        isReady ? (
-          <m.span
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: duration.base, ease: easeOut }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-success/15 bg-success-muted px-3 text-xs font-medium text-success"
+        !isReady &&
+        untouched.length > 1 && (
+          <Button
+            variant="outline"
+            disabled={isRequesting}
+            onClick={() => void requestAll()}
+            className="h-8 bg-subtle px-3.5 text-xs hover:bg-subtle-hover"
           >
-            <Check aria-hidden className="size-3.5" strokeWidth={2.2} />
-            {t("perm.allDevicesReady")}
-          </m.span>
-        ) : (
-          untouched.length > 1 && (
-            <Button
-              variant="outline"
-              disabled={isRequesting}
-              onClick={() => void requestAll()}
-              className="h-8 bg-subtle px-3.5 text-xs hover:bg-subtle-hover"
-            >
-              <Spinner show={isRequesting} />
-              {t("perm.allowAll")}
-            </Button>
-          )
+            <Spinner show={isRequesting} />
+            {t("perm.allowAll")}
+          </Button>
         )
       }
       statusTone={isReady ? "success" : blocked ? "error" : "muted"}

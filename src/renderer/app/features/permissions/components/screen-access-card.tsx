@@ -38,7 +38,6 @@ export function ScreenAccessCard({
       icon={MonitorUp}
       name={t("perm.screenName")}
       desc={t("perm.screenDesc")}
-      meta={t("perm.metaScreen")}
       tone={tone}
       state={
         granted ? (

@@ -104,7 +104,6 @@
     "allowAll": "Allow all",
     "allowShort": "Allow",
     "allowDevice": "Allow {label}",
-    "allDevicesReady": "All devices ready",
     "chooseCamera": "Camera to use",
     "chooseMic": "Microphone to use",
     "unnamedDevice": "Device {number}",
@@ -114,10 +113,7 @@
     "checking": "Checking",
     "grantedCount": "{count} of {total} granted",
     "readySuffix": " · Ready",
-    "actionSuffix": " · Action required",
-    "metaCamera": "Live",
-    "metaMic": "Active",
-    "metaScreen": "Shared"
+    "actionSuffix": " · Action required"
   },
   "preflight": {
     "title": "Security check",

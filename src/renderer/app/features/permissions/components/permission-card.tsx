@@ -12,8 +12,6 @@ type PermissionCardProps = {
   name: string;
   desc: string;
   tone: PermissionTone;
-  // Beside the name once access is live, such as "Live" for the camera.
-  meta?: string;
   // Under the description, such as the device picker.
   detail?: ReactNode;
   proof?: ReactNode;
@@ -31,7 +29,6 @@ export function PermissionCard({
   name,
   desc,
   tone,
-  meta,
   detail,
   proof,
   state,
@@ -73,10 +70,7 @@ export function PermissionCard({
             </span>
           </span>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-medium">{name}</h2>
-              {meta && tone === "granted" && <span className="text-xs text-success">{meta}</span>}
-            </div>
+            <h2 className="text-sm font-medium">{name}</h2>
             <p className="mt-0.5 text-sm leading-snug text-pretty text-muted-foreground">{desc}</p>
             {detail && <div className="mt-2">{detail}</div>}
           </div>
@@ -125,8 +119,8 @@ export function PermissionCard({
 export function GrantedPill() {
   const { t } = useTranslation();
   return (
-    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-success/15 bg-success-muted px-3 text-xs font-medium text-success">
-      <Check aria-hidden className="size-3.5" strokeWidth={2.2} />
+    <span className="inline-flex h-8 items-center gap-1.5 text-sm font-medium text-success">
+      <Check aria-hidden className="size-4" strokeWidth={2.2} />
       {t("perm.granted")}
     </span>
   );

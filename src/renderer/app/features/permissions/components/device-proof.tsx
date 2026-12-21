@@ -29,16 +29,14 @@ export function MicProof({ id }: { id: string | null }) {
   const { t } = useTranslation();
   const { level, heard } = useMicLevel(true, id);
   return (
-    <span className="flex items-center gap-3">
-      <span role="status" className="hidden text-sm md:inline">
+    <span className="flex h-9.5 items-center gap-2.5 rounded-md border bg-subtle px-3">
+      <LevelMeter level={level} className="h-1.5 w-14" />
+      <span role="status" className="hidden min-w-26 text-xs md:inline">
         {heard ? (
           <span className="font-medium text-success">{t("perm.heard")}</span>
         ) : (
           <span className="text-muted-foreground">{t("perm.speakToTest")}</span>
         )}
-      </span>
-      <span className="flex h-9.5 w-14 items-center rounded-sm border bg-subtle px-2">
-        <LevelMeter level={level} className="h-1.5 w-full" />
       </span>
     </span>
   );

@@ -10,13 +10,8 @@ import { DevicePicker } from "./device-picker";
 import { BlockedPill, GrantedPill, PermissionCard, type PermissionTone } from "./permission-card";
 
 const COPY = {
-  camera: {
-    icon: Camera,
-    name: "perm.cameraName",
-    desc: "perm.cameraDesc",
-    meta: "perm.metaCamera",
-  },
-  microphone: { icon: Mic, name: "perm.micName", desc: "perm.micDesc", meta: "perm.metaMic" },
+  camera: { icon: Camera, name: "perm.cameraName", desc: "perm.cameraDesc" },
+  microphone: { icon: Mic, name: "perm.micName", desc: "perm.micDesc" },
 } as const;
 
 type DeviceCardProps = {
@@ -79,7 +74,6 @@ export function DeviceCard({ kind, state, onRequest, order, play }: DeviceCardPr
       play={play}
       icon={copy.icon}
       name={label}
-      meta={t(copy.meta)}
       tone={tone}
       desc={t(copy.desc)}
       detail={allowed && <DevicePicker kind={kind} />}
