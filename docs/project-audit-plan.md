@@ -188,6 +188,16 @@ Status: done on 2026-12-21. What differs from the plan:
 3. `docs(docs)`: `.ux-profile.md` in line with CLAUDE.md (Q4).
 4. `chore(i18n)`: remove or freeze the empty locales, once decided (Q1).
 
+Status: steps 1 to 3 done on 2026-12-21; step 4 waits on a decision.
+
+- Q2: `compositor.ts` is 209 lines (media helpers in `compositor-media.ts`, one MediaRecorder run
+  in `webm-segment.ts`), `scorecards-screen.tsx` 188 and `issue-panel.tsx` 117. The compositor
+  runs only in a locked interview, so the interview spec has not been run on it yet.
+- Q3: running text uses Tailwind's `max-w-prose`, short notes a new `max-w-note` (52ch). No
+  screenshot changed.
+- The signed-in screenshot baselines predated the type tokens, the shorter account bar and the
+  attempts copy, and are refreshed.
+
 ### Phase E: backend-dependent (tracked, not scheduled here)
 
 F3, F4 and F5 wait on legal or the backend. Keep them in `audit-plan.md` phase 9 and add F3 to the
