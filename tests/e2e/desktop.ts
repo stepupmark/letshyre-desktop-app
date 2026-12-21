@@ -32,13 +32,15 @@ export const closeApp = async (app: ElectronApplication) => {
 
 export const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
-// Setup has no avatar menu: Exit setup asks to leave, then lands on Home.
+// Setup has no header, so the way out is Back through every step to Home.
 export const exitSetup = async (page: Page, timeout = 0) => {
-  await page.getByRole("button", { name: "Exit setup" }).click({ timeout });
-  await page
-    .getByRole("dialog", { name: "Leave setup?" })
-    .getByRole("button", { name: "Leave setup" })
-    .click({ timeout });
+  const home = page.getByRole("button", { name: "Practice first", exact: true });
+  await expect(async () => {
+    if (!(await home.isVisible())) {
+      await page.getByRole("button", { name: /^Back to / }).click({ timeout: 2000 });
+    }
+    await expect(home).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: timeout || 60_000 });
 };
 
 // The pages and Log out live in the avatar menu. A timeout of 0 waits as long as the test.
