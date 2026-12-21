@@ -10,7 +10,6 @@ type CameraViewfinderProps = {
   photo: CapturedPhoto | null;
   // A photo taken just now flashes in; one kept from earlier does not.
   flash: boolean;
-  ready: boolean;
   // What to do next, said on the picture where the candidate is already looking.
   guidance: string | null;
   // Shown in place of the picture when the camera can't start.
@@ -26,7 +25,6 @@ export function CameraViewfinder({
   onPlaying,
   photo,
   flash,
-  ready,
   guidance,
   error,
   countdown,
@@ -95,11 +93,6 @@ export function CameraViewfinder({
           </div>
         </>
       )}
-      <span
-        aria-hidden
-        data-ready={ready || undefined}
-        className="pointer-events-none absolute inset-0 rounded-xl opacity-0 ring-3 ring-success transition-opacity duration-(--duration-base) ring-inset data-ready:opacity-100"
-      />
     </div>
   );
 }

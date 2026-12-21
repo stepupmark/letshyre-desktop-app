@@ -192,7 +192,6 @@ export function PhotoStep({
               onPlaying={() => setHasFrame(true)}
               photo={photo}
               flash={photo !== kept}
-              ready={!photo && isFramed && alive}
               guidance={photo ? null : guidance}
               countdown={countdown.count}
               scanning={submit.isPending}
@@ -219,7 +218,6 @@ export function PhotoStep({
             left={photo ? "done" : stateOf(turned.left, true)}
             right={photo ? "done" : stateOf(turned.right, true)}
             framed={photo ? "done" : stateOf(alive && isFramed, alive)}
-            reach={reach}
           />
         )}
         <RetakeVerifiedDialog

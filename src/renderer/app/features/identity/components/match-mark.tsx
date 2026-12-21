@@ -1,4 +1,5 @@
 import { m } from "motion/react";
+import { useTranslation } from "react-i18next";
 import { CheckDraw } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
@@ -51,6 +52,29 @@ export function MatchMark({ match, play }: { match: boolean; play: boolean }) {
       ) : (
         <CrossDraw className="size-4.5" delay={play ? 0.19 : 0} />
       )}
+    </m.span>
+  );
+}
+
+export function MatchPill({ match, play }: { match: boolean; play: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <m.span
+      className={cn(
+        "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium whitespace-nowrap",
+        match
+          ? "border-success/15 bg-success-muted text-success"
+          : "border-destructive-border bg-destructive-muted text-destructive",
+      )}
+      initial={play ? { opacity: 0, y: 4 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: duration.slow, ease: easeOut, delay: 0.3 }}
+    >
+      <span
+        aria-hidden
+        className={cn("size-1.5 rounded-full", match ? "bg-success" : "bg-destructive")}
+      />
+      {match ? t("identity.matched") : t("identity.noMatch")}
     </m.span>
   );
 }

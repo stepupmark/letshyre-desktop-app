@@ -5,9 +5,10 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
 import type { CapturedPhoto } from "../stores/identity-takes.store";
-import { MatchMark } from "./match-mark";
+import { MatchMark, MatchPill } from "./match-mark";
 
 type Side = "start" | "end";
 
@@ -28,7 +29,7 @@ function Portrait({
   const delay = side === "start" ? 0 : 0.085;
   return (
     <m.figure
-      className="flex w-full max-w-70 flex-col items-center gap-2.5 short:max-w-56"
+      className="flex w-full max-w-84 min-w-0 flex-col items-center gap-2.5 short:max-w-64"
       initial={play ? { opacity: 0, x: from, scale: 0.975 } : false}
       animate={{ opacity: 1, x: 0, scale: 1 }}
       transition={{
@@ -36,7 +37,7 @@ function Portrait({
         default: { duration: 0.48, ease: easeOut, delay },
       }}
     >
-      <div className="relative grid aspect-4/3 w-full place-items-center overflow-hidden rounded-xl border bg-subtle">
+      <div className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl border bg-subtle">
         {children}
       </div>
       <figcaption className="text-[0.78rem] font-medium text-muted-foreground">
@@ -110,15 +111,22 @@ export function PhotoComparison({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex w-full flex-col items-center justify-center gap-6 sm:flex-row sm:gap-9">
+    <div
+      className={cn(
+        "flex w-full flex-col items-center justify-center gap-6",
+        photo && "sm:flex-row sm:gap-12",
+      )}
+    >
+      {!photo && <MatchPill match={match} play={play} />}
       <Portrait caption={t("identity.registered")} side="start" play={play}>
         <RegisteredPhoto />
       </Portrait>
       {photo && (
         <>
-          <span className="sm:-mt-6">
+          <div className="flex shrink-0 flex-col items-center gap-2.5 sm:-mt-6">
             <MatchMark match={match} play={play} />
-          </span>
+            <MatchPill match={match} play={play} />
+          </div>
           <Portrait caption={t("identity.liveCapture")} side="end" play={play}>
             <Shot src={photo.url} alt={t("identity.altLiveCapture")} />
           </Portrait>

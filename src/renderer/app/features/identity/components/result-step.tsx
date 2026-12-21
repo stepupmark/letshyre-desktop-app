@@ -5,7 +5,6 @@ import { PHOTO_ATTEMPTS, type PhotoResult } from "@shared/setup/setup.schema";
 import { SetupBackButton, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { useFirstTime } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
 import { formatClock } from "@/lib/format-clock";
 import { duration, easeOut } from "@/lib/motion";
 import { useCountdown } from "@/lib/use-countdown";
@@ -43,30 +42,14 @@ export function ResultStep({ photo, result, retryAt, onRetry, onBack }: ResultSt
       lead={<span role="status">{lead}</span>}
       error={refusalKey && t(refusalKey)}
       aside={
-        <>
-          {!match && (
-            <span className="inline-flex h-7 items-center rounded-md border bg-subtle px-2.5 font-mono text-xs text-muted-foreground">
-              {t("identity.attemptOf", {
-                number: Math.min(PHOTO_ATTEMPTS, PHOTO_ATTEMPTS - attemptsLeft),
-                total: PHOTO_ATTEMPTS,
-              })}
-            </span>
-          )}
-          <span
-            className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium",
-              match
-                ? "border-success/15 bg-success-muted text-success"
-                : "border-destructive-border bg-destructive-muted text-destructive",
-            )}
-          >
-            <span
-              aria-hidden
-              className={cn("size-1.5 rounded-full", match ? "bg-success" : "bg-destructive")}
-            />
-            {match ? t("identity.matched") : t("identity.noMatch")}
+        !match && (
+          <span className="inline-flex h-7 items-center rounded-md border bg-subtle px-2.5 font-mono text-xs text-muted-foreground">
+            {t("identity.attemptOf", {
+              number: Math.min(PHOTO_ATTEMPTS, PHOTO_ATTEMPTS - attemptsLeft),
+              total: PHOTO_ATTEMPTS,
+            })}
           </span>
-        </>
+        )
       }
       back={
         <SetupBackButton
