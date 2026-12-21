@@ -227,8 +227,6 @@
     "stepVoice": "Voice",
     "stepPhoto": "Photo",
     "sidebarVoiceDesc": "Read one sentence aloud. We compare your voice in the interview with this sample.",
-    "voiceLabel": "Voice recording",
-    "voiceSub": "Read at your normal pace, in a quiet place.",
     "minRecording": "Keep going for at least {seconds} seconds.",
     "startRecording": "Start recording",
     "stopRecording": "Stop recording",
@@ -238,7 +236,6 @@
     "stopWhenDone": "Stop when you have read the whole statement.",
     "playbackHint": "Saved. Listen back to check it sounds clear.",
     "listenBack": "Listen back",
-    "retake": "Retake",
     "captureImage": "Capture image",
     "confirmSubmit": "Use this photo",
     "registered": "From your profile",
@@ -290,8 +287,6 @@
     "reloadPhoto": "Try again",
     "alreadyVerified": "Your identity is already verified for this session.",
     "title": "Identity check",
-    "voiceReady": "Recording saved. Listen back, or continue.",
-    "voiceNeeded": "Record yourself reading the statement to continue.",
     "photoReady": "Check the photo, then submit it.",
     "photoKept": "This photo is verified. Continue, or retake it.",
     "photoNeeded": "Take the photo once the three checks are done.",
@@ -308,7 +303,17 @@
     "retakeVerifiedTitle": "Take a new photo?",
     "retakeVerifiedBody": "This photo is already verified. A new one replaces it, has to match again and uses one of your tries.",
     "retakeVerifiedKeep": "Keep this photo",
-    "retakeVerifiedConfirm": "Take a new photo"
+    "retakeVerifiedConfirm": "Take a new photo",
+    "voiceTitle": "Record a voice sample",
+    "reRecord": "Re-record",
+    "submitSample": "Submit sample",
+    "voiceState": {
+      "ready": "Ready",
+      "recording": "Recording",
+      "processing": "Checking",
+      "recorded": "Recorded"
+    },
+    "retake": "Retake"
   },
   "preflightResults": {
     "hdmiClear": "Only one display is in use.",

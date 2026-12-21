@@ -49,15 +49,18 @@ export function VoicePlayback({ recording }: { recording: Recording }) {
       />
       <Button
         size="icon"
-        variant="outline"
         className="size-10 shrink-0 rounded-full"
         aria-label={playing ? t("identity.pause") : t("identity.listenBack")}
         onClick={toggle}
       >
         {playing ? <Pause aria-hidden /> : <Play aria-hidden className="translate-x-px" />}
       </Button>
+      <span className="flex shrink-0 items-center gap-2 text-sm font-medium">
+        <span aria-hidden className="size-2 rounded-full bg-success" />
+        {t("identity.voiceState.recorded")}
+      </span>
       <VoiceWaveform samples={recording.waveform} mode="take" played={playedMs / total} />
-      <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+      <span className="shrink-0 text-sm font-medium tabular-nums">
         {formatClock(Math.min(playedMs, total), { round: Math.floor })} / {formatClock(total)}
       </span>
     </div>
