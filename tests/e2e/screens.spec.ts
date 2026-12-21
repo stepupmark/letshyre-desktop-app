@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type ElectronApplication, type Page } from "@playwright/test";
 import {
   button,
   closeApp,
@@ -47,6 +47,20 @@ const shotFlow = async (page: Page, name: string) => {
     await shot(page, `${name}-${size.name}`);
   }
   await resize(page, 960, 640);
+};
+
+// Double text size in the smallest window leaves 480x320 CSS pixels; the step must still fit.
+const fitsDoubleText = async (app: ElectronApplication, page: Page) => {
+  const zoom = (factor: number) =>
+    app.evaluate(({ BrowserWindow }, value) => {
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.setZoomFactor(value);
+    }, factor);
+  await zoom(2);
+  await expect
+    .poll(() => page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+    .toBe(true);
+  await expect(page.locator("footer button").last()).toBeInViewport({ ratio: 1 });
+  await zoom(1);
 };
 
 test("the signed-in pages keep their layout at each screen size", async () => {
@@ -118,6 +132,7 @@ test("setup and the practice interview keep their layout", async () => {
       timeout: 30_000,
     });
     await shotFlow(setup, "setup-security");
+    await fitsDoubleText(app, setup);
     await button(setup, "Continue").click();
 
     const granted = setup.getByText("3 of 3 granted · Ready");
@@ -126,15 +141,18 @@ test("setup and the practice interview keep their layout", async () => {
     if (await allow.isVisible()) await allow.click();
     await expect(granted).toBeVisible();
     await shotFlow(setup, "setup-permissions");
+    await fitsDoubleText(app, setup);
     await button(setup, "Continue").click();
 
     await expect(button(setup, /^Start recording$/i)).toBeVisible();
     await shotFlow(setup, "setup-voice");
+    await fitsDoubleText(app, setup);
     await recordFor(setup, 4000);
     await button(setup, "Submit").click();
 
     await expect(button(setup, "Capture photo")).toBeEnabled();
     await shotFlow(setup, "setup-photo");
+    await fitsDoubleText(app, setup);
     await capturePhoto(setup);
     await button(setup, "Verify photo").click();
     await button(setup, "Continue").click();
@@ -143,11 +161,13 @@ test("setup and the practice interview keep their layout", async () => {
     const skills = setup.getByRole("region", { name: "Frontend Engineer" });
     await expect(skills.getByText("Accessibility", { exact: true })).toBeVisible();
     await shotFlow(setup, "setup-role");
+    await fitsDoubleText(app, setup);
     await button(setup, "Yes, continue").click();
 
     await expect(setup.getByRole("heading", { name: "Before you begin" })).toBeVisible();
     await expect(setup.getByText("Loading the limits…")).toHaveCount(0);
     await shotFlow(setup, "setup-rules");
+    await fitsDoubleText(app, setup);
     await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
     await button(setup, "Start interview").click();
 
