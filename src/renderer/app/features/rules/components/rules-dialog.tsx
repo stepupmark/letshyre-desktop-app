@@ -22,7 +22,7 @@ export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) 
         render={
           <Button
             variant="link"
-            className="group/rules h-auto shrink-0 gap-1 p-0 text-[0.78rem] font-medium text-primary"
+            className="group/rules h-auto shrink-0 gap-1 p-0 text-xs font-medium text-primary"
           />
         }
       >

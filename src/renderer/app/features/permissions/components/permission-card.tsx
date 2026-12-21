@@ -58,12 +58,12 @@ export function PermissionCard({
             {tone === "checking" && (
               <span
                 aria-hidden
-                className="absolute inset-0 animate-pulse-ring rounded-[0.625rem] border border-foreground"
+                className="absolute inset-0 animate-pulse-ring rounded-lg border border-foreground"
               />
             )}
             <span
               className={cn(
-                "relative flex size-11 items-center justify-center rounded-[0.625rem] border bg-card transition-colors duration-(--duration-slow) ease-(--ease-out)",
+                "relative flex size-11 items-center justify-center rounded-lg border bg-card transition-colors duration-(--duration-slow) ease-(--ease-out)",
                 tone === "granted" && "border-success/15 bg-success-muted text-success",
                 tone === "blocked" &&
                   "border-destructive-border bg-destructive-muted text-destructive",
@@ -74,14 +74,10 @@ export function PermissionCard({
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[0.9rem] font-medium">{name}</h2>
-              {meta && tone === "granted" && (
-                <span className="font-mono text-[0.75rem] text-success">{meta}</span>
-              )}
+              <h2 className="text-sm font-medium">{name}</h2>
+              {meta && tone === "granted" && <span className="text-xs text-success">{meta}</span>}
             </div>
-            <p className="mt-0.5 text-[0.8125rem] leading-snug text-pretty text-muted-foreground">
-              {desc}
-            </p>
+            <p className="mt-0.5 text-sm leading-snug text-pretty text-muted-foreground">{desc}</p>
             {detail && <div className="mt-2">{detail}</div>}
           </div>
         </div>
@@ -115,7 +111,7 @@ export function PermissionCard({
       {note && (
         <div
           className={cn(
-            "mt-3 border-t pt-3 text-[0.8rem]",
+            "mt-3 border-t pt-3 text-xs",
             tone === "blocked" && "border-destructive-border",
           )}
         >

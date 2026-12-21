@@ -64,7 +64,7 @@ export function PermissionsScreen() {
               variant="outline"
               disabled={isRequesting}
               onClick={() => void requestAll()}
-              className="h-8 bg-subtle px-3.5 text-[0.78rem] hover:bg-subtle-hover"
+              className="h-8 bg-subtle px-3.5 text-xs hover:bg-subtle-hover"
             >
               <Spinner show={isRequesting} />
               {t("perm.allowAll")}
@@ -76,7 +76,7 @@ export function PermissionsScreen() {
       status={
         <>
           <ReadinessMeter done={allowed} ready={isReady} />
-          <span className="text-[0.78rem] font-medium tabular-nums">
+          <span className="text-xs font-medium tabular-nums">
             {t("perm.grantedCount", {
               count: allowed.filter(Boolean).length,
               total: allowed.length,

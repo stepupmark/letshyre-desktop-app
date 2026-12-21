@@ -60,7 +60,7 @@ export function VoicePlayback({ recording }: { recording: Recording }) {
         )}
       </Button>
       <VoiceWaveform samples={recording.waveform} mode="take" played={playedMs / total} />
-      <span className="min-w-23 shrink-0 text-end font-mono text-xs font-medium tabular-nums">
+      <span className="min-w-23 shrink-0 text-end text-xs font-medium tabular-nums">
         {formatClock(Math.min(playedMs, total), { round: Math.floor })} / {formatClock(total)}
       </span>
     </div>

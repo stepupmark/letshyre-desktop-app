@@ -119,7 +119,7 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
                   aria-hidden
                   className={cn(
                     "relative size-3.25 rounded-full bg-destructive transition-[border-radius,transform,background-color] duration-(--duration-slow) ease-(--ease-out)",
-                    reading && "scale-[0.86] rounded-[3px] bg-primary-foreground",
+                    reading && "scale-[0.86] rounded-xs bg-primary-foreground",
                   )}
                 />
               )}
@@ -157,7 +157,7 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
               </span>
             )}
           </figcaption>
-          <blockquote className="text-[1.0625rem] leading-[1.55] font-medium tracking-[-0.015em] text-pretty before:content-['\201C'] after:content-['\201D'] sm:text-lg">
+          <blockquote className="text-base leading-normal font-medium text-pretty before:content-['\201C'] after:content-['\201D'] sm:text-lg">
             {statement}
           </blockquote>
         </figure>

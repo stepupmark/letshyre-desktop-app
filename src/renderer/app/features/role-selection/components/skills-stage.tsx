@@ -23,7 +23,7 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
     <section aria-labelledby={titleId} className="rounded-xl border bg-subtle px-5 py-4">
       <header className="mb-2.5 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <h2 id={titleId} className="text-[0.78rem] font-medium wrap-anywhere">
+          <h2 id={titleId} className="text-xs font-medium wrap-anywhere">
             {t("role.skillsTitle", { role })}
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">{t("role.focusLead")}</p>
@@ -69,7 +69,7 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
                   disabled={isBusy || atFloor}
                   aria-describedby={atFloor ? floorId : undefined}
                   className={cn(
-                    "inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.78rem] font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed",
+                    "inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed",
                     isOn
                       ? "bg-card text-foreground"
                       : "border-dashed text-muted-foreground enabled:hover:border-foreground/30 enabled:hover:text-foreground",

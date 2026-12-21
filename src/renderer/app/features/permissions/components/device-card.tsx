@@ -61,7 +61,7 @@ export function DeviceCard({ kind, state, onRequest, order, play }: DeviceCardPr
         aria-label={t("perm.allowDevice", { label })}
         disabled={state.status === "requesting"}
         onClick={onRequest}
-        className="h-9 min-w-22 bg-card px-3.5 text-[0.8125rem] hover:bg-subtle"
+        className="h-9 min-w-22 bg-card px-3.5 text-sm hover:bg-subtle"
       >
         <Spinner show={state.status === "requesting"} />
         {state.status === "requesting"

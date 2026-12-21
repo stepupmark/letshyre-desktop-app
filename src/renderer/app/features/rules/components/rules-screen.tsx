@@ -45,7 +45,7 @@ export function RulesScreen() {
               aria-describedby={noteId}
               checked={hasAgreed}
               className={cn(
-                "size-4.5 rounded-[0.3125rem] border-[1.5px] transition-[background-color,border-color,box-shadow,transform] duration-(--duration-base) active:scale-[0.92]",
+                "size-4.5 rounded-sm border transition-[background-color,border-color,box-shadow,transform] duration-(--duration-base) active:scale-[0.92]",
                 nudges > 0 && !hasAgreed && "border-destructive ring-3 ring-destructive/15",
               )}
               onCheckedChange={(checked) => {
@@ -53,7 +53,7 @@ export function RulesScreen() {
                 setNudges(0);
               }}
             />
-            <Label htmlFor={agreeId} className="text-[0.8125rem] font-medium text-foreground">
+            <Label htmlFor={agreeId} className="text-sm font-medium text-foreground">
               {t("rules.agree")}
             </Label>
           </div>
@@ -93,8 +93,8 @@ export function RulesScreen() {
         />
       </div>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-[0.625rem] border bg-subtle px-4 py-3">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[0.78rem] text-pretty text-muted-foreground">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-subtle px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-pretty text-muted-foreground">
           {limits ? (
             <span>{t("rules.limits.strikes", { max: limits.strikes })}</span>
           ) : rules.isPending ? (

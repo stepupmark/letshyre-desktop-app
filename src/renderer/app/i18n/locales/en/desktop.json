@@ -476,7 +476,8 @@
       "role": "Role",
       "rules": "Rules"
     },
-    "count": "Step {number} of {total}"
+    "count": "Step {number} of {total}",
+    "beforeStart": "Before you start"
   },
   "practice": {
     "badge": "Practice",

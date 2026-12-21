@@ -77,7 +77,7 @@ export function CameraViewfinder({
           {countdown !== null && (
             <p
               role="status"
-              className="absolute start-1/2 top-3.5 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-scrim/85 px-3.5 py-1.5 text-[0.8125rem] font-medium whitespace-nowrap text-on-media tabular-nums rtl:translate-x-1/2"
+              className="absolute start-1/2 top-3.5 flex -translate-x-1/2 items-center gap-2.5 rounded-full bg-scrim/85 px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-on-media tabular-nums rtl:translate-x-1/2"
             >
               <span aria-hidden className="size-2 rounded-full bg-success-muted" />
               {t("identity.lookAtCamera", { count: countdown })}

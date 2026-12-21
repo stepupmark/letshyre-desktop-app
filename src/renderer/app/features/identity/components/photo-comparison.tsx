@@ -40,9 +40,7 @@ function Portrait({
       <div className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl border bg-subtle">
         {children}
       </div>
-      <figcaption className="text-[0.78rem] font-medium text-muted-foreground">
-        {caption}
-      </figcaption>
+      <figcaption className="text-xs font-medium text-muted-foreground">{caption}</figcaption>
     </m.figure>
   );
 }

@@ -41,7 +41,7 @@ export function VoiceBar({ recorder }: { recorder: VoiceRecorder }) {
             <VoiceWaveform samples={recorder.waveform} mode={live ? "live" : "idle"} />
             <span
               role="timer"
-              className="min-w-23 shrink-0 text-end font-mono text-xs font-medium tabular-nums"
+              className="min-w-23 shrink-0 text-end text-xs font-medium tabular-nums"
             >
               {formatClock(recorder.elapsedMs, { round: Math.floor })}
             </span>

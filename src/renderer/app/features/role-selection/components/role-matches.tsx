@@ -12,7 +12,7 @@ export function RoleMatchesLoading() {
         {[0, 1, 2].map((index) => (
           <span
             key={index}
-            className="relative block h-23 overflow-hidden rounded-[0.6875rem] border bg-muted after:absolute after:inset-0 after:animate-shimmer after:bg-linear-to-r after:from-transparent after:via-card/70 after:to-transparent motion-reduce:after:hidden"
+            className="relative block h-23 overflow-hidden rounded-lg border bg-muted after:absolute after:inset-0 after:animate-shimmer after:bg-linear-to-r after:from-transparent after:via-card/70 after:to-transparent motion-reduce:after:hidden"
           />
         ))}
       </Loading>
@@ -58,14 +58,12 @@ export function RoleMatches({
             value={suggestion}
             disabled={disabled}
             style={{ animationDelay: `${index * 48}ms` }}
-            className="group/role flex min-h-24 animate-item-reveal items-start justify-between gap-2 rounded-[0.6875rem] border bg-subtle p-4 text-start transition-[background-color,border-color,transform] duration-(--duration-base) ease-(--ease-out) outline-none hover:-translate-y-px hover:border-foreground/15 hover:bg-subtle-hover focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:-translate-y-px data-checked:border-primary data-checked:bg-card data-disabled:cursor-not-allowed data-disabled:opacity-60"
+            className="group/role flex min-h-24 animate-item-reveal items-start justify-between gap-2 rounded-lg border bg-subtle p-4 text-start transition-[background-color,border-color,transform] duration-(--duration-base) ease-(--ease-out) outline-none hover:-translate-y-px hover:border-foreground/15 hover:bg-subtle-hover focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:-translate-y-px data-checked:border-primary data-checked:bg-card data-disabled:cursor-not-allowed data-disabled:opacity-60"
           >
-            <span className="text-[0.84rem] leading-snug font-semibold tracking-[-0.01em]">
-              {suggestion}
-            </span>
+            <span className="text-sm leading-snug font-semibold">{suggestion}</span>
             <span
               aria-hidden
-              className="mt-0.5 grid size-4.5 shrink-0 place-items-center rounded-full border-[1.5px] border-input bg-card transition-colors duration-(--duration-base) group-data-checked/role:border-primary group-data-checked/role:bg-primary"
+              className="mt-0.5 grid size-4.5 shrink-0 place-items-center rounded-full border border-input bg-card transition-colors duration-(--duration-base) group-data-checked/role:border-primary group-data-checked/role:bg-primary"
             >
               <svg viewBox="0 0 12 12" fill="none" className="size-2.5 text-primary-foreground">
                 <path

@@ -55,7 +55,7 @@ export function RuleCard({
         <span
           aria-hidden
           className={cn(
-            "grid size-6 shrink-0 place-items-center rounded-[0.4375rem]",
+            "grid size-6 shrink-0 place-items-center rounded-sm",
             tone === "do"
               ? "bg-success-muted text-success"
               : "bg-destructive-muted text-destructive",
@@ -63,11 +63,11 @@ export function RuleCard({
         >
           <Mark className="size-3.5" strokeWidth={2.2} />
         </span>
-        <h2 id={titleId} className="text-[0.9rem] font-semibold tracking-[-0.01em]">
+        <h2 id={titleId} className="text-sm font-semibold">
           {title}
         </h2>
       </div>
-      <ul className="flex flex-col gap-3 text-[0.84rem] leading-normal text-pretty">
+      <ul className="flex flex-col gap-3 text-sm leading-normal text-pretty">
         {items.map(({ key, text }) => (
           <li key={key} className="flex items-start gap-2.5">
             <Mark

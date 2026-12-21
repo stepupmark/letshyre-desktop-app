@@ -5,7 +5,7 @@ import { useMicLevel } from "../hooks/use-device-preview";
 
 export function CameraProof({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
   return (
-    <span className="relative block h-9.5 w-14 overflow-hidden rounded-[0.4375rem] border bg-interview-panel">
+    <span className="relative block h-9.5 w-14 overflow-hidden rounded-sm border bg-interview-panel">
       <video
         ref={videoRef}
         autoPlay
@@ -37,7 +37,7 @@ export function MicProof({ id }: { id: string | null }) {
           <span className="text-muted-foreground">{t("perm.speakToTest")}</span>
         )}
       </span>
-      <span className="flex h-9.5 w-14 items-center rounded-[0.4375rem] border bg-subtle px-2">
+      <span className="flex h-9.5 w-14 items-center rounded-sm border bg-subtle px-2">
         <LevelMeter level={level} className="h-1.5 w-full" />
       </span>
     </span>

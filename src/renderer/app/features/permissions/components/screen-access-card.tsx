@@ -44,11 +44,7 @@ export function ScreenAccessCard({
         granted ? (
           <GrantedPill />
         ) : access.isPending ? (
-          <Button
-            variant="outline"
-            disabled
-            className="h-9 min-w-22 bg-card px-3.5 text-[0.8125rem]"
-          >
+          <Button variant="outline" disabled className="h-9 min-w-22 bg-card px-3.5 text-sm">
             <Spinner show />
             {t("perm.checking")}
           </Button>
@@ -56,7 +52,7 @@ export function ScreenAccessCard({
           <Button
             disabled={open.isPending}
             onClick={() => open.mutate()}
-            className="h-9 px-3.5 text-[0.8125rem]"
+            className="h-9 px-3.5 text-sm"
           >
             {t("perm.screenOpenSettings")}
           </Button>
