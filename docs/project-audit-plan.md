@@ -163,6 +163,10 @@ mark. Tune the thresholds left open in phases 4 and 8.
 Done when: every Critical and High row of the lab matrix passes on Windows x64, and the macOS column
 has a result (pass, or a filed finding) for each row.
 
+Status: the results sheet is `docs/lab-results.md`, with the cases each machine runs. The
+development laptop passed the deep-scan rows it can cover on 2026-12-22; the test machines are
+still to run.
+
 ### Phase C: readiness features (2–3 days, after a yes on F1)
 
 1. `feat(main)`, `feat(shared)`: power and free-space readings, with a contract entry, schema,
