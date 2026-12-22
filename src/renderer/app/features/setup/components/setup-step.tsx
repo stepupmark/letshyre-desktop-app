@@ -50,7 +50,7 @@ export function SetupStep({
   return (
     <div className="flex flex-1 flex-col">
       <div className={cn("flex flex-1 flex-col", centered && "justify-center pb-4")}>
-        <header className="mb-6 flex flex-wrap items-start justify-between gap-3 cramped:mb-3">
+        <header className="mb-6 flex flex-wrap items-start justify-between gap-3 short:mb-4 cramped:mb-3">
           <div className="min-w-0 flex-1 basis-80">
             <PageTitle size="heading">{title}</PageTitle>
             {lead && <p className="mt-1 text-sm text-pretty text-muted-foreground">{lead}</p>}
@@ -59,7 +59,7 @@ export function SetupStep({
         </header>
         {children}
       </div>
-      <footer className="sticky bottom-0 z-10 mt-6 -mb-7 flex flex-wrap items-center justify-end gap-x-3 gap-y-2.5 border-t bg-card pt-5 pb-7 [view-transition-name:setup-footer] sm:-mb-9 sm:pb-9 short:-mb-5 short:pb-5 cramped:mt-3 cramped:-mb-3 cramped:pt-3 cramped:pb-3 [[inert]_&]:[view-transition-name:none]">
+      <footer className="sticky bottom-0 z-10 mt-6 -mb-7 flex flex-wrap items-center justify-end gap-x-3 gap-y-2.5 border-t bg-card pt-5 pb-7 [view-transition-name:setup-footer] sm:-mb-9 sm:pb-9 short:mt-4 short:-mb-5 short:pb-5 cramped:mt-3 cramped:-mb-3 cramped:pt-3 cramped:pb-3 [[inert]_&]:[view-transition-name:none]">
         {error && (
           <p
             role="alert"

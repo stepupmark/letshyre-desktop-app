@@ -31,7 +31,7 @@ export function SetupBackButton({ label, onClick, disabled, pending }: SetupBack
       aria-keyshortcuts="Alt+ArrowLeft"
       disabled={disabled || pending}
       onClick={onClick}
-      className="group/back"
+      className="group/back cramped:px-3"
     >
       {pending ? (
         <Spinner show />
@@ -41,7 +41,8 @@ export function SetupBackButton({ label, onClick, disabled, pending }: SetupBack
           className="text-muted-foreground transition-transform duration-200 ease-(--ease-out) motion-safe:group-hover/back:-translate-x-0.75 rtl:-scale-x-100 motion-safe:rtl:group-hover/back:translate-x-0.75"
         />
       )}
-      {t("setupBack.short")}
+      {/* A cramped window keeps the footer on one row; the aria-label still names it. */}
+      <span className="cramped:hidden">{t("setupBack.short")}</span>
     </SetupAction>
   );
 }
