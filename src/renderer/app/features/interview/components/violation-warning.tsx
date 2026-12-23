@@ -33,11 +33,21 @@ function LiveState({ still }: { still: boolean }) {
     );
   }
   return (
-    <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground" role="status">
-      {t("violationWarning.stillDetected")} ·{" "}
-      {seconds > 0
-        ? t("inInterview.held.restrikeIn", { time: `${seconds}s` })
-        : t("inInterview.held.restrikeNow")}
+    <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
+      <span role="status">
+        {t("violationWarning.stillDetected")} ·{" "}
+        {seconds > 0 ? (
+          // A live region that ticks would be read out every second.
+          <span className="sr-only">
+            {t("inInterview.held.restrikeIn", { time: `${VIOLATION_COOLDOWN_MS / 1000}s` })}
+          </span>
+        ) : (
+          t("inInterview.held.restrikeNow")
+        )}
+      </span>
+      {seconds > 0 && (
+        <span aria-hidden>{t("inInterview.held.restrikeIn", { time: `${seconds}s` })}</span>
+      )}
     </p>
   );
 }
