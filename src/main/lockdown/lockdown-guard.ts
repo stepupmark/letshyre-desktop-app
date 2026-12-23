@@ -21,18 +21,20 @@ const STALL_MS = 5000;
 type GuardOptions = {
   onViolation: (code: ViolationCode) => void;
   onEmergency: () => void;
+  // Null when the sentinel gave no answer; a null pid when no window has focus.
   foregroundOwner: () => Promise<ForegroundOwner | null>;
   // Our own native dialog over the window, such as the emergency exit.
   dialogOpen: () => boolean;
 };
 
-export type FocusLoss = "violation" | "system" | "ours" | "unknown";
+export type FocusLoss = "violation" | "system" | "ours" | "nobody" | "unanswered";
 
 // Who took focus from the interview window decides whether it counts. Ours is matched by PID,
 // since any program can be renamed to our image name.
 export const classifyFocusLoss = (owner: ForegroundOwner | null, ownPid: number): FocusLoss => {
+  if (!owner) return "unanswered";
   // Windows has no foreground window for a moment while focus moves; nobody took it yet.
-  if (!owner) return "unknown";
+  if (owner.pid === null) return "nobody";
   if (owner.pid === ownPid) return "ours";
   if (owner.name && SYSTEM_OWNERS.has(owner.name)) return "system";
   return "violation";
@@ -144,11 +146,13 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
       blurred = false;
       if (window.isDestroyed() || window.isFocused()) return;
       const loss = classifyFocusLoss(found, process.pid);
-      // macOS never names the owner, so there a loss that lasts still counts.
-      if (loss === "violation" || (loss === "unknown" && !isWin)) options.onViolation("focus_lost");
+      // macOS never names the owner, so there a loss that lasts still counts. So does one the
+      // sentinel cannot explain, or stopping it would hide every loss.
+      const settling = loss === "nobody" && isWin;
       if (loss === "system") record({ type: "lockdown.systemFocus", owner: found?.name });
-      if (loss !== "unknown" || !isWin) return;
-      if (!noted) record({ type: "lockdown.systemFocus", owner: "unknown" });
+      else if (loss !== "ours" && !settling) options.onViolation("focus_lost");
+      if (!settling) return;
+      if (!noted) record({ type: "lockdown.systemFocus", owner: "nobody" });
       noted = true;
       setTimeout(() => void check(askOwner()), BLUR_GRACE_MS);
     };

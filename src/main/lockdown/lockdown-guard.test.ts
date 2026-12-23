@@ -1,5 +1,29 @@
-import { expect, test } from "vitest";
-import { classifyFocusLoss, coversDisplay, shieldSpots } from "./lockdown-guard";
+import { EventEmitter } from "node:events";
+import type { BrowserWindow } from "electron";
+import { expect, test, vi } from "vitest";
+import type { ForegroundOwner } from "@shared/sentinel/sentinel-protocol";
+import {
+  classifyFocusLoss,
+  coversDisplay,
+  shieldSpots,
+  startLockdownGuard,
+} from "./lockdown-guard";
+
+vi.mock("electron", () => {
+  const home = { id: 1, bounds: { x: 0, y: 0, width: 100, height: 100 } };
+  return {
+    app: { focus: () => undefined },
+    globalShortcut: { register: () => true, unregister: () => undefined },
+    screen: {
+      on: () => undefined,
+      off: () => undefined,
+      getDisplayMatching: () => home,
+      getAllDisplays: () => [home],
+    },
+  };
+});
+vi.mock("@main/journal/event-journal", () => ({ record: () => undefined }));
+vi.mock("@main/platform/logger", () => ({ logger: { warn: () => undefined } }));
 
 const display = (id: number, x: number) => ({ id, bounds: { x, y: 0, width: 1920, height: 1080 } });
 
@@ -25,5 +49,48 @@ test("focus counts as ours only by PID, never by a look-alike name", () => {
   expect(classifyFocusLoss({ name: own, pid: 11 }, 10)).toBe("violation");
   expect(classifyFocusLoss({ name: "consent.exe", pid: 12 }, 10)).toBe("system");
   expect(classifyFocusLoss({ name: "chrome.exe", pid: 13 }, 10)).toBe("violation");
-  expect(classifyFocusLoss(null, 10)).toBe("unknown");
+  expect(classifyFocusLoss({ name: null, pid: null }, 10)).toBe("nobody");
 });
+
+// The window loses focus for a second, then the watchdog brings it back.
+const loseFocus = async (owner: ForegroundOwner | null) => {
+  vi.useFakeTimers();
+  let focused = true;
+  const window = Object.assign(new EventEmitter(), {
+    isDestroyed: () => false,
+    isFocused: () => focused,
+    isVisible: () => true,
+    isMinimized: () => false,
+    isKiosk: () => true,
+    isFullScreen: () => true,
+    getBounds: () => ({ x: 0, y: 0, width: 100, height: 100 }),
+    moveTop: () => undefined,
+    focus: () => {
+      focused = true;
+    },
+  });
+  const onViolation = vi.fn();
+  const stop = startLockdownGuard(window as unknown as BrowserWindow, {
+    onViolation,
+    onEmergency: () => undefined,
+    foregroundOwner: async () => owner,
+    dialogOpen: () => false,
+  });
+  focused = false;
+  window.emit("blur");
+  await vi.advanceTimersByTimeAsync(3000);
+  stop();
+  vi.useRealTimers();
+  return onViolation.mock.calls;
+};
+
+test("lost focus counts when the sentinel gives no answer", async () => {
+  expect(await loseFocus(null)).toEqual([["focus_lost"]]);
+});
+
+test.runIf(process.platform === "win32")(
+  "focus that no window holds for a moment does not count",
+  async () => {
+    expect(await loseFocus({ name: null, pid: null })).toEqual([]);
+  },
+);
