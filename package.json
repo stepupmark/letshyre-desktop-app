@@ -11,6 +11,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "postinstall": "install-electron",
     "prepare": "lefthook install",
     "dev": "node scripts/dev.ts",
     "build": "react-router build && node scripts/check-bundle.ts && electron-vite build",

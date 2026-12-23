@@ -1,5 +1,4 @@
 onlyBuiltDependencies:
-  - electron
   - esbuild
   - lefthook
 # koffi loads its prebuilt binary from its platform package; its build script is not needed.
@@ -8,6 +7,8 @@ ignoredBuiltDependencies:
   # Only prints a notice; onnxruntime-web pulls it in.
   - protobufjs
 minimumReleaseAge: 1440
+# Stops a script from running on packages older than the lockfile.
+verifyDepsBeforeRun: error
 overrides:
   tar: "^8.0.2"
   cross-spawn@7: "^7.1.0"
@@ -16,6 +17,11 @@ overrides:
   "app-builder-lib>minimatch": "^11.0.8"
   "@electron/universal>minimatch": "^11.0.8"
   "@electron/asar>glob": "^14.0.6"
+  # GHSA-rwwr-mcmf-whxp, used only while packaging.
+  plist: "^5.0.1"
+  # GHSA-rfgr-cjwv-66j6
+  "app-builder-lib>semver": "^7.8.6"
+  "electron-updater>semver": "^7.8.6"
 # Both CPUs' native packages (koffi's), so one runner can build x64 and arm64 packages.
 supportedArchitectures:
   os: [current]
