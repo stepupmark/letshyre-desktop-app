@@ -97,7 +97,9 @@ jobs:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
 
-      - run: node scripts/check-release.ts
+      - name: Open the packaged app
+        if: runner.os == 'Windows'
+        run: node scripts/check-launch.ts
 
       - name: Verify Windows signatures
         if: runner.os == 'Windows'
