@@ -518,7 +518,9 @@ Goal: the server holds the truth about the interview.
 2. P2: violation codes and app names with the auto-submit.
 3. B2: the server deadline.
 4. B3 + I8 + F2 + F4: thresholds, rule modes, the signed blocklist and accommodations.
-5. A1: idempotency keys on start and answer.
+5. A1: idempotency keys on start and answer. The app already sends `<interview>:<question>` with an
+   answer and `<interview>:submit` with a submission. (backend) Confirm that the server honours both
+   and returns the first result, also when a repeat arrives while the first is still running.
 6. B4: the signed vision token. A4: the combined vision endpoint, with liveness and the new classes.
 7. B5: journal and strike-frame upload, then pruning.
 8. B6: the forced-update gate.
