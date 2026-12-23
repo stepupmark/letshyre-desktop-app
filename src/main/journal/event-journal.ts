@@ -55,7 +55,7 @@ export const openJournal = async (): Promise<void> => {
   key = existing?.length === 32 ? existing : randomBytes(32);
   if (existing?.length !== 32) {
     const saved =
-      stored === null &&
+      stored !== undefined &&
       (await keyFile.write(key.toString("base64")).catch((error: unknown) => {
         logger.warn("Journal key could not be saved", error);
         return false;

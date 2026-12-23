@@ -1,10 +1,11 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { app } from "electron";
 import { z } from "zod";
 import { motionPreferenceSchema } from "@shared/display/motion";
 import { textSizeSchema } from "@shared/display/text-size";
 import { LANGUAGE_CODES } from "@shared/i18n/languages";
+import { writeFileAtomic } from "./atomic-write";
 
 // What the candidate chose on this computer. Each field is optional so one bad value never
 // throws away the others.
@@ -34,5 +35,5 @@ export const getSettings = (): Settings => settings;
 
 export const saveSettings = async (patch: Settings): Promise<void> => {
   settings = { ...settings, ...patch };
-  await writeFile(settingsPath(), JSON.stringify(settings));
+  await writeFileAtomic(settingsPath(), JSON.stringify(settings));
 };

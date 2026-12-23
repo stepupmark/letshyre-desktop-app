@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { writeFileAtomic } from "@main/platform/atomic-write";
 
@@ -88,7 +88,7 @@ export const createSpillStore = (root: string, key: Buffer) => {
     },
 
     put: async (id: string, index: number, bytes: Uint8Array): Promise<void> => {
-      await writeFile(chunkPath(id, index), seal(key, index, bytes));
+      await writeFileAtomic(chunkPath(id, index), seal(key, index, bytes));
     },
 
     get: async (id: string, index: number): Promise<Buffer> =>

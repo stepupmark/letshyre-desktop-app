@@ -1,4 +1,4 @@
-import { stat } from "node:fs/promises";
+import { rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { app } from "electron";
 import { z } from "zod";
@@ -54,10 +54,22 @@ export const hasUnsavedSubmission = (userId: string): boolean =>
 const keyOf = ({ userId, sessionId }: PendingSubmission): string =>
   JSON.stringify([userId, sessionId]);
 
+const parseStored = (text: string): PendingSubmission[] | null => {
+  try {
+    return storedSchema.parse(JSON.parse(text));
+  } catch {
+    return null;
+  }
+};
+
 const readDisk = async (): Promise<PendingSubmission[]> => {
   const text = await vault().read(true);
   if (!text) return [];
-  const entries = storedSchema.parse(JSON.parse(text));
+  const entries = parseStored(text);
+  if (!entries) {
+    await vault().setAside();
+    return [];
+  }
   if (entries.every((entry) => entry.storedAt !== undefined)) return entries;
   const { mtimeMs } = await stat(vaultPath());
   return entries.map((entry) => ({ ...entry, storedAt: entry.storedAt ?? mtimeMs }));
@@ -102,6 +114,9 @@ export const clearPendingSubmission = (userId: string, sessionId: string): Promi
 
 export const prunePendingSubmissions = async (): Promise<void> => {
   await update();
+  const damaged = `${vaultPath()}.corrupt`;
+  const info = await stat(damaged).catch(() => null);
+  if (info && Date.now() - info.mtimeMs >= RETENTION_MS) await rm(damaged, { force: true });
 };
 
 const sending = new Set<string>();
