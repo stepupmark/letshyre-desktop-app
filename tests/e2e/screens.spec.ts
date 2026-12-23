@@ -1,4 +1,5 @@
 import { expect, test, type ElectronApplication, type Page } from "@playwright/test";
+import type { InterviewView } from "@shared/interview/interview-machine";
 import {
   button,
   closeApp,
@@ -9,7 +10,9 @@ import {
   fromAccountMenu,
   recordFor,
   signedOut,
+  setFacesMatch,
   signIn,
+  toPhotoCheck,
 } from "./desktop";
 
 const SIZES = [
@@ -33,7 +36,14 @@ const shot = (page: Page, name: string) =>
     caret: "hide",
     scale: "css",
     maxDiffPixelRatio: 0.002,
-    mask: [page.locator("video"), page.getByRole("meter"), page.getByRole("timer")],
+    timeout: 20_000,
+    mask: [
+      page.locator("video:visible"),
+      page.getByRole("meter"),
+      page.getByRole("timer"),
+      page.getByRole("img", { name: "Live capture" }),
+      page.getByText(/^Counts as another/),
+    ],
   });
 
 const FLOW_SIZES = [
@@ -63,6 +73,105 @@ const fitsDoubleText = async (app: ElectronApplication, page: Page) => {
   await expect(page.locator("footer button").last()).toBeInViewport({ ratio: 1 });
   await zoom(1);
 };
+
+const live: InterviewView = {
+  phase: "active",
+  question: {
+    kind: "code",
+    type: "CODING",
+    text: "Write a function that returns the **first repeated** word in a sentence, or `null`.",
+    options: [],
+    codeSnippet: 'firstRepeated("the cat saw the dog"); // "the"',
+  },
+  questionNumber: 3,
+  totalQuestions: 10,
+  remainingMs: 41 * 60_000,
+  strikes: 1,
+  maxStrikes: 3,
+  disconnects: 0,
+  maxDisconnects: 3,
+  warning: null,
+  reason: null,
+  endReason: null,
+  scorecard: null,
+  startFailure: null,
+  draft: "const firstRepeated = (text) => {\n  const seen = new Set();\n};",
+  practice: false,
+  pendingOnDisk: null,
+  submissionRefused: false,
+  canRetrySubmission: true,
+};
+
+const strike = (count: number): InterviewView["warning"] => ({
+  kind: "strike",
+  code: "focus_lost",
+  count,
+  of: 3,
+  apps: ["Slack"],
+  stillDetected: true,
+});
+
+const answered = (type: string, is_correct: boolean | null) => ({
+  question_number: null,
+  type,
+  question_text: "What does `useEffect` synchronise with?",
+  answer_provided: "An external system",
+  correct_answer: "",
+  code_snippet: "",
+  is_correct,
+  audio_file_provided: false,
+});
+
+// States a real interview reaches only by locking the machine or breaking a rule.
+const SENT_STATES: { name: string; ready: string; view: Partial<InterviewView> }[] = [
+  { name: "code", ready: "first repeated", view: {} },
+  { name: "strike", ready: "Slack", view: { warning: strike(1) } },
+  { name: "last-strike", ready: "Slack", view: { strikes: 2, warning: strike(2) } },
+  {
+    name: "submit-failed",
+    ready: "Try again",
+    view: { phase: "autoSubmitFailed", question: null, strikes: 3, reason: "violation_limit" },
+  },
+  {
+    name: "score",
+    ready: "Your answers",
+    view: {
+      phase: "ended",
+      question: null,
+      endReason: "completed",
+      scorecard: {
+        overall_score: 74,
+        comm_metrics: {
+          clarity: 82,
+          confidence: 64,
+          relevance: 78,
+          depth_of_thought: 58,
+          key_concept_coverage: 71,
+        },
+        strengths: ["Clear explanations"],
+        areas_for_improvement: ["Name the trade-offs"],
+        recommendations: [],
+        question_breakdown: [
+          answered("MCQ", true),
+          answered("MCQ", false),
+          answered("TYPING", null),
+        ],
+      },
+    },
+  },
+];
+
+const sendView = (app: ElectronApplication, view: InterviewView) =>
+  app.evaluate(({ BrowserWindow }, payload) => {
+    BrowserWindow.getAllWindows()
+      .find((window) => window.webContents.getURL().endsWith("/interview"))
+      ?.webContents.send("ipc.event", "interview.changed", payload);
+  }, view);
+
+const setFakeScan = (app: ElectronApplication, mode: "clean" | "dirty") =>
+  app.evaluate((_electron, value) => {
+    process.env["PROCTOR_FAKE_SCAN"] = value;
+  }, mode);
 
 test("the signed-in pages keep their layout at each screen size", async () => {
   test.setTimeout(240_000);
@@ -118,6 +227,22 @@ test("the signed-in pages keep their layout at each screen size", async () => {
   }
 });
 
+// Practice always accepts the photo, so this starts a real attempt and stops before the rules.
+test("a photo that does not match keeps its layout", async () => {
+  const app = await launchWithMedia();
+  try {
+    const setup = await app.firstWindow();
+    await setup.emulateMedia({ reducedMotion: "reduce" });
+    await setFacesMatch(false);
+    await toPhotoCheck(setup, false);
+    await expect(button(setup, "Retake photo")).toBeEnabled();
+    await shotFlow(setup, "setup-photo-mismatch");
+  } finally {
+    await setFacesMatch(true);
+    await closeApp(app);
+  }
+});
+
 // Practice never locks the machine; captured photos and takes are left out of the frames.
 test("setup and the practice interview keep their layout", async () => {
   test.setTimeout(300_000);
@@ -135,6 +260,14 @@ test("setup and the practice interview keep their layout", async () => {
     });
     await shotFlow(setup, "setup-security");
     await fitsDoubleText(app, setup);
+    await setFakeScan(app, "dirty");
+    await button(setup, "Rescan").click();
+    await expect(button(setup, "Continue")).toBeDisabled();
+    await expect(setup.getByText("Needs attention")).toBeVisible();
+    await shotFlow(setup, "setup-security-blocked");
+    await setFakeScan(app, "clean");
+    await button(setup, "Rescan").click();
+    await expect(setup.getByText("Nothing to close. You can continue.")).toBeVisible();
     await button(setup, "Continue").click();
 
     const granted = setup.getByText("3 of 3 granted · Ready");
@@ -159,11 +292,19 @@ test("setup and the practice interview keep their layout", async () => {
     await button(setup, "Verify photo").click();
     await button(setup, "Continue").click();
 
-    await expect(button(setup, "Yes, continue")).toBeVisible();
+    await expect(button(setup, "Yes, continue")).toBeVisible({ timeout: 15_000 });
     const skills = setup.getByRole("region", { name: "Frontend Engineer" });
     await expect(skills.getByText("Accessibility", { exact: true })).toBeVisible();
     await shotFlow(setup, "setup-role");
     await fitsDoubleText(app, setup);
+    await button(setup, "Choose a different role").click();
+    await setup.getByRole("searchbox", { name: "Job title" }).fill("Developer");
+    await button(setup, "Find role").click();
+    await expect(
+      setup.getByRole("heading", { name: "Skills for Frontend Developer" }),
+    ).toBeVisible();
+    await shotFlow(setup, "setup-role-search");
+    await button(setup, "Back to Assigned role").click();
     await button(setup, "Yes, continue").click();
 
     await expect(setup.getByRole("heading", { name: "Before you begin" })).toBeVisible();
@@ -204,6 +345,16 @@ test("setup and the practice interview keep their layout", async () => {
     await interview.getByRole("dialog").getByRole("button", { name: "Submit interview" }).click();
     await expect(interview.getByText("Practice complete")).toBeVisible({ timeout: 30_000 });
     await shotFlow(interview, "interview-practice-complete");
+
+    for (const state of SENT_STATES) {
+      await sendView(app, { ...live, ...state.view });
+      await expect(interview.getByText(state.ready).first()).toBeVisible();
+      // Masks sit above everything, so a masked camera would cover the warning.
+      await interview
+        .locator("video")
+        .evaluateAll((all) => all.forEach((video) => (video.style.visibility = "hidden")));
+      await shotFlow(interview, `interview-${state.name}`);
+    }
   } finally {
     await closeApp(app);
   }

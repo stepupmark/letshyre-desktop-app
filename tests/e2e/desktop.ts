@@ -117,18 +117,8 @@ export const recordFor = async (page: Page, ms: number) => {
   await button(page, /^Stop recording$/i).click();
 };
 
-// Sign-in and every setup step, up to the interview window opening.
-export const throughSetup = async (
-  app: ElectronApplication,
-  practice: boolean,
-  chooseRole = async (page: Page) => {
-    const skills = page.getByRole("region", { name: "Frontend Engineer" });
-    await expect(skills.getByText("Accessibility", { exact: true })).toBeVisible();
-    await expect(button(page, "Accessibility")).toHaveCount(0);
-    await button(page, "Yes, continue").click();
-  },
-): Promise<Page> => {
-  const setup = await app.firstWindow();
+// Sign-in and setup up to the photo being checked.
+export const toPhotoCheck = async (setup: Page, practice: boolean) => {
   await signIn(setup);
   await button(setup, practice ? "Practice first" : "Take interview").click();
 
@@ -147,6 +137,21 @@ export const throughSetup = async (
   await button(setup, /^(Submit|Continue)/).click();
   await capturePhoto(setup);
   await button(setup, "Verify photo").click();
+};
+
+// Sign-in and every setup step, up to the interview window opening.
+export const throughSetup = async (
+  app: ElectronApplication,
+  practice: boolean,
+  chooseRole = async (page: Page) => {
+    const skills = page.getByRole("region", { name: "Frontend Engineer" });
+    await expect(skills.getByText("Accessibility", { exact: true })).toBeVisible();
+    await expect(button(page, "Accessibility")).toHaveCount(0);
+    await button(page, "Yes, continue").click();
+  },
+): Promise<Page> => {
+  const setup = await app.firstWindow();
+  await toPhotoCheck(setup, practice);
   await button(setup, "Continue").click();
 
   const confirmation = setup.getByRole("region", { name: "Frontend Engineer", exact: true });
@@ -164,6 +169,9 @@ export const throughSetup = async (
 };
 
 const MOCK = "http://127.0.0.1:4010/mock";
+
+// Decides the mock's next photo check.
+export const setFacesMatch = (match: boolean) => fetch(`${MOCK}/face-match/${match}`);
 
 export type MockRecording = { id: string; completed: boolean; chunks: number[] };
 export type MockInterview = {
