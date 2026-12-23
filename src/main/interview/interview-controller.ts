@@ -210,7 +210,6 @@ export const createInterviewController = (options: ControllerOptions) => {
     network = retry = draftTimer = presence = null;
   };
 
-  // Charges time the server says has already gone.
   const correctDeadline = (serverRemainingMs: number | null) => {
     if (serverRemainingMs === null) return;
     const extra = deadlineCorrectionMs(remainingMs(), serverRemainingMs);
@@ -391,7 +390,6 @@ export const createInterviewController = (options: ControllerOptions) => {
     dispatch({ type: "terminate", reason: "question_unavailable" });
   };
 
-  // A source saw the problem again, whether or not it counts.
   const noteSeen = (code: ViolationCode) => {
     seenAt.set(code, Date.now());
   };
@@ -530,7 +528,6 @@ export const createInterviewController = (options: ControllerOptions) => {
 
     exit: (): void => dispatch({ type: "terminate", reason: "candidate_exit" }),
 
-    // Leaves the submission saved for the next sign-in and lets the candidate out.
     deferSubmit: (): void => dispatch({ type: "autoSubmitDeferred" }),
 
     sessionId: (): string | null => ids?.sessionId ?? null,
@@ -539,7 +536,6 @@ export const createInterviewController = (options: ControllerOptions) => {
 
     endFor: (reason: TerminationReason): void => dispatch({ type: "terminate", reason }),
 
-    // Whether the backend answered its last probe.
     isOnline: (): boolean => misses.isOnline(),
 
     // Waits up to `limitMs` for a submission in flight, then for the saved copy to be written.

@@ -246,7 +246,6 @@ export const createInterviewFlow = (options: FlowOptions) => {
     liveListeners = [() => app.off("accessibility-support-changed", onReader), offInput, offExit];
   };
 
-  // The status line under the header: connection, camera and recording.
   const pushHealth = (current: InterviewController) => {
     const next = {
       online: current.isOnline(),
@@ -448,7 +447,6 @@ export const createInterviewFlow = (options: FlowOptions) => {
     return closingController?.recoveryReady() ?? Promise.resolve();
   };
 
-  // Every camera frame goes to both checks.
   const frame = (jpeg: Uint8Array) => {
     watchdog.frame();
     lastFrameAt = Date.now();

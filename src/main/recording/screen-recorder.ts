@@ -44,7 +44,6 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
   let stopping: Promise<void> | null = null;
   // Uploads with a queue in this run, so a leftover scan never starts a second one.
   const queued = new Set<string>();
-  // Every queue still sending, this interview's and leftovers alike.
   const sending = new Map<UploadQueue, string>();
   let troubleAt = -Infinity;
   let lastChunkAt = 0;
@@ -208,7 +207,6 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
       return now - troubleAt > TROUBLE_SHOWN_MS;
     },
 
-    // What is still to upload across every queue; a finished one drops out.
     progress: (): { pending: number; total: number; failed: number } => {
       let pending = 0;
       let total = 0;

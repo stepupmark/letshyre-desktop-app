@@ -71,7 +71,6 @@ export const onRecord = (listener: (event: JournalEvent) => void): (() => void) 
   return () => listeners.delete(listener);
 };
 
-// This run's journal as plain JSON lines, for the upload after submit.
 export const beginInterviewJournal = (scope: InterviewScope): void => {
   activePath = interviewPath(scope);
 };

@@ -13,7 +13,6 @@ import { record } from "@main/journal/event-journal";
 const BURST_MS = 1000;
 // Enough quick frames to carry an empty seat past its grace period.
 const MAX_BURSTS = 9;
-// The same hint is not repeated sooner than this.
 const HINT_GAP_MS = 5000;
 // On-device samples confirm on three of the last four.
 const LOCAL_WINDOW = 4;
@@ -67,7 +66,6 @@ type CameraMonitorOptions = {
   report: (code: ViolationCode, apps: string[]) => ViolationDecision | null;
   requestFrame: (delayMs: number) => void;
   hint: (hint: CameraHint) => void;
-  // Whether our own backend answered its last probe.
   apiUp: () => boolean;
   onFallback: (on: boolean) => void;
   // Each code the frame shows, counted or not, for the warning's live state.

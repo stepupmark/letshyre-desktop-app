@@ -96,7 +96,6 @@ export const createSpillStore = (root: string, key: Buffer) => {
 
     drop: (id: string, index: number): Promise<void> => rm(chunkPath(id, index), { force: true }),
 
-    // Indexes still waiting, oldest first.
     waiting: async (id: string): Promise<number[]> => {
       const names = await readdir(dirOf(id)).catch(() => []);
       return names
