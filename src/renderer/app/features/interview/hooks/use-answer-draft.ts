@@ -4,6 +4,8 @@ import { saveDraft } from "../services/interview.service";
 type TypingStats = { edits: number; largestInsert: number; firstEditMs: number | null };
 
 const DRAFT_DELAY_MS = 400;
+// Typing without a pause still saves this often.
+const DRAFT_MAX_WAIT_MS = 2000;
 const FINAL_MINUTE_MS = 60_000;
 
 // The typed answer for one question. Main keeps every draft, so auto-submit can send it, and
@@ -12,6 +14,7 @@ export function useAnswerDraft(questionNumber: number, initialDraft: string, rem
   const [answer, setAnswer] = useState(initialDraft);
   const latest = useRef(answer);
   const revision = useRef(0);
+  const unsavedSince = useRef<number | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [savedText, setSavedText] = useState(initialDraft);
   const [shownAt] = useState(() => performance.now());
@@ -26,6 +29,7 @@ export function useAnswerDraft(questionNumber: number, initialDraft: string, rem
   };
 
   const flushDraft = useCallback(() => {
+    unsavedSince.current = null;
     const request = ++revision.current;
     const text = latest.current;
     const save = async () => {
@@ -43,7 +47,10 @@ export function useAnswerDraft(questionNumber: number, initialDraft: string, rem
 
   useEffect(() => {
     latest.current = answer;
-    const timer = setTimeout(flushDraft, DRAFT_DELAY_MS);
+    const now = performance.now();
+    unsavedSince.current ??= now;
+    const left = unsavedSince.current + DRAFT_MAX_WAIT_MS - now;
+    const timer = setTimeout(flushDraft, Math.max(0, Math.min(DRAFT_DELAY_MS, left)));
     return () => clearTimeout(timer);
   }, [answer, flushDraft]);
 
