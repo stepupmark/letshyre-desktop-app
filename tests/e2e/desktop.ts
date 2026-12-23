@@ -4,11 +4,22 @@ import { _electron, expect, test, type ElectronApplication, type Page } from "@p
 
 const root = join(import.meta.dirname, "../..");
 
-export const launchDesktop = (args: string[] = [], env: NodeJS.ProcessEnv = {}) =>
-  _electron.launch({
+export const launchDesktop = async (args: string[] = [], env: NodeJS.ProcessEnv = {}) => {
+  const app = await _electron.launch({
     args: [root, `--user-data-dir=${test.info().outputPath("profile")}`, ...args],
     env: { ...process.env, PROCTOR_FAKE_SCAN: "clean", ...env },
   });
+  // Someone using the desktop can minimise the window, which then paints once a second.
+  await app.evaluate(({ app: electron, BrowserWindow }) => {
+    electron.on("browser-window-created", (_event, window) => {
+      window.on("minimize", () => window.restore());
+    });
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.on("minimize", () => window.restore());
+    }
+  });
+  return app;
+};
 
 // The fake camera and a recorded voice stand in for the candidate.
 export const launchWithMedia = () =>
