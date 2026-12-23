@@ -25,5 +25,5 @@ test("focus counts as ours only by PID, never by a look-alike name", () => {
   expect(classifyFocusLoss({ name: own, pid: 11 }, 10)).toBe("violation");
   expect(classifyFocusLoss({ name: "consent.exe", pid: 12 }, 10)).toBe("system");
   expect(classifyFocusLoss({ name: "chrome.exe", pid: 13 }, 10)).toBe("violation");
-  expect(classifyFocusLoss(null, 10)).toBe("violation");
+  expect(classifyFocusLoss(null, 10)).toBe("unknown");
 });

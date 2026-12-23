@@ -26,13 +26,15 @@ type GuardOptions = {
   dialogOpen: () => boolean;
 };
 
-export type FocusLoss = "violation" | "system" | "ours";
+export type FocusLoss = "violation" | "system" | "ours" | "unknown";
 
 // Who took focus from the interview window decides whether it counts. Ours is matched by PID,
 // since any program can be renamed to our image name.
 export const classifyFocusLoss = (owner: ForegroundOwner | null, ownPid: number): FocusLoss => {
-  if (owner?.pid === ownPid) return "ours";
-  if (owner?.name && SYSTEM_OWNERS.has(owner.name)) return "system";
+  // Windows has no foreground window for a moment while focus moves; nobody took it yet.
+  if (!owner) return "unknown";
+  if (owner.pid === ownPid) return "ours";
+  if (owner.name && SYSTEM_OWNERS.has(owner.name)) return "system";
   return "violation";
 };
 
@@ -129,19 +131,29 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
   // While a blur is in its grace period the watchdog does not pull focus back, so a focus
   // that returns was not taken by the candidate.
   let blurred = false;
+  let blurs = 0;
+  const askOwner = () => options.foregroundOwner().catch(() => null);
   const onBlur = () => {
     if (blurred) return;
     blurred = true;
-    const owner = options.foregroundOwner().catch(() => null);
-    const settle = async () => {
-      const found = await owner;
+    const blur = ++blurs;
+    let noted = false;
+    const check = async (asked: Promise<ForegroundOwner | null>) => {
+      const found = await asked;
+      if (blur !== blurs) return;
       blurred = false;
       if (window.isDestroyed() || window.isFocused()) return;
       const loss = classifyFocusLoss(found, process.pid);
+      // macOS never names the owner, so there a loss that lasts still counts.
+      if (loss === "violation" || (loss === "unknown" && !isWin)) options.onViolation("focus_lost");
       if (loss === "system") record({ type: "lockdown.systemFocus", owner: found?.name });
-      if (loss === "violation") options.onViolation("focus_lost");
+      if (loss !== "unknown" || !isWin) return;
+      if (!noted) record({ type: "lockdown.systemFocus", owner: "unknown" });
+      noted = true;
+      setTimeout(() => void check(askOwner()), BLUR_GRACE_MS);
     };
-    setTimeout(() => void settle(), BLUR_GRACE_MS);
+    const owner = askOwner();
+    setTimeout(() => void check(owner), BLUR_GRACE_MS);
   };
   const onClose = (event: Electron.Event) => {
     event.preventDefault();
@@ -173,7 +185,7 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
     if (checking) return;
     checking = true;
     try {
-      const found = await options.foregroundOwner().catch(() => null);
+      const found = await askOwner();
       if (!found || window.isDestroyed() || !options.dialogOpen()) return;
       if (classifyFocusLoss(found, process.pid) !== "violation") {
         escaped = false;
@@ -223,6 +235,7 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
   }, WATCHDOG_MS);
 
   return () => {
+    blurs += 1;
     clearInterval(watchdog);
     globalShortcut.unregister(EMERGENCY_CHORD);
     screen.off("display-added", rebuildShields);
