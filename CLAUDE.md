@@ -115,12 +115,19 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
   `max-w-workspace`), signed-in pages `max-w-account` (decision 0018), setup `max-w-setup` on a
   white canvas with `subtle` rows (decision 0021). Running text stops at `max-w-prose`, short notes
   at `max-w-note`.
-- Type: `text-page`, `text-step`, `text-heading`, `text-section`, `text-label`, nothing arbitrary.
+- Type (decision 0023): `text-display`, `text-page`, `text-step`, `text-heading`, `text-section`,
+  `text-reading`, `text-label` and `text-mono`, then `text-base` by default, `text-sm` for supporting
+  text and `text-xs` for times and axis numbers only. No other size and nothing over `font-semibold`
+  (lint). Changing or aligned numbers use `font-figures`, never `tabular-nums` (lint).
   Page titles use `PageTitle` (`page`, `step`, `heading` for setup, `notice`); every heading under it uses `SectionTitle` (`section`
   for a page section or panel, `label` for a card or group).
 - Setup steps use `SetupStep`, whose footer stays at the bottom of the window; a refusal of the
   footer's action goes in its `error`, beside the buttons, and Continue is `SetupContinue`; other footer buttons are `SetupAction`. Changing status text sits in `role="status"`; other
   errors use `Alert`; warnings and confirmations use `Notice`; times use `formatClock`.
+- Split screens use `StageLayout` with a `Stage` (`surface-tint`) at the start side; `RoomPlan` shows
+  which part of the room a check or violation is about. Light only, code included.
+- `lib/cn-tables.ts` is generated from `app.css` by the Vite plugin. Never edit it; commit it when a
+  theme change rewrites it.
 - Icons are lucide, `aria-hidden` next to text; icon-only buttons need an `aria-label`.
 - Check layouts at 960×640 (the minimum window) and 1280×800.
 
@@ -159,7 +166,8 @@ Motion explains a change; it doesn't decorate.
   `Reveal`, `Swap`, `CheckDraw`, `CountUp`, `Fill`.
 - Values come from `lib/motion.ts` or the matching `--duration-*` / `--ease-*` in `app.css`:
   `fast` 100, `base` 180, `slow` 240, `page` 300 ms, named as on the web.
-  Interface motion stays under 300 ms; only the score reveal uses `duration.moment`.
+  Interface motion stays under 300 ms, except three moments: `photosMeet`, `door` and `moment` (the
+  score reveal).
 - Animate `transform`, `opacity` and `clip-path` only. Travel at most 12px, scale no lower than
   0.96, no bounce except `successSpring` on a success.
 - Something seen many times plays once or not at all. Nothing loops unless it shows a live state.

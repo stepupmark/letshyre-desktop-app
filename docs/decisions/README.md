@@ -27,3 +27,4 @@ record that supersedes the old one; old records stay as written.
 | [0020](./0020-interview-and-scorecard-layout.md) | Interview rail, dark code editor and one scorecard model        |
 | [0021](./0021-setup-header-and-flow.md)          | No setup header: a step counter and one footer per step         |
 | [0022](./0022-no-bytecode.md)                    | No V8 bytecode, which stops the app opening on Electron 45.7    |
+| [0023](./0023-stage-and-type-scale.md)           | The stage, the room plan and one type scale                     |
