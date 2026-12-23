@@ -91,7 +91,9 @@ taskbar from the restore file; the next launch does the same. The guard knows ma
 start time and holds a handle to it, so a reused PID never keeps it waiting or sets it off. A page that stops responding for
 10 seconds is reloaded. An emergency key chord always opens the exit dialog, and neither that
 dialog nor anything else our own process shows counts as lost focus; "our own" is matched by PID,
-not image name, and moving from that dialog to another app still counts. Three failures that can leave the
+not image name, and moving from that dialog to another app still counts. On Windows, focus that nobody
+holds yet is noted, not counted, and asked about again every second until it returns or an owner is
+known. macOS never names the owner, so there every loss that lasts a second counts. Three failures that can leave the
 lock or session half done (a throw escaping a handler, a failing session listener) within a minute
 while locked open the exit dialog too, once per lock; unawaited rejections don't count.
 
@@ -114,6 +116,8 @@ while locked open the exit dialog too, once per lock; unawaited rejections don't
 - Ctrl+Alt+Del, Win+L, UAC prompts and the power button cannot be blocked on Windows.
 - Content protection on macOS 15 and later may not hide our window from other apps. It needs
   testing on a Mac (plan section 11).
+- On macOS a native call that fails leaves the window, overlay or display check unverified, which
+  stops setup; it used to pass as nothing found. None of those calls has run on a Mac yet.
 - The deep scan does not yet check network connections, loaded modules or command-line flags,
   and on macOS it has no window, overlay or audio checks (decision 0004).
 - Until signing is set up, builds are unsigned and some machines block parts of them (decision

@@ -16,14 +16,24 @@ Severity follows `audit-plan.md`: Critical, High, Medium, Low.
 
 ## Progress
 
-Branch `fix/production-readiness`, 2026-12-23. Phases 0 and 1 are done: findings 1 to 8, 15, 19, 22
-and 23. The rest of this document describes `main` before those fixes.
+Branch `fix/production-readiness`, 2026-12-23. Phases 0 to 3 are done: findings 1 to 23, and
+the controller half of 25. Phases 4 and 5 have not been started. The rest of this document describes `main` before those fixes.
 
 - A packaged x64 build from a clean clone opens its sign-in window on Windows. It was unsigned.
 - Both dependency audits report nothing. macOS signing with the new `plist` is still to be checked.
 - A page that keeps crashing now leads back to the dashboard, before the start and during the
   interview. The first case was checked by hand; the second has an e2e test.
 - The new CI and release steps have not run on GitHub yet.
+- Phase 2: ending an interview waits for the answer being sent (15 s, or 2 s at shutdown) and then
+  submits without repeating it. In Chromium, constant typing saved a draft every 2 s, and a voice take
+  reached main every 5 s and stopped itself before the deadline. An answer still unanswered after the
+  wait may be sent again; the server's idempotency key has to catch that.
+- Phase 3: the browser reproductions of findings 12 and 16 were run again and no longer fail. An
+  ended camera cleared its tile in the recording and came back (17). An unknown focus owner is noted, not
+  counted (14). On macOS a lasting focus loss still counts, because the owner is never known there.
+- Needs a device: shutdown while recording (Windows and macOS), focus handling under real lockdown, a
+  real camera unplug, NVDA on the strike dialog, and every macOS native call. A wrong macOS binding now
+  stops setup instead of passing, so a Mac must run it before a macOS release.
 - Correction to finding 9: the app already sends an idempotency key with every answer and
   submission, so the backend item is to confirm that the server honours it.
 
