@@ -42,8 +42,8 @@ export function ScoreRail({ score, questions, shown, animationId }: ScoreRailPro
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-4 sm:grid-cols-4 lg:grid-cols-2">
             {(["correct", "incorrect", "unmarked", "unanswered"] as const).map((result) => (
               <div key={result} className="flex flex-col-reverse gap-0.5">
-                <dt className="text-xs text-muted-foreground">{t(`scorecard.result.${result}`)}</dt>
-                <dd className="text-label font-bold tabular-nums">{counts[result]}</dd>
+                <dt className="text-sm text-muted-foreground">{t(`scorecard.result.${result}`)}</dt>
+                <dd className="font-figures text-label">{counts[result]}</dd>
               </div>
             ))}
           </dl>
@@ -52,7 +52,7 @@ export function ScoreRail({ score, questions, shown, animationId }: ScoreRailPro
 
       {shown.length > 0 && (
         <nav aria-label={t("scorecard.jumpTo")} className="hidden flex-col gap-1 lg:flex">
-          <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">
+          <h2 className="px-3 pb-1 text-sm font-medium text-muted-foreground">
             {t("scorecard.jumpTo")}
           </h2>
           {shown.map((q) => {
@@ -70,7 +70,7 @@ export function ScoreRail({ score, questions, shown, animationId }: ScoreRailPro
               >
                 <span
                   className={cn(
-                    "grid size-6 shrink-0 place-items-center rounded-md text-xs font-semibold tabular-nums",
+                    "grid size-6 shrink-0 place-items-center rounded-md font-figures text-sm font-semibold",
                     isActive ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
                   )}
                 >

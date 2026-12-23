@@ -3,10 +3,10 @@
     "ending": {
       "completed": {
         "title": "Interview complete",
-        "subtitle": "Here's how you did on each question."
+        "subtitle": "Here’s how you did on each question."
       },
       "expired": {
-        "title": "Time's up",
+        "title": "Time’s up",
         "subtitle": "Your time ran out, so your answers were submitted."
       },
       "terminated": {
@@ -65,7 +65,7 @@
     "stillDetected": "Still detected",
     "finalWarning": "This is your final warning. One more violation will end your interview.",
     "resolved": "Resolved",
-    "dismissFailed": "That didn't go through. Press the button again.",
+    "dismissFailed": "That didn’t go through. Press the button again.",
     "detected": "What we found"
   },
   "autoSubmitLoader": {
@@ -77,17 +77,17 @@
     "done": "Done",
     "reason": "Reason: {reason}",
     "reasonAutoSubmitted": "Auto-submitted",
-    "reasonTimeUp": "Time's up",
+    "reasonTimeUp": "Time’s up",
     "reasonConnectionIssues": "Connection issues",
     "reasonPolicyFlags": "Policy flags reached",
-    "messageOffline": "Don't worry — your answers are saved. We'll submit automatically when you're back online.",
+    "messageOffline": "Don’t worry — your answers are saved. We’ll submit automatically when you’re back online.",
     "messageError": "{errorText} Your answers are saved — please try again.",
     "messageErrorGenericFallback": "Something went wrong submitting your interview.",
     "messageSuccess": "All done! Your results are being prepared now.",
-    "messageSubmitting": "Hang tight — we're saving your answers and preparing your results. Please don't close this page.",
+    "messageSubmitting": "Hang tight — we’re saving your answers and preparing your results. Please don’t close this page.",
     "tryAgain": "Try again",
     "retrying": "Retrying…",
-    "waitingOffline": "We'll retry automatically when you're back online.",
+    "waitingOffline": "We’ll retry automatically when you’re back online.",
     "waitingSuccess": "Redirecting to your results…",
     "waitingSubmitting": "Please wait, do not close or refresh this page."
   },
@@ -184,7 +184,7 @@
       },
       "blockedApp": {
         "title": "Blocked app detected",
-        "description": "An app that isn't allowed during the interview was opened."
+        "description": "An app that isn’t allowed during the interview was opened."
       },
       "aiTool": {
         "title": "AI assistant detected",
@@ -204,7 +204,7 @@
       },
       "virtualMachine": {
         "title": "Virtual machine detected",
-        "description": "The interview was running inside a virtual machine, which isn't allowed."
+        "description": "The interview was running inside a virtual machine, which isn’t allowed."
       },
       "virtualCamera": {
         "title": "Virtual camera detected",
@@ -220,11 +220,11 @@
     },
     "faceMismatch": {
       "title": "Identity check failed",
-      "description": "We couldn't confirm it's still you on camera. Stay alone in front of the camera, face the screen and keep your face well lit. If this keeps happening, your interview will end."
+      "description": "We couldn’t confirm it’s still you on camera. Stay alone in front of the camera, face the screen and keep your face well lit. If this keeps happening, your interview will end."
     },
     "faceUnclear": {
       "title": "Face the camera",
-      "description": "We can't see your face clearly enough to confirm it's you. Face the screen and make sure your face is well lit."
+      "description": "We can’t see your face clearly enough to confirm it’s you. Face the screen and make sure your face is well lit."
     },
     "cameraLost": {
       "title": "Camera not available",
@@ -244,7 +244,7 @@
     },
     "protectionStopped": {
       "title": "Interview protection stopped",
-      "description": "The app's security monitor was stopped several times. Do not end its process during the interview."
+      "description": "The app’s security monitor was stopped several times. Do not end its process during the interview."
     },
     "cameraChecksBlocked": {
       "title": "Camera checks blocked",
@@ -260,7 +260,7 @@
     },
     "checksUnavailable": {
       "title": "Camera checks unavailable",
-      "description": "We can't reach the camera check service. Check your internet connection, firewall or VPN."
+      "description": "We can’t reach the camera check service. Check your internet connection, firewall or VPN."
     }
   },
   "termination": {
@@ -283,7 +283,7 @@
       "description": "Your connection dropped {disconnects} times."
     },
     "timeExpired": {
-      "title": "Time's up",
+      "title": "Time’s up",
       "pill": "Time limit reached",
       "description": "Your interview time has ended."
     },
@@ -326,7 +326,7 @@
     },
     "virtualCamera": "Your camera is showing a virtual camera, not your webcam. Connect your real webcam.",
     "offline": {
-      "message": "You're offline. Your answer is saved on this device. Disconnect {disconnects} of {max}."
+      "message": "You’re offline. Your answer is saved on this device. Disconnect {disconnects} of {max}."
     },
     "held": {
       "restrikeIn": "Counts as another violation in {time}",
@@ -340,8 +340,8 @@
       "windowFocus": "Close other windows and click only inside the interview.",
       "noFace": "Sit facing the camera with your whole face in the frame.",
       "multipleFaces": "Ask anyone else to leave the room, then carry on.",
-      "prohibitedObject": "Move the {object} out of the room or well out of the camera's view.",
-      "multipleDevices": "Move your {object} out of the room or well out of the camera's view.",
+      "prohibitedObject": "Move the {object} out of the room or well out of the camera’s view.",
+      "multipleDevices": "Move your {object} out of the room or well out of the camera’s view.",
       "cellPhone": "Switch your phone off and put it out of reach and out of view.",
       "lookingAway": "Look at the screen while you answer.",
       "cameraOff": "Turn your camera back on and make sure nothing is covering it.",
@@ -353,24 +353,24 @@
         "blockedApp": "Close the app and keep it closed until the interview ends.",
         "aiTool": "Quit the AI assistant and keep it closed.",
         "overlay": "Close the app that is drawing over the interview.",
-        "renamedApp": "Quit the app and don't open it again during the interview.",
+        "renamedApp": "Quit the app and don’t open it again during the interview.",
         "remoteSession": "End the remote session and use this computer directly.",
         "virtualMachine": "Take the interview on a regular computer, not a virtual machine.",
         "virtualCamera": "Turn off or uninstall the virtual camera app so only your real webcam is used.",
-        "securityMonitor": "Don't close or change the desktop app's security tools.",
+        "securityMonitor": "Don’t close or change the desktop app’s security tools.",
         "windowAction": "Keep the interview window open and on screen.",
         "generic": "Close anything you opened besides the interview."
       }
     },
     "toasts": {
-      "cameraUnavailable": "Your camera isn't available. Check it's connected and allowed; proctoring needs it.",
+      "cameraUnavailable": "Your camera isn’t available. Check it’s connected and allowed; proctoring needs it.",
       "proctoringUnavailable": "Proctoring checks are temporarily unavailable.",
       "proctoringUnavailableHint": "Your session is still being recorded. Stay in front of the camera.",
       "recordingFailed": "Screen recording failed. The interview continues without it.",
       "offline": "Internet disconnected ({count} of {max})",
       "offlineHint": "Your interview is submitted automatically if your connection drops {max} times.",
       "online": "Internet reconnected. You can carry on with your interview.",
-      "fullscreenFailed": "Couldn't switch to fullscreen. Try again.",
+      "fullscreenFailed": "Couldn’t switch to fullscreen. Try again.",
       "rightClick": "Right-click is disabled during the interview.",
       "clipboard": "Copying, cutting and pasting are disabled during the interview."
     }
@@ -378,7 +378,7 @@
   "preStart": {
     "camera": {
       "title": "Camera check",
-      "description": "Let's make sure the camera can see you clearly before the interview starts.",
+      "description": "Let’s make sure the camera can see you clearly before the interview starts.",
       "starting": "Starting the camera check…",
       "checks": {
         "oneFace": "Only your face is in view",
@@ -387,7 +387,7 @@
       },
       "attempt": "Attempt {attempt} of {max}",
       "passed": "All set. You can start the interview.",
-      "unavailable": "The camera check can't run on this device. You can still continue.",
+      "unavailable": "The camera check can’t run on this device. You can still continue.",
       "virtualTitle": "Only a virtual camera was found",
       "virtualBody": "The interview needs your real webcam, not a virtual camera like OBS. Connect or turn on your built-in or USB webcam, then try again.",
       "tryAgain": "Try again",
@@ -395,7 +395,7 @@
       "start": "Start interview",
       "continueAnyway": "Continue anyway",
       "status": {
-        "noFace": "We can't see your face. Sit in front of the camera.",
+        "noFace": "We can’t see your face. Sit in front of the camera.",
         "multipleFaces": "More than one face is in view. Make sure you are alone.",
         "tooFar": "Move closer so your face fills more of the picture.",
         "tooDark": "The picture is too dark. Turn on a light in front of you.",

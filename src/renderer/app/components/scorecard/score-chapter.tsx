@@ -19,7 +19,7 @@ export function ScoreChapter({
     >
       <div className="flex flex-col gap-1">
         <SectionTitle id={id}>{title}</SectionTitle>
-        {hint && <p className="text-sm text-pretty text-muted-foreground">{hint}</p>}
+        {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
       </div>
       <div className="min-w-0">{children}</div>
     </section>

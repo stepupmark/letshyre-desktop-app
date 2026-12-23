@@ -53,7 +53,7 @@ export function StatusText({ title, children }: { title: ReactNode; children: Re
   return (
     <div className="flex flex-col gap-2">
       {title}
-      <p className="text-pretty text-muted-foreground">{children}</p>
+      <p className="text-muted-foreground">{children}</p>
     </div>
   );
 }

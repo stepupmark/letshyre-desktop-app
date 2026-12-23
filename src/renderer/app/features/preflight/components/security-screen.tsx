@@ -66,7 +66,7 @@ export function SecurityScreen() {
       error={refusalKey && t(refusalKey)}
       aside={
         result && (
-          <Button variant="outline" size="sm" disabled={isBusy} onClick={() => rescan()}>
+          <Button variant="outline" disabled={isBusy} onClick={() => rescan()}>
             <RefreshCw aria-hidden />
             {t("preflight.rescan")}
           </Button>
@@ -114,9 +114,7 @@ export function SecurityScreen() {
       </AnimatePresence>
 
       {isBlocked && (
-        <p className="-mt-1 text-sm text-pretty text-muted-foreground">
-          {t("preflightIssues.focusHint")}
-        </p>
+        <p className="-mt-1 text-sm text-muted-foreground">{t("preflightIssues.focusHint")}</p>
       )}
 
       {issues.notices.map((notice) => (

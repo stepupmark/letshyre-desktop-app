@@ -58,14 +58,10 @@ export function IssuePanel({
         <header className="flex min-h-14 items-center justify-between gap-4 border-b px-5 py-2">
           <SectionTitle id={headingId} size="label" className="flex items-baseline gap-2">
             {heading}
-            <span className="font-normal text-muted-foreground tabular-nums">{total}</span>
+            <span className="font-figures font-normal text-muted-foreground">{total}</span>
           </SectionTitle>
           {apps.length > 1 && (
-            <Button
-              size="sm"
-              disabled={isClosing || open.length === 0}
-              onClick={() => setConfirming(open)}
-            >
+            <Button disabled={isClosing || open.length === 0} onClick={() => setConfirming(open)}>
               {t("preflightResults.closeAll", { count: open.length })}
             </Button>
           )}

@@ -56,7 +56,7 @@ export function RulesScreen() {
             />
             <Label htmlFor={agreeId}>{t("rules.agree")}</Label>
           </div>
-          <p id={noteId} className="mt-0.5 min-h-4 text-xs text-pretty text-muted-foreground">
+          <p id={noteId} className="mt-0.5 min-h-4 text-base text-muted-foreground">
             {nudges > 0 && !hasAgreed ? (
               <span role="status" className="font-medium text-destructive">
                 {t("rules.tickFirst")}
@@ -100,7 +100,7 @@ export function RulesScreen() {
       <section
         style={play ? { animationDelay: "60ms" } : undefined}
         className={cn(
-          "flex flex-col gap-3 rounded-lg border bg-subtle px-4 py-3 text-xs text-pretty text-muted-foreground short:gap-2 short:py-2.5",
+          "flex flex-col gap-3 rounded-lg border bg-subtle px-4 py-3 text-base text-muted-foreground short:gap-2 short:py-2.5",
           play && "animate-item-reveal",
         )}
       >
@@ -129,7 +129,7 @@ export function RulesScreen() {
           </div>
           <RulesDialog limits={limits} />
         </div>
-        <div className="flex flex-col gap-1 border-t pt-3 [&_p]:text-xs">
+        <div className="flex flex-col gap-1 border-t pt-3 [&_p]:text-base">
           <EmergencyNote />
           <p>
             {t("rules.consent")}{" "}

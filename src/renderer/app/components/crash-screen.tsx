@@ -19,7 +19,7 @@ export function CrashScreen({ error }: { error: unknown }) {
           </PageTitle>
         }
       >
-        {t("common.errorBody", "Reload it to try again. You'll stay on your current step.")}
+        {t("common.errorBody", "Reload it to try again. You’ll stay on your current step.")}
       </StatusText>
       <div className="grid grid-cols-2 gap-3">
         <Button size="lg" onClick={() => window.location.reload()}>
@@ -36,7 +36,7 @@ export function CrashScreen({ error }: { error: unknown }) {
             <ChevronRight aria-hidden className="size-4 group-open:rotate-90 rtl:-scale-x-100" />
             {t("common.errorDetails", "Technical details")}
           </summary>
-          <pre className="mt-3 max-h-32 overflow-auto rounded-lg border bg-muted px-3 py-2 font-mono text-xs whitespace-pre-wrap">
+          <pre className="mt-3 max-h-32 overflow-auto rounded-lg border bg-muted px-3 py-2 font-mono text-sm whitespace-pre-wrap">
             {error.stack ?? error.message}
           </pre>
         </details>

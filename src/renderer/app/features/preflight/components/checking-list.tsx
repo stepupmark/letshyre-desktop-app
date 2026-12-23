@@ -16,7 +16,7 @@ export function CheckingList() {
           >
             <div className="flex min-w-0 flex-1 flex-col">
               <p className="font-medium">{t(CHECK_COPY[id].title)}</p>
-              <p className="text-sm text-pretty text-muted-foreground">{t(CHECK_COPY[id].why)}</p>
+              <p className="text-sm text-muted-foreground">{t(CHECK_COPY[id].why)}</p>
             </div>
             <span className="shrink-0 text-sm text-muted-foreground">
               {t("preflight.checking")}

@@ -22,11 +22,11 @@ export function CheckupRow({ label, detail, value, status, fix }: Check) {
       <div className="flex items-start justify-between gap-4 text-sm">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="font-medium text-foreground">{label}</span>
-          <span className="text-pretty text-muted-foreground">{detail}</span>
+          <span className="text-muted-foreground">{detail}</span>
         </div>
         <span
           className={cn(
-            "flex shrink-0 items-center gap-1.5 font-medium tabular-nums",
+            "flex shrink-0 items-center gap-1.5 font-figures font-medium",
             status === "good" && "text-success",
             status === "warn" && "text-warning",
             status === "bad" && "text-destructive",
@@ -38,9 +38,7 @@ export function CheckupRow({ label, detail, value, status, fix }: Check) {
         </span>
       </div>
       {fix && status !== "good" && (
-        <div className="rounded-lg bg-muted px-3 py-2 text-sm text-pretty text-foreground">
-          {fix}
-        </div>
+        <div className="rounded-lg bg-muted px-3 py-2 text-sm text-foreground">{fix}</div>
       )}
     </li>
   );

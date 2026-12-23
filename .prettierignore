@@ -3,3 +3,4 @@ dist/
 out/
 pnpm-lock.yaml
 src/renderer/app/components/ui
+src/renderer/app/lib/cn-tables.ts

@@ -87,7 +87,7 @@ const inline = (text: string, key: string): ReactNode[] =>
 
 export function CodeBlock({ code }: { code: string }) {
   return (
-    <pre className="overflow-x-auto rounded-lg border border-code-border bg-code p-4 font-mono text-sm leading-6 text-code-foreground select-none">
+    <pre className="overflow-x-auto rounded-lg border border-code-border bg-code p-4 font-mono text-mono text-code-foreground select-none">
       <code>{code}</code>
     </pre>
   );
@@ -101,7 +101,7 @@ export function QuestionContent({ source, className }: { source: string; classNa
         switch (block.type) {
           case "heading":
             return (
-              <p key={key} className={cn("font-bold", block.level === 1 && "text-lg")}>
+              <p key={key} className="font-semibold">
                 {inline(block.content, key)}
               </p>
             );
@@ -126,7 +126,7 @@ export function QuestionContent({ source, className }: { source: string; classNa
           }
           default:
             return (
-              <p key={key} className="leading-relaxed whitespace-pre-line">
+              <p key={key} className="whitespace-pre-line">
                 {inline(block.content, key)}
               </p>
             );

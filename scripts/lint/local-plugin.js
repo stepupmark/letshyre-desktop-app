@@ -94,6 +94,18 @@ const RESTRICTED = [
     message:
       "Use a logical class (ms-, pe-, start-, text-start, border-s, rounded-s) so RTL mirrors.",
   },
+  {
+    pattern: new RegExp(`${VARIANT}text-(?:(?:lg|\\d?xl)(?:/.+)?|\\[[\\d.]+(?:px|rem)\\])$`),
+    message: "Use a size from the type scale in app.css.",
+  },
+  {
+    pattern: new RegExp(`${VARIANT}font-(?:bold|extrabold|black)$`),
+    message: "The heaviest weight is font-semibold.",
+  },
+  {
+    pattern: new RegExp(`${VARIANT}tabular-nums$`),
+    message: "Use font-figures, which keeps : and . at their own width.",
+  },
 ];
 
 const restrictedClasses = {

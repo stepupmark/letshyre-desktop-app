@@ -31,7 +31,7 @@ export function ProfileHeader({ profile }: { profile: CandidateProfile }) {
               className="animate-in duration-(--duration-slow) ease-out fade-in-0"
             />
           )}
-          <AvatarFallback className="text-2xl">{initialsOf(profile.name)}</AvatarFallback>
+          <AvatarFallback className="text-heading">{initialsOf(profile.name)}</AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

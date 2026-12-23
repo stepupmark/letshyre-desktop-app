@@ -23,7 +23,7 @@ export function LoginScreen() {
     <AuthLayout>
       <header className="flex flex-col gap-2">
         <PageTitle size="page">{t("login.title")}</PageTitle>
-        <p className="text-sm text-pretty text-muted-foreground">{t("login.subtitle")}</p>
+        <p className="text-sm text-muted-foreground">{t("login.subtitle")}</p>
       </header>
 
       {changed && (

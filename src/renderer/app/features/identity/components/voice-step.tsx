@@ -137,7 +137,7 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
             reading && "border-primary/45 bg-card",
           )}
         >
-          <figcaption className="mb-2.5 flex min-h-5.5 items-center gap-2 text-xs font-medium text-muted-foreground">
+          <figcaption className="mb-2.5 flex min-h-5.5 items-center gap-2 text-sm font-medium text-muted-foreground">
             {t("identity.readAloud")}
             {reading && (
               <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2 py-0.5 text-foreground">
@@ -149,7 +149,7 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
               </span>
             )}
           </figcaption>
-          <blockquote className="text-base leading-normal font-medium text-pretty before:content-['\201C'] after:content-['\201D'] sm:text-lg">
+          <blockquote className="text-section font-medium before:content-['\201C'] after:content-['\201D']">
             {statement}
           </blockquote>
         </figure>
@@ -160,7 +160,6 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
             hasTake && (
               <Button
                 variant="ghost"
-                size="sm"
                 disabled={submit.isPending}
                 onClick={() => void recorder.start()}
               >

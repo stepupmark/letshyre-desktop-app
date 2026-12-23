@@ -34,7 +34,7 @@ function Step({ state, label, detail }: { state: StepState; label: string; detai
         )}
       />
       <span className="flex-1">{label}</span>
-      <span className="shrink-0 text-muted-foreground tabular-nums">{detail}</span>
+      <span className="shrink-0 font-figures text-muted-foreground">{detail}</span>
     </li>
   );
 }

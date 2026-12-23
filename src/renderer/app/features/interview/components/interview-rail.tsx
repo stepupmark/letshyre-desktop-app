@@ -56,7 +56,7 @@ export function InterviewRail({ cameraRef, onCameraFrame, health, practice }: In
           className="size-full -scale-x-100 object-contain"
         />
         {!live && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-scrim/60 p-3 text-center text-xs font-medium text-on-media">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-scrim/60 p-3 text-center text-sm font-medium text-on-media">
             {health.camera ? (
               <LoaderCircle
                 aria-hidden
@@ -72,12 +72,12 @@ export function InterviewRail({ cameraRef, onCameraFrame, health, practice }: In
         )}
         <figcaption className="hidden md:contents">
           {live && (
-            <span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-scrim/75 px-2 py-1 text-xs font-semibold text-on-media">
+            <span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-scrim/75 px-2 py-1 text-sm font-semibold text-on-media">
               <Video aria-hidden className="size-3.5" />
               {t("interviewWindow.cameraLive")}
             </span>
           )}
-          <span className="absolute start-3 bottom-3 rounded-md bg-scrim/75 px-2 py-1 text-xs font-semibold text-on-media">
+          <span className="absolute start-3 bottom-3 rounded-md bg-scrim/75 px-2 py-1 text-sm font-semibold text-on-media">
             {t("interviewWindow.cameraYou")}
           </span>
         </figcaption>

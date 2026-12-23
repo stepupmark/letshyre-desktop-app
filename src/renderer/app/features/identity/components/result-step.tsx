@@ -79,7 +79,7 @@ export function ResultStep({ photo, result, retryAt, onRetry, onBack }: ResultSt
             initial={play ? { opacity: 0, y: 8 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: duration.slow, ease: easeOut, delay: 0.06 }}
-            className="flex items-center gap-2 rounded-lg border bg-subtle px-4 py-2.5 text-xs text-pretty text-muted-foreground"
+            className="flex items-center gap-2 rounded-lg border bg-subtle px-4 py-2.5 text-sm text-muted-foreground"
           >
             <Lightbulb aria-hidden className="size-4 shrink-0 text-brand-text" />
             {t("identity.retryTips")}

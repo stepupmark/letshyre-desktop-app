@@ -35,7 +35,7 @@ export function ScoreHistory({ items }: { items: ScorecardItem[] }) {
               <span className="relative w-full" style={{ height: `${Math.max(4, score) * 0.8}%` }}>
                 <span
                   className={cn(
-                    "absolute inset-x-0 -top-5 text-center text-xs tabular-nums",
+                    "absolute inset-x-0 -top-5 text-center font-figures text-xs",
                     newest ? "font-semibold" : "text-muted-foreground",
                   )}
                 >
@@ -57,7 +57,7 @@ export function ScoreHistory({ items }: { items: ScorecardItem[] }) {
       {first && last && (
         <div
           aria-hidden
-          className="flex justify-between text-xs text-muted-foreground tabular-nums"
+          className="flex justify-between font-figures text-xs text-muted-foreground"
         >
           <span>{first}</span>
           <span>{last}</span>

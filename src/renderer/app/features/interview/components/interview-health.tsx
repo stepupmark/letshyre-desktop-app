@@ -51,14 +51,14 @@ export function HealthStatus({ health, practice }: { health: Health; practice: b
       {problems.length > 0 ? (
         <ul className="flex flex-col gap-2 font-medium text-warning">
           {problems.map((problem) => (
-            <li key={problem} className="flex gap-2 text-pretty">
+            <li key={problem} className="flex gap-2">
               <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
               {t(problem)}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="flex gap-2 text-pretty text-muted-foreground">
+        <p className="flex gap-2 text-muted-foreground">
           <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
           {t(practice ? "practice.statusReady" : "interviewWindow.statusGood")}
         </p>

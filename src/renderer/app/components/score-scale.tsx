@@ -26,9 +26,7 @@ export function ScoreScale({ score, animationId }: { score: number; animationId:
       className="flex flex-col gap-2"
     >
       <div aria-hidden className="mb-3 flex items-baseline gap-2">
-        <span className="text-5xl leading-none font-semibold tracking-tight tabular-nums">
-          {score}
-        </span>
+        <span className="font-figures text-display leading-none">{score}</span>
         <span className="text-sm text-muted-foreground">{t("scorecard.outOf")}</span>
       </div>
       <div aria-hidden dir="ltr" className="relative">
@@ -52,7 +50,7 @@ export function ScoreScale({ score, animationId }: { score: number; animationId:
       <div
         aria-hidden
         dir="ltr"
-        className="relative h-5 text-xs text-muted-foreground tabular-nums"
+        className="relative h-5 font-figures text-xs text-muted-foreground"
       >
         {TICKS.map((tick) => (
           <span

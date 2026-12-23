@@ -27,7 +27,7 @@ function SectionScores({ sections }: { sections: Scorecard["sections"] }) {
     <div className="flex max-w-2xl flex-col gap-3">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b text-start text-xs text-muted-foreground">
+          <tr className="border-b text-start text-sm text-muted-foreground">
             <th scope="col" className="pb-2 text-start font-medium">
               {t("scorecard.type")}
             </th>
@@ -45,8 +45,8 @@ function SectionScores({ sections }: { sections: Scorecard["sections"] }) {
               <th scope="row" className="py-3 text-start font-normal">
                 {t(`scorecard.section.${section.key}`)}
               </th>
-              <td className="py-3 text-end font-medium tabular-nums">{section.score}</td>
-              <td className="py-3 text-end text-muted-foreground tabular-nums">
+              <td className="py-3 text-end font-figures font-medium">{section.score}</td>
+              <td className="py-3 text-end font-figures text-muted-foreground">
                 {isMarked(section.key)
                   ? t("scorecard.correctOf", { correct: section.correct, count: section.count })
                   : "—"}
@@ -56,7 +56,7 @@ function SectionScores({ sections }: { sections: Scorecard["sections"] }) {
         </tbody>
       </table>
       {sections.some((section) => !isMarked(section.key)) && (
-        <p className="text-xs text-muted-foreground">{t("scorecard.notMarked")}</p>
+        <p className="text-sm text-muted-foreground">{t("scorecard.notMarked")}</p>
       )}
     </div>
   );

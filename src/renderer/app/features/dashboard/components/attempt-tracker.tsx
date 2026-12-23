@@ -30,15 +30,13 @@ export function AttemptTracker({ attempts }: AttemptTrackerProps) {
           </div>
         )}
         <span
-          className={cn("tabular-nums", isExhausted ? "font-semibold" : "text-muted-foreground")}
+          className={cn("font-figures", isExhausted ? "font-semibold" : "text-muted-foreground")}
         >
           {t("account.attemptsLeft", { remaining: attempts.remaining, max: attempts.max })}
         </span>
       </div>
       {isExhausted && (
-        <p className="text-sm text-pretty text-muted-foreground">
-          {t("dashboard.attemptsExhausted")}
-        </p>
+        <p className="text-sm text-muted-foreground">{t("dashboard.attemptsExhausted")}</p>
       )}
     </div>
   );

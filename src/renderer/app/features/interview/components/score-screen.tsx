@@ -66,9 +66,7 @@ export function ScoreScreen({
         <div className="flex w-full max-w-md flex-col items-start gap-5 rounded-xl border bg-card p-8">
           <div ref={heading} tabIndex={-1} className="flex flex-col gap-2" aria-live="polite">
             <PageTitle size="notice">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
-            <p className="text-pretty text-muted-foreground">
-              {t(`scoreCard.ending.${ending}.subtitle`)}
-            </p>
+            <p className="text-muted-foreground">{t(`scoreCard.ending.${ending}.subtitle`)}</p>
           </div>
           {practice ? (
             <section className="flex flex-col gap-2 border-t pt-4">
@@ -94,9 +92,7 @@ export function ScoreScreen({
       <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div ref={heading} tabIndex={-1} className="flex max-w-prose flex-col gap-2">
           <PageTitle size="page">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
-          <p className="text-pretty text-muted-foreground">
-            {t(`scoreCard.ending.${ending}.subtitle`)}
-          </p>
+          <p className="text-muted-foreground">{t(`scoreCard.ending.${ending}.subtitle`)}</p>
         </div>
         <Button size="lg" disabled={finish.isPending} onClick={() => finish.mutate()}>
           {tDesktop("interviewWindow.leave")}

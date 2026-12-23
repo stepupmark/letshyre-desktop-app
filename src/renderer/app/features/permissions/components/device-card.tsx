@@ -85,11 +85,11 @@ export function DeviceCard({ kind, state, onRequest, order, play }: DeviceCardPr
       note={
         errorKey && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p role="alert" className="min-w-0 flex-1 text-pretty text-destructive">
+            <p role="alert" className="min-w-0 flex-1 text-destructive">
               {t(errorKey, { label })}
             </p>
             {allowed && (
-              <Button size="sm" variant="outline" onClick={camera.retry}>
+              <Button variant="outline" onClick={camera.retry}>
                 {t("perm.tryAgain")}
               </Button>
             )}

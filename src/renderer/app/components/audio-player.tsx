@@ -81,16 +81,15 @@ export function AudioPlayer({ src, label, autoPlay, onError }: AudioPlayerProps)
         }}
         className="min-w-0 flex-1"
       />
-      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+      <span className="shrink-0 font-figures text-xs text-muted-foreground">
         {formatClock(time * 1000, { round: Math.floor })}
         {length > 0 && ` / ${formatClock(length * 1000, { round: Math.floor })}`}
       </span>
       <Button
         variant="outline"
-        size="sm"
         aria-label={t("scorecard.speed", { rate })}
         onClick={switchRate}
-        className="min-w-12 tabular-nums"
+        className="min-w-12 font-figures"
       >
         {rate}×
       </Button>

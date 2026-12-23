@@ -27,7 +27,7 @@ export function SubmittingScreen({ view }: SubmittingScreenProps) {
             {t(copy ? copy.title : "autoSubmitLoader.submittingInterview")}
           </PageTitle>
           {copy && (
-            <p className="text-pretty text-muted-foreground">
+            <p className="text-muted-foreground">
               {t(copy.description, { violations: view.strikes, disconnects: view.disconnects })}
             </p>
           )}

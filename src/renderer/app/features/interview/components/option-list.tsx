@@ -80,7 +80,7 @@ export function OptionList({ options, selected, onSelect, label, errorId }: Opti
             <span
               aria-hidden
               className={cn(
-                "grid size-8 shrink-0 place-items-center rounded-md text-xs font-bold transition-colors duration-(--duration-fast)",
+                "grid size-8 shrink-0 place-items-center rounded-md text-sm font-semibold transition-colors duration-(--duration-fast)",
                 isSelected
                   ? "bg-primary-foreground text-primary"
                   : "bg-muted text-muted-foreground",
@@ -88,7 +88,7 @@ export function OptionList({ options, selected, onSelect, label, errorId }: Opti
             >
               {String.fromCharCode(65 + index)}
             </span>
-            <span className="min-w-0 flex-1 text-pretty wrap-anywhere">
+            <span className="min-w-0 flex-1 wrap-anywhere">
               <span className="sr-only">{String.fromCharCode(65 + index)}. </span>
               {labels[index]}
             </span>

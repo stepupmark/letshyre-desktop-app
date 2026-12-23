@@ -179,7 +179,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
       title: "The interview page stopped working",
       message: "The interview page stopped working",
       detail: sent
-        ? "We closed it and sent the answers you gave. Any that didn't go through are sent the next time you sign in on this computer."
+        ? "We closed it and sent the answers you gave. Any that didn’t go through are sent the next time you sign in on this computer."
         : "Nothing was submitted. Restart the app and try again.",
     });
   };

@@ -89,14 +89,14 @@ export function CodeStep({
           readOnly={verify.isPending}
           aria-invalid={error === "incorrect"}
           aria-describedby={error ? `${id}-error` : `${id}-hint`}
-          className="h-14 text-center font-mono text-2xl font-semibold tracking-[0.4em] md:text-2xl"
+          className="h-14 text-center font-mono text-heading tracking-[0.4em] md:text-heading"
           onChange={(event) => {
             const next = event.target.value.replaceAll(/\D/g, "").slice(0, CODE_LENGTH);
             setCode(next);
             if (next.length === CODE_LENGTH) submit(next);
           }}
         />
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
           {t("forgot.spamHint")}
         </p>
       </div>
@@ -111,7 +111,7 @@ export function CodeStep({
       </Button>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3 text-sm">
         {wait > 0 ? (
-          <span className="text-muted-foreground tabular-nums">
+          <span className="font-figures text-muted-foreground">
             {t("forgot.resendIn", { seconds: wait })}
           </span>
         ) : (

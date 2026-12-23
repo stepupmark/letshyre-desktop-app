@@ -12,7 +12,7 @@ export function StrikeCount({ count, max, chip = false }: StrikeCountProps) {
   return (
     <p
       className={cn(
-        "flex items-center gap-1.5 text-sm tabular-nums",
+        "flex items-center gap-1.5 font-figures text-sm",
         tone === "clear" ? (chip ? "text-foreground" : "text-muted-foreground") : "font-medium",
         tone === "struck" && "text-warning",
         tone === "final" && "text-destructive",

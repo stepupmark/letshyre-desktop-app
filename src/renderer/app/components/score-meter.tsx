@@ -12,7 +12,7 @@ export function ScoreMeter({
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 text-sm">
       <span className="wrap-anywhere">{label}</span>
-      <span className="font-semibold tabular-nums">
+      <span className="font-figures font-semibold">
         {percent === null ? unavailable : `${percent}%`}
       </span>
       {percent !== null && (

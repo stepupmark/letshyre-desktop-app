@@ -52,9 +52,7 @@ export function DashboardScreen() {
         <PageTitle size="page" className="wrap-break-word">
           {firstName ? t("dashboard.welcomeName", { name: firstName }) : t("dashboard.welcome")}
         </PageTitle>
-        <p className="max-w-prose text-lg/relaxed text-pretty text-muted-foreground">
-          {t("dashboard.cardText")}
-        </p>
+        <p className="max-w-prose text-reading text-muted-foreground">{t("dashboard.cardText")}</p>
       </header>
 
       <div className="flex min-w-0 flex-col gap-5">
@@ -67,7 +65,7 @@ export function DashboardScreen() {
               </span>
               <div className="flex flex-col gap-1">
                 <SectionTitle id={interviewId}>{t("dashboard.interviewTitle")}</SectionTitle>
-                <p className="max-w-note text-sm text-pretty text-muted-foreground">
+                <p className="max-w-note text-sm text-muted-foreground">
                   {t("dashboard.securityNote")}
                 </p>
               </div>
@@ -92,7 +90,6 @@ export function DashboardScreen() {
                 </p>
                 <Button
                   variant="outline"
-                  size="sm"
                   disabled={profile.isFetching}
                   onClick={() => void profile.refetch()}
                 >
@@ -119,9 +116,7 @@ export function DashboardScreen() {
             <Headphones aria-hidden className="size-5 shrink-0 text-primary" />
             <div className="flex min-w-44 flex-1 flex-col gap-1">
               <SectionTitle size="label">{t("dashboard.practiceTitle")}</SectionTitle>
-              <p className="text-sm text-pretty text-muted-foreground">
-                {t("dashboard.practiceNote")}
-              </p>
+              <p className="text-sm text-muted-foreground">{t("dashboard.practiceNote")}</p>
             </div>
             <Button variant="outline" disabled={isStarting} onClick={() => start.mutate(true)}>
               {spinner(true)}

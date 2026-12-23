@@ -152,7 +152,8 @@ export function ScoreRing({
         y={cy}
         textAnchor="middle"
         dominantBaseline="central"
-        className="fill-foreground text-[17px] font-semibold tabular-nums"
+        fontSize={17}
+        className="fill-foreground font-figures font-semibold"
       >
         {value}
       </text>

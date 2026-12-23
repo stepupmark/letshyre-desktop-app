@@ -61,10 +61,8 @@ export function ScreenAccessCard({
       note={
         missing && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="min-w-0 flex-1 text-pretty text-muted-foreground">
-              {t("perm.screenRestart")}
-            </p>
-            <Button size="sm" variant="outline" onClick={() => void access.refetch()}>
+            <p className="min-w-0 flex-1 text-muted-foreground">{t("perm.screenRestart")}</p>
+            <Button variant="outline" onClick={() => void access.refetch()}>
               {t("perm.screenCheckAgain")}
             </Button>
           </div>

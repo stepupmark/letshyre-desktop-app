@@ -26,7 +26,7 @@ export function Preparing({ children }: { children: ReactNode }) {
       <div className="flex flex-col items-center gap-4 text-center" role="status">
         <LoaderCircle aria-hidden className="size-7 animate-spin text-primary" />
         <PageTitle size="notice">{tCommon("initialLoading.heading")}</PageTitle>
-        <p className="text-pretty text-muted-foreground">{t("preStart.preparing")}</p>
+        <p className="text-muted-foreground">{t("preStart.preparing")}</p>
       </div>
       {children}
     </>

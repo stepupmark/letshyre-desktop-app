@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { clsx } from "cn";
+import { cn } from "@/lib/cn";
 
 export function PageTitle({
   size = "step",
@@ -9,9 +9,7 @@ export function PageTitle({
 }: ComponentProps<"h1"> & { size?: "page" | "step" | "heading" | "notice" }) {
   return (
     <h1
-      // clsx, not cn: the merger doesn't know the type tokens and would drop one next to a colour.
-      className={clsx(
-        "text-balance",
+      className={cn(
         size === "page" && "text-page",
         size === "step" && "text-step",
         size === "heading" && "text-heading",

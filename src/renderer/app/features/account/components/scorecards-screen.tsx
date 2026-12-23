@@ -39,19 +39,19 @@ function Latest({ item }: { item: ScorecardItem }) {
         <p className="text-sm text-muted-foreground">{t("scorecards.notScored")}</p>
       ) : (
         <div className="flex items-baseline gap-2 border-y py-3">
-          <span className="text-3xl font-semibold tracking-tight tabular-nums">{item.score}</span>
+          <span className="font-figures text-step">{item.score}</span>
           <span className="text-sm text-muted-foreground">{t("scorecard.outOf")}</span>
         </div>
       )}
       {item.skills.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {item.skills.slice(0, SKILLS).map((skill) => (
-            <li key={skill} className="rounded-md border px-2 py-0.5 text-xs">
+            <li key={skill} className="rounded-md border px-2 py-0.5 text-sm">
               {skill}
             </li>
           ))}
           {more > 0 && (
-            <li className="px-1 py-0.5 text-xs text-muted-foreground">
+            <li className="px-1 py-0.5 text-sm text-muted-foreground">
               {t("scorecards.more", { count: more })}
             </li>
           )}
@@ -95,7 +95,7 @@ function Rows({ items }: { items: ScorecardItem[] }) {
                   <MiniScale score={item.score} />
                   <span
                     className={cn(
-                      "w-14 text-sm font-semibold tabular-nums",
+                      "w-14 font-figures text-sm font-semibold",
                       band ? BAND_TEXT[band] : "text-muted-foreground",
                     )}
                   >
@@ -120,9 +120,7 @@ function Empty() {
   return (
     <section className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-8">
       <SectionTitle>{t("scorecards.emptyTitle")}</SectionTitle>
-      <p className="max-w-note text-sm text-pretty text-muted-foreground">
-        {t("scorecards.emptyBody")}
-      </p>
+      <p className="max-w-note text-sm text-muted-foreground">{t("scorecards.emptyBody")}</p>
       <Link
         to="/dashboard"
         data-slot="button"
@@ -176,7 +174,7 @@ export function ScorecardsScreen() {
         lead={t("scorecards.lead")}
         aside={
           attempts && (
-            <p className="text-sm text-muted-foreground tabular-nums">
+            <p className="font-figures text-sm text-muted-foreground">
               {t("account.attemptsLeft", { remaining: attempts.remaining, max: attempts.max })}
             </p>
           )

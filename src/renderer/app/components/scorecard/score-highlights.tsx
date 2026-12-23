@@ -14,13 +14,13 @@ export function ScoreHighlights({
       {strength && (
         <div className="flex flex-col gap-1.5 p-5 sm:p-6">
           <dt className="text-sm font-semibold text-band-strong">{t("scorecard.strength")}</dt>
-          <dd className="text-sm text-pretty">{strength}</dd>
+          <dd className="text-sm">{strength}</dd>
         </div>
       )}
       {gap && (
         <div className="flex flex-col gap-1.5 border-t p-5 sm:p-6 md:border-t-0">
           <dt className="text-sm font-semibold text-band-partial">{t("scorecard.workOn")}</dt>
-          <dd className="text-sm text-pretty">{gap}</dd>
+          <dd className="text-sm">{gap}</dd>
         </div>
       )}
     </dl>

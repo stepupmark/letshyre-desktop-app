@@ -31,12 +31,12 @@ export function ConfirmStage({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground">{t("role.assignedRole")}</p>
-          <h2 id={roleId} className="mt-1 text-xl font-semibold wrap-anywhere">
+          <p className="text-sm font-medium text-muted-foreground">{t("role.assignedRole")}</p>
+          <h2 id={roleId} className="mt-1 text-heading wrap-anywhere">
             {role}
           </h2>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-sm font-medium text-muted-foreground">
           <span
             aria-hidden
             className={cn(
@@ -48,14 +48,14 @@ export function ConfirmStage({
         </span>
       </div>
       <div aria-hidden className="my-5 h-px bg-border" />
-      <p className="mb-3 text-xs text-muted-foreground">{t("role.focusLead")}</p>
+      <p className="mb-3 text-sm text-muted-foreground">{t("role.focusLead")}</p>
       {skills.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
           {skills.map((skill, index) => (
             <li
               key={skill}
               style={{ animationDelay: `${index * 38}ms` }}
-              className="inline-flex animate-item-reveal items-center rounded-lg border bg-card px-3 py-1.5 text-xs font-medium wrap-anywhere"
+              className="inline-flex animate-item-reveal items-center rounded-lg border bg-card px-3 py-1.5 text-sm font-medium wrap-anywhere"
             >
               {skill}
             </li>
@@ -73,12 +73,7 @@ export function ConfirmStage({
             {t("role.assignedSkillsUnavailable")}
           </p>
           {lookup.isError && (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isBusy}
-              onClick={() => void lookup.refetch()}
-            >
+            <Button variant="outline" disabled={isBusy} onClick={() => void lookup.refetch()}>
               {t("role.retry")}
             </Button>
           )}

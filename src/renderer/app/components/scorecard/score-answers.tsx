@@ -37,7 +37,6 @@ export function ScoreAnswers({ questions, filter, onFilter, renderAudio }: Score
           <ToggleGroup
             aria-label={t("scorecard.filter.label")}
             variant="outline"
-            size="sm"
             value={[filter]}
             onValueChange={(value: string[]) => {
               const next = FILTERS.find((item) => item === value[0]);
@@ -52,7 +51,7 @@ export function ScoreAnswers({ questions, filter, onFilter, renderAudio }: Score
                 className="group min-h-8 gap-1.5 px-3 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
               >
                 {t(`scorecard.filter.${value}`)}
-                <span className="text-muted-foreground tabular-nums group-aria-pressed:text-primary-foreground">
+                <span className="font-figures text-muted-foreground group-aria-pressed:text-primary-foreground">
                   {countOf(value)}
                 </span>
               </ToggleGroupItem>
@@ -70,7 +69,7 @@ export function ScoreAnswers({ questions, filter, onFilter, renderAudio }: Score
       ) : shown.length === 0 ? (
         <div className="flex flex-col items-start gap-3 rounded-xl border bg-card p-6">
           <p className="text-sm">{t("scorecard.filter.empty")}</p>
-          <Button variant="outline" size="sm" onClick={() => onFilter("all")}>
+          <Button variant="outline" onClick={() => onFilter("all")}>
             {t("scorecard.filter.showAll")}
           </Button>
         </div>
@@ -82,7 +81,7 @@ export function ScoreAnswers({ questions, filter, onFilter, renderAudio }: Score
         </div>
       )}
       {counts.unmarked > 0 && (
-        <p className="text-xs text-muted-foreground">{t("scorecard.notMarked")}</p>
+        <p className="text-sm text-muted-foreground">{t("scorecard.notMarked")}</p>
       )}
     </section>
   );

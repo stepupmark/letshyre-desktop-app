@@ -15,13 +15,13 @@ export function NotFoundScreen() {
       <StatusText
         title={
           <PageTitle size="notice">
-            {t("common.notFoundTitle", "We couldn't open that screen")}
+            {t("common.notFoundTitle", "We couldn’t open that screen")}
           </PageTitle>
         }
       >
         {t(
           "common.notFoundBody",
-          "It isn't part of this app. Go back and you'll carry on from your current step.",
+          "It isn’t part of this app. Go back and you’ll carry on from your current step.",
         )}
       </StatusText>
       <Button size="lg" onClick={() => window.location.assign("/")}>

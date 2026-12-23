@@ -42,7 +42,7 @@ export function Frame({ step, children }: { step: ForgotStep; children: ReactNod
               />
               <span
                 className={cn(
-                  "text-xs",
+                  "text-sm",
                   each === step ? "font-semibold text-foreground" : "text-muted-foreground",
                 )}
               >
@@ -61,7 +61,7 @@ export function Heading({ title, lead }: { title: string; lead?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
       <PageTitle size="page">{title}</PageTitle>
-      {lead && <p className="text-sm text-pretty text-muted-foreground">{lead}</p>}
+      {lead && <p className="text-sm text-muted-foreground">{lead}</p>}
     </div>
   );
 }

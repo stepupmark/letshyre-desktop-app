@@ -37,7 +37,7 @@ export function StrengthMeter({ password }: { password: string }) {
           />
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {t("forgot.strength.label")}:{" "}
         <span className="font-medium text-foreground">{t(`forgot.strength.${label}`)}</span>
         {tip && <> {tip}</>}

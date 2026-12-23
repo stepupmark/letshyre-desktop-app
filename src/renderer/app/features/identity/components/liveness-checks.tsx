@@ -14,7 +14,7 @@ function LivenessCheck({ state, children }: LivenessCheckProps) {
   return (
     <li
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-(--duration-base)",
+        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors duration-(--duration-base)",
         state === "done" && "border-success/15 bg-success-muted text-success",
         state === "current" && "bg-card",
         state === "waiting" && "bg-subtle text-muted-foreground",

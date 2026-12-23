@@ -34,7 +34,7 @@ export function TextAnswer({ value, onChange, onBlur, errorId }: TextAnswerProps
           setPasteBlocked(true);
         }}
         placeholder={t("typing.placeholder")}
-        className="field-sizing-content max-h-[55vh] min-h-60 resize-none rounded-xl border border-input bg-muted/40 px-5 py-4 leading-relaxed transition-colors duration-(--duration-fast) placeholder:text-faint-foreground focus-visible:border-primary focus-visible:bg-card focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+        className="field-sizing-content max-h-[55vh] min-h-60 resize-none rounded-xl border border-input bg-muted/40 px-5 py-4 text-reading transition-colors duration-(--duration-fast) placeholder:text-faint-foreground focus-visible:border-primary focus-visible:bg-card focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
       />
       <p
         id={`${inputId}-hint`}
@@ -42,7 +42,7 @@ export function TextAnswer({ value, onChange, onBlur, errorId }: TextAnswerProps
       >
         <span>{t("typing.answerTip")}</span>
         {pasteBlocked && <span role="status">{t("code.pasteDisabled")}</span>}
-        <span className="flex gap-3 tabular-nums">
+        <span className="flex gap-3 font-figures">
           <span>{t("typing.words", { count: words })}</span>
           <span aria-hidden>·</span>
           <span>{t("typing.characters", { count: value.length, max: TEXT_ANSWER_MAX })}</span>

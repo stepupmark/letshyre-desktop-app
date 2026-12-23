@@ -21,7 +21,7 @@ export function PageMessage({
       <StatusIcon tone="neutral" icon={icon} />
       <div className="flex min-w-48 flex-1 flex-col gap-0.5">
         {title}
-        <p className="text-sm text-pretty text-muted-foreground">{body}</p>
+        <p className="text-sm text-muted-foreground">{body}</p>
       </div>
       {action}
     </div>
@@ -36,7 +36,7 @@ export function LoadFailed({ onRetry, retrying }: { onRetry: () => void; retryin
       title={<p className="font-medium">{t("account.loadFailedTitle")}</p>}
       body={t("account.loadFailed")}
       action={
-        <Button variant="outline" size="sm" disabled={retrying} onClick={onRetry}>
+        <Button variant="outline" disabled={retrying} onClick={onRetry}>
           {retrying ? (
             <LoaderCircle aria-hidden className="animate-spin" />
           ) : (
@@ -62,7 +62,7 @@ export function PageHeader({
     <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
       <div className="flex max-w-prose flex-col gap-2">
         <PageTitle size="page">{title}</PageTitle>
-        {lead && <p className="text-pretty text-muted-foreground">{lead}</p>}
+        {lead && <p className="text-muted-foreground">{lead}</p>}
       </div>
       {aside}
     </header>

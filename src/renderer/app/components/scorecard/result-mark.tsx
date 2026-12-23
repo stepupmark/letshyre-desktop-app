@@ -11,7 +11,7 @@ export function ResultMark({ result }: { result: AnswerResult }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-semibold",
         result === "correct" && "bg-band-strong-muted text-band-strong",
         result === "incorrect" && "bg-band-low-muted text-band-low",
         (result === "unmarked" || result === "unanswered") && "bg-muted text-muted-foreground",

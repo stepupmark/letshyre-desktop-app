@@ -30,7 +30,7 @@ export function AuthLayout({
         >
           {resetStep ? <ResetScene step={resetStep} /> : <CandidateScene />}
         </div>
-        <p className="hidden items-start gap-2.5 text-sm text-pretty text-muted-foreground min-[44rem]:flex">
+        <p className="hidden items-start gap-2.5 text-sm text-muted-foreground min-[44rem]:flex">
           <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-text" />
           {t("login.footSecured")}
         </p>

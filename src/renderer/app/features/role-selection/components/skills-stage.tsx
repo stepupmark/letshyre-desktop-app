@@ -26,14 +26,14 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
           {t("role.skillsTitle", { role })}
         </h2>
         {skills.length > 0 && (
-          <p role="status" className="text-xs text-muted-foreground tabular-nums">
+          <p role="status" className="font-figures text-sm text-muted-foreground">
             {t("role.skillsCount", { kept: kept.length, total: skills.length })}
           </p>
         )}
       </header>
       <div className="flex min-w-0 flex-col gap-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <p id={floorId} className="text-pretty text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <p id={floorId} className="text-muted-foreground">
             {skills.length === 0 && t("role.noSkillsListed")}
             {skills.length > floor && t("role.skillsEditable", { min: floor })}
             {skills.length > 0 && skills.length === floor && t("role.skillsAllIncluded")}
@@ -41,7 +41,6 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
           {kept.length < skills.length && (
             <Button
               variant="ghost"
-              size="sm"
               className="text-primary"
               disabled={isBusy}
               onClick={() => onChange(skills)}
@@ -66,7 +65,7 @@ export function SkillsStage({ role, skills, kept, isBusy, onChange }: SkillsStag
                   disabled={isBusy || atFloor}
                   aria-describedby={atFloor ? floorId : undefined}
                   className={cn(
-                    "inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed",
+                    "inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed",
                     isOn
                       ? "bg-card text-foreground"
                       : "border-dashed text-muted-foreground enabled:hover:border-foreground/30 enabled:hover:text-foreground",

@@ -22,7 +22,7 @@ export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) 
         render={
           <Button
             variant="link"
-            className="group/rules h-auto shrink-0 gap-1 p-0 text-xs font-medium text-primary"
+            className="group/rules h-auto shrink-0 gap-1 p-0 text-base font-medium text-primary"
           />
         }
       >
@@ -51,7 +51,7 @@ export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) 
               text: t(`rules.warnings.${rule.key}`),
             }))}
           />
-          <ul className="flex flex-col gap-2 rounded-lg border bg-muted px-4 py-3 text-sm text-pretty text-muted-foreground">
+          <ul className="flex flex-col gap-2 rounded-lg border bg-muted px-4 py-3 text-base text-muted-foreground">
             {limits ? (
               <>
                 <li>{t("rules.limits.strikes", { max: limits.strikes })}</li>

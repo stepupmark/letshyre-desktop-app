@@ -53,7 +53,7 @@ export function SetupStep({
         <header className="mb-6 flex flex-wrap items-start justify-between gap-3 short:mb-4 cramped:mb-3">
           <div className="min-w-0 flex-1 basis-80">
             <PageTitle size="heading">{title}</PageTitle>
-            {lead && <p className="mt-1 text-sm text-pretty text-muted-foreground">{lead}</p>}
+            {lead && <p className="mt-1 text-base text-muted-foreground">{lead}</p>}
           </div>
           {aside && <div className="flex shrink-0 flex-wrap items-center gap-2">{aside}</div>}
         </header>
@@ -64,7 +64,7 @@ export function SetupStep({
           <p
             role="alert"
             className={cn(
-              "me-auto flex min-w-48 flex-1 items-start gap-2 text-sm text-pretty text-destructive",
+              "me-auto flex min-w-48 flex-1 items-start gap-2 text-sm text-destructive",
               leading && "basis-full",
             )}
           >

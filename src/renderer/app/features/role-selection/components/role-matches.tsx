@@ -7,7 +7,7 @@ export function RoleMatchesLoading() {
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-2.5">
-      <span className="text-xs font-medium text-muted-foreground">{t("role.findingMatches")}</span>
+      <span className="text-sm font-medium text-muted-foreground">{t("role.findingMatches")}</span>
       <Loading label={t("role.checkingRole")} className="grid gap-3 sm:grid-cols-3">
         {[0, 1, 2].map((index) => (
           <span
@@ -40,7 +40,7 @@ export function RoleMatches({
   const { t } = useTranslation();
   return (
     <section className="flex flex-col gap-2.5">
-      <h2 id={id} className="text-xs font-medium text-muted-foreground">
+      <h2 id={id} className="text-sm font-medium text-muted-foreground">
         {t("role.clarifyTitle", { role: asked })}
       </h2>
       <RadioGroup
@@ -57,7 +57,7 @@ export function RoleMatches({
             style={{ animationDelay: `${index * 48}ms` }}
             className="group/role flex animate-item-reveal items-center justify-between gap-2 rounded-lg border bg-subtle px-4 py-3.5 text-start transition-[background-color,border-color,transform] duration-(--duration-base) ease-(--ease-out) outline-none hover:-translate-y-px hover:border-foreground/15 hover:bg-subtle-hover focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:-translate-y-px data-checked:border-primary data-checked:bg-card data-disabled:cursor-not-allowed data-disabled:opacity-60"
           >
-            <span className="text-sm leading-snug font-semibold">{suggestion}</span>
+            <span className="text-sm font-semibold">{suggestion}</span>
             <span
               aria-hidden
               className="grid size-4.5 shrink-0 place-items-center rounded-full border border-input bg-card transition-colors duration-(--duration-base) group-data-checked/role:border-primary group-data-checked/role:bg-primary"

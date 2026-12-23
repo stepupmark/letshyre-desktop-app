@@ -13,7 +13,7 @@ test("a candidate resets their password and reviews interview answers", async ()
     await page.getByLabel("Email", { exact: true }).fill("candidate@example.test");
     await page.getByRole("button", { name: "Send code" }).click();
     await page.getByLabel("6-digit code").fill("111111");
-    await expect(page.getByText("That code isn't right.")).toBeVisible();
+    await expect(page.getByText("That code isn’t right.")).toBeVisible();
     await page.getByLabel("6-digit code").fill("123456");
     await page.getByLabel("New password").fill("Mock-Pass-101");
     await page.getByLabel("Confirm password").fill("Mock-Pass-101");

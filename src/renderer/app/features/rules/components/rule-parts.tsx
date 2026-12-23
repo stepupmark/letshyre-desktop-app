@@ -67,7 +67,7 @@ export function RuleCard({
           {title}
         </SectionTitle>
       </div>
-      <ul className="flex flex-col gap-3 text-sm leading-normal text-pretty short:gap-2">
+      <ul className="flex flex-col gap-3 text-base short:gap-2">
         {items.map(({ key, icon: Icon, text }) => (
           <li key={key} className="flex items-start gap-2.5">
             <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -100,7 +100,7 @@ export function RuleList({
       </SectionTitle>
       <ul className="flex flex-col gap-2">
         {items.map(({ key, icon: Icon, text }) => (
-          <li key={key} className="flex items-start gap-3 text-sm text-pretty">
+          <li key={key} className="flex items-start gap-3 text-base">
             <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             {text}
           </li>

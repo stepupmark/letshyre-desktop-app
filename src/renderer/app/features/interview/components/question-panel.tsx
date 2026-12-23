@@ -148,11 +148,11 @@ export function QuestionPanel({
             <h2
               ref={headingRef}
               tabIndex={-1}
-              className="scroll-mt-28 rounded-md bg-brand-muted px-2.5 py-1 text-xs font-medium text-brand-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="scroll-mt-28 rounded-md bg-brand-muted px-2.5 py-1 text-sm font-medium text-brand-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               {badge}
             </h2>
-            <span className="text-xs font-medium text-muted-foreground tabular-nums">
+            <span className="font-figures text-sm font-medium text-muted-foreground">
               {totalQuestions === null
                 ? tDesktop("interviewWindow.question", { number: questionNumber })
                 : tDesktop("interviewWindow.questionOf", {
@@ -164,12 +164,12 @@ export function QuestionPanel({
           <QuestionContent
             source={question.text}
             className={cn(
-              "max-w-prose text-pretty wrap-anywhere",
+              "max-w-prose wrap-anywhere",
               question.text.length <= SHORT_QUESTION
-                ? "text-step font-bold [&_p]:leading-snug"
+                ? "text-step font-medium"
                 : question.text.length <= MEDIUM_QUESTION
-                  ? "text-section font-bold [&_p]:leading-snug"
-                  : "text-label",
+                  ? "text-heading font-medium"
+                  : "text-reading",
             )}
           />
           {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
@@ -212,7 +212,6 @@ export function QuestionPanel({
                 })}{" "}
                 <Button
                   variant="outline"
-                  size="sm"
                   onClick={() =>
                     failedRecording ? void keepRecording(failedRecording) : draft.flushDraft()
                   }

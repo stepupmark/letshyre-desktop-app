@@ -58,7 +58,7 @@ export function MatchPill({ match, play }: { match: boolean; play: boolean }) {
   return (
     <m.span
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-sm font-medium whitespace-nowrap",
         match
           ? "border-success/15 bg-success-muted text-success"
           : "border-destructive-border bg-destructive-muted text-destructive",

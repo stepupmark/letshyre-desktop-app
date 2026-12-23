@@ -219,12 +219,12 @@ export function VoiceRecorder({
         level={level}
       />
       {isRecording && (
-        <span className="flex items-center gap-2 text-step font-bold tabular-nums" role="timer">
+        <span className="flex items-center gap-2 font-figures text-step" role="timer">
           <span aria-hidden className="size-2.5 rounded-full bg-destructive" />
           {t("voice.timeLeft", { time: formatClock(left) })}
         </span>
       )}
-      <p className="max-w-md text-sm text-pretty text-muted-foreground" role="status">
+      <p className="max-w-md text-sm text-muted-foreground" role="status">
         {statusText}
       </p>
       <Button

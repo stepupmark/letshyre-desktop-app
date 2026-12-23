@@ -389,6 +389,6 @@
       }
     }
   ],
-  "ignorePatterns": ["out", "dist", ".react-router"],
+  "ignorePatterns": ["out", "dist", ".react-router", "src/renderer/app/lib/cn-tables.ts"],
   "jsPlugins": ["./scripts/lint/local-plugin.js"]
 }

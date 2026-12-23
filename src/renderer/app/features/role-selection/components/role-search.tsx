@@ -85,15 +85,14 @@ export function RoleSearch({
       )}
       {!draft && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="me-1 text-xs text-faint-foreground">{t("role.examples")}</span>
+          <span className="me-1 text-sm text-faint-foreground">{t("role.examples")}</span>
           {EXAMPLES.map((example) => (
             <Button
               key={example}
               type="button"
               variant="outline"
-              size="sm"
               disabled={isBusy}
-              className="h-7 press rounded-sm bg-subtle px-2.5 text-xs font-normal text-muted-foreground hover:bg-subtle-hover hover:text-foreground"
+              className="h-7 press rounded-sm bg-subtle px-2.5 text-sm font-normal text-muted-foreground hover:bg-subtle-hover hover:text-foreground"
               onClick={() => onExample(example)}
             >
               {example}

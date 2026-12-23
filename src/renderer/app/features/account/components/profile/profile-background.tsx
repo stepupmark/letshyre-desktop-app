@@ -36,9 +36,7 @@ export function ProfileBackground({ profile }: { profile: CandidateProfile }) {
                       .filter(Boolean)
                       .join(", ")}
                   </p>
-                  {job.description && (
-                    <p className="max-w-prose text-sm text-pretty">{job.description}</p>
-                  )}
+                  {job.description && <p className="max-w-prose text-sm">{job.description}</p>}
                 </div>
               </li>
             ))}
@@ -68,9 +66,7 @@ export function ProfileBackground({ profile }: { profile: CandidateProfile }) {
               <li key={i} className="flex flex-col gap-0.5">
                 <p className="font-medium">{project.title ?? t("profilePage.untitled")}</p>
                 {project.description && (
-                  <p className="max-w-prose text-sm text-pretty text-muted-foreground">
-                    {project.description}
-                  </p>
+                  <p className="max-w-prose text-sm text-muted-foreground">{project.description}</p>
                 )}
               </li>
             ))}

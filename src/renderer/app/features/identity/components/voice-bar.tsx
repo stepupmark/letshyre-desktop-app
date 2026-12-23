@@ -27,7 +27,7 @@ export function VoiceBar({ recorder, action }: { recorder: VoiceRecorder; action
           <VoicePlayback recording={recording} />
         ) : (
           <div className="flex min-w-0 flex-1 items-center gap-4">
-            <span className="flex min-w-20.5 shrink-0 items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span className="flex min-w-20.5 shrink-0 items-center gap-2 text-sm font-medium text-muted-foreground">
               <span
                 aria-hidden
                 className={cn(
@@ -42,7 +42,7 @@ export function VoiceBar({ recorder, action }: { recorder: VoiceRecorder; action
             <VoiceWaveform samples={recorder.waveform} mode={live ? "live" : "idle"} />
             <span
               role="timer"
-              className="min-w-23 shrink-0 text-end text-xs font-medium tabular-nums"
+              className="min-w-23 shrink-0 text-end font-figures text-xs font-medium"
             >
               {formatClock(recorder.elapsedMs, { round: Math.floor })}
             </span>

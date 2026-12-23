@@ -25,7 +25,7 @@ export function DevicePicker({
   if (devices.length === 0) return null;
   if (devices.length === 1) {
     if (!showSingle) return null;
-    return <p className="truncate text-xs text-muted-foreground">{devices[0]?.label}</p>;
+    return <p className="truncate text-sm text-muted-foreground">{devices[0]?.label}</p>;
   }
   return (
     <NativeSelect

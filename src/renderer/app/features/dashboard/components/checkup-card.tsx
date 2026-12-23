@@ -93,16 +93,11 @@ export function CheckupCard() {
         <p>{t(screen.isError ? "perm.screenCheckFailed" : "perm.screenRestart")}</p>
         <div className="flex flex-wrap gap-2">
           {!screen.isError && (
-            <Button
-              size="sm"
-              disabled={openSettings.isPending}
-              onClick={() => openSettings.mutate()}
-            >
+            <Button disabled={openSettings.isPending} onClick={() => openSettings.mutate()}>
               {t("perm.screenOpenSettings")}
             </Button>
           )}
           <Button
-            size="sm"
             variant="outline"
             disabled={screen.isFetching}
             onClick={() => void screen.refetch()}
@@ -128,7 +123,7 @@ export function CheckupCard() {
         <MonitorCheck aria-hidden className="size-5 shrink-0 text-primary" />
         <div className="flex min-w-44 flex-1 flex-col gap-1">
           <SectionTitle size="label">{t("checkup.title")}</SectionTitle>
-          <p className="text-sm text-pretty text-muted-foreground">{t("checkup.sub")}</p>
+          <p className="text-sm text-muted-foreground">{t("checkup.sub")}</p>
         </div>
         <Button variant="outline" disabled={checking} onClick={run}>
           <Spinner show={checking} />

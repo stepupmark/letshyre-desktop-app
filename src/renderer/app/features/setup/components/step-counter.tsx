@@ -7,8 +7,8 @@ export function StepCounter({ current }: { current: IndicatorStageId | null }) {
   const stage = INDICATOR_STAGES.find((each) => each.id === current);
   if (!stage) return null;
   return (
-    <p className="text-xs text-muted-foreground">
-      <span className="font-medium text-primary tabular-nums">
+    <p className="text-sm text-muted-foreground">
+      <span className="font-figures font-medium text-primary">
         {index === -1
           ? t("flowSteps.beforeStart")
           : t("flowSteps.count", { number: index + 1, total: COUNTED_STAGES.length })}

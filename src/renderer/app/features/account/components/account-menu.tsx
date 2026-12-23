@@ -40,7 +40,7 @@ export function AccountMenu() {
                 <CandidateAvatar name={user.name} className="size-10" />
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate font-medium text-foreground">{user.name}</span>
-                  <span className="truncate text-xs text-muted-foreground">{user.email}</span>
+                  <span className="truncate text-sm text-muted-foreground">{user.email}</span>
                 </span>
               </Menu.GroupLabel>
               <Menu.Separator className="-mx-1.5 mb-1.5 h-px bg-border" />

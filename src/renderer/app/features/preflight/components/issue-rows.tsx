@@ -45,10 +45,10 @@ export function IssueRow({ icon: Icon, title, detail, action, note, tone = "defa
         <p className="truncate font-medium" title={title}>
           {title}
         </p>
-        <p className="text-sm text-pretty text-muted-foreground">{detail}</p>
+        <p className="text-sm text-muted-foreground">{detail}</p>
       </div>
       <div className="flex justify-end">{action}</div>
-      {note && <p className="col-span-2 text-sm text-pretty text-warning">{note}</p>}
+      {note && <p className="col-span-2 text-sm text-warning">{note}</p>}
     </m.li>
   );
 }
@@ -82,7 +82,6 @@ export function AppRow({
       </span>
     ) : (
       <Button
-        size="sm"
         variant="outline"
         disabled={disabled}
         aria-label={t("preflightResults.closeApp", { name: app.name })}

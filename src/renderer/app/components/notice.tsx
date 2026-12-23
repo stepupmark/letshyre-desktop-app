@@ -30,7 +30,7 @@ export function Notice({ tone, icon: Icon, title, className, children, ...props 
       {...props}
     >
       <Icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", colours.icon)} />
-      <div className="flex min-w-0 flex-col gap-0.5 text-pretty">
+      <div className="flex min-w-0 flex-col gap-0.5">
         {title && <p className={cn("font-semibold", colours.title)}>{title}</p>}
         <div className={title ? "text-foreground" : cn("font-medium", colours.title)}>
           {children}

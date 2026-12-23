@@ -37,7 +37,7 @@ export function ExitDialog({ open, onOpenChange }: ExitDialogProps) {
         <DialogDescription>
           {t(practice ? "interviewWindow.exitBodyPractice" : "interviewWindow.exitBody")}
         </DialogDescription>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t("interviewWindow.emergency", { keys: emergencyKeys() })}
         </p>
         <div className="flex justify-end gap-3">

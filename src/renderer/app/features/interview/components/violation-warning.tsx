@@ -85,7 +85,7 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
       >
         <div className="flex flex-col gap-4 border-b p-6">
           <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-destructive-muted px-2.5 py-1 text-xs font-semibold text-destructive tabular-nums">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-destructive-muted px-2.5 py-1 font-figures text-sm font-semibold text-destructive">
               <Icon aria-hidden className="size-3.5" />
               {isStrike
                 ? t("violationWarning.securityFlag", {
@@ -108,8 +108,8 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
-            <DialogTitle className="text-section font-bold">{t(copy.title)}</DialogTitle>
-            <DialogDescription className="text-pretty">
+            <DialogTitle className="text-section">{t(copy.title)}</DialogTitle>
+            <DialogDescription className="text-base">
               {t(copy.description, { object: objects })}
             </DialogDescription>
           </div>
@@ -118,7 +118,7 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
         <div className="flex flex-col gap-4 p-6 empty:hidden">
           {apps.length > 0 && (
             <section aria-labelledby="violation-found" className="flex flex-col gap-2">
-              <h3 id="violation-found" className="text-xs font-medium text-muted-foreground">
+              <h3 id="violation-found" className="text-sm font-medium text-muted-foreground">
                 {t("violationWarning.detected")}
               </h3>
               <ul className="flex flex-col gap-2">

@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 function Labelled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h4 className="text-xs font-medium text-muted-foreground">{label}</h4>
+      <h4 className="text-sm font-medium text-muted-foreground">{label}</h4>
       {children}
     </div>
   );
@@ -36,7 +36,7 @@ function Options({ q }: { q: ReportQuestion }) {
             <span
               aria-hidden
               className={cn(
-                "grid size-7 shrink-0 place-items-center rounded-md text-xs font-bold",
+                "grid size-7 shrink-0 place-items-center rounded-md text-sm font-semibold",
                 right && "bg-band-strong text-primary-foreground",
                 wrong && "bg-band-low text-primary-foreground",
                 !right && !wrong && "bg-muted text-muted-foreground",
@@ -51,7 +51,7 @@ function Options({ q }: { q: ReportQuestion }) {
             {(chosen || correct) && (
               <span
                 className={cn(
-                  "shrink-0 text-xs font-semibold",
+                  "shrink-0 text-sm font-semibold",
                   right ? "text-band-strong" : "text-band-low",
                 )}
               >
@@ -82,7 +82,7 @@ export function AnswerBody({ q, audio }: AnswerBodyProps) {
         ) : q.kind === "coding" ? (
           <CodeBlock code={q.answer} />
         ) : (
-          <p className="rounded-lg border bg-muted/40 px-4 py-3.5 text-sm leading-relaxed text-pretty wrap-anywhere whitespace-pre-line">
+          <p className="rounded-lg border bg-muted/40 px-4 py-3.5 wrap-anywhere whitespace-pre-line">
             {q.answer}
           </p>
         )}

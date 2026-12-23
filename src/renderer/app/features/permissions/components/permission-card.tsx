@@ -71,7 +71,7 @@ export function PermissionCard({
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-medium">{name}</h2>
-            <p className="mt-0.5 text-sm leading-snug text-pretty text-muted-foreground">{desc}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{desc}</p>
             {detail && <div className="mt-2">{detail}</div>}
           </div>
         </div>
@@ -105,7 +105,7 @@ export function PermissionCard({
       {note && (
         <div
           className={cn(
-            "mt-3 border-t pt-3 text-xs",
+            "mt-3 border-t pt-3 text-sm",
             tone === "blocked" && "border-destructive-border",
           )}
         >
@@ -129,7 +129,7 @@ export function GrantedPill() {
 export function BlockedPill() {
   const { t } = useTranslation();
   return (
-    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-destructive-border bg-destructive-muted px-3 text-xs font-medium text-destructive">
+    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-destructive-border bg-destructive-muted px-3 text-sm font-medium text-destructive">
       <span aria-hidden className="size-1.5 rounded-full bg-destructive" />
       {t("perm.blocked")}
     </span>

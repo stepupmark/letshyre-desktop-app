@@ -3,6 +3,16 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/schibsted-grotesk/wght.css";
 
+/* The digits alone, all one width. tabular-nums would also widen ":" and "." and leave holes. */
+@font-face {
+  font-family: "Schibsted Grotesk Figures";
+  font-weight: 400 900;
+  font-feature-settings: "tnum";
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+30-39;
+}
+
 /* Brand and primary match letshyre-frontends (decision 0013). */
 :root {
   --background: #f4f6fa;
@@ -70,7 +80,9 @@
   --container-account: 72rem;
   --container-workspace: 80rem;
   --container-setup: 48.75rem;
-  /* Short lines for notes under a heading; running text uses max-w-prose */
+  /* about 73 characters of this font, for running text */
+  --max-width-prose: 60ch;
+  /* shorter lines for notes under a heading */
   --container-note: 52ch;
 }
 @media (width >= 120rem) {
@@ -95,8 +107,53 @@
   --color-code-selection: color-mix(in oklab, #266fff 45%, #101b2d);
 }
 
+/* The type scale. 16px is the default; text-xs is for times, units and axis numbers only. */
+@theme {
+  /* 34 to 52px, whatever fits one long word in its container */
+  --text-display: clamp(2.125rem, 13.5cqi, 3.25rem);
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 600;
+  --text-page: 2.125rem;
+  --text-page--line-height: 1.1;
+  --text-page--letter-spacing: -0.025em;
+  --text-page--font-weight: 600;
+  --text-step: 1.75rem;
+  --text-step--line-height: 1.25;
+  --text-step--letter-spacing: -0.02em;
+  --text-step--font-weight: 600;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.35;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading--font-weight: 600;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.3;
+  --text-section--letter-spacing: -0.01em;
+  --text-section--font-weight: 600;
+  --text-reading: 1.125rem;
+  --text-reading--line-height: 1.55;
+  --text-label: 1rem;
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 600;
+  --text-mono: 0.9375rem;
+  --text-mono--line-height: 1.5rem;
+  --text-xs--letter-spacing: 0.01em;
+  --text-xs--font-weight: 500;
+}
+/* letter-spacing breaks joined letters */
+:root:is(:lang(ar), :lang(ur)) {
+  --text-display--letter-spacing: 0;
+  --text-page--letter-spacing: 0;
+  --text-step--letter-spacing: 0;
+  --text-heading--letter-spacing: 0;
+  --text-section--letter-spacing: 0;
+  --text-xs--letter-spacing: 0;
+}
+
 @theme inline {
   --font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+  --font-figures:
+    "Schibsted Grotesk Figures", "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --color-background: var(--background);
   --color-surface-tint: var(--surface-tint);
   --color-subtle: var(--subtle);
@@ -150,26 +207,6 @@
   --duration-slow: 240ms;
   --duration-page: 300ms;
   --duration-step: 220ms;
-  /* the type scale: page and step titles, then section and label headings below them */
-  --text-page: 2.125rem;
-  --text-page--line-height: 1.1;
-  --text-page--letter-spacing: -0.025em;
-  --text-page--font-weight: 600;
-  --text-step: 1.75rem;
-  --text-step--line-height: 1.2;
-  --text-step--letter-spacing: -0.025em;
-  --text-step--font-weight: 600;
-  --text-heading: 1.375rem;
-  --text-heading--line-height: 1.25;
-  --text-heading--letter-spacing: -0.025em;
-  --text-heading--font-weight: 600;
-  --text-section: 1.25rem;
-  --text-section--line-height: 1.3;
-  --text-section--letter-spacing: -0.015em;
-  --text-section--font-weight: 600;
-  --text-label: 1rem;
-  --text-label--line-height: 1.4;
-  --text-label--font-weight: 600;
   --animate-score-marker: score-marker 280ms var(--ease-out) both;
   --animate-item-reveal: item-reveal 280ms var(--ease-out) both;
   --animate-ready-pop: ready-pop 340ms var(--ease-out);
@@ -327,9 +364,17 @@
   ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
     cursor: pointer;
   }
-  /* Schibsted's tabular figures widen the full stop in "1." */
-  ::marker {
-    font-variant-numeric: normal;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote {
+    text-wrap: pretty;
   }
   /* headings take focus only to announce a new page */
   h1:focus {

@@ -19,7 +19,7 @@ export function ScoreInsights({ groups }: { groups: Group[] }) {
             </SectionTitle>
             <ul className="flex flex-col gap-2.5 text-sm">
               {group.items.map((item, index) => (
-                <li key={index} className="flex gap-3 text-pretty">
+                <li key={index} className="flex gap-3">
                   <span
                     aria-hidden
                     className={cn(

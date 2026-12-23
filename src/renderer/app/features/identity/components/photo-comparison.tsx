@@ -36,7 +36,7 @@ function Portrait({
       <div className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl border bg-subtle">
         {children}
       </div>
-      <figcaption className="text-xs font-medium text-muted-foreground">{caption}</figcaption>
+      <figcaption className="text-sm font-medium text-muted-foreground">{caption}</figcaption>
     </m.figure>
   );
 }
@@ -76,7 +76,7 @@ function RegisteredPhoto() {
   return (
     <div className="flex flex-col items-center gap-2 px-4 text-center">
       <UserRound aria-hidden className="size-10 text-faint-foreground" strokeWidth={1.5} />
-      <p className="text-sm text-pretty text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {failed ? t("identity.profilePhotoFailed") : t("identity.profilePhotoNone")}
       </p>
       {failed && (

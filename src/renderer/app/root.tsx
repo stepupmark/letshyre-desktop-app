@@ -14,8 +14,14 @@ import { invoke, invokeQuietly } from "@/lib/ipc-client";
 import { useRouteAnnouncer } from "@/lib/use-route-announcer";
 import { AppProviders } from "@/providers/app-providers";
 import "./app.css";
+import font from "@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url";
 import { CrashScreen } from "@/components/crash-screen";
 import { NotFoundScreen } from "@/components/not-found-screen";
+
+// Without it a window's first frame shows Segoe UI.
+export const links = () => [
+  { rel: "preload", href: font, as: "font", type: "font/woff2", crossOrigin: "anonymous" as const },
+];
 
 export function Layout({ children }: { children: ReactNode }) {
   return (

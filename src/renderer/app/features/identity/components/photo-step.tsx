@@ -188,11 +188,9 @@ export function PhotoStep({
               error={
                 cameraError && (
                   <>
-                    <p role="alert" className="text-pretty">
-                      {t(cameraError, { label: t("perm.cameraName") })}
-                    </p>
+                    <p role="alert">{t(cameraError, { label: t("perm.cameraName") })}</p>
                     <div className="flex flex-wrap justify-center gap-2">
-                      <Button size="sm" variant="secondary" onClick={() => void start()}>
+                      <Button variant="secondary" onClick={() => void start()}>
                         {t("perm.tryAgain")}
                       </Button>
                       <DeviceRecovery errorKey={cameraError} variant="secondary" />

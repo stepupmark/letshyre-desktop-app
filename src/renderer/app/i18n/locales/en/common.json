@@ -1,7 +1,7 @@
 {
   "initialLoading": {
     "heading": "Preparing your interview",
-    "description": "We're setting up your personalized interview session and generating tailored questions based on your profile. Please hold on..."
+    "description": "We’re setting up your personalized interview session and generating tailored questions based on your profile. Please hold on…"
   },
   "leftPanel": {
     "aiInterviewerActive": "AI Interviewer Active",
@@ -13,19 +13,19 @@
   "startFailed": {
     "exhausted": {
       "title": "No interview attempts left",
-      "description": "You've used all your interview attempts, so a new interview can't start. Contact support if you think this is a mistake."
+      "description": "You’ve used all your interview attempts, so a new interview can’t start. Contact support if you think this is a mistake."
     },
     "rejected": {
-      "title": "Your interview couldn't start",
-      "description": "The interview request wasn't accepted. Go back to the dashboard and try again, or contact support."
+      "title": "Your interview couldn’t start",
+      "description": "The interview request wasn’t accepted. Go back to the dashboard and try again, or contact support."
     },
     "network": {
-      "title": "Can't reach the interview server",
+      "title": "Can’t reach the interview server",
       "description": "Check your internet connection and try again."
     },
     "server": {
       "title": "Something went wrong on our side",
-      "description": "This isn't your fault. Please try again in a moment."
+      "description": "This isn’t your fault. Please try again in a moment."
     },
     "retry": "Try again"
   },
@@ -43,7 +43,7 @@
       },
       "network": {
         "title": "Connection problems",
-        "body": "If your internet drops, stay on this screen and don't close the window. Each drop is counted, so move closer to your router or switch to a steadier network if you can."
+        "body": "If your internet drops, stay on this screen and don’t close the window. Each drop is counted, so move closer to your router or switch to a steadier network if you can."
       },
       "display": {
         "title": "Display problems",

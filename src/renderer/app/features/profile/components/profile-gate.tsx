@@ -11,7 +11,7 @@ export function ProfileGateNote() {
     <div className="flex flex-col gap-3 border-t bg-brand-muted px-6 py-4 @3xl:px-7">
       <div className="flex items-start gap-3">
         <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-text" />
-        <div className="flex flex-col gap-0.5 text-sm text-pretty">
+        <div className="flex flex-col gap-0.5 text-sm">
           <p className="font-semibold text-foreground">{t("profileGate.title")}</p>
           <p>{t("profileGate.note")}</p>
         </div>
@@ -45,9 +45,7 @@ export function ProfileGateCard() {
           </span>
           <div className="flex flex-col gap-1">
             <SectionTitle id={titleId}>{t("profileGate.title")}</SectionTitle>
-            <p className="max-w-note text-sm text-pretty text-muted-foreground">
-              {t("profileGate.pageBody")}
-            </p>
+            <p className="max-w-note text-sm text-muted-foreground">{t("profileGate.pageBody")}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 @md:ps-14">

@@ -14,13 +14,7 @@ export function DisplayMenu() {
   return (
     <Popover>
       <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground hover:text-foreground"
-          />
-        }
+        render={<Button variant="ghost" className="text-muted-foreground hover:text-foreground" />}
       >
         <SlidersHorizontal aria-hidden />
         {t("account.nav.display")}
