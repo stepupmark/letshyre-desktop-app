@@ -145,3 +145,27 @@ test("a candidate can choose a custom role before starting the interview", async
     await closeApp(app);
   }
 });
+
+test("an interview page that keeps crashing lets the candidate out", async () => {
+  const app = await launchWithMedia();
+  try {
+    const interview = await throughSetup(app, false);
+    await expect(interview.getByText("B. useEffect")).toBeVisible();
+    await app.evaluate(({ BrowserWindow }) => {
+      const page = BrowserWindow.getAllWindows().find((each) =>
+        each.webContents.getURL().endsWith("/interview"),
+      )?.webContents;
+      page?.on("did-finish-load", () => page.forcefullyCrashRenderer());
+      page?.forcefullyCrashRenderer();
+    });
+    const setup = () => app.windows().find((page) => page.url().endsWith("/dashboard"));
+    await expect
+      .poll(async () => setup()?.getByRole("button", { name: "Take interview" }).isVisible(), {
+        timeout: 30_000,
+      })
+      .toBe(true);
+    expect(app.windows().some((page) => page.url().endsWith("/interview"))).toBe(false);
+  } finally {
+    await closeApp(app);
+  }
+});

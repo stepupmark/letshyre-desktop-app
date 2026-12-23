@@ -8,10 +8,9 @@ import { windowsWithRole } from "@main/windows/window-registry";
 
 const isMac = process.platform === "darwin";
 const isWin = process.platform === "win32";
-// More crashes than this within the window and the interview is submitted instead.
+// This many crashes within the window and the candidate is let out.
 const CRASH_LIMIT = 3;
 const CRASH_WINDOW_MS = 60_000;
-const SLOW_RELOAD_MS = 5000;
 // Kiosk resizes the window a few times after the show; it is revealed once that settles.
 const REVEAL_MS = 150;
 // Lets screenshots be taken while working on the interview screens; ignored when packaged.
@@ -93,7 +92,6 @@ export const createInterviewWindow = (
     crashes = [...crashes.filter((at) => now - at < CRASH_WINDOW_MS), now];
     record({ type: "interview.rendererGone", reason: details.reason, recent: crashes.length });
     if (crashes.length >= CRASH_LIMIT) onCrashLimit();
-    if (crashes.length > CRASH_LIMIT) setTimeout(reload, SLOW_RELOAD_MS);
     else reload();
   });
   crashWhenHung(window, "interview");

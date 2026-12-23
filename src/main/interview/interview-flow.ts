@@ -163,6 +163,27 @@ export const createInterviewFlow = (options: FlowOptions) => {
     else current.exit();
   };
 
+  // A page that keeps crashing cannot show a way out, so the candidate is let out here.
+  const leaveAfterCrashes = async (current: InterviewController) => {
+    const sent = !practice && getSession().step !== "locked";
+    current.endFor("renderer_crash");
+    await current.settle(SHUTDOWN_WAIT_MS);
+    if (controller !== current) return;
+    if (getSession().step === "submitting") current.deferSubmit();
+    exit();
+    record({ type: "interview.leftAfterCrashes", sent });
+    const [setup] = windowsWithRole("setup");
+    if (!setup) return;
+    await dialog.showMessageBox(setup, {
+      type: "warning",
+      title: "The interview page stopped working",
+      message: "The interview page stopped working",
+      detail: sent
+        ? "We closed it and sent the answers you gave. Any that didn't go through are sent the next time you sign in on this computer."
+        : "Nothing was submitted. Restart the app and try again.",
+    });
+  };
+
   const showNativeExit = async () => {
     if (!window || window.isDestroyed()) return;
     if (nativeDialog) return;
@@ -359,7 +380,10 @@ export const createInterviewFlow = (options: FlowOptions) => {
     controller = current;
 
     const opened = createInterviewWindow(
-      () => current.endFor("renderer_crash"),
+      () =>
+        void leaveAfterCrashes(current).catch((error: unknown) =>
+          logger.error("Could not leave after crashes", error),
+        ),
       dropSetup,
       practice,
     );
