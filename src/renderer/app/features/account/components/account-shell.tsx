@@ -17,7 +17,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
       >
         {t("account.nav.skip")}
       </a>
-      <header className="top-0 z-20 border-b bg-card sm:sticky">
+      <header className="top-0 z-20 border-b bg-card [view-transition-name:account-bar] sm:sticky">
         <AccountBar className="max-w-account" />
       </header>
       <main id="main" tabIndex={-1} className="outline-none">

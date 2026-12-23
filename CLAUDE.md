@@ -124,7 +124,7 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
 - Setup steps use `SetupStep`: what the step shows goes in its `stage`, its controls in the sheet. Its footer stays at the bottom of the window; a refusal of the
   footer's action goes in its `error`, beside the buttons, and Continue is `SetupContinue`; other footer buttons are `SetupAction`. Changing status text sits in `role="status"`; other
   errors use `Alert`; warnings and confirmations use `Notice`; times use `formatClock`.
-- Split screens use `StageLayout` with a `Stage` (`surface-tint`) at the start side; pages own `<main>`; `RoomPlan` shows
+- Split screens use `StageLayout` with a `Stage` (`surface-tint`) at the start side; the setup and interview pages own `<main>`; account pages sit in `PageBody` unless they fill the width; `RoomPlan` shows
   which part of the room a check or violation is about. Light only, code included.
 - `lib/cn-tables.ts` is generated from `app.css` by the Vite plugin. Never edit it; commit it when a
   theme change rewrites it.
@@ -135,7 +135,8 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
 
 `src/renderer/app/components/ui` is owned by the shadcn CLI (base-nova, neutral, lucide, RTL on;
 see `components.json`), as in the web apps. Never edit a file in it by hand, including to fix a
-bug or a style: `pnpm ui:drift` fails CI when one no longer matches the registry. Change a
+bug or a style: `pnpm ui:drift` fails CI when one no longer matches the registry. Use one before
+writing a control: a bare `<button>`, `<input>`, `<select>`, `<textarea>` or `<table>` fails lint. Change a
 component by composing it in `components/`, or by passing classes where it is used.
 
 ```bash
@@ -163,7 +164,7 @@ Motion explains a change; it doesn't decorate.
   `page-forward` / `page-back` (8px, following the direction) deeper into a section or through
   setup. The navbar, step bar and setup footer never move; the interview window has none.
 - Use `m.*`, never `motion.*` (`LazyMotion strict` throws). Reach for `components/motion` first:
-  `Reveal`, `Swap`, `CheckDraw`, `CountUp`, `Fill`.
+  `Swap`, `CheckDraw`, `DoneMark`, `Fill`, `Spinner`.
 - Values come from `lib/motion.ts` or the matching `--duration-*` / `--ease-*` in `app.css`:
   `fast` 100, `base` 180, `slow` 240, `page` 300 ms, named as on the web.
   Interface motion stays under 300 ms, except three moments: `photosMeet`, `door` (the start of the interview) and `moment` (the

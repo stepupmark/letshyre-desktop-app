@@ -15,7 +15,7 @@ dropped. The screens shared parts but no idea that tied them together. The full 
 
 - **The stage:** a pale blue panel (`surface-tint`) at the start side, with the white sheet of
   controls beside it. `StageLayout` and `Stage` own it. In a narrow or cramped window the stage goes
-  on top. Sign-in, setup and the interview use it; Home follows. In setup the stage holds what the
+  on top. Sign-in, Home, setup and the interview use it. In setup the stage holds what the
   step is about: the room, the camera, the voice, the two photos or the role.
 - **The room plan:** one line drawing of the candidate's desk. A check, a permission or a violation
   colours the part of the room it is about. It repeats what the text says and is hidden from screen
@@ -28,6 +28,13 @@ dropped. The screens shared parts but no idea that tied them together. The full 
   widened ":" and "." and left holes in clocks.
 - **Class merger:** `lib/cn-tables.ts` is generated from `app.css` by the Vite plugin and committed.
   `cn` resolves to our merger everywhere, `components/ui` included, without editing those files.
+- **Home:** the greeting, the attempts left and the ways to start are on the stage. The computer check
+  is beside it and colours the room plan. No score is shown.
+- **The score card:** the overall score, each question type and each communication score share one
+  0 to 100 axis, with the overall line running through all of them. A strip of answers under it shows
+  every result and jumps to it. The account page and the interview window share these parts.
+- **Controls:** shadcn components first. Lint refuses a bare `<button>`, `<input>`, `<select>`,
+  `<textarea>` or `<table>` outside `components/ui`. The code editor's text box is the one exception.
 - **The door:** once main accepts the start, the stage spreads over the setup window, and the
   interview window opens in the same colour and uncovers the first question. It is drawn over the
   existing hand-over between the windows and changes nothing in the lockdown.

@@ -1,6 +1,7 @@
 import { expect, test, type ElectronApplication, type Page } from "@playwright/test";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import {
+  axeViolations,
   button,
   closeApp,
   launchDesktop,
@@ -123,6 +124,13 @@ const answered = (type: string, is_correct: boolean | null) => ({
 });
 
 // States a real interview reaches only by locking the machine or breaking a rule.
+// Nothing on a question may move by itself.
+const isStill = async (page: Page) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(() => page.evaluate("document.getAnimations().length")).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+};
+
 const SENT_STATES: { name: string; ready: string; view: Partial<InterviewView> }[] = [
   { name: "code", ready: "first repeated", view: {} },
   {
@@ -338,16 +346,19 @@ test("setup and the practice interview keep their layout", async () => {
 
     await expect(interview.getByText("A. Green")).toBeVisible();
     await shotFlow(interview, "interview-options");
+    await isStill(interview);
     await interview.getByText("A. Green").click();
     await button(interview, "Next question").click();
 
     await expect(interview.getByRole("textbox")).toBeVisible();
     await shotFlow(interview, "interview-text");
+    await isStill(interview);
     await interview.getByRole("textbox").fill("A small app that helps my family plan meals.");
     await button(interview, "Next question").click();
 
     await expect(button(interview, /^Start recording$/i)).toBeVisible();
     await shotFlow(interview, "interview-voice");
+    await isStill(interview);
 
     await button(interview, "Leave interview").click();
     await expect(interview.getByRole("dialog")).toBeVisible();
@@ -368,6 +379,7 @@ test("setup and the practice interview keep their layout", async () => {
         .locator("video")
         .evaluateAll((all) => all.forEach((video) => (video.style.visibility = "hidden")));
       await shotFlow(interview, `interview-${state.name}`);
+      expect.soft(await axeViolations(interview, state.name)).toEqual([]);
     }
   } finally {
     await closeApp(app);

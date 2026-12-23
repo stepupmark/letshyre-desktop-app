@@ -1,5 +1,5 @@
 import { animate, useReducedMotion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useFirstTime } from "@/components/motion";
 import { duration, easeOut } from "@/lib/motion";
@@ -12,8 +12,10 @@ export function ScoreNumber({ score, animationId }: { score: number; animationId
   const reduced = useReducedMotion();
   const play = first && !reduced;
 
-  useEffect(() => {
-    if (!play) return undefined;
+  // Before paint, or the final number shows for a frame first.
+  useLayoutEffect(() => {
+    if (!play || !ref.current) return undefined;
+    ref.current.textContent = "0";
     const run = animate(0, score, {
       duration: duration.moment,
       ease: easeOut,

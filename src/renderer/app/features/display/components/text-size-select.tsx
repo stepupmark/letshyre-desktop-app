@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { cn } from "@/lib/cn";
 import { TEXT_SIZES, textSizeSchema } from "@shared/display/text-size";
 import { setTextSizeMutation } from "../mutations/display.mutations";
@@ -22,7 +23,7 @@ export function TextSizeSelect({ className }: { className?: string }) {
       <label htmlFor={id} className="whitespace-nowrap text-muted-foreground">
         {t("account.nav.textSize")}
       </label>
-      <select
+      <NativeSelect
         id={id}
         value={size.data ?? "default"}
         disabled={!size.data || save.isPending}
@@ -30,14 +31,13 @@ export function TextSizeSelect({ className }: { className?: string }) {
           const parsed = textSizeSchema.safeParse(event.target.value);
           if (parsed.success) save.mutate(parsed.data);
         }}
-        className="h-8 rounded-md border border-input bg-card px-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50"
       >
         {TEXT_SIZES.map((option) => (
-          <option key={option} value={option}>
+          <NativeSelectOption key={option} value={option}>
             {t(`account.nav.textSizes.${option}`)}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   );
 }

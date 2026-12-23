@@ -144,11 +144,27 @@ const noLiteralString = {
   }),
 };
 
+const CONTROLS = new Set(["button", "input", "select", "textarea", "table"]);
+
+const noBareControls = {
+  meta: {
+    type: "problem",
+    messages: { bare: "Use the shadcn component in components/ui." },
+    schema: [],
+  },
+  create: (context) => ({
+    JSXOpeningElement: (node) => {
+      if (CONTROLS.has(node.name.name)) context.report({ node, messageId: "bare" });
+    },
+  }),
+};
+
 export default {
   meta: { name: "local" },
   rules: {
     "no-class-constants": noClassConstants,
     "restricted-classes": restrictedClasses,
     "no-literal-string": noLiteralString,
+    "no-bare-controls": noBareControls,
   },
 };

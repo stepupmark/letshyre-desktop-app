@@ -119,6 +119,7 @@
         "local/no-class-constants": "error",
         "local/restricted-classes": "error",
         "local/no-literal-string": "error",
+        "local/no-bare-controls": "error",
         "max-lines": [
           "error",
           {
@@ -132,6 +133,7 @@
       "rules": {
         "local/no-class-constants": "off",
         "local/restricted-classes": "off",
+        "local/no-bare-controls": "off",
         "local/no-literal-string": "off",
         "jsx-a11y/label-has-associated-control": "off",
         "eslint/no-underscore-dangle": "off",

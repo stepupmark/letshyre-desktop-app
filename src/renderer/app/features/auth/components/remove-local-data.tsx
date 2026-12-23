@@ -1,15 +1,21 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { removeLocalDataMutation } from "../mutations/auth.mutations";
 
 // For a shared computer: clears what the last candidate left, except uploads still pending.
 export function RemoveLocalData() {
   const { t } = useTranslation();
   const [isConfirming, setIsConfirming] = useState(false);
+  const cancel = useRef<HTMLButtonElement>(null);
   const remove = useMutation(removeLocalDataMutation());
 
   if (remove.data) {
@@ -23,15 +29,15 @@ export function RemoveLocalData() {
   }
   return (
     <>
-      <button
-        type="button"
-        className="min-h-8 rounded-sm text-start text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+      <Button
+        variant="link"
+        className="self-start px-0 font-normal text-muted-foreground hover:text-foreground"
         disabled={remove.isPending}
         onClick={() => setIsConfirming(true)}
       >
         {t("login.removeData")}
-      </button>
-      <Dialog
+      </Button>
+      <AlertDialog
         open={isConfirming}
         onOpenChange={(open) => {
           if (remove.isPending) return;
@@ -39,9 +45,17 @@ export function RemoveLocalData() {
           setIsConfirming(open);
         }}
       >
-        <DialogContent role="alertdialog" aria-busy={remove.isPending}>
-          <DialogTitle>{t("login.removeDataTitle")}</DialogTitle>
-          <DialogDescription>{t("login.removeDataConfirm")}</DialogDescription>
+        <AlertDialogContent
+          className="p-6 data-[size=default]:sm:max-w-md"
+          initialFocus={cancel}
+          aria-busy={remove.isPending}
+        >
+          <AlertDialogTitle className="text-section font-semibold">
+            {t("login.removeDataTitle")}
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-base">
+            {t("login.removeDataConfirm")}
+          </AlertDialogDescription>
           {remove.isError && (
             <Alert variant="destructive">
               <AlertDescription>{t("login.removeDataFailed")}</AlertDescription>
@@ -49,6 +63,7 @@ export function RemoveLocalData() {
           )}
           <div className="flex justify-end gap-3">
             <Button
+              ref={cancel}
               variant="outline"
               disabled={remove.isPending}
               onClick={() => {
@@ -66,8 +81,8 @@ export function RemoveLocalData() {
               {t(remove.isPending ? "login.removeDataWorking" : "login.removeDataAction")}
             </Button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

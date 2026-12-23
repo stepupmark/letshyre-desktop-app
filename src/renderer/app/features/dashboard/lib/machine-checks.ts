@@ -43,7 +43,7 @@ const deviceCheck = (
   detail: t("checkup.deviceDetail"),
   value: error ? t("checkup.notWorking") : t("checkup.working"),
   status: error ? "bad" : "good",
-  fix: error && t(error),
+  fix: error && t(error, { label: t(`checkup.${id}`) }),
 });
 
 export const machineChecks = (

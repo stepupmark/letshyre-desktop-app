@@ -115,9 +115,9 @@ export function CodeStep({
             {t("forgot.resendIn", { seconds: wait })}
           </span>
         ) : (
-          <button
-            type="button"
-            className="min-h-8 rounded-sm font-medium text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50"
+          <Button
+            variant="link"
+            className="px-0 text-brand-text"
             disabled={resend.isPending}
             onClick={() =>
               resend.mutate(email, {
@@ -133,15 +133,15 @@ export function CodeStep({
             }
           >
             {t("forgot.resend")}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className="min-h-8 rounded-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+        <Button
+          variant="link"
+          className="px-0 font-normal text-muted-foreground hover:text-foreground"
           onClick={onChangeEmail}
         >
           {t("forgot.change")}
-        </button>
+        </Button>
       </div>
     </form>
   );

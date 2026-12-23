@@ -1,6 +1,7 @@
 # UI redesign plan: the stage
 
-Date: 2026-12-23. Status: approved. Phases 1 and 2 first; phase 3 is the pilot.
+Date: 2026-12-23. Status: built, all eight phases. A real locked interview and a tier C
+machine still have to be tried by hand (section 7).
 
 Decided by the user: **light only, no dark theme**, **no score on Home**, **the typography is polished
 as part of this work**, and **shadcn components come first**.

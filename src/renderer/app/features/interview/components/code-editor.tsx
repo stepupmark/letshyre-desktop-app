@@ -132,6 +132,7 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
             ))}
           </div>
         </div>
+        {/* oxlint-disable-next-line local/no-bare-controls -- it shares one frame, scroll and focus ring with the line numbers */}
         <textarea
           ref={textareaRef}
           value={value}
