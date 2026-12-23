@@ -9,6 +9,7 @@ import {
 import { isSuspiciousStart } from "@shared/sentinel/deep-rules";
 import type { SessionStep } from "@shared/session/session-machine";
 import { record } from "@main/journal/event-journal";
+import { logger } from "@main/platform/logger";
 import { scanMachine } from "@main/scanners/scanners";
 import { onProcessStarted } from "@main/sentinel/sentinel-client";
 import { updateEvidence } from "@main/setup/setup-evidence";
@@ -66,8 +67,13 @@ onProcessStarted((name) => {
 const loop = async (): Promise<void> => {
   if (!running) return;
   const run = generation;
-  if (!doorPending) await tick(false);
-  if (running && run === generation) timer = setTimeout(() => void loop(), GUARD_INTERVAL_MS);
+  try {
+    if (!doorPending) await tick(false);
+  } catch (error) {
+    logger.warn("guard scan failed", error);
+  } finally {
+    if (running && run === generation) timer = setTimeout(() => void loop(), GUARD_INTERVAL_MS);
+  }
 };
 
 export const getGuard = (): GuardState => toPublic(machine);
