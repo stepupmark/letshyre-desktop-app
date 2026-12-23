@@ -94,6 +94,10 @@ export function QuestionPanel({
     void keepRecording(take);
   };
 
+  const onPartial = (take: Pick<Recording, "audio" | "mimeType"> | null) => {
+    if (!practice) void saveVoice({ questionNumber, take }).catch(() => undefined);
+  };
+
   const payload = (): AnswerInput | null => {
     if (kind === "voice") {
       return recording
@@ -180,6 +184,8 @@ export function QuestionPanel({
             draft={draft}
             recording={recording}
             onRecorded={onRecorded}
+            onPartial={onPartial}
+            remainingMs={remainingMs}
             practice={practice}
             errorId={errorId}
           />

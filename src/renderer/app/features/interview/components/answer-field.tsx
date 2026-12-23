@@ -14,6 +14,8 @@ type AnswerFieldProps = {
   draft: ReturnType<typeof useAnswerDraft>;
   recording: Recording | null;
   onRecorded: (take: Recording) => void;
+  onPartial: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
+  remainingMs: number;
   practice: boolean;
   errorId: string | undefined;
 };
@@ -26,6 +28,8 @@ export function AnswerField({
   draft,
   recording,
   onRecorded,
+  onPartial,
+  remainingMs,
   practice,
   errorId,
 }: AnswerFieldProps) {
@@ -55,6 +59,8 @@ export function AnswerField({
         <VoiceRecorder
           recording={recording}
           onRecorded={onRecorded}
+          onPartial={onPartial}
+          remainingMs={remainingMs}
           maxTakeMs={practice ? 30_000 : undefined}
           errorId={errorId}
         />

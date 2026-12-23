@@ -15,6 +15,9 @@ export type Recording = { audio: Uint8Array<ArrayBuffer>; mimeType: string; url:
 type VoiceRecorderProps = {
   recording: Recording | null;
   onRecorded: (recording: Recording) => void;
+  // The take so far while it is recorded, or null when it turned out empty.
+  onPartial: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
+  remainingMs: number;
   maxTakeMs?: number | undefined;
   errorId?: string | undefined;
 };
@@ -25,10 +28,16 @@ type RecorderError =
 const MIME_TYPE = "audio/webm;codecs=opus";
 const MAX_TAKE_MS = 3 * 60 * 1000;
 const NEAR_LIMIT_MS = 15_000;
+// An interview that ends mid-take loses at most this much of it.
+const PARTIAL_MS = 5000;
+// Leaves time to hand the take to main before the interview runs out.
+const DEADLINE_MARGIN_MS = 2000;
 
 export function VoiceRecorder({
   recording,
   onRecorded,
+  onPartial,
+  remainingMs,
   maxTakeMs = MAX_TAKE_MS,
   errorId,
 }: VoiceRecorderProps) {
@@ -44,6 +53,16 @@ export function VoiceRecorder({
   const [hitLimit, setHitLimit] = useState(false);
 
   useEffect(() => () => takeRef.current?.abort(), []);
+
+  useEffect(() => {
+    const timer = setTimeout(
+      () => {
+        if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+      },
+      Math.max(0, remainingMs - DEADLINE_MARGIN_MS),
+    );
+    return () => clearTimeout(timer);
+  }, [remainingMs]);
 
   useEffect(
     () => () => {
@@ -105,7 +124,16 @@ export function VoiceRecorder({
     let lost = false;
     try {
       const recorder = new MediaRecorder(stream, { mimeType: MIME_TYPE });
-      recorder.ondataavailable = (event) => chunks.push(event.data);
+      const savePartial = async () => {
+        const audio = new Uint8Array(await new Blob(chunks).arrayBuffer());
+        if (recorder.state === "recording" && !signal.aborted)
+          onPartial({ audio, mimeType: MIME_TYPE });
+      };
+      recorder.ondataavailable = (event) => {
+        chunks.push(event.data);
+        // A finished take is kept until this one replaces it.
+        if (!recording) void savePartial();
+      };
       const stop = () => {
         if (recorder.state === "recording") recorder.stop();
       };
@@ -131,6 +159,7 @@ export function VoiceRecorder({
           }
           const blob = new Blob(chunks, { type: MIME_TYPE });
           if (blob.size === 0 || (speech && !hasSpeech(speech))) {
+            if (!recording) onPartial(null);
             setError("voice.errors.noSound");
             return;
           }
@@ -143,7 +172,7 @@ export function VoiceRecorder({
           if (!signal.aborted) setStatus("idle");
         }
       };
-      recorder.start();
+      recorder.start(PARTIAL_MS);
       recorderRef.current = recorder;
     } catch {
       release();
