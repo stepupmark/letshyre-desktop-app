@@ -14,6 +14,19 @@ How each finding was established:
 
 Severity follows `audit-plan.md`: Critical, High, Medium, Low.
 
+## Progress
+
+Branch `fix/production-readiness`, 2026-12-23. Phases 0 and 1 are done: findings 1 to 8, 15, 19, 22
+and 23. The rest of this document describes `main` before those fixes.
+
+- A packaged x64 build from a clean clone opens its sign-in window on Windows. It was unsigned.
+- Both dependency audits report nothing. macOS signing with the new `plist` is still to be checked.
+- A page that keeps crashing now leads back to the dashboard, before the start and during the
+  interview. The first case was checked by hand; the second has an e2e test.
+- The new CI and release steps have not run on GitHub yet.
+- Correction to finding 9: the app already sends an idempotency key with every answer and
+  submission, so the backend item is to confirm that the server honours it.
+
 ## 1. Verdict
 
 **Do not release from the current `main`.** A clean build of it does not open. Nobody has noticed
