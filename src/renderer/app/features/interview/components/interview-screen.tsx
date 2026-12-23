@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StageLayout } from "@/components/stage";
 import { useCameraVision } from "@/features/vision";
+import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
 import { CameraHint } from "./camera-hint";
 import { TimeAnnouncer, TimeWarning } from "./countdown";
@@ -20,22 +21,15 @@ import { ViolationWarning } from "./violation-warning";
 function Body({ onLeave }: { onLeave: () => void }) {
   const { t } = useTranslation();
   const { view, isError, receivedAt } = useInterviewView();
+  const [isOpening, setIsOpening] = useState(false);
   const [cameraChecked, setCameraChecked] = useState(false);
   const [voiceChecked, setVoiceChecked] = useState(false);
   const cameraRef = useCameraVision(view?.phase === "active" || view?.phase === "answering");
   const health = useInterviewHealth(view?.questionNumber ?? 0);
   if (isError) return <InterviewError />;
-  if (!view) {
-    return (
-      <div className="grid min-h-screen place-items-center px-6">
-        <div className="flex w-full max-w-md flex-col gap-4">
-          <Preparing>
-            <span aria-hidden className="h-8" />
-          </Preparing>
-        </div>
-      </div>
-    );
-  }
+  if (!view) return <Preparing />;
+  // Only the first question opens the door; a reload mid-interview goes straight back in.
+  if (!isOpening && (view.phase === "ready" || view.phase === "starting")) setIsOpening(true);
 
   switch (view.phase) {
     case "ready":
@@ -70,6 +64,7 @@ function Body({ onLeave }: { onLeave: () => void }) {
       <TimeAnnouncer {...clock} />
       <StageLayout
         split="interview"
+        className={cn(isOpening && "bg-surface-tint")}
         stage={
           <InterviewStage
             view={view}
@@ -88,7 +83,7 @@ function Body({ onLeave }: { onLeave: () => void }) {
           </InterviewStage>
         }
       >
-        <div className="flex min-w-0 flex-col">
+        <div className={cn("flex min-w-0 flex-col bg-card", isOpening && "animate-door-uncover")}>
           <QuestionProgress number={view.questionNumber} total={view.totalQuestions} />
           {view.question && (
             <QuestionPanel

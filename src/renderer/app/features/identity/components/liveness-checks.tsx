@@ -1,30 +1,9 @@
-import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { CheckDraw } from "@/components/motion";
 import { cn } from "@/lib/cn";
 
 export type CheckState = "done" | "current" | "waiting";
-
-type LivenessCheckProps = {
-  state: CheckState;
-  children: ReactNode;
-};
-
-function LivenessCheck({ state, children }: LivenessCheckProps) {
-  return (
-    <li
-      className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors duration-(--duration-base)",
-        state === "done" && "border-success/15 bg-success-muted text-success",
-        state === "current" && "bg-card",
-        state === "waiting" && "bg-subtle text-muted-foreground",
-      )}
-    >
-      {state === "done" && <Check aria-hidden className="size-3.5" strokeWidth={2.2} />}
-      {children}
-    </li>
-  );
-}
 
 type LivenessChecksProps = {
   left: CheckState;
@@ -38,11 +17,36 @@ export function LivenessChecks({ left, right, framed }: LivenessChecksProps) {
   return (
     <ul
       aria-label={t("identity.checksCount", { count: done, total: 3 })}
-      className="flex flex-wrap items-center justify-center gap-2"
+      className="divide-y border-y"
     >
       <LivenessCheck state={left}>{t("identity.turnLeft")}</LivenessCheck>
       <LivenessCheck state={right}>{t("identity.turnRight")}</LivenessCheck>
       <LivenessCheck state={framed}>{t("identity.faceInFrame")}</LivenessCheck>
     </ul>
+  );
+}
+
+function LivenessCheck({ state, children }: { state: CheckState; children: ReactNode }) {
+  return (
+    <li
+      className={cn(
+        "flex items-center gap-3 py-4 transition-colors duration-(--duration-base) short:py-3",
+        state === "current" ? "font-medium" : "text-muted-foreground",
+      )}
+    >
+      <span aria-hidden className="grid size-5 shrink-0 place-items-center">
+        {state === "done" ? (
+          <CheckDraw className="size-5 text-success" />
+        ) : (
+          <span
+            className={cn(
+              "size-2 rounded-full",
+              state === "current" ? "bg-brand" : "bg-faint-foreground/50",
+            )}
+          />
+        )}
+      </span>
+      {children}
+    </li>
   );
 }

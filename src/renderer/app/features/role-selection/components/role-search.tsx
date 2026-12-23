@@ -53,7 +53,7 @@ export function RoleSearch({
           placeholder={t("role.inputPlaceholder")}
           aria-invalid={error !== null}
           aria-describedby={error ? errorId : undefined}
-          className="h-11.5 rounded-lg bg-subtle ps-10 pe-12 text-sm transition-[background-color,border-color,box-shadow] duration-200 ease-(--ease-out) focus-visible:border-foreground/30 focus-visible:bg-card focus-visible:ring-foreground/5 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+          className="h-11.5 rounded-lg ps-10 pe-12 text-base md:text-base [&::-webkit-search-cancel-button]:hidden"
           onChange={(event) => onDraft(event.target.value)}
         />
         {isLookingUp && (
@@ -85,14 +85,14 @@ export function RoleSearch({
       )}
       {!draft && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="me-1 text-sm text-faint-foreground">{t("role.examples")}</span>
+          <span className="me-1 text-sm text-muted-foreground">{t("role.examples")}</span>
           {EXAMPLES.map((example) => (
             <Button
               key={example}
               type="button"
               variant="outline"
               disabled={isBusy}
-              className="h-7 press rounded-sm bg-subtle px-2.5 text-sm font-normal text-muted-foreground hover:bg-subtle-hover hover:text-foreground"
+              className="font-normal"
               onClick={() => onExample(example)}
             >
               {example}

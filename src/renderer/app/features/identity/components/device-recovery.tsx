@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { routeForStep, useSessionResync } from "@/features/session";
@@ -10,13 +9,7 @@ import { Spinner } from "@/components/motion";
 const GONE = new Set(["perm.errorNoDevice", "identity.cameraLost", "identity.micLost"]);
 
 // A device that disappeared since the permissions step needs that step again, not a trip home.
-export function DeviceRecovery({
-  errorKey,
-  variant = "outline",
-}: {
-  errorKey: string | null;
-  variant?: ComponentProps<typeof Button>["variant"];
-}) {
+export function DeviceRecovery({ errorKey }: { errorKey: string | null }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const resync = useSessionResync();
@@ -24,7 +17,7 @@ export function DeviceRecovery({
   if (!errorKey || !GONE.has(errorKey)) return null;
   return (
     <Button
-      variant={variant}
+      variant="outline"
       disabled={back.isPending}
       className="self-start"
       onClick={() =>

@@ -2,32 +2,32 @@ import {
   AppWindow,
   Camera,
   CameraOff,
-  Check,
   DoorClosed,
+  LogOut,
   MonitorX,
   ScanFace,
   Smartphone,
   SunDim,
   Users,
-  X,
   type LucideIcon,
 } from "lucide-react";
 import { useId } from "react";
 import { SectionTitle } from "@/components/section-title";
 import { cn } from "@/lib/cn";
 
+// `at` is the rule's place on the room plan, in percent of its width and height.
 export const DO_RULES = [
-  { key: "light", icon: SunDim },
-  { key: "alone", icon: DoorClosed },
-  { key: "camera", icon: Camera },
-  { key: "window", icon: AppWindow },
+  { key: "light", icon: SunDim, at: [12, 10] },
+  { key: "alone", icon: DoorClosed, at: [88, 12] },
+  { key: "camera", icon: Camera, at: [50, 7] },
+  { key: "window", icon: AppWindow, at: [37, 42] },
 ] as const;
 
 export const STRIKE_RULES = [
-  { key: "window", icon: AppWindow },
-  { key: "people", icon: Users },
-  { key: "devices", icon: Smartphone },
-  { key: "apps", icon: MonitorX },
+  { key: "window", icon: LogOut, at: [50, 42] },
+  { key: "people", icon: Users, at: [22, 88] },
+  { key: "devices", icon: Smartphone, at: [12, 62] },
+  { key: "apps", icon: MonitorX, at: [63, 42] },
 ] as const;
 
 export const WARNING_RULES = [
@@ -38,70 +38,31 @@ export const WARNING_RULES = [
 
 type Rule = { key: string; icon: LucideIcon; text: string };
 
-export function RuleCard({
-  title,
-  tone,
-  items,
-}: {
+type RuleListProps = {
   title: string;
-  tone: "do" | "dont";
+  tone: "do" | "strike" | "warning";
   items: Rule[];
-}) {
-  const titleId = useId();
-  const Mark = tone === "do" ? Check : X;
-  return (
-    <section aria-labelledby={titleId} className="rounded-xl border bg-subtle p-5 short:p-4">
-      <div className="mb-4 flex items-center gap-2.5 short:mb-3">
-        <span
-          aria-hidden
-          className={cn(
-            "grid size-6 shrink-0 place-items-center rounded-sm",
-            tone === "do"
-              ? "bg-success-muted text-success"
-              : "bg-destructive-muted text-destructive",
-          )}
-        >
-          <Mark className="size-3.5" strokeWidth={2.2} />
-        </span>
-        <SectionTitle id={titleId} size="label">
-          {title}
-        </SectionTitle>
-      </div>
-      <ul className="flex flex-col gap-3 text-base short:gap-2">
-        {items.map(({ key, icon: Icon, text }) => (
-          <li key={key} className="flex items-start gap-2.5">
-            <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            {text}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+};
 
-export function RuleList({
-  title,
-  tone,
-  items,
-}: {
-  title: string;
-  tone: "strike" | "warning";
-  items: Rule[];
-}) {
+export function RuleList({ title, tone, items }: RuleListProps) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <SectionTitle id={titleId} size="label" className="flex items-center gap-2">
-        <span
-          aria-hidden
-          className={cn("size-2 rounded-full", tone === "strike" ? "bg-destructive" : "bg-warning")}
-        />
+    <section aria-labelledby={titleId} className="flex flex-col gap-2.5">
+      <SectionTitle id={titleId} size="label">
         {title}
       </SectionTitle>
       <ul className="flex flex-col gap-2">
         {items.map(({ key, icon: Icon, text }) => (
-          <li key={key} className="flex items-start gap-3 text-base">
-            <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <li key={key} className="flex items-start gap-3">
+            <Icon
+              aria-hidden
+              className={cn(
+                "mt-1 size-4 shrink-0",
+                tone === "do" && "text-brand-text",
+                tone === "strike" && "text-destructive",
+                tone === "warning" && "text-warning",
+              )}
+            />
             {text}
           </li>
         ))}

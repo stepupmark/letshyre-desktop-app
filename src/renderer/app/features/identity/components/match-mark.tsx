@@ -1,5 +1,4 @@
 import { m } from "motion/react";
-import { useTranslation } from "react-i18next";
 import { CheckDraw } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
@@ -28,49 +27,31 @@ function CrossDraw({ className, delay }: { className?: string; delay: number }) 
   );
 }
 
-// Colour stays on the mark, so a failed check reads calm rather than alarming.
 export function MatchMark({ match, play }: { match: boolean; play: boolean }) {
   return (
     <m.span
       aria-hidden
       className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-full border",
-        match
-          ? "border-success/15 bg-success-muted text-success"
-          : "border-destructive-border bg-destructive-muted text-destructive",
+        "grid size-11 shrink-0 place-items-center rounded-full border-2 border-surface-tint",
+        match ? "bg-success text-card" : "bg-destructive text-card",
       )}
       initial={play ? { opacity: 0, scale: 0.96 } : false}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: duration.slow, ease: easeOut, delay: 0.06 }}
+      transition={{
+        duration: duration.slow,
+        ease: easeOut,
+        delay: play && match ? duration.photosMeet * 0.6 : 0,
+      }}
     >
       {match ? (
-        <CheckDraw className="size-4.5" delay={play ? 0.1 : 0} drawFor={play ? duration.base : 0} />
+        <CheckDraw
+          className="size-4.5"
+          delay={play ? duration.photosMeet * 0.75 : 0}
+          drawFor={play ? duration.base : 0}
+        />
       ) : (
-        <CrossDraw className="size-4.5" delay={play ? 0.1 : 0} />
+        <CrossDraw className="size-4.5" delay={play ? duration.photosMeet * 0.75 : 0} />
       )}
-    </m.span>
-  );
-}
-
-export function MatchPill({ match, play }: { match: boolean; play: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <m.span
-      className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-sm font-medium whitespace-nowrap",
-        match
-          ? "border-success/15 bg-success-muted text-success"
-          : "border-destructive-border bg-destructive-muted text-destructive",
-      )}
-      initial={play ? { opacity: 0, y: 4 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: duration.slow, ease: easeOut, delay: 0.06 }}
-    >
-      <span
-        aria-hidden
-        className={cn("size-1.5 rounded-full", match ? "bg-success" : "bg-destructive")}
-      />
-      {match ? t("identity.matched") : t("identity.noMatch")}
     </m.span>
   );
 }

@@ -3,6 +3,7 @@ import { Info, LoaderCircle, RefreshCw } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { CHECK_IDS } from "@shared/policy/scan.schema";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/notice";
@@ -12,9 +13,10 @@ import { runPreflightMutation } from "../mutations/preflight.mutations";
 import { useCloseApps } from "../hooks/use-close-apps";
 import { buildIssues } from "../lib/build-issues";
 import { IssuePanel } from "./issue-panel";
-import { CheckingList } from "./checking-list";
+import { CheckGrid } from "./check-grid";
 import { PassedChecks } from "./passed-checks";
 import { ReadinessNotices } from "./readiness-notices";
+import { SecurityStage } from "./security-stage";
 
 // Coming back to the window usually means they quit something, so check again.
 const FOCUS_RESCAN_AFTER_MS = 4000;
@@ -62,6 +64,13 @@ export function SecurityScreen() {
     <SetupStep
       title={t("preflight.title")}
       lead={t("preflight.sub")}
+      stage={
+        <SecurityStage
+          verdicts={scan.isPending ? [] : (result?.verdicts ?? [])}
+          open={issues.apps.filter((app) => !closer.isClosed(app.key))}
+          scanning={scan.isPending}
+        />
+      }
       busy={isBusy || isAdvancing}
       error={refusalKey && t(refusalKey)}
       aside={
@@ -87,7 +96,12 @@ export function SecurityScreen() {
         />
       }
     >
-      {!result && scan.isPending && <CheckingList />}
+      {!result && scan.isPending && (
+        <div className="flex flex-col gap-5">
+          <p className="text-sm text-muted-foreground">{t("preflight.firstRunHint")}</p>
+          <CheckGrid ids={CHECK_IDS} passed={false} />
+        </div>
+      )}
 
       <AnimatePresence initial={false}>
         {result && toFix + issues.unverified.length > 0 && (
@@ -114,12 +128,13 @@ export function SecurityScreen() {
       </AnimatePresence>
 
       {isBlocked && (
-        <p className="-mt-1 text-sm text-muted-foreground">{t("preflightIssues.focusHint")}</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t("preflightIssues.focusHint")}</p>
       )}
 
       {issues.notices.map((notice) => (
         <Notice
           key={notice}
+          className="mt-4"
           tone="info"
           icon={Info}
           title={t("preflightResults.noticeVirtualCamera", { name: notice })}

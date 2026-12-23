@@ -1,7 +1,12 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { AppIssue } from "../lib/build-issues";
 
 export function ConfirmClose({
@@ -17,10 +22,14 @@ export function ConfirmClose({
   const count = apps.length;
   const cancel = useRef<HTMLButtonElement>(null);
   return (
-    <Dialog open={count > 0} onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent initialFocus={cancel}>
-        <DialogTitle>{t("preflightResults.killConfirmTitle", { count })}</DialogTitle>
-        <DialogDescription>{t("preflightResults.killConfirmBody", { count })}</DialogDescription>
+    <AlertDialog open={count > 0} onOpenChange={(open) => !open && onCancel()}>
+      <AlertDialogContent className="p-6 data-[size=default]:sm:max-w-md" initialFocus={cancel}>
+        <AlertDialogTitle className="text-section font-semibold">
+          {t("preflightResults.killConfirmTitle", { count })}
+        </AlertDialogTitle>
+        <AlertDialogDescription className="text-base">
+          {t("preflightResults.killConfirmBody", { count })}
+        </AlertDialogDescription>
         {count > 1 && (
           <ul className="flex flex-col gap-1 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
             {apps.map((app) => (
@@ -38,7 +47,7 @@ export function ConfirmClose({
             {t("preflightResults.killConfirmAction", { count })}
           </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

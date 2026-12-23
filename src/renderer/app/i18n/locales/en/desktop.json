@@ -131,8 +131,7 @@
     "aiWhy": "These apps can suggest answers during an interview.",
     "agentWhy": "Looks for hidden overlays and automation tools the other checks can miss.",
     "rescan": "Rescan",
-    "runningDiagnostics": "Checking your computer…",
-    "checking": "Checking…"
+    "runningDiagnostics": "Checking your computer…"
   },
   "preflightIssues": {
     "closeToContinue": "Close the apps above to continue.",
@@ -145,13 +144,11 @@
     "reasonWireless": "Remote access or casting",
     "reasonBrowser": "Web browser",
     "reasonAi": "AI assistant",
-    "focusHint": "When you come back to this window, we check again on our own.",
-    "allPassed": "{count, plural, one {# check passed} other {All # checks passed}}"
+    "focusHint": "When you come back to this window, we check again on our own."
   },
   "role": {
     "assignedRole": "Assigned role",
     "confirmAssigned": "Continue with your assigned role?",
-    "keepRoleHint": "Next up: interview rules.",
     "assignedSkillsLoading": "Loading skills for your assigned role…",
     "assignedSkillsUnavailable": "Skills are unavailable for this role. You can still continue.",
     "no": "Choose a different role",
@@ -185,19 +182,17 @@
     "findRole": "Find role",
     "summary": "Interview role",
     "findingMatches": "Finding matching roles…",
-    "selected": "Selected",
-    "fromProfile": "From your profile",
-    "focusLead": "Your interview questions will focus on these core areas."
+    "focusLead": "Your interview questions will focus on this role and its skills."
   },
   "rules": {
     "title": "Before you begin",
     "intro": "Your camera and screen are monitored during the interview.",
     "strikesTitle": "These count as a strike",
     "strikes": {
-      "window": "Leaving the interview window, switching tabs or exiting fullscreen",
+      "window": "Leaving this window or full screen",
       "people": "Someone else in view, or nobody in view",
-      "devices": "A phone or another prohibited device in view",
-      "apps": "Apps, screen sharing or extra displays the desktop app blocks"
+      "devices": "A phone or another device in view",
+      "apps": "Blocked apps, screen sharing or extra displays"
     },
     "warningsTitle": "These only give you a warning",
     "warnings": {
@@ -218,9 +213,9 @@
     "timerNote": "The timer starts when your first question appears.",
     "start": "Start interview",
     "startUnavailable": "Unable to start the interview. Please restart the app.",
-    "consent": "Your camera, microphone and screen are recorded during the interview for review by the hiring team.",
+    "consent": "Your camera, microphone and screen are recorded for the hiring team.",
     "privacyLink": "How we use and keep this data",
-    "lockNote": "When you start, this window fills the screen and the taskbar and shortcuts stay off until you finish.",
+    "lockNote": "This window fills the screen and shortcuts stay off until you finish.",
     "doTitle": "Do",
     "dos": {
       "light": "Sit facing a light, with your whole face in view",
@@ -261,7 +256,6 @@
     "voiceSubmitFailed": "Voice submission failed. Please try again.",
     "networkError": "Network error. Please try again.",
     "faceVerificationFailed": "Face verification failed. Please try again.",
-    "noMatch": "No match",
     "identityVerified": "Identity verified",
     "verificationFailed": "Your photo didn’t match",
     "noMatchMessage": "The live photo wasn’t a close enough match. Sit facing a light, look straight at the camera and take it again.",
@@ -297,8 +291,6 @@
     "title": "Identity check",
     "photoReady": "Check the photo, then submit it.",
     "photoKept": "This photo is verified. Continue, or retake it.",
-    "photoNeeded": "Take the photo once the three checks are done.",
-    "photoTriesLeft": "Take the photo once the three checks are done. {count, plural, one {# try} other {# tries}} left.",
     "checksCount": "{count} of {total} done",
     "turnLeft": "Turn your head left",
     "turnRight": "Turn your head right",
@@ -322,10 +314,14 @@
     "verifyPhoto": "Verify photo",
     "cancelCountdown": "Cancel",
     "readyToCapture": "Looks good. Press Space or choose Capture photo.",
-    "lookAtCamera": "Look at the camera · {count}",
+    "lookAtCamera": "Look at the camera",
     "matchedLead": "Your live photo matches the photo on your profile.",
-    "matched": "Matched",
-    "retryTips": "Sit facing a light · Take off glasses or a mask · Keep your face centred"
+    "tipsTitle": "For the next photo",
+    "tips": {
+      "light": "Sit facing a light",
+      "uncovered": "Take off glasses or a mask",
+      "centred": "Keep your face in the middle"
+    }
   },
   "preflightResults": {
     "hdmiClear": "Only one display is in use.",

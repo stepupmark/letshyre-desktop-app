@@ -12,7 +12,7 @@ export function RoleSummary() {
   const role = choice?.custom ? choice.role : choice ? profile.data?.role : null;
   if (!role) return null;
   return (
-    <p className="inline-flex max-w-72 items-center gap-1.5 rounded-md border bg-subtle px-3 py-1.5 text-sm font-medium">
+    <p className="flex max-w-72 items-center gap-1.5 text-sm font-medium">
       <BriefcaseBusiness aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="sr-only">{t("role.summary")}</span>
       <span className="truncate">{role}</span>

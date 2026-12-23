@@ -19,12 +19,7 @@ export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) 
   return (
     <Dialog>
       <DialogTrigger
-        render={
-          <Button
-            variant="link"
-            className="group/rules h-auto shrink-0 gap-1 p-0 text-base font-medium text-primary"
-          />
-        }
+        render={<Button variant="link" className="group/rules h-auto gap-1 p-0 text-base" />}
       >
         {t("rules.fullRules")}
         <ChevronRight

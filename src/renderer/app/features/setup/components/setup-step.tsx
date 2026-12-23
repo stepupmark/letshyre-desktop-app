@@ -14,7 +14,7 @@ type SetupStepProps = {
   // What the step shows on the stage.
   stage?: ReactNode;
   lead?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
   status?: ReactNode;
   statusTone?: Tone;
   leading?: ReactNode;
@@ -83,7 +83,10 @@ export function SetupStep({
           !error && (
             <div
               role="status"
-              className={cn("me-auto flex min-w-0 items-center gap-2 text-sm", TONES[statusTone])}
+              className={cn(
+                "flex min-w-0 flex-1 basis-40 items-center gap-2 text-sm",
+                TONES[statusTone],
+              )}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <m.span
@@ -100,8 +103,10 @@ export function SetupStep({
             </div>
           )
         )}
-        <div className="flex shrink-0 items-center">{back ?? <SetupBack disabled={busy} />}</div>
-        {actions}
+        <div className="ms-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-2.5">
+          {back ?? <SetupBack disabled={busy} />}
+          {actions}
+        </div>
       </footer>
     </div>
   );

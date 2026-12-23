@@ -47,8 +47,9 @@ export async function clientLoader() {
   return null;
 }
 
+// Until the app is ready the window's own colour shows, which differs between the windows.
 export function HydrateFallback() {
-  return null;
+  return <div data-booting />;
 }
 
 function SessionSync() {

@@ -42,5 +42,10 @@ export function useCloseApps(scan: unknown, onSettled: () => void) {
     onSettled,
   });
 
-  return { rows, close: close.mutate, isClosing: close.isPending };
+  const isClosed = (key: string) => {
+    const row = rows[key];
+    return row !== undefined && isSuccess(row);
+  };
+
+  return { rows, isClosed, close: close.mutate, isClosing: close.isPending };
 }

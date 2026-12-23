@@ -11,8 +11,8 @@ export function EmergencyNote() {
   );
   const keys = emergencyKeys().split(" + ");
   return (
-    <p className="flex items-start gap-2 text-sm text-muted-foreground">
-      <Keyboard aria-hidden className="mt-1 size-4 shrink-0" />
+    <p className="flex items-start gap-3">
+      <Keyboard aria-hidden className="mt-1.5 size-4 shrink-0 text-muted-foreground" />
       <span className="leading-7">
         {before}
         <span className="inline-flex flex-wrap items-center gap-1 align-middle">

@@ -7,7 +7,12 @@ import type { Verdict } from "@shared/policy/scan.schema";
 import { useSessionResync } from "@/features/session";
 import { leaveMutation, useShownStep } from "@/features/setup";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { guardCheckMutation } from "../mutations/preflight.mutations";
 import { useCloseApps } from "../hooks/use-close-apps";
 import { buildIssues } from "../lib/build-issues";
@@ -51,12 +56,16 @@ export function GuardModal() {
         : (["securityGuard.titleFix", "securityGuard.descFix"] as const);
 
   return (
-    <Dialog open={isOpen} disablePointerDismissal>
-      <DialogContent className="max-w-lg" showCloseButton={false}>
+    <AlertDialog open={isOpen}>
+      <AlertDialogContent className="p-6 data-[size=default]:max-w-lg data-[size=default]:sm:max-w-lg">
         {isLeaving ? (
           <>
-            <DialogTitle>{t("securityGuard.leaveTitle")}</DialogTitle>
-            <DialogDescription>{t("securityGuard.leaveBody")}</DialogDescription>
+            <AlertDialogTitle className="text-section font-semibold">
+              {t("securityGuard.leaveTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base">
+              {t("securityGuard.leaveBody")}
+            </AlertDialogDescription>
             <div className="flex justify-end gap-3">
               <Button variant="outline" onClick={() => setIsLeaving(false)}>
                 {t("securityGuard.stay")}
@@ -72,8 +81,8 @@ export function GuardModal() {
           </>
         ) : (
           <>
-            <DialogTitle>{t(title)}</DialogTitle>
-            <DialogDescription>{t(description)}</DialogDescription>
+            <AlertDialogTitle className="text-section font-semibold">{t(title)}</AlertDialogTitle>
+            <AlertDialogDescription className="text-base">{t(description)}</AlertDialogDescription>
             <IssuePanel
               apps={issues.apps}
               manual={issues.manual}
@@ -94,7 +103,7 @@ export function GuardModal() {
             </div>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

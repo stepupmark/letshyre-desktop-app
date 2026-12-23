@@ -1,20 +1,19 @@
-import { Radio } from "@base-ui/react/radio";
 import { useTranslation } from "react-i18next";
 import { Loading } from "@/components/loading";
+import { RadioCard } from "@/components/radio-card";
+import { SectionTitle } from "@/components/section-title";
 import { RadioGroup } from "@/components/ui/radio-group";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function RoleMatchesLoading() {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col gap-2.5">
-      <span className="text-sm font-medium text-muted-foreground">{t("role.findingMatches")}</span>
-      <Loading label={t("role.checkingRole")} className="grid gap-3 sm:grid-cols-3">
-        {[0, 1, 2].map((index) => (
-          <span
-            key={index}
-            className="relative block h-12.5 overflow-hidden rounded-lg border bg-muted after:absolute after:inset-0 after:animate-shimmer after:bg-linear-to-r after:from-transparent after:via-card/70 after:to-transparent motion-reduce:after:hidden"
-          />
-        ))}
+    <div className="flex flex-col gap-3">
+      <span className="text-sm text-muted-foreground">{t("role.findingMatches")}</span>
+      <Loading label={t("role.checkingRole")} className="flex flex-col gap-2">
+        <Skeleton className="h-10 rounded-lg" />
+        <Skeleton className="h-10 rounded-lg" />
+        <Skeleton className="h-10 rounded-lg" />
       </Loading>
     </div>
   );
@@ -39,42 +38,15 @@ export function RoleMatches({
 }: RoleMatchesProps) {
   const { t } = useTranslation();
   return (
-    <section className="flex flex-col gap-2.5">
-      <h2 id={id} className="text-sm font-medium text-muted-foreground">
+    <section className="flex flex-col gap-3">
+      <SectionTitle id={id} size="label">
         {t("role.clarifyTitle", { role: asked })}
-      </h2>
-      <RadioGroup
-        aria-labelledby={id}
-        value={picked}
-        onValueChange={onPick}
-        className="gap-3 sm:grid-cols-3"
-      >
-        {suggestions.map((suggestion, index) => (
-          <Radio.Root
-            key={suggestion}
-            value={suggestion}
-            disabled={disabled}
-            style={{ animationDelay: `${index * 48}ms` }}
-            className="group/role flex animate-item-reveal items-center justify-between gap-2 rounded-lg border bg-subtle px-4 py-3.5 text-start transition-[background-color,border-color,transform] duration-(--duration-base) ease-(--ease-out) outline-none hover:-translate-y-px hover:border-foreground/15 hover:bg-subtle-hover focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:-translate-y-px data-checked:border-primary data-checked:bg-card data-disabled:cursor-not-allowed data-disabled:opacity-60"
-          >
-            <span className="text-sm font-semibold">{suggestion}</span>
-            <span
-              aria-hidden
-              className="grid size-4.5 shrink-0 place-items-center rounded-full border border-input bg-card transition-colors duration-(--duration-base) group-data-checked/role:border-primary group-data-checked/role:bg-primary"
-            >
-              <svg viewBox="0 0 12 12" fill="none" className="size-2.5 text-primary-foreground">
-                <path
-                  d="M2.5 6.3 4.9 8.7 9.6 3.5"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  pathLength={1}
-                  className="transition-[stroke-dashoffset] delay-40 duration-(--duration-slow) ease-(--ease-out) [stroke-dasharray:1] [stroke-dashoffset:1] group-data-checked/role:[stroke-dashoffset:0]"
-                />
-              </svg>
-            </span>
-          </Radio.Root>
+      </SectionTitle>
+      <RadioGroup aria-labelledby={id} value={picked} onValueChange={onPick}>
+        {suggestions.map((suggestion) => (
+          <RadioCard key={suggestion} value={suggestion} disabled={disabled}>
+            {suggestion}
+          </RadioCard>
         ))}
       </RadioGroup>
     </section>

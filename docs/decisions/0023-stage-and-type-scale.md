@@ -15,7 +15,8 @@ dropped. The screens shared parts but no idea that tied them together. The full 
 
 - **The stage:** a pale blue panel (`surface-tint`) at the start side, with the white sheet of
   controls beside it. `StageLayout` and `Stage` own it. In a narrow or cramped window the stage goes
-  on top. Sign-in uses it now; setup, the interview and Home follow in later phases.
+  on top. Sign-in, setup and the interview use it; Home follows. In setup the stage holds what the
+  step is about: the room, the camera, the voice, the two photos or the role.
 - **The room plan:** one line drawing of the candidate's desk. A check, a permission or a violation
   colours the part of the room it is about. It repeats what the text says and is hidden from screen
   readers. Every violation code maps to a part, and a new code without one fails the typecheck.
@@ -27,6 +28,9 @@ dropped. The screens shared parts but no idea that tied them together. The full 
   widened ":" and "." and left holes in clocks.
 - **Class merger:** `lib/cn-tables.ts` is generated from `app.css` by the Vite plugin and committed.
   `cn` resolves to our merger everywhere, `components/ui` included, without editing those files.
+- **The door:** once main accepts the start, the stage spreads over the setup window, and the
+  interview window opens in the same colour and uncovers the first question. It is drawn over the
+  existing hand-over between the windows and changes nothing in the lockdown.
 - **Motion:** three moments may run past 300 ms: the two photos meeting (600), the door into the
   interview (480 each way) and the score reveal (800). The scan line loops only while a scan runs.
 
@@ -35,5 +39,5 @@ dropped. The screens shared parts but no idea that tied them together. The full 
 - The first load grows by about 1 kB. The font is preloaded, so the first frame no longer shows
   Segoe UI.
 - A theme change can rewrite `cn-tables.ts`; commit it with the change.
-- `components/room-plan` and `components/stage` are knip entries until the pilot screens use them.
-- Setup keeps its look from 0021 until its own phase.
+- `backgroundColor` in `setup-window.ts` and `interview-window.ts` repeats `background` and
+  `surface-tint`; change them together.

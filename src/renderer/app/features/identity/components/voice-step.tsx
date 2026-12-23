@@ -1,12 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import { LoaderCircle, RotateCcw } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { SetupAction, SetupBack, SetupContinue, SetupStep } from "@/features/setup";
 import { useDevicesStore } from "@/features/permissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { useFirstTime, useLeavingProps } from "@/components/motion";
+import { useLeavingProps } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, fadeRise } from "@/lib/motion";
 import { submitVoice } from "../services/identity.service";
@@ -19,7 +18,7 @@ import {
 import type { Recording } from "../stores/identity-takes.store";
 import { submitErrorKey } from "../lib/identity-errors";
 import { DeviceRecovery } from "./device-recovery";
-import { VoiceBar } from "./voice-bar";
+import { VoiceStage } from "./voice-stage";
 
 type VoiceStepProps = {
   // The take main already accepted, when the candidate stepped back to it.
@@ -38,7 +37,6 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
   const microphoneId = useDevicesStore((state) => state.microphoneId);
   const recorder = useVoiceRecorder(microphoneId, kept);
   const leaving = useLeavingProps();
-  const play = useFirstTime("voice-step");
   const statement = t("attestation.statement");
   const submit = useMutation({
     mutationKey: identityKeys.voice(),
@@ -67,6 +65,7 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
     <SetupStep
       title={t("identity.voiceTitle")}
       lead={t("identity.sidebarVoiceDesc")}
+      stage={<VoiceStage recorder={recorder} disabled={submit.isPending} />}
       error={submitError && t(submitError)}
       status={t(captionKey(recorder), { seconds: MIN_RECORDING_MS / 1000 })}
       back={<SetupBack disabled={submit.isPending || busyRecording} />}
@@ -129,46 +128,15 @@ export function VoiceStep({ kept, onSubmitted }: VoiceStepProps) {
         )
       }
     >
-      <div className={cn("flex flex-col gap-4", play && "animate-item-reveal")}>
-        {/* Lights up while the candidate reads, so it is clear which words are being taken. */}
-        <figure
-          className={cn(
-            "rounded-xl border bg-subtle px-6 py-5 transition-colors duration-200",
-            reading && "border-primary/45 bg-card",
-          )}
-        >
-          <figcaption className="mb-2.5 flex min-h-5.5 items-center gap-2 text-sm font-medium text-muted-foreground">
+      <div className="flex flex-col gap-6 short:gap-4">
+        <figure>
+          <figcaption className="mb-3 text-sm text-muted-foreground">
             {t("identity.readAloud")}
-            {reading && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2 py-0.5 text-foreground">
-                <span
-                  aria-hidden
-                  className="size-1.5 animate-pulse rounded-full bg-destructive motion-reduce:animate-none"
-                />
-                {t("identity.voiceState.recording")}
-              </span>
-            )}
           </figcaption>
-          <blockquote className="text-section font-medium before:content-['\201C'] after:content-['\201D']">
+          <blockquote className="ps-3 -indent-3 text-step font-medium before:content-['\201C'] after:content-['\201D']">
             {statement}
           </blockquote>
         </figure>
-
-        <VoiceBar
-          recorder={recorder}
-          action={
-            hasTake && (
-              <Button
-                variant="ghost"
-                disabled={submit.isPending}
-                onClick={() => void recorder.start()}
-              >
-                <RotateCcw aria-hidden />
-                {t("identity.reRecord")}
-              </Button>
-            )
-          }
-        />
 
         <AnimatePresence initial={false}>
           {recorder.error && (

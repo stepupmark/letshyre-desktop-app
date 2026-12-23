@@ -11,21 +11,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { duration, easeOut } from "@/lib/motion";
 import { useRoleFlow } from "../hooks/use-role-flow";
 import { currentRoleQuery } from "../queries/role.queries";
-import { ConfirmStage } from "./confirm-stage";
+import { AssignedRole } from "./assigned-role";
 import { RoleMatches, RoleMatchesLoading } from "./role-matches";
 import { RoleSearch } from "./role-search";
-import { SkillsStage } from "./skills-stage";
+import { RoleStage } from "./role-stage";
+import { SkillPicker } from "./skill-picker";
 
 function Below({ id, children }: { id: string; children: ReactNode }) {
   const leaving = useLeavingProps();
   return (
     <m.div
       key={id}
-      initial={{ opacity: 0, y: 5, scale: 0.988 }}
+      initial={{ opacity: 0, y: 5 }}
       animate={{
         opacity: 1,
         y: 0,
-        scale: 1,
         transition: { duration: duration.slow, ease: easeOut },
       }}
       exit={{ opacity: 0, transition: { duration: duration.fast } }}
@@ -81,7 +81,8 @@ export function RoleScreen() {
     return (
       <SetupStep
         title={t("role.confirmAssigned")}
-        lead={t("role.keepRoleHint")}
+        lead={t("role.focusLead")}
+        stage={<AssignedRole role={assignedRole} isBusy={isBusy} />}
         error={error}
         busy={isBusy}
         actions={
@@ -98,11 +99,7 @@ export function RoleScreen() {
             </SetupContinue>
           </>
         }
-      >
-        <Swap id="confirm" direction={flow.direction}>
-          <ConfirmStage role={assignedRole} isBusy={isBusy} confirmed={isBusy} />
-        </Swap>
-      </SetupStep>
+      />
     );
   }
 
@@ -127,10 +124,21 @@ export function RoleScreen() {
       </SetupContinue>
     );
 
+  // The stage follows the choice: the role being typed, then the one found with what is kept.
+  const found =
+    current.name === "skills" ? current.role : current.name === "clarify" ? flow.picked : "";
+  const typed = flow.draft.trim();
+  const shown = found
+    ? { role: found, skills: flow.kept }
+    : typed
+      ? { role: typed, skills: [] }
+      : null;
+
   return (
     <SetupStep
       title={t("role.inputTitle")}
       lead={t("role.inputSub")}
+      stage={shown && <RoleStage echo role={shown.role} skills={shown.skills} />}
       status={flow.isLookingUp ? t("role.checkingRole") : undefined}
       error={error}
       back={
@@ -177,7 +185,7 @@ export function RoleScreen() {
                   <AnimatePresence mode="wait" initial={false}>
                     {flow.options ? (
                       <Below id={`picked-${flow.options.role}`}>
-                        <SkillsStage
+                        <SkillPicker
                           role={flow.options.role}
                           skills={flow.options.skills}
                           kept={flow.kept}
@@ -197,7 +205,7 @@ export function RoleScreen() {
               </Below>
             ) : current.name === "skills" ? (
               <Below id={`skills-${current.role}`}>
-                <SkillsStage
+                <SkillPicker
                   role={current.role}
                   skills={current.skills}
                   kept={flow.kept}

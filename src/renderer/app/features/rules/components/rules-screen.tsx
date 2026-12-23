@@ -4,16 +4,18 @@ import { useTranslation } from "react-i18next";
 import { RoleSummary } from "@/features/role-selection";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { EmergencyNote } from "@/components/emergency-note";
-import { useFirstTime } from "@/components/motion";
 import { Loading } from "@/components/loading";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { invokeQuietly } from "@/lib/ipc-client";
 import { rulesQuery } from "../queries/rules.queries";
-import { DO_RULES, RuleCard, STRIKE_RULES } from "./rule-parts";
+import { DO_RULES, RuleList, STRIKE_RULES } from "./rule-parts";
 import { RulesDialog } from "./rules-dialog";
+import { RulesStage } from "./rules-stage";
+import { SetupDoor } from "./setup-door";
 
 export function RulesScreen() {
   const { t } = useTranslation();
@@ -21,15 +23,16 @@ export function RulesScreen() {
   const noteId = useId();
   const rules = useQuery(rulesQuery());
   const [hasAgreed, setHasAgreed] = useState(false);
+  const [isOpening, setIsOpening] = useState(false);
   const [nudges, setNudges] = useState(0);
   const { advance, refusalKey, isPending } = useAdvance("locked");
   const limits = rules.data;
-  const play = useFirstTime("rules-cards");
 
   return (
     <SetupStep
       title={t("rules.title")}
-      lead={t("rules.intro")}
+      lead={t("rules.timerNote")}
+      stage={<RulesStage />}
       aside={<RoleSummary />}
       busy={isPending}
       error={refusalKey && t(refusalKey)}
@@ -54,17 +57,15 @@ export function RulesScreen() {
                 setNudges(0);
               }}
             />
-            <Label htmlFor={agreeId}>{t("rules.agree")}</Label>
+            <Label htmlFor={agreeId} className="leading-snug">
+              {t("rules.agree")}
+            </Label>
           </div>
-          <p id={noteId} className="mt-0.5 min-h-4 text-sm text-muted-foreground">
-            {nudges > 0 && !hasAgreed ? (
-              <span role="status" className="font-medium text-destructive">
-                {t("rules.tickFirst")}
-              </span>
-            ) : (
-              t("rules.lockNote")
-            )}
-          </p>
+          {nudges > 0 && !hasAgreed && (
+            <p role="status" className="mt-1 text-sm font-medium text-destructive">
+              {t("rules.tickFirst")}
+            </p>
+          )}
         </div>
       }
       actions={
@@ -73,76 +74,66 @@ export function RulesScreen() {
           pending={isPending}
           aria-disabled={!hasAgreed || undefined}
           className="transition-opacity aria-disabled:opacity-60"
-          onClick={() => (hasAgreed ? advance() : setNudges((count) => count + 1))}
+          onClick={() =>
+            hasAgreed
+              ? advance(undefined, () => setIsOpening(true))
+              : setNudges((count) => count + 1)
+          }
         >
           {t("rules.start")}
         </SetupContinue>
       }
     >
-      <div
-        className={cn(
-          "mb-5 grid gap-4 md:grid-cols-2 short:mb-3 short:gap-3",
-          play && "animate-item-reveal",
-        )}
-      >
-        <RuleCard
-          title={t("rules.doTitle")}
-          tone="do"
-          items={DO_RULES.map((rule) => ({ ...rule, text: t(`rules.dos.${rule.key}`) }))}
-        />
-        <RuleCard
-          title={t("rules.dontTitle")}
-          tone="dont"
-          items={STRIKE_RULES.map((rule) => ({ ...rule, text: t(`rules.strikes.${rule.key}`) }))}
-        />
-      </div>
-
-      <section
-        style={play ? { animationDelay: "60ms" } : undefined}
-        className={cn(
-          "flex flex-col gap-3 rounded-lg border bg-subtle px-4 py-3 text-base text-muted-foreground short:gap-2 short:py-2.5",
-          play && "animate-item-reveal",
-        )}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <div className="flex min-w-0 flex-1 basis-80 flex-col gap-1">
-            {limits ? (
-              <span>{t("rules.limits.strikes", { max: limits.strikes })}</span>
-            ) : rules.isPending ? (
-              <Loading label={t("rules.loading")}>
-                <Skeleton className="h-4 w-64" />
-              </Loading>
-            ) : (
-              <span>
-                {t("rules.limitsLater")}{" "}
-                <button
-                  type="button"
-                  disabled={rules.isFetching}
-                  className="rounded-sm font-medium text-primary underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
-                  onClick={() => void rules.refetch()}
-                >
-                  {t("rules.retryLimits")}
-                </button>
-              </span>
-            )}
-            <span>{t("rules.timerNote")}</span>
-          </div>
-          <RulesDialog limits={limits} />
+      <div className="flex flex-col gap-5 short:gap-4">
+        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+          <RuleList
+            title={t("rules.doTitle")}
+            tone="do"
+            items={DO_RULES.map((rule) => ({ ...rule, text: t(`rules.dos.${rule.key}`) }))}
+          />
+          <RuleList
+            title={t("rules.dontTitle")}
+            tone="strike"
+            items={STRIKE_RULES.map((rule) => ({ ...rule, text: t(`rules.strikes.${rule.key}`) }))}
+          />
         </div>
-        <div className="flex flex-col gap-1 border-t pt-3 [&_p]:text-base">
+
+        <div className="flex flex-col gap-2 border-t pt-4">
+          {limits ? (
+            <p className="font-medium">{t("rules.limits.strikes", { max: limits.strikes })}</p>
+          ) : rules.isPending ? (
+            <Loading label={t("rules.loading")}>
+              <Skeleton className="h-6 w-64" />
+            </Loading>
+          ) : (
+            <p>
+              {t("rules.limitsLater")}{" "}
+              <Button
+                variant="link"
+                disabled={rules.isFetching}
+                className="h-auto p-0 text-base"
+                onClick={() => void rules.refetch()}
+              >
+                {t("rules.retryLimits")}
+              </Button>
+            </p>
+          )}
+          <p>{t("rules.consent")}</p>
+          <p id={noteId}>{t("rules.lockNote")}</p>
           <EmergencyNote />
-          <p>
-            {t("rules.consent")}{" "}
-            <button
-              type="button"
-              className="rounded-sm font-medium text-primary underline-offset-2 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+          <div className="flex flex-wrap gap-x-6 gap-y-1">
+            <RulesDialog limits={limits} />
+            <Button
+              variant="link"
+              className="h-auto p-0 text-base"
               onClick={() => invokeQuietly("app.privacy")}
             >
               {t("rules.privacyLink")}
-            </button>
-          </p>
+            </Button>
+          </div>
         </div>
-      </section>
+      </div>
+      {isOpening && <SetupDoor />}
     </SetupStep>
   );
 }

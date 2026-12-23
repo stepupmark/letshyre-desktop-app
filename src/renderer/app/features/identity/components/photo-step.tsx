@@ -5,6 +5,7 @@ import { PHOTO_ATTEMPTS, type PhotoResult } from "@shared/setup/setup.schema";
 import { DevicePicker, useDevicesStore } from "@/features/permissions";
 import { SetupAction, SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { formatClock } from "@/lib/format-clock";
 import { useCountdown } from "@/lib/use-countdown";
@@ -85,9 +86,10 @@ export function PhotoStep({
   // The on-device model is a help, never a gate: without it the candidate can still go on.
   const canCapture =
     wait === 0 && isLive && hasFrame && (watch.unavailable || (alive && framing === "ok"));
-  // The turns are led by the cues on the picture and the list beside it; only framing needs words.
-  const guidance =
-    watch.unavailable || !alive || !framing || framing === "ok"
+  // The turns are led by the arcs beside the picture and the list; only framing needs words.
+  const guidance = canCapture
+    ? t("identity.readyToCapture")
+    : watch.unavailable || !alive || !framing || framing === "ok"
       ? null
       : t(`identity.framing.${framing}`);
 
@@ -115,6 +117,21 @@ export function PhotoStep({
     <SetupStep
       title={t("identity.photoTitle")}
       lead={t("identity.sidebarPhotoDesc")}
+      stage={
+        <CameraViewfinder
+          videoRef={videoRef}
+          hasFrame={hasFrame}
+          failed={cameraError !== null}
+          onPlaying={() => setHasFrame(true)}
+          photo={photo}
+          flash={photo !== kept}
+          turned={photo || watch.unavailable || cameraError ? null : reach}
+          ready={canCapture && !photo}
+          guidance={photo ? null : guidance}
+          countdown={countdown.count}
+          scanning={submit.isPending}
+        />
+      }
       aside={!photo && <DevicePicker kind="camera" showSingle={false} />}
       error={submitError && t(submitError)}
       status={
@@ -126,11 +143,9 @@ export function PhotoStep({
               ? photo === kept
                 ? t("identity.photoKept")
                 : t("identity.photoReady")
-              : canCapture
-                ? t("identity.readyToCapture")
-                : attemptsLeft < PHOTO_ATTEMPTS
-                  ? t("identity.photoTriesLeft", { count: attemptsLeft })
-                  : t("identity.photoNeeded")
+              : attemptsLeft < PHOTO_ATTEMPTS
+                ? t("identity.attemptsLeft", { count: attemptsLeft })
+                : null
       }
       back={
         <SetupBackButton
@@ -171,36 +186,20 @@ export function PhotoStep({
         )
       }
     >
-      {/* Takes the height left in the window, and the camera keeps 4:3 inside it, so the
-          candidate sees themselves without scrolling. */}
-      <div className="grid min-h-48 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-4 short:gap-3 cramped:min-h-32">
-        <div className="@container-[size] grid min-h-40 place-items-center cramped:min-h-28">
-          <div className="w-[min(100cqw,calc(100cqh*4/3),28.75rem)]">
-            <CameraViewfinder
-              videoRef={videoRef}
-              hasFrame={hasFrame}
-              onPlaying={() => setHasFrame(true)}
-              photo={photo}
-              flash={photo !== kept}
-              guidance={photo ? null : guidance}
-              countdown={countdown.count}
-              scanning={submit.isPending}
-              error={
-                cameraError && (
-                  <>
-                    <p role="alert">{t(cameraError, { label: t("perm.cameraName") })}</p>
-                    <div className="flex flex-wrap justify-center gap-2">
-                      <Button variant="outline" onClick={() => void start()}>
-                        {t("perm.tryAgain")}
-                      </Button>
-                      <DeviceRecovery errorKey={cameraError} variant="outline" />
-                    </div>
-                  </>
-                )
-              }
-            />
-          </div>
-        </div>
+      <div className="flex flex-col gap-5 short:gap-4">
+        {cameraError && (
+          <Alert variant="destructive">
+            <AlertDescription className="flex flex-col items-start gap-3">
+              {t(cameraError, { label: t("perm.cameraName") })}
+              <span className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={() => void start()}>
+                  {t("perm.tryAgain")}
+                </Button>
+                <DeviceRecovery errorKey={cameraError} />
+              </span>
+            </AlertDescription>
+          </Alert>
+        )}
         {!watch.unavailable && (
           <LivenessChecks
             left={photo ? "done" : stateOf(turned.left, true)}

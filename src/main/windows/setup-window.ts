@@ -30,6 +30,7 @@ export const createSetupWindow = (): BrowserWindow => {
     ...size,
     show: false,
     autoHideMenuBar: true,
+    backgroundColor: "#f4f6fa",
     webPreferences: {
       preload: join(__dirname, "../preload/app.cjs"),
       sandbox: true,

@@ -1,8 +1,8 @@
 import { cn } from "@/lib/cn";
 
 const BARS = 48;
-// 4px of the 44px track: as tall as a bar is wide, so silence reads as a row of dots.
-const FLOOR = 0.1;
+// About as tall as a bar is wide, so silence reads as a row of dots.
+const FLOOR = 0.03;
 
 // The level meter's curve: quiet speech still shows, loud speech does not clip at once.
 const height = (level: number) => Math.max(FLOOR, Math.min(1, Math.sqrt(level) * 1.6));
@@ -19,36 +19,31 @@ const squeeze = (samples: readonly number[]) =>
     return Math.max(0, ...samples.slice(from, to));
   });
 
-type VoiceWaveformProps = {
+type VoiceprintProps = {
   samples: readonly number[];
   // "live" scrolls with the newest sample; "take" fits the whole recording.
   mode: "idle" | "live" | "take";
   // How much of the take has played, 0 to 1.
   played?: number;
+  className?: string;
 };
 
-export function VoiceWaveform({ samples, mode, played = 0 }: VoiceWaveformProps) {
+export function Voiceprint({ samples, mode, played = 0, className }: VoiceprintProps) {
   const bars = mode === "take" ? squeeze(samples) : mode === "live" ? tail(samples) : [];
   return (
-    <div aria-hidden className="relative flex h-11 min-w-0 flex-1 items-center justify-between">
+    <div aria-hidden className={cn("flex w-full min-w-0 items-center justify-between", className)}>
       {Array.from({ length: BARS }, (_, index) => (
         <span
           key={index}
           style={{ transform: `scaleY(${height(bars[index] ?? 0)})` }}
           className={cn(
             "h-full w-1 shrink-0 rounded-full transition-[transform,background-color] duration-(--duration-fast) ease-out motion-reduce:transition-none",
-            mode === "live" && "bg-foreground",
-            mode === "idle" && "bg-border",
-            mode === "take" && (index / BARS < played ? "bg-brand" : "bg-input/45"),
+            mode === "live" || (mode === "take" && index / BARS < played)
+              ? "bg-brand"
+              : "bg-brand/35",
           )}
         />
       ))}
-      {mode === "take" && (
-        <span
-          style={{ insetInlineStart: `${Math.min(1, played) * 100}%` }}
-          className="absolute inset-y-0.5 w-0.5 rounded-full bg-foreground"
-        />
-      )}
     </div>
   );
 }

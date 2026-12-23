@@ -4,39 +4,40 @@ import { m } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { profilePhotoQuery, profileQuery } from "@/features/profile";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
 import type { CapturedPhoto } from "../stores/identity-takes.store";
-import { MatchMark, MatchPill } from "./match-mark";
+import { MatchMark } from "./match-mark";
 
-type Side = "start" | "end";
-
-function Portrait({
-  caption,
-  side,
-  play,
-  children,
-}: {
+type PortraitProps = {
   caption: string;
-  side: Side;
-  play: boolean;
+  // Which way the photo comes from to meet the other: -1 left, 1 right. 0 stays put.
+  from: -1 | 0 | 1;
+  className?: string;
   children: ReactNode;
-}) {
-  const { i18n } = useTranslation();
-  const from = (side === "start" ? 12 : -12) * (i18n.dir() === "rtl" ? -1 : 1);
-  const delay = side === "start" ? 0 : 0.06;
+};
+
+const TRAVEL = 12;
+
+function Portrait({ caption, from, className, children }: PortraitProps) {
   return (
     <m.figure
-      className="flex w-full max-w-84 min-w-0 flex-col items-center gap-2.5 short:max-w-64"
-      initial={play ? { opacity: 0, x: from, scale: 0.975 } : false}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      transition={{ duration: duration.slow, ease: easeOut, delay }}
+      className="flex min-w-0 flex-1 flex-col gap-3"
+      initial={from ? { x: from * TRAVEL } : false}
+      animate={{ x: 0 }}
+      transition={{ duration: duration.photosMeet, ease: easeOut }}
     >
-      <div className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl border bg-subtle">
+      <div
+        className={cn(
+          "relative grid aspect-3/4 w-full place-items-center overflow-hidden rounded-xl bg-card cramped:aspect-square",
+          className,
+        )}
+      >
         {children}
       </div>
-      <figcaption className="text-sm font-medium text-muted-foreground">{caption}</figcaption>
+      <figcaption className="text-center text-sm text-muted-foreground">{caption}</figcaption>
     </m.figure>
   );
 }
@@ -80,51 +81,51 @@ function RegisteredPhoto() {
         {failed ? t("identity.profilePhotoFailed") : t("identity.profilePhotoNone")}
       </p>
       {failed && (
-        <button
-          type="button"
+        <Button
+          variant="link"
           onClick={() => void (photoUrl ? registered.refetch() : profile.refetch())}
-          className="inline-flex min-h-6 items-center gap-1 rounded-md px-1 text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
         >
-          <RotateCcw aria-hidden className="size-3.5" />
+          <RotateCcw aria-hidden />
           {t("identity.reloadPhoto")}
-        </button>
+        </Button>
       )}
     </div>
   );
 }
 
-export function PhotoComparison({
-  photo,
-  match,
-  play,
-}: {
-  photo: CapturedPhoto | null;
-  match: boolean;
-  play: boolean;
-}) {
+type PhotoComparisonProps = { photo: CapturedPhoto | null; match: boolean; play: boolean };
+
+// A match joins the two photos into one picture; a miss leaves them apart.
+export function PhotoComparison({ photo, match, play }: PhotoComparisonProps) {
   const { t } = useTranslation();
+  const meet = play && match && photo !== null;
   return (
     <div
+      dir="ltr"
       className={cn(
-        "flex w-full flex-col items-center justify-center gap-6",
-        photo && "sm:flex-row sm:gap-12",
+        "relative flex w-full max-w-56 justify-center md:not-cramped:max-w-md cramped:max-w-32",
+        !match && "gap-6",
       )}
     >
-      {!photo && <MatchPill match={match} play={play} />}
-      <Portrait caption={t("identity.registered")} side="start" play={play}>
+      <Portrait
+        caption={t("identity.registered")}
+        from={meet ? -1 : 0}
+        className={cn(match && photo && "rounded-e-none")}
+      >
         <RegisteredPhoto />
       </Portrait>
       {photo && (
-        <>
-          <div className="flex shrink-0 flex-col items-center gap-2.5 sm:-mt-6">
-            <MatchMark match={match} play={play} />
-            <MatchPill match={match} play={play} />
-          </div>
-          <Portrait caption={t("identity.liveCapture")} side="end" play={play}>
-            <Shot src={photo.url} alt={t("identity.altLiveCapture")} />
-          </Portrait>
-        </>
+        <Portrait
+          caption={t("identity.liveCapture")}
+          from={meet ? 1 : 0}
+          className={cn(match && "rounded-s-none")}
+        >
+          <Shot src={photo.url} alt={t("identity.altLiveCapture")} />
+        </Portrait>
       )}
+      <span className="absolute start-1/2 bottom-8 -translate-x-1/2 translate-y-1/2 pb-6">
+        <MatchMark match={match} play={play} />
+      </span>
     </div>
   );
 }
