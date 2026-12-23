@@ -10,6 +10,7 @@ type QuestionFooterProps = {
   busy: boolean;
   isLast: boolean;
   draft: DraftState;
+  count: ReactNode;
   status: ReactNode;
   onNext: () => void;
   canFinish: () => boolean;
@@ -19,6 +20,7 @@ export function QuestionFooter({
   busy,
   isLast,
   draft,
+  count,
   status,
   onNext,
   canFinish,
@@ -30,7 +32,7 @@ export function QuestionFooter({
 
   return (
     <footer className="sticky bottom-0 z-10 mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-card px-5 py-4 sm:px-8 lg:px-12 cramped:static">
-      <div className="me-auto flex min-w-0 flex-col gap-0.5 text-sm">
+      <div className="flex min-w-0 flex-1 basis-40 flex-wrap items-center gap-x-6 gap-y-0.5 text-sm">
         {busy ? (
           <p role="status" className="flex items-center gap-2 font-medium">
             <LoaderCircle aria-hidden className="size-4 animate-spin" />
@@ -40,6 +42,7 @@ export function QuestionFooter({
           </p>
         ) : (
           <>
+            {count}
             {draft === "saved" && (
               <p className="flex items-center gap-1.5 text-muted-foreground">
                 <CircleCheck aria-hidden className="size-3.5 text-success" />
@@ -72,9 +75,11 @@ export function QuestionFooter({
       </Button>
 
       <Dialog open={isConfirming} onOpenChange={setIsConfirming}>
-        <DialogContent>
-          <DialogTitle>{t("shell.finalConfirmTitle")}</DialogTitle>
-          <DialogDescription>{t("shell.finalConfirmBody")}</DialogDescription>
+        <DialogContent className="sm:max-w-md">
+          <DialogTitle className="text-section font-semibold">
+            {t("shell.finalConfirmTitle")}
+          </DialogTitle>
+          <DialogDescription className="text-base">{t("shell.finalConfirmBody")}</DialogDescription>
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => setIsConfirming(false)}>
               {t("shell.goBack")}

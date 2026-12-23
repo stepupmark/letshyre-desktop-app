@@ -83,7 +83,13 @@ function Body({ onLeave }: { onLeave: () => void }) {
           </InterviewStage>
         }
       >
-        <div className={cn("flex min-w-0 flex-col bg-card", isOpening && "animate-door-uncover")}>
+        <div
+          className={cn(
+            // The editor fills the sheet, so the sheet needs a height of its own.
+            "flex min-w-0 flex-col bg-card xl:not-cramped:has-data-[question=code]:h-dvh",
+            isOpening && "animate-door-uncover",
+          )}
+        >
           <QuestionProgress number={view.questionNumber} total={view.totalQuestions} />
           {view.question && (
             <QuestionPanel
@@ -109,7 +115,7 @@ function Body({ onLeave }: { onLeave: () => void }) {
 export function InterviewScreen() {
   const [leaving, setLeaving] = useState(false);
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-card">
       <Body onLeave={() => setLeaving(true)} />
       <ExitDialog open={leaving} onOpenChange={setLeaving} />
     </main>

@@ -30,11 +30,11 @@ export function ExitDialog({ open, onOpenChange }: ExitDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent initialFocus={stay}>
-        <DialogTitle>
+      <DialogContent initialFocus={stay} className="sm:max-w-md">
+        <DialogTitle className="text-section font-semibold">
           {t(practice ? "interviewWindow.exitTitlePractice" : "interviewWindow.exitTitle")}
         </DialogTitle>
-        <DialogDescription>
+        <DialogDescription className="text-base">
           {t(practice ? "interviewWindow.exitBodyPractice" : "interviewWindow.exitBody")}
         </DialogDescription>
         <p className="text-sm text-muted-foreground">

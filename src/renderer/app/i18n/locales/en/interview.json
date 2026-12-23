@@ -75,7 +75,7 @@
     "retrying": "Retrying…",
     "waitingOffline": "We’ll retry automatically when you’re back online.",
     "waitingSuccess": "Redirecting to your results…",
-    "waitingSubmitting": "Please wait, do not close or refresh this page."
+    "waitingSubmitting": "Keep the app open until this finishes."
   },
   "violations": {
     "tabSwitch": {

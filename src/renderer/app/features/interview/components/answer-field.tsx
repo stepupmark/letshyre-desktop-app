@@ -4,7 +4,8 @@ import type { AnswerKind } from "../lib/answer-kind";
 import { CodeEditor } from "./code-editor";
 import { OptionList } from "./option-list";
 import { TextAnswer } from "./text-answer";
-import { VoiceRecorder, type Recording } from "./voice-recorder";
+import type { Recording } from "../hooks/use-answer-recorder";
+import { VoiceRecorder } from "./voice-recorder";
 
 type AnswerFieldProps = {
   kind: AnswerKind;
@@ -17,6 +18,7 @@ type AnswerFieldProps = {
   onPartial: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
   remainingMs: number;
   practice: boolean;
+  countId: string;
   errorId: string | undefined;
 };
 
@@ -31,6 +33,7 @@ export function AnswerField({
   onPartial,
   remainingMs,
   practice,
+  countId,
   errorId,
 }: AnswerFieldProps) {
   switch (kind) {
@@ -71,6 +74,7 @@ export function AnswerField({
           value={draft.answer}
           onChange={draft.edit}
           onBlur={draft.flushDraft}
+          countId={countId}
           errorId={errorId}
         />
       );

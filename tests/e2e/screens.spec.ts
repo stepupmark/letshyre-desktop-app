@@ -125,6 +125,20 @@ const answered = (type: string, is_correct: boolean | null) => ({
 // States a real interview reaches only by locking the machine or breaking a rule.
 const SENT_STATES: { name: string; ready: string; view: Partial<InterviewView> }[] = [
   { name: "code", ready: "first repeated", view: {} },
+  {
+    name: "code-options",
+    ready: "What does this print?",
+    view: {
+      question: {
+        kind: "code",
+        type: "PSEUDOCODE_MCQ",
+        text: "What does this print?",
+        options: ["1 2 3", "3 2 1", "3 2", "Nothing"],
+        codeSnippet: "n = 3\nwhile n > 0:\n    print(n)\n    n = n - 1",
+      },
+      draft: "",
+    },
+  },
   { name: "strike", ready: "Slack", view: { warning: strike(1) } },
   { name: "last-strike", ready: "Slack", view: { strikes: 2, warning: strike(2) } },
   {

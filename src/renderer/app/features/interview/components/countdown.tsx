@@ -55,9 +55,9 @@ export function Countdown(props: ClockProps) {
   return (
     <div
       className={cn(
-        "font-figures text-heading transition-colors duration-(--duration-page)",
+        "font-figures transition-colors duration-(--duration-page)",
         tone === "warn" && "text-warning",
-        tone === "urgent" && "text-destructive",
+        tone === "urgent" ? "text-display text-destructive" : "text-heading",
       )}
       role="timer"
       aria-label={t("interviewWindow.timeLeft")}

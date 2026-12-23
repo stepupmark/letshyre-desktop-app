@@ -8,13 +8,14 @@ import { cn } from "@/lib/cn";
 import { saveVoice } from "../services/interview.service";
 import { answerMutation } from "../mutations/interview.mutations";
 import { useAnswerDraft } from "../hooks/use-answer-draft";
+import type { Recording } from "../hooks/use-answer-recorder";
 import { useSlow } from "../hooks/use-slow";
 import { MISSING_ANSWER, answerKindOf } from "../lib/answer-kind";
 import { AnswerField } from "./answer-field";
 import { CodeBlock, QuestionContent } from "@/components/question-content";
 import { QuestionFooter, type DraftState } from "./question-footer";
 import { QuestionSkeleton } from "./question-skeleton";
-import type { Recording } from "./voice-recorder";
+import { TextCount } from "./text-answer";
 
 const SHORT_QUESTION = 100;
 const MEDIUM_QUESTION = 240;
@@ -58,6 +59,7 @@ export function QuestionPanel({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
   const missingId = useId();
+  const countId = useId();
   useEffect(() => {
     if (document.activeElement === document.body) headingRef.current?.focus();
   }, []);
@@ -118,6 +120,7 @@ export function QuestionPanel({
     if (input) send.mutate(input);
   };
 
+  const codeBesideOptions = kind === "options" && Boolean(question.codeSnippet);
   const busy = isSending || send.isPending;
   const showSkeleton = useSlow(busy && !isLast, SKELETON_AFTER_MS);
   const showMissing = missing && payload() === null;
@@ -130,37 +133,60 @@ export function QuestionPanel({
         : "saving";
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div data-question={kind} className="flex min-h-0 flex-1 flex-col">
       {showSkeleton && <QuestionSkeleton />}
       <section
         aria-busy={busy}
         inert={busy}
         hidden={showSkeleton}
-        className="flex w-full max-w-workspace flex-col gap-7 px-5 pt-6 pb-8 sm:px-8 lg:px-12 short:gap-6 short:pt-5"
+        className={cn(
+          "flex w-full flex-1 flex-col gap-7 px-5 pt-6 pb-8 sm:px-8 lg:px-12 short:gap-5 short:pt-5",
+          kind !== "code" && "max-w-workspace",
+          kind === "code" &&
+            "min-h-0 xl:not-cramped:mt-5 xl:not-cramped:grid xl:not-cramped:grid-cols-[2fr_3fr] xl:not-cramped:grid-rows-1 xl:not-cramped:gap-0 xl:not-cramped:border-t xl:not-cramped:p-0",
+          codeBesideOptions &&
+            "xl:not-cramped:grid xl:not-cramped:flex-none xl:not-cramped:grid-cols-2 xl:not-cramped:gap-x-8",
+        )}
       >
-        <div className="flex flex-col gap-3">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="scroll-mt-6 text-sm font-medium text-brand-text outline-none"
-          >
-            {badge}
-          </h2>
-          <QuestionContent
-            source={question.text}
-            className={cn(
-              "max-w-prose wrap-anywhere",
-              question.text.length <= SHORT_QUESTION
-                ? "text-step font-medium"
-                : question.text.length <= MEDIUM_QUESTION
-                  ? "text-heading font-medium"
-                  : "text-reading",
-            )}
-          />
+        <div
+          className={cn(
+            "flex min-w-0 flex-col gap-4",
+            kind === "code" &&
+              "xl:not-cramped:overflow-y-auto xl:not-cramped:px-8 xl:not-cramped:py-6 xl:not-cramped:ps-12",
+            codeBesideOptions && "xl:not-cramped:contents",
+          )}
+        >
+          <div className="flex flex-col gap-3 xl:not-cramped:col-span-full">
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="scroll-mt-6 text-sm font-medium text-brand-text outline-none"
+            >
+              {badge}
+            </h2>
+            <QuestionContent
+              source={question.text}
+              className={cn(
+                "max-w-prose wrap-anywhere",
+                question.text.length <= SHORT_QUESTION
+                  ? "text-step font-medium"
+                  : question.text.length <= MEDIUM_QUESTION
+                    ? "text-heading font-medium"
+                    : "text-reading",
+              )}
+            />
+          </div>
           {question.codeSnippet && <CodeBlock code={question.codeSnippet} />}
         </div>
 
-        <div ref={answerRef} className="flex min-w-0 flex-col gap-4">
+        <div
+          ref={answerRef}
+          className={cn(
+            "flex min-w-0 flex-col gap-4",
+            (kind === "code" || kind === "text") && "min-h-0 flex-1",
+            kind === "code" && "xl:not-cramped:gap-0 xl:not-cramped:border-s",
+          )}
+        >
           <AnswerField
             kind={kind}
             question={question}
@@ -172,40 +198,48 @@ export function QuestionPanel({
             onPartial={onPartial}
             remainingMs={remainingMs}
             practice={practice}
+            countId={countId}
             errorId={errorId}
           />
-          {showMissing && (
-            <Alert id={missingId} variant="destructive">
-              <AlertDescription>{t(MISSING_ANSWER[kind])}</AlertDescription>
-            </Alert>
-          )}
-          {send.isError && (
-            <Alert variant="destructive">
-              <AlertDescription>
-                {t("shell.submitFailed")}{" "}
-                <button type="button" className="font-medium underline" onClick={submit}>
-                  {t("shell.retry")}
-                </button>
-              </AlertDescription>
-            </Alert>
-          )}
-          {(failedRecording || draft.saveFailed) && !send.isError && (
-            <Alert variant="destructive">
-              <AlertDescription>
-                {t("shell.draftFailed", {
-                  defaultValue: "Your draft is visible here, but its backup failed.",
-                })}{" "}
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    failedRecording ? void keepRecording(failedRecording) : draft.flushDraft()
-                  }
-                >
-                  {t("shell.retry")}
-                </Button>
-              </AlertDescription>
-            </Alert>
-          )}
+          <div
+            className={cn(
+              "flex flex-col gap-3 empty:hidden",
+              kind === "code" && "xl:not-cramped:p-4",
+            )}
+          >
+            {showMissing && (
+              <Alert id={missingId} variant="destructive">
+                <AlertDescription>{t(MISSING_ANSWER[kind])}</AlertDescription>
+              </Alert>
+            )}
+            {send.isError && (
+              <Alert variant="destructive">
+                <AlertDescription>
+                  {t("shell.submitFailed")}{" "}
+                  <Button variant="link" className="h-auto p-0 text-destructive" onClick={submit}>
+                    {t("shell.retry")}
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
+            {(failedRecording || draft.saveFailed) && !send.isError && (
+              <Alert variant="destructive">
+                <AlertDescription>
+                  {t("shell.draftFailed", {
+                    defaultValue: "Your draft is visible here, but its backup failed.",
+                  })}{" "}
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      failedRecording ? void keepRecording(failedRecording) : draft.flushDraft()
+                    }
+                  >
+                    {t("shell.retry")}
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
         </div>
       </section>
 
@@ -213,6 +247,7 @@ export function QuestionPanel({
         busy={busy}
         isLast={isLast}
         draft={draftState}
+        count={kind === "text" && <TextCount id={countId} value={draft.answer} />}
         status={status}
         onNext={submit}
         canFinish={() => requireAnswer() !== null}

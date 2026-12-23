@@ -108,7 +108,7 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
   const { line, column } = caretPosition(value, Math.min(caret, value.length));
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-code-border bg-code text-code-foreground focus-within:ring-3 focus-within:ring-ring">
+    <div className="relative flex min-h-72 flex-1 flex-col overflow-hidden rounded-lg border border-code-border bg-code text-code-foreground after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] focus-within:after:ring-3 focus-within:after:ring-ring focus-within:after:ring-inset xl:not-cramped:min-h-0 xl:not-cramped:rounded-none xl:not-cramped:border-0">
       <div className="flex min-h-11 items-center justify-between gap-3 border-b border-code-border bg-code-gutter px-3 py-1.5">
         <span className="text-sm font-medium text-code-muted-foreground">{t("code.yourCode")}</span>
         <Button
@@ -121,15 +121,16 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
           {t("code.tabMovesFocus", { defaultValue: "Tab moves focus" })}
         </Button>
       </div>
-      <div className="flex h-[max(15rem,45vh)]">
+      <div className="flex min-h-0 flex-1">
         <div
-          ref={gutterRef}
           aria-hidden
-          className="w-12 shrink-0 overflow-hidden border-e border-code-border bg-code-gutter py-3 pe-3 text-end font-mono text-mono text-code-muted-foreground select-none"
+          className="relative w-12 shrink-0 border-e border-code-border bg-code-gutter font-mono text-mono text-code-muted-foreground select-none"
         >
-          {Array.from({ length: lineCount }, (_, index) => (
-            <div key={index}>{index + 1}</div>
-          ))}
+          <div ref={gutterRef} className="absolute inset-0 overflow-hidden py-3 pe-3 text-end">
+            {Array.from({ length: lineCount }, (_, index) => (
+              <div key={index}>{index + 1}</div>
+            ))}
+          </div>
         </div>
         <textarea
           ref={textareaRef}

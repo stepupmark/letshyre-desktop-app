@@ -19,7 +19,7 @@ function Step({ state, label, detail }: { state: StepState; label: string; detai
     <li
       aria-current={state === "active" ? "step" : undefined}
       className={cn(
-        "flex items-start gap-3 py-3 text-sm",
+        "flex items-start gap-3 py-3",
         state === "pending" && "text-muted-foreground",
         state === "active" && "font-medium",
         state === "failed" && "font-medium text-destructive",
@@ -28,7 +28,7 @@ function Step({ state, label, detail }: { state: StepState; label: string; detai
       <Icon
         aria-hidden
         className={cn(
-          "mt-0.5 size-4 shrink-0",
+          "mt-1 size-4 shrink-0",
           state === "active" && "animate-spin text-primary",
           state === "done" && "text-success",
         )}
@@ -47,7 +47,7 @@ export function SubmitSteps({ failed }: { failed: boolean }) {
     (upload?.failed ?? 0) > 0 ? "failed" : pending > 0 ? "active" : "done";
 
   return (
-    <ol className="flex flex-col divide-y border-t">
+    <ol className="flex w-full max-w-md flex-col divide-y divide-brand/20 border-y border-brand/20">
       <Step
         state={failed ? "failed" : "active"}
         label={t("submitSteps.answers")}

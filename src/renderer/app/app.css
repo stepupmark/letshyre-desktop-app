@@ -218,6 +218,7 @@
   --animate-door-open: door-open var(--duration-door) var(--ease-out) both;
   --animate-door-plan: door-plan var(--duration-door) var(--ease-out) both;
   --animate-door-uncover: door-uncover var(--duration-door) var(--ease-out) backwards;
+  --animate-stage-close: stage-close var(--duration-page) var(--ease-out) both;
   --animate-room-scan: room-scan 1.6s ease-in-out infinite alternate;
 
   @keyframes door-open {
@@ -236,6 +237,14 @@
   @keyframes door-uncover {
     from {
       clip-path: var(--door-end);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes stage-close {
+    from {
+      clip-path: var(--close-stage);
     }
     to {
       clip-path: inset(0);
@@ -420,19 +429,23 @@
   }
 }
 
-/* where the door starts: the setup stage's edge, and the far end of the interview's sheet */
+/* where the door starts: the setup stage's edge, and the far end of the interview's sheet;
+   the ending starts at the interview stage's edge */
 :root {
+  --close-stage: inset(0 72% 0 0);
   --door-stage: inset(0 62% 0 0);
   --door-plan-from: -31vw;
   --door-end: inset(0 0 0 100%);
 }
 :root:dir(rtl) {
+  --close-stage: inset(0 0 0 72%);
   --door-stage: inset(0 0 0 62%);
   --door-plan-from: 31vw;
   --door-end: inset(0 100% 0 0);
 }
 @media (width < 48rem) {
   :root {
+    --close-stage: inset(0 0 70% 0);
     --door-stage: inset(0 0 70% 0);
     --door-plan-from: 0;
   }

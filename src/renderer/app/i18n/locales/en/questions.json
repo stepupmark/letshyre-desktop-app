@@ -6,7 +6,7 @@
   "typing": {
     "provideAnswer": "Please provide an answer to proceed.",
     "badge": "Written answer",
-    "placeholder": "Type here your answer…",
+    "placeholder": "Type your answer here…",
     "characters": "{count} / {max} characters",
     "answerTip": "Answer clearly and concisely",
     "words": "{count, plural, one {# word} other {# words}}"
@@ -42,8 +42,8 @@
     "reRecord": "Re-record",
     "processing": "Preparing playback…",
     "playback": "Play your recorded answer",
-    "recordedStatus": "Audio recorded successfully. You can listen or re-record.",
-    "recordingStatus": "Recording in progress…",
+    "recordedStatus": "Recorded. Listen back, or record it again.",
+    "recordingStatus": "Take your time. Stop when you have finished.",
     "readyStatus": "Ready to record when you are",
     "nearLimit": "Less than {seconds} seconds of recording left. Finish your answer.",
     "limitReached": "Recording stopped at the {time} limit. You can listen or re-record.",
