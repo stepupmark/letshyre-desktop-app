@@ -81,18 +81,22 @@ Machines, in the order to run them:
 
 ## System and session
 
-| Case                                     | W10 | W11 | CORP | MAC | ARM | NONEN | INTEL |
-| ---------------------------------------- | --- | --- | ---- | --- | --- | ----- | ----- |
-| Lid closed or sleep for 2 min            | ·   | —   | ·    | ·   | ·   | —     | ·     |
-| Screen lock (Win+L, Ctrl+Cmd+Q)          | ·   | —   | ·    | ·   | ·   | —     | —     |
-| UAC prompt or system toast               | ·   | —   | ·    | ·   | —   | ·     | —     |
-| Ctrl+Alt+Del, then Task Manager kill     | ·   | —   | ·    | —   | ·   | —     | —     |
-| Cmd+Tab, Mission Control, Cmd+Opt+Esc    | —   | —   | —    | ·   | —   | —     | ·     |
-| Wi-Fi off for 30 s                       | ·   | —   | ·    | ·   | —   | —     | —     |
-| Shutdown mid-interview                   | ·   | —   | —    | ·   | ·   | —     | —     |
-| Renderer crash four times in a minute    | ·   | —   | —    | ·   | ·   | —     | —     |
-| Recorder page crash                      | ·   | —   | —    | ·   | ·   | —     | —     |
-| Quit on the score screen while uploading | ·   | —   | —    | ·   | —   | —     | —     |
+| Case                                      | W10 | W11 | CORP | MAC | ARM | NONEN | INTEL |
+| ----------------------------------------- | --- | --- | ---- | --- | --- | ----- | ----- |
+| Lid closed or sleep for 2 min             | ·   | —   | ·    | ·   | ·   | —     | ·     |
+| Screen lock (Win+L, Ctrl+Cmd+Q)           | ·   | —   | ·    | ·   | ·   | —     | —     |
+| UAC prompt or system toast                | ·   | —   | ·    | ·   | —   | ·     | —     |
+| UAC prompt, answered within a few seconds | ·   | ·   | ·    | —   | ·   | ·     | —     |
+| Power cut while recording, then sign in   | ·   | —   | —    | ·   | —   | —     | —     |
+| "Update now" with an upload pending       | ·   | —   | —    | —   | —   | —     | —     |
+| Strike dialog read by NVDA                | ·   | —   | —    | —   | —   | —     | —     |
+| Ctrl+Alt+Del, then Task Manager kill      | ·   | —   | ·    | —   | ·   | —     | —     |
+| Cmd+Tab, Mission Control, Cmd+Opt+Esc     | —   | —   | —    | ·   | —   | —     | ·     |
+| Wi-Fi off for 30 s                        | ·   | —   | ·    | ·   | —   | —     | —     |
+| Shutdown mid-interview                    | ·   | —   | —    | ·   | ·   | —     | —     |
+| Renderer crash four times in a minute     | ·   | —   | —    | ·   | ·   | —     | —     |
+| Recorder page crash                       | ·   | —   | —    | ·   | ·   | —     | —     |
+| Quit on the score screen while uploading  | ·   | —   | —    | ·   | —   | —     | —     |
 
 ## Interview page, recording, identity and role
 
@@ -135,6 +139,22 @@ this does not stand in for any machine above.
 | Footer and rules page at 2× text, 960×640  | P      | Fixed in `f711a24`; checked in `screens.spec.ts`       |
 | Low-disk notice on the security step       | P      | Shown with 0.6 GB free (faked), text fits at 1× and 2× |
 | Packaged build (`package:dir`) launches    | P      | x64 and arm64 built; x64 opens sign-in, sentinel runs  |
+
+## Development laptop (2026-12-23)
+
+The same laptop on `fix/production-readiness`. The e2e build against the mock backend with a fake
+camera and the lockdown off, so this does not stand in for any machine above either.
+
+| Case                                      | Result | Seen                                                                                |
+| ----------------------------------------- | ------ | ----------------------------------------------------------------------------------- |
+| App killed while recording, then reopened | P      | Draft submitted once and the recording completed; the chunk being recorded was lost |
+| Quit while an answer is being sent        | P      | Answer sent once, submitted once with no draft; the app closed in 1.6 s             |
+| Server unreachable for 30 s               | P      | "Reconnecting" shown, no strike, the answer typed offline was accepted once         |
+| Recorder page crash                       | P      | Recording resumed and completed with every chunk                                    |
+| Interview page crash, repeated            | P      | Back on the dashboard (`interview.spec.ts`)                                         |
+| Page hang                                 | P      | Sign-in page: reported 16 s after a key or click, reloaded 10 s later               |
+| Native scan without a fake                | P      | Finished with a result                                                              |
+| Packaged x64 build opens sign-in          | P      | Unsigned, `--dir`, isolated profile                                                 |
 
 ## Findings
 

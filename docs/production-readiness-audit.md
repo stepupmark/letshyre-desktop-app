@@ -16,8 +16,9 @@ Severity follows `audit-plan.md`: Critical, High, Medium, Low.
 
 ## Progress
 
-Branch `fix/production-readiness`, 2026-12-23. Phases 0 to 3 are done: findings 1 to 23, and
-the controller half of 25. Phases 4 and 5 have not been started. The rest of this document describes `main` before those fixes.
+Branch `fix/production-readiness`, 2026-12-23. Phases 0 to 3 and 5 are done: all 25
+findings. Phase 4 is started: what one laptop can cover is in `lab-results.md`, and the test machines
+are still to run. The rest of this document describes `main` before those fixes.
 
 - A packaged x64 build from a clean clone opens its sign-in window on Windows. It was unsigned.
 - Both dependency audits report nothing. macOS signing with the new `plist` is still to be checked.
@@ -34,6 +35,12 @@ the controller half of 25. Phases 4 and 5 have not been started. The rest of thi
 - Needs a device: shutdown while recording (Windows and macOS), focus handling under real lockdown, a
   real camera unplug, NVDA on the strike dialog, and every macOS native call. A wrong macOS binding now
   stops setup instead of passing, so a Mac must run it before a macOS release.
+- Phase 4 so far: a kill, a quit, a 30 s outage, a recorder crash and a page hang all recovered on the
+  development laptop, with the lockdown off. Two recovery checks could never pass as written, because
+  Windows reports no hang while DevTools is open; they are corrected. A false `app.error` in the journal
+  of every interview is gone.
+- Phase 5: a failed recorder releases its devices, the setup guard survives a scan that throws, and
+  seven finished plans are in `docs/archive`. `memory-security-audit.md` stays: S1 is still open.
 - Correction to finding 9: the app already sends an idempotency key with every answer and
   submission, so the backend item is to confirm that the server honours it.
 
