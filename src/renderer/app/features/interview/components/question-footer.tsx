@@ -11,7 +11,6 @@ type QuestionFooterProps = {
   isLast: boolean;
   draft: DraftState;
   status: ReactNode;
-  onLeave: () => void;
   onNext: () => void;
   canFinish: () => boolean;
 };
@@ -21,7 +20,6 @@ export function QuestionFooter({
   isLast,
   draft,
   status,
-  onLeave,
   onNext,
   canFinish,
 }: QuestionFooterProps) {
@@ -31,7 +29,7 @@ export function QuestionFooter({
   const [isConfirming, setIsConfirming] = useState(false);
 
   return (
-    <footer className="sticky bottom-0 z-10 mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-xl border-t bg-card px-5 py-4 sm:px-8 cramped:static">
+    <footer className="sticky bottom-0 z-10 mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-card px-5 py-4 sm:px-8 lg:px-12 cramped:static">
       <div className="me-auto flex min-w-0 flex-col gap-0.5 text-sm">
         {busy ? (
           <p role="status" className="flex items-center gap-2 font-medium">
@@ -56,9 +54,6 @@ export function QuestionFooter({
       <span className="sr-only" id={finalId}>
         {t("shell.answersFinal")}
       </span>
-      <Button variant="ghost" size="lg" onClick={onLeave}>
-        {tDesktop("interviewWindow.exitButton")}
-      </Button>
       <Button
         size="lg"
         disabled={busy}

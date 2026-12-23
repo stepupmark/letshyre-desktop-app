@@ -8,5 +8,5 @@ export { useHoldHistoryButtons } from "./hooks/use-hold-history-buttons";
 export { useShownStep } from "./hooks/use-shown-step";
 export { useIdentityStageStore } from "./stores/identity-stage.store";
 export { backMutation, leaveMutation } from "./mutations/setup.mutations";
-export { StepCounter } from "./components/step-counter";
-export { HAS_LANGUAGE_CHOICE, indicatorStage } from "./lib/setup-steps";
+export { SetupFrame } from "./components/setup-frame";
+export { HAS_LANGUAGE_CHOICE } from "./lib/setup-steps";

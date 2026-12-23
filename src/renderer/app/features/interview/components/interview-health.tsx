@@ -35,7 +35,7 @@ export function useInterviewHealth(questionNumber: number): InterviewHealth {
   return { health, saved };
 }
 
-export function HealthStatus({ health, practice }: { health: Health; practice: boolean }) {
+export function HealthProblems({ health }: { health: Health }) {
   const { t } = useTranslation();
   const problems = (
     [
@@ -47,9 +47,9 @@ export function HealthStatus({ health, practice }: { health: Health; practice: b
   ).filter((problem) => problem !== false);
 
   return (
-    <div role="status" className="text-sm">
-      {problems.length > 0 ? (
-        <ul className="flex flex-col gap-2 font-medium text-warning">
+    <div role="status">
+      {problems.length > 0 && (
+        <ul className="flex flex-col gap-2 text-sm font-medium text-warning">
           {problems.map((problem) => (
             <li key={problem} className="flex gap-2">
               <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -57,11 +57,6 @@ export function HealthStatus({ health, practice }: { health: Health; practice: b
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="flex gap-2 text-muted-foreground">
-          <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
-          {t(practice ? "practice.statusReady" : "interviewWindow.statusGood")}
-        </p>
       )}
     </div>
   );

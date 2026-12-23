@@ -18,7 +18,7 @@ export function RestoredNotice() {
 
   if (!shown) return null;
   return (
-    <Notice role="status" tone="success" icon={CircleCheck} className="max-w-xl">
+    <Notice role="status" tone="success" icon={CircleCheck}>
       {t("interviewWindow.restored")}
     </Notice>
   );

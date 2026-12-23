@@ -23,7 +23,6 @@ const SKELETON_AFTER_MS = 1000;
 type QuestionPanelProps = {
   question: Question;
   questionNumber: number;
-  totalQuestions: number | null;
   isLast: boolean;
   practice: boolean;
   onPracticeVoice: () => void;
@@ -31,7 +30,6 @@ type QuestionPanelProps = {
   initialDraft: string;
   remainingMs: number;
   status: ReactNode;
-  onLeave: () => void;
 };
 
 const useBadge = (question: Question): string => {
@@ -47,7 +45,6 @@ const useBadge = (question: Question): string => {
 export function QuestionPanel({
   question,
   questionNumber,
-  totalQuestions,
   isLast,
   practice,
   onPracticeVoice,
@@ -55,10 +52,8 @@ export function QuestionPanel({
   initialDraft,
   remainingMs,
   status,
-  onLeave,
 }: QuestionPanelProps) {
   const { t } = useTranslation("questions");
-  const { t: tDesktop } = useTranslation();
   const badge = useBadge(question);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
@@ -135,32 +130,22 @@ export function QuestionPanel({
         : "saving";
 
   return (
-    <div className="flex flex-1 flex-col rounded-xl border bg-card">
+    <div className="flex flex-1 flex-col">
       {showSkeleton && <QuestionSkeleton />}
       <section
         aria-busy={busy}
         inert={busy}
         hidden={showSkeleton}
-        className="flex flex-col gap-6 px-5 pt-6 pb-7 sm:px-8 sm:pt-7"
+        className="flex w-full max-w-workspace flex-col gap-7 px-5 pt-6 pb-8 sm:px-8 lg:px-12 short:gap-6 short:pt-5"
       >
-        <div className="flex flex-col gap-5 border-b pb-6">
-          <div className="flex items-center justify-between gap-4">
-            <h2
-              ref={headingRef}
-              tabIndex={-1}
-              className="scroll-mt-28 rounded-md bg-brand-muted px-2.5 py-1 text-sm font-medium text-brand-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              {badge}
-            </h2>
-            <span className="font-figures text-sm font-medium text-muted-foreground">
-              {totalQuestions === null
-                ? tDesktop("interviewWindow.question", { number: questionNumber })
-                : tDesktop("interviewWindow.questionOf", {
-                    number: questionNumber,
-                    total: totalQuestions,
-                  })}
-            </span>
-          </div>
+        <div className="flex flex-col gap-3">
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="scroll-mt-6 text-sm font-medium text-brand-text outline-none"
+          >
+            {badge}
+          </h2>
           <QuestionContent
             source={question.text}
             className={cn(
@@ -229,7 +214,6 @@ export function QuestionPanel({
         isLast={isLast}
         draft={draftState}
         status={status}
-        onLeave={onLeave}
         onNext={submit}
         canFinish={() => requireAnswer() !== null}
       />

@@ -1,59 +1,28 @@
 import { useMutation } from "@tanstack/react-query";
-import { AppWindow, ShieldAlert, TriangleAlert } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
-import { VIOLATION_COOLDOWN_MS } from "@shared/interview/violation-policy";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { DoneMark, Fill } from "@/components/motion";
-import { useCountdown } from "@/lib/use-countdown";
+import { RoomPlan, VIOLATION_PART } from "@/components/room-plan";
+import { Stage } from "@/components/stage";
+import { StrikeMarks, strikeTone } from "@/components/strike-marks";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { cn } from "@/lib/cn";
 import { dismissWarningMutation } from "../mutations/interview.mutations";
 import { IDENTITY_COPY, OBJECT_NAMES, VIOLATION_COPY } from "../lib/interview-copy";
-
-// Seconds until a problem left in place counts again, from when the warning opened.
-function useRestrikeIn(): number {
-  const [restrikeAt] = useState(() => Date.now() + VIOLATION_COOLDOWN_MS);
-  return useCountdown(restrikeAt);
-}
-
-function LiveState({ still }: { still: boolean }) {
-  const { t } = useTranslation("interview");
-  const seconds = useRestrikeIn();
-  if (!still) {
-    return (
-      <p
-        className="flex items-center gap-2 rounded-lg bg-success-muted px-4 py-3 text-sm font-medium text-success"
-        role="status"
-      >
-        <DoneMark className="size-4" />
-        {t("violationWarning.resolved")}
-      </p>
-    );
-  }
-  return (
-    <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
-      <span role="status">
-        {t("violationWarning.stillDetected")} ·{" "}
-        {seconds > 0 ? (
-          // A live region that ticks would be read out every second.
-          <span className="sr-only">
-            {t("inInterview.held.restrikeIn", { time: `${VIOLATION_COOLDOWN_MS / 1000}s` })}
-          </span>
-        ) : (
-          t("inInterview.held.restrikeNow")
-        )}
-      </span>
-      {seconds > 0 && (
-        <span aria-hidden>{t("inInterview.held.restrikeIn", { time: `${seconds}s` })}</span>
-      )}
-    </p>
-  );
-}
+import { IdentityMark } from "./identity-mark";
+import { RestrikeTimer } from "./restrike-timer";
 
 // Camera strikes name what was seen in the message, not as a list of apps.
 const CAMERA_CODES = new Set(["no_face", "multiple_faces", "phone", "device"]);
+
+// These are drawn larger; the other parts need the whole room in view.
+const AT_THE_SCREEN = new Set<string>(["screen", "camera", "microphone", "keyboard"]);
 
 const isObjectLabel = (label: string): label is keyof typeof OBJECT_NAMES => label in OBJECT_NAMES;
 
@@ -73,102 +42,88 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
       )
     : "";
   const apps = isStrike && !CAMERA_CODES.has(warning.code) ? warning.apps : [];
-  const Icon = isStrike ? TriangleAlert : ShieldAlert;
+  const isLast = strikeTone(warning.count, warning.of) === "final";
+  const list = new Intl.ListFormat(i18n.language, { type: "conjunction" });
 
   return (
-    <Dialog open disablePointerDismissal>
-      <DialogContent
-        role="alertdialog"
+    <AlertDialog open>
+      <AlertDialogContent
         initialFocus={confirmRef}
-        showCloseButton={false}
-        className="gap-0 p-0 sm:max-w-lg"
+        className="max-h-dvh gap-0 overflow-y-auto p-0 data-[size=default]:max-w-lg sm:grid-cols-[17rem_minmax(0,1fr)] data-[size=default]:sm:max-w-3xl"
       >
-        <div className="flex flex-col gap-4 border-b p-6">
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-destructive-muted px-2.5 py-1 font-figures text-sm font-semibold text-destructive">
-              <Icon aria-hidden className="size-3.5" />
-              {isStrike
-                ? t("violationWarning.securityFlag", {
-                    violationCount: warning.count,
-                    total: warning.of,
-                  })
-                : t("violationWarning.identityCheck", { count: warning.count, total: warning.of })}
-            </span>
-            <div aria-hidden className="flex w-28 gap-1">
-              {Array.from({ length: Math.min(warning.of, 10) }, (_, index) => (
-                <Fill
-                  key={index}
-                  amount={index < warning.count ? 1 : 0}
-                  play={index === warning.count - 1}
-                  delay={0.15}
-                  className="h-1.5 flex-1 rounded-full bg-border"
-                  fillClassName="bg-destructive"
-                />
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <DialogTitle className="text-section font-semibold">{t(copy.title)}</DialogTitle>
-            <DialogDescription className="text-base">
+        <Stage className="hidden place-items-center rounded-s-xl p-6 sm:grid">
+          {isStrike ? (
+            <RoomPlan
+              closeUp={AT_THE_SCREEN.has(VIOLATION_PART[warning.code])}
+              parts={{
+                [VIOLATION_PART[warning.code]]: !warning.stillDetected
+                  ? "passed"
+                  : isLast
+                    ? "fault"
+                    : "warning",
+              }}
+            />
+          ) : (
+            <IdentityMark className="w-full" />
+          )}
+        </Stage>
+
+        <div className="flex min-w-0 flex-col gap-5 p-6">
+          <div className="flex flex-col gap-2">
+            <AlertDialogTitle className="text-heading font-semibold">
+              {t(copy.title)}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base">
               {t(copy.description, { object: objects })}
-            </DialogDescription>
+            </AlertDialogDescription>
+          </div>
+
+          <div
+            className={cn(
+              "flex flex-wrap items-center gap-x-3 gap-y-1 font-medium",
+              isLast ? "text-destructive" : "text-warning",
+            )}
+          >
+            <span className="font-figures">
+              {t(isStrike ? "strike.count" : "strike.identityCheck", {
+                count: warning.count,
+                total: warning.of,
+              })}
+            </span>
+            <StrikeMarks key={warning.count} count={warning.count} max={warning.of} play />
+            {isStrike && isLast && <p className="w-full">{t("strike.last")}</p>}
+          </div>
+
+          {(apps.length > 0 || isStrike) && (
+            <div className="flex flex-col gap-3 border-t pt-4">
+              {apps.length > 0 && (
+                <p className="wrap-anywhere">
+                  <span className="text-muted-foreground">{t("strike.found")}</span>{" "}
+                  <span className="font-medium">{list.format(apps)}</span>
+                </p>
+              )}
+              {isStrike && <RestrikeTimer key={warning.count} still={warning.stillDetected} />}
+            </div>
+          )}
+
+          <div className="mt-1 flex flex-col gap-2">
+            <AlertDialogAction
+              ref={confirmRef}
+              size="lg"
+              className="self-start"
+              disabled={dismiss.isPending}
+              onClick={() => dismiss.mutate()}
+            >
+              {t("strike.confirm")}
+            </AlertDialogAction>
+            {dismiss.isError && (
+              <p role="alert" className="text-sm text-destructive">
+                {t("strike.dismissFailed")}
+              </p>
+            )}
           </div>
         </div>
-
-        <div className="flex flex-col gap-4 p-6 empty:hidden">
-          {apps.length > 0 && (
-            <section aria-labelledby="violation-found" className="flex flex-col gap-2">
-              <h3 id="violation-found" className="text-sm font-medium text-muted-foreground">
-                {t("violationWarning.detected")}
-              </h3>
-              <ul className="flex flex-col gap-2">
-                {apps.map((app, index) => (
-                  <li
-                    key={`${app}-${index}`}
-                    className="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2.5 text-sm font-medium"
-                  >
-                    <span
-                      aria-hidden
-                      className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"
-                    >
-                      <AppWindow className="size-4" />
-                    </span>
-                    <span className="min-w-0 wrap-anywhere">{app}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {isStrike && <LiveState key={warning.count} still={warning.stillDetected} />}
-
-          {isStrike && warning.count === warning.of - 1 && (
-            <Alert variant="destructive">
-              <TriangleAlert aria-hidden />
-              <AlertDescription className="font-medium">
-                {t("violationWarning.finalWarning")}
-              </AlertDescription>
-            </Alert>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-2 border-t px-6 py-4">
-          <Button
-            ref={confirmRef}
-            size="lg"
-            className="self-end"
-            disabled={dismiss.isPending}
-            onClick={() => dismiss.mutate()}
-          >
-            {t("violationWarning.defaultButtonText")}
-          </Button>
-          {dismiss.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {t("violationWarning.dismissFailed")}
-            </p>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

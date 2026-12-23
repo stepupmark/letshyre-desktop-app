@@ -4,64 +4,48 @@ import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { openScreenSettingsMutation } from "../mutations/permissions.mutations";
-import { GrantedPill, PermissionCard, type PermissionTone } from "./permission-card";
+import { GrantedMark, PermissionRow, type PermissionTone } from "./permission-row";
 
 type ScreenAccess = { required: boolean; granted: boolean };
 
 // Windows records the screen without asking. macOS needs Screen Recording, which has no prompt
 // of its own and takes effect after a restart.
-export function ScreenAccessCard({
+export function ScreenAccessRow({
   access,
-  order,
-  play,
+  tone,
 }: {
   access: UseQueryResult<ScreenAccess>;
-  order: number;
-  play: boolean;
+  tone: PermissionTone;
 }) {
   const { t } = useTranslation();
   const open = useMutation(openScreenSettingsMutation());
-  const granted = access.data ? !access.data.required || access.data.granted : false;
-  const missing = access.data ? access.data.required && !access.data.granted : false;
-  const tone: PermissionTone = granted
-    ? "granted"
-    : access.isPending
-      ? "checking"
-      : missing
-        ? "blocked"
-        : "idle";
 
   return (
-    <PermissionCard
-      order={order}
-      play={play}
+    <PermissionRow
       icon={MonitorUp}
       name={t("perm.screenName")}
       desc={t("perm.screenDesc")}
       tone={tone}
-      state={
-        granted ? (
-          <GrantedPill />
-        ) : access.isPending ? (
-          <Button variant="outline" disabled className="h-9 min-w-22 bg-card px-3.5 text-sm">
+      action={
+        tone === "granted" ? (
+          <GrantedMark />
+        ) : tone === "checking" ? (
+          <Button variant="outline" size="lg" disabled>
             <Spinner show />
             {t("perm.checking")}
           </Button>
-        ) : missing ? (
-          <Button
-            disabled={open.isPending}
-            onClick={() => open.mutate()}
-            className="h-9 px-3.5 text-sm"
-          >
+        ) : tone === "blocked" ? (
+          <Button size="lg" disabled={open.isPending} onClick={() => open.mutate()}>
             {t("perm.screenOpenSettings")}
           </Button>
         ) : null
       }
-      stateKey={tone}
       note={
-        missing && (
+        tone === "blocked" && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="min-w-0 flex-1 text-muted-foreground">{t("perm.screenRestart")}</p>
+            <p className="min-w-0 flex-1 basis-60 text-muted-foreground">
+              {t("perm.screenRestart")}
+            </p>
             <Button variant="outline" onClick={() => void access.refetch()}>
               {t("perm.screenCheckAgain")}
             </Button>

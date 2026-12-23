@@ -1,22 +1,24 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { StageLayout } from "@/components/stage";
 import { useCameraVision } from "@/features/vision";
-import { cn } from "@/lib/cn";
 import { useInterviewView } from "../hooks/use-interview-view";
 import { CameraHint } from "./camera-hint";
 import { TimeAnnouncer, TimeWarning } from "./countdown";
 import { ExitDialog } from "./exit-dialog";
 import { InterviewError } from "./interview-error";
-import { InterviewHeader } from "./interview-header";
-import { SavedNotice, useInterviewHealth } from "./interview-health";
-import { InterviewRail } from "./interview-rail";
+import { HealthProblems, SavedNotice, useInterviewHealth } from "./interview-health";
+import { InterviewStage } from "./interview-stage";
 import { Preparing, PreStartScreen } from "./pre-start-screen";
 import { QuestionPanel } from "./question-panel";
+import { QuestionProgress } from "./question-progress";
 import { RestoredNotice } from "./restored-notice";
 import { ScoreScreen } from "./score-screen";
 import { SubmittingScreen } from "./submitting-screen";
 import { ViolationWarning } from "./violation-warning";
 
 function Body({ onLeave }: { onLeave: () => void }) {
+  const { t } = useTranslation();
   const { view, isError, receivedAt } = useInterviewView();
   const [cameraChecked, setCameraChecked] = useState(false);
   const [voiceChecked, setVoiceChecked] = useState(false);
@@ -61,38 +63,38 @@ function Body({ onLeave }: { onLeave: () => void }) {
 
   const isLast = view.totalQuestions !== null && view.questionNumber >= view.totalQuestions;
   const clock = { remainingMs: view.remainingMs, receivedAt, running: view.phase === "active" };
-  const isCode = view.question?.kind === "code" && view.question.options.length === 0;
 
   return (
-    <div className="flex min-h-dvh flex-col" data-interview>
-      <InterviewHeader view={view} clock={clock} health={health.health} />
+    <div data-interview>
+      <h1 className="sr-only">{t("interviewWindow.title")}</h1>
       <TimeAnnouncer {...clock} />
-      <div
-        className={cn(
-          "mx-auto grid w-full max-w-(--breakpoint-3xl) flex-1 grid-rows-[auto_1fr] gap-4 px-4 py-4 sm:px-6 sm:py-6 md:grid-rows-1 md:gap-6 lg:gap-8",
-          isCode
-            ? "md:grid-cols-[clamp(14rem,22vw,20rem)_minmax(0,1fr)]"
-            : "md:grid-cols-[clamp(16rem,28vw,32rem)_minmax(0,1fr)]",
-        )}
+      <StageLayout
+        split="interview"
+        stage={
+          <InterviewStage
+            view={view}
+            clock={clock}
+            health={health.health}
+            cameraRef={cameraRef}
+            onCameraFrame={view.practice ? () => setCameraChecked(true) : undefined}
+            onLeave={onLeave}
+          >
+            <div className="flex flex-col gap-2">
+              <HealthProblems health={health.health} />
+              <TimeWarning {...clock} />
+              <CameraHint suppressed={view.warning !== null} />
+              <RestoredNotice />
+            </div>
+          </InterviewStage>
+        }
       >
-        <InterviewRail
-          cameraRef={cameraRef}
-          onCameraFrame={view.practice ? () => setCameraChecked(true) : undefined}
-          health={health.health}
-          practice={view.practice}
-        />
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex flex-col items-start gap-2 empty:hidden">
-            <RestoredNotice />
-            <TimeWarning {...clock} />
-            <CameraHint suppressed={view.warning !== null} />
-          </div>
+        <div className="flex min-w-0 flex-col">
+          <QuestionProgress number={view.questionNumber} total={view.totalQuestions} />
           {view.question && (
             <QuestionPanel
               key={view.questionNumber}
               question={view.question}
               questionNumber={view.questionNumber}
-              totalQuestions={view.totalQuestions}
               isLast={isLast}
               practice={view.practice}
               onPracticeVoice={() => setVoiceChecked(true)}
@@ -100,11 +102,10 @@ function Body({ onLeave }: { onLeave: () => void }) {
               initialDraft={view.draft}
               remainingMs={view.remainingMs}
               status={<SavedNotice saved={health.saved} />}
-              onLeave={onLeave}
             />
           )}
         </div>
-      </div>
+      </StageLayout>
       {view.warning && <ViolationWarning warning={view.warning} />}
     </div>
   );

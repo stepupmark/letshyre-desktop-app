@@ -43,13 +43,7 @@ export function CameraHint({ suppressed }: { suppressed: boolean }) {
 
   if (!hint || suppressed) return null;
   return (
-    <Notice
-      role="status"
-      tone="warning"
-      icon={Eye}
-      title={t(`${COPY[hint]}.title`)}
-      className="w-full max-w-xl"
-    >
+    <Notice role="status" tone="warning" icon={Eye} title={t(`${COPY[hint]}.title`)}>
       {t(`${COPY[hint]}.description`)}
     </Notice>
   );

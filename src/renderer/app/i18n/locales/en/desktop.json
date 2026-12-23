@@ -464,26 +464,22 @@
     "identity": "Identity check",
     "role": "Role",
     "continue": "Continue",
-    "short": {
-      "language": "Language",
-      "permissions": "Access",
-      "voice": "Voice",
-      "photo": "Photo",
-      "result": "Verify",
-      "role": "Role",
-      "rules": "Rules"
-    },
-    "count": "Step {number} of {total}",
-    "beforeStart": "Before you start"
+    "count": "Step {number} of {total}"
   },
   "room": {
     "title": "Your room",
-    "done": "Done"
+    "done": "Done",
+    "language": "Language",
+    "computer": "Computer",
+    "devices": "Camera and microphone",
+    "voice": "Voice sample",
+    "photo": "Photo",
+    "role": "Role",
+    "rules": "Rules"
   },
   "practice": {
     "badge": "Practice",
-    "statusReady": "Camera ready for practice",
-    "setupNote": "Practice uses no interview attempt. Your practice answers, camera preview, and voice playback stay on this device."
+    "setupNote": "No attempt is used, and your answers stay on this computer."
   },
   "interviewWindow": {
     "title": "Interview questions",
@@ -506,7 +502,6 @@
     "reload": "Reload page",
     "exit": "Leave the interview",
     "emergency": "If you get stuck, press {keys} at any time to leave the interview.",
-    "statusGood": "Connection, camera and recording are working",
     "statusOffline": "Reconnecting to the server. Keep going; your answers are kept.",
     "statusCamera": "Camera needed. Check that it is connected and nothing covers it.",
     "statusScanner": "A security check is temporarily unavailable. The app will retry while you continue.",
@@ -518,20 +513,18 @@
     "uploaded": "Your recording has been uploaded.",
     "uploadIncomplete": "A recording could not be uploaded in full. Contact support if you need help with your interview.",
     "uploadProgress": "Recording upload",
-    "strikes": "{count} of {max} strikes",
+    "strikes": "Strikes",
     "minutesLeft": "{minutes, plural, one {# minute left} other {# minutes left}}",
     "secondsLeft": "30 seconds left. Your answers are submitted when time runs out.",
     "preparingNext": "Sending your answer and loading the next question…",
     "sendingFinal": "Submitting your interview…",
     "beforeStart": "Before the clock starts",
-    "recording": "Recording",
-    "recordingWhat": "Video and audio",
+    "recording": "Recording video and audio",
     "railLabel": "Your camera and interview status",
-    "railStatus": "Status",
-    "cameraYou": "You",
-    "cameraLive": "Live",
+    "cameraYou": "Your camera",
     "cameraStarting": "Starting your camera…",
-    "cameraOff": "Camera off"
+    "cameraOff": "Camera off",
+    "strikesOf": "{count} of {max}"
   },
   "checkup": {
     "title": "Check my computer",

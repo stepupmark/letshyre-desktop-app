@@ -42,7 +42,7 @@ export function TimeWarning(props: ClockProps) {
   const left = useTimeLeft(props);
   if (!props.running || left > WARN_FROM_MS || left <= WARN_UNTIL_MS) return null;
   return (
-    <Notice tone="warning" icon={Clock} className="max-w-xl">
+    <Notice tone="warning" icon={Clock}>
       {t("interviewWindow.twoMinutes")}
     </Notice>
   );
@@ -55,15 +55,13 @@ export function Countdown(props: ClockProps) {
   return (
     <div
       className={cn(
-        "flex h-9 items-center gap-2 rounded-md border px-3 font-figures text-sm font-semibold transition-colors duration-(--duration-page)",
-        tone === "calm" && "border-transparent bg-muted text-foreground",
-        tone === "warn" && "border-warning/40 bg-warning-muted text-warning",
-        tone === "urgent" && "border-destructive-border bg-destructive-muted text-destructive",
+        "font-figures text-heading transition-colors duration-(--duration-page)",
+        tone === "warn" && "text-warning",
+        tone === "urgent" && "text-destructive",
       )}
       role="timer"
       aria-label={t("interviewWindow.timeLeft")}
     >
-      <Clock aria-hidden className="size-4" />
       {formatClock(left, { padMinutes: true })}
     </div>
   );

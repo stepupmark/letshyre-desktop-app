@@ -1,14 +1,34 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Spinner, useFirstTime } from "@/components/motion";
+import { RoomPlan, type PartState } from "@/components/room-plan";
+import { Spinner } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { SetupAction, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { cn } from "@/lib/cn";
 import { screenAccessQuery } from "../queries/permissions.queries";
-import { useDeviceCheck } from "../hooks/use-device-check";
-import { DeviceCard } from "./device-card";
-import { ScreenAccessCard } from "./screen-access-card";
+import { useDeviceCheck, type DeviceState } from "../hooks/use-device-check";
+import { useCameraPreview } from "../hooks/use-device-preview";
+import { useDevicesStore } from "../stores/devices.store";
+import { DeviceRow } from "./device-row";
+import type { PermissionTone } from "./permission-row";
+import { ScreenAccessRow } from "./screen-access-row";
+
+const PART: Record<PermissionTone, PartState> = {
+  idle: "idle",
+  checking: "live",
+  granted: "passed",
+  blocked: "fault",
+};
+
+const toneOf = ({ status }: DeviceState): PermissionTone =>
+  status === "allowed"
+    ? "granted"
+    : status === "denied"
+      ? "blocked"
+      : status === "requesting"
+        ? "checking"
+        : "idle";
 
 export function PermissionsScreen() {
   const { t } = useTranslation();
@@ -16,9 +36,10 @@ export function PermissionsScreen() {
   const microphone = useDeviceCheck("microphone");
   const { advance, refusalKey, isPending } = useAdvance("identity");
   const screen = useQuery(screenAccessQuery());
-  const play = useFirstTime("permissions-cards");
+  const cameraId = useDevicesStore((state) => state.cameraId);
 
   const cameraOn = camera.state.status === "allowed";
+  const { videoRef, error: cameraError, retry } = useCameraPreview(cameraOn, cameraId);
   const micOn = microphone.state.status === "allowed";
   const screenReady = screen.data ? !screen.data.required || screen.data.granted : false;
   const isReady = cameraOn && micOn && screenReady;
@@ -33,6 +54,16 @@ export function PermissionsScreen() {
   const [wasReady] = useState(cameraOn && micOn);
   const untouched = [camera, microphone].filter((device) => device.state.status === "idle");
 
+  const cameraTone = cameraError ? "blocked" : toneOf(camera.state);
+  const micTone = toneOf(microphone.state);
+  const screenTone = screenReady
+    ? "granted"
+    : screen.isPending
+      ? "checking"
+      : screen.data
+        ? "blocked"
+        : "idle";
+
   const requestAll = async () => {
     for (const device of untouched) await device.request();
   };
@@ -41,17 +72,38 @@ export function PermissionsScreen() {
     <SetupStep
       title={t("perm.title")}
       lead={t("perm.sub")}
+      stage={
+        <RoomPlan
+          closeUp
+          className="hidden md:not-cramped:block"
+          parts={{
+            camera: PART[cameraTone],
+            microphone: PART[micTone],
+            screen: PART[screenTone],
+          }}
+          screen={
+            cameraOn &&
+            !cameraError && (
+              <video
+                ref={videoRef}
+                autoPlay
+                muted
+                playsInline
+                onPlaying={(event) => {
+                  event.currentTarget.dataset["playing"] = "";
+                }}
+                className="size-full -scale-x-100 object-cover transition-[clip-path] duration-(--duration-slow) ease-(--ease-out) [clip-path:inset(0_50%)] data-playing:[clip-path:inset(0)]"
+              />
+            )
+          }
+        />
+      }
       busy={isPending || isRequesting}
       error={refusalKey ? t(refusalKey) : screen.isError ? t("perm.screenCheckFailed") : null}
       aside={
         !isReady &&
         untouched.length > 1 && (
-          <Button
-            variant="outline"
-            disabled={isRequesting}
-            onClick={() => void requestAll()}
-            className="h-8 bg-subtle px-3.5 text-sm hover:bg-subtle-hover"
-          >
+          <Button variant="outline" disabled={isRequesting} onClick={() => void requestAll()}>
             <Spinner show={isRequesting} />
             {t("perm.allowAll")}
           </Button>
@@ -89,22 +141,21 @@ export function PermissionsScreen() {
         </>
       }
     >
-      <ul className="flex flex-col gap-3">
-        <DeviceCard
+      <ul className="divide-y border-y">
+        <DeviceRow
           kind="camera"
           state={camera.state}
+          tone={cameraTone}
+          lost={cameraError && { errorKey: cameraError, retry: retry }}
           onRequest={() => void camera.request()}
-          order={0}
-          play={play}
         />
-        <DeviceCard
+        <DeviceRow
           kind="microphone"
           state={microphone.state}
+          tone={micTone}
           onRequest={() => void microphone.request()}
-          order={1}
-          play={play}
         />
-        <ScreenAccessCard access={screen} order={2} play={play} />
+        <ScreenAccessRow access={screen} tone={screenTone} />
       </ul>
     </SetupStep>
   );

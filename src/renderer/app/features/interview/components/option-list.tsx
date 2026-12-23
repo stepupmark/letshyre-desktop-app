@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
-import { useRef, useState, type KeyboardEvent } from "react";
-import { cn } from "@/lib/cn";
+import { useState } from "react";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 type OptionListProps = {
   options: readonly string[];
@@ -19,83 +20,54 @@ const labelsOf = (options: readonly string[]): string[] =>
     ? options.map((option) => option.replace(LETTER, ""))
     : [...options];
 
-// Chosen by position, so two options with the same text never select together. Arrow keys
-// move through the group as one tab stop.
+// Chosen by position, so two options with the same text never select together.
 export function OptionList({ options, selected, onSelect, label, errorId }: OptionListProps) {
-  const [chosen, setChosen] = useState(() => options.indexOf(selected));
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const labels = labelsOf(options);
+  const [chosen, setChosen] = useState(() => {
+    const index = options.indexOf(selected);
+    return index === -1 ? null : String(index);
+  });
 
-  const choose = (index: number) => {
-    const option = options[index];
+  const choose = (value: string) => {
+    const option = options[Number(value)];
     if (option === undefined) return;
-    setChosen(index);
+    setChosen(value);
     onSelect(option);
-    buttons.current[index]?.focus();
-  };
-
-  const onKeyDown = (event: KeyboardEvent, index: number) => {
-    const step =
-      event.key === "ArrowDown" || event.key === "ArrowRight"
-        ? 1
-        : event.key === "ArrowUp" || event.key === "ArrowLeft"
-          ? -1
-          : 0;
-    if (!step) return;
-    event.preventDefault();
-    choose((index + step + options.length) % options.length);
   };
 
   return (
-    <div
-      className="flex flex-col gap-3"
-      role="radiogroup"
+    <RadioGroup
+      value={chosen}
+      onValueChange={(value) => choose(String(value))}
       aria-label={label}
       aria-invalid={errorId ? true : undefined}
       aria-describedby={errorId}
+      className="gap-0 divide-y overflow-hidden rounded-xl border"
     >
-      {options.map((_, index) => {
-        const isSelected = chosen === index;
-        const isTabStop = chosen === -1 ? index === 0 : isSelected;
+      {labelsOf(options).map((text, index) => {
+        const letter = String.fromCharCode(65 + index);
         return (
-          <button
-            key={index}
-            ref={(element) => {
-              buttons.current[index] = element;
-            }}
-            type="button"
-            role="radio"
-            aria-checked={isSelected}
-            tabIndex={isTabStop ? 0 : -1}
-            onClick={() => choose(index)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-            className={cn(
-              "flex min-h-16 items-center gap-4 rounded-xl border px-5 py-4 text-start transition-colors duration-(--duration-fast) select-none active:translate-y-px",
-              "focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
-              isSelected
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-muted/40 text-muted-foreground hover:border-faint-foreground hover:text-foreground",
-            )}
+          <Label
+            key={letter}
+            className="group/option relative min-h-15 cursor-pointer items-center gap-4 px-5 py-3.5 text-base leading-normal font-normal transition-colors duration-(--duration-fast) hover:bg-subtle has-focus-visible:ring-3 has-focus-visible:ring-ring has-focus-visible:ring-inset has-data-checked:bg-primary has-data-checked:text-primary-foreground has-data-checked:has-focus-visible:ring-foreground"
           >
+            <RadioGroupItem value={String(index)} className="absolute opacity-0" />
             <span
               aria-hidden
-              className={cn(
-                "grid size-8 shrink-0 place-items-center rounded-md text-sm font-semibold transition-colors duration-(--duration-fast)",
-                isSelected
-                  ? "bg-primary-foreground text-primary"
-                  : "bg-muted text-muted-foreground",
-              )}
+              className="w-4 shrink-0 font-semibold text-muted-foreground group-has-data-checked/option:text-primary-foreground"
             >
-              {String.fromCharCode(65 + index)}
+              {letter}
             </span>
             <span className="min-w-0 flex-1 wrap-anywhere">
-              <span className="sr-only">{String.fromCharCode(65 + index)}. </span>
-              {labels[index]}
+              <span className="sr-only">{letter}. </span>
+              {text}
             </span>
-            {isSelected && <Check aria-hidden className="size-5 shrink-0" />}
-          </button>
+            <Check
+              aria-hidden
+              className="size-5 shrink-0 opacity-0 group-has-data-checked/option:opacity-100"
+            />
+          </Label>
         );
       })}
-    </div>
+    </RadioGroup>
   );
 }

@@ -1,2 +1,2 @@
-export { RoomPlan } from "./room-plan";
-export { VIOLATION_PART, type RoomPart } from "./room-parts";
+export { RoomPlan, type PartState } from "./room-plan";
+export { VIOLATION_PART } from "./room-parts";
