@@ -42,7 +42,7 @@ const shot = (page: Page, name: string) =>
       page.getByRole("meter"),
       page.getByRole("timer"),
       page.getByRole("img", { name: "Live capture" }),
-      page.getByText(/^Counts as another/),
+      page.getByText(/^Counts again in/),
     ],
   });
 
