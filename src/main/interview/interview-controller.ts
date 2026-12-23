@@ -70,6 +70,8 @@ type ControllerOptions = {
   onChange: (view: InterviewView) => void;
   // Live from the first question until the interview is submitted.
   onLiveChange: (live: boolean) => void;
+  // The server took the submission after the candidate was already let out.
+  onLateSubmit: () => void;
 };
 
 const startFailureOf = (error: unknown): StartFailure => {
@@ -276,6 +278,11 @@ export const createInterviewController = (options: ControllerOptions) => {
         scorecard: result.scorecard,
         serverTerminated: result.terminated,
       });
+      if (state.endReason === "pending") {
+        record({ type: "interview.submittedLate" });
+        clearPending();
+        options.onLateSubmit();
+      }
     } catch (error) {
       logger.warn("auto-submit failed", error);
       submitFailures += 1;

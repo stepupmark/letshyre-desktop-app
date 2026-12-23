@@ -338,7 +338,12 @@ export const createInterviewFlow = (options: FlowOptions) => {
     practice = getSession().practice;
     if (!practice && nativeLockdown) clipboard.clear();
     const owner = getSession().user?.id;
-    evidenceWrites = new Set<Promise<void>>();
+    const writes = new Set<Promise<void>>();
+    evidenceWrites = writes;
+    const queueReview = (completed: InterviewScope) =>
+      void Promise.all(writes)
+        .then(() => options.reviews.enqueue(completed, options.candidateIsActive(completed.userId)))
+        .catch((error: unknown) => logger.warn("Interview review could not be queued", error));
     const current = createInterviewController({
       api: practice ? practiceApi : api,
       limits: { strikes: rules.rules.strikes, disconnects: rules.rules.disconnects },
@@ -364,15 +369,14 @@ export const createInterviewFlow = (options: FlowOptions) => {
         if (view.phase === "ended" && completedScope) {
           scope = null;
           endInterviewJournal();
-          if (view.endReason !== "pending") {
-            const isActive = options.candidateIsActive(completedScope.userId);
-            void Promise.all(evidenceWrites)
-              .then(() => options.reviews.enqueue(completedScope, isActive))
-              .catch((error: unknown) =>
-                logger.warn("Interview review could not be queued", error),
-              );
-          }
+          if (view.endReason !== "pending") queueReview(completedScope);
         }
+      },
+      onLateSubmit: () => {
+        const interviewId = current.interviewId();
+        const sessionId = current.sessionId();
+        if (!practice && owner && interviewId && sessionId)
+          queueReview({ interviewId, sessionId, userId: owner });
       },
       onLiveChange: (live) => (live ? startLive(current) : release()),
     });

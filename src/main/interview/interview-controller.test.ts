@@ -9,10 +9,15 @@ vi.mock("@main/session/session-store", () => ({
   getSession: () => ({ step: "locked", user: { id: "u1" } }),
   dispatchSession: () => false,
 }));
+const pending = vi.hoisted(() => ({ saved: false }));
 vi.mock("./pending-submission", () => ({
-  savePendingSubmission: async () => true,
-  clearPendingSubmission: async () => true,
+  savePendingSubmission: async () => (pending.saved = true),
+  clearPendingSubmission: async () => {
+    pending.saved = false;
+    return true;
+  },
 }));
+const onLateSubmit = vi.fn();
 
 const started = {
   interviewId: "i1",
@@ -39,6 +44,7 @@ const controllerWith = (api: Partial<InterviewApi>) =>
     onVisionToken: () => undefined,
     onChange: () => undefined,
     onLiveChange: () => undefined,
+    onLateSubmit,
   });
 
 beforeEach(() => vi.useFakeTimers());
@@ -112,4 +118,22 @@ test("an answer that fails as the interview ends still goes with the submission"
   await failed;
 
   expect(autoSubmit).toHaveBeenCalledWith(expect.anything(), "candidate_exit", "typed", null);
+});
+
+test("a submission taken after the candidate was let out is not kept to send again", async () => {
+  const sent = Promise.withResolvers<{ scorecard: null; terminated: boolean }>();
+  const autoSubmit = vi.fn(() => sent.promise);
+  const controller = controllerWith({ start: async () => started, autoSubmit });
+  await controller.begin();
+
+  controller.endFor("renderer_crash");
+  await vi.advanceTimersByTimeAsync(5000);
+  controller.deferSubmit();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(pending.saved).toBe(true);
+  sent.resolve({ scorecard: null, terminated: false });
+  await controller.recoveryReady();
+
+  expect(pending.saved).toBe(false);
+  expect(onLateSubmit).toHaveBeenCalledTimes(1);
 });
