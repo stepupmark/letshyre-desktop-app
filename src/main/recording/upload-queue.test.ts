@@ -94,3 +94,28 @@ test("an upload only sends chunks and completes while its owner is signed in", a
   queue.resume();
   await vi.waitFor(() => expect(api.complete).toHaveBeenCalledTimes(1));
 });
+
+test("a server that keeps losing the session is called a handful of times, not in a loop", async () => {
+  vi.useFakeTimers();
+  try {
+    const { api, queue } = setup(() => Promise.reject(refused(404)));
+    await queue.add(new Uint8Array([1]));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(api.chunk).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    expect(api.chunk).toHaveBeenCalledTimes(5);
+    expect(queue.progress().failed).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a chunk another program has open is read again, not dropped", async () => {
+  const { api, store, queue } = setup(async () => undefined);
+  store.get.mockRejectedValueOnce(Object.assign(new Error("busy"), { code: "EBUSY" }));
+  await queue.add(new Uint8Array([1]));
+  await queue.finish();
+  await vi.waitFor(() => expect(api.complete).toHaveBeenCalledTimes(1));
+  expect(api.chunk).toHaveBeenCalledTimes(1);
+  expect(store.drop).not.toHaveBeenCalled();
+});

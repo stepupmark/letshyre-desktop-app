@@ -24,11 +24,8 @@ const SILENCE_MS = 45_000;
 const loadKey = async (dir: string): Promise<Buffer> => {
   const file = protectedFile(join(dir, "recording.key"));
   const stored = await file.read(true);
-  if (stored) {
-    const key = Buffer.from(stored, "base64");
-    if (key.length !== 32) throw new Error("Recording key is invalid");
-    return key;
-  }
+  const existing = Buffer.from(stored ?? "", "base64");
+  if (existing.length === 32) return existing;
   const key = randomBytes(32);
   // Without the keystore the key lives in memory only: chunks stay sealed but cannot resume.
   if (!(await file.write(key.toString("base64"))))
@@ -128,15 +125,16 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
     await done;
     stopped = null;
     closeWindow();
-    await queue?.finish();
+    const finished = queue;
     queue = null;
+    await finished?.finish();
   };
 
   return {
     prepare: open,
 
     start: async (interviewId: string, userId: string): Promise<void> => {
-      await stopping;
+      await stopping?.catch(() => undefined);
       const prepared = window;
       if (!prepared || queue || getCandidateId() !== userId) return;
       const spill = await ready();

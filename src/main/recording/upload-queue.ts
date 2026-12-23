@@ -1,6 +1,7 @@
 import { httpStatus, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
 import type { RecordingApi } from "@main/api/recording.api";
 import { record } from "@main/journal/event-journal";
+import { isBusy, retryWhileBusy } from "@main/platform/atomic-write";
 import { logger } from "@main/platform/logger";
 import type { Manifest, SpillStore } from "./spill-store";
 
@@ -10,6 +11,9 @@ const BACKOFF_BASE_MS = 1000;
 const BACKOFF_CAP_MS = 8000;
 // After a run of failures (usually offline) the queue rests this long before trying again.
 const PARK_MS = 30_000;
+// Each lost upload session doubles the rest before the next; after this many the upload stops
+// until the next launch.
+const MAX_LOST_SESSIONS = 5;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -54,6 +58,7 @@ export const createUploadQueue = ({
   let done = false;
   let failed = false;
   let restarting = false;
+  let lostSessions = 0;
   let uploadGeneration = 0;
   let chunkWrites = Promise.resolve();
   let retryDelay = PARK_MS;
@@ -79,17 +84,23 @@ export const createUploadQueue = ({
     await store.saveManifest(manifest);
   };
 
-  // The server no longer knows the upload: start again and send every chunk on disk.
+  // The server no longer knows the upload: rest, then start again with every chunk on disk.
   const restart = async () => {
     if (restarting) return;
     restarting = true;
     uploadGeneration += 1;
+    lostSessions += 1;
     record({ type: "recording.sessionLost" });
     try {
       manifest.uploadId = null;
       manifest.sent = [];
       await store.saveManifest(manifest);
       queue.splice(0, queue.length, ...(await store.waiting(manifest.id)));
+      if (lostSessions >= MAX_LOST_SESSIONS) await stop(404);
+      else {
+        retryDelay = Math.max(retryDelay, PARK_MS * 2 ** (lostSessions - 1));
+        park();
+      }
     } finally {
       restarting = false;
     }
@@ -115,8 +126,9 @@ export const createUploadQueue = ({
   const send = async (index: number, generation: number): Promise<UploadFailure | null> => {
     let bytes: Buffer;
     try {
-      bytes = await store.get(manifest.id, index);
-    } catch {
+      bytes = await retryWhileBusy(() => store.get(manifest.id, index));
+    } catch (error) {
+      if (isBusy(error)) return "retry";
       await skip(index, "unreadable");
       return null;
     }
@@ -258,8 +270,11 @@ export const createUploadQueue = ({
     finish: async (): Promise<void> => {
       await chunkWrites;
       manifest.finished = true;
-      await store.saveManifest(manifest);
-      pump();
+      try {
+        await store.saveManifest(manifest);
+      } finally {
+        pump();
+      }
     },
 
     resume: pump,
