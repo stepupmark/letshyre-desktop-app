@@ -21,6 +21,8 @@ export type Manifest = {
   sent?: number[];
   finished: boolean;
   incomplete?: boolean;
+  // Nothing left to send; only the files still have to go.
+  discarded?: boolean;
   createdAt: number;
 };
 
@@ -124,16 +126,19 @@ export const createSpillStore = (root: string, key: Buffer) => {
         const raw = await readFile(join(path, "manifest.json"), "utf8").catch(() => null);
         const manifest = raw === null ? null : parseJson(raw);
         if (isManifest(manifest)) {
-          if (now - manifest.createdAt <= MAX_AGE_MS) {
-            found.push(manifest);
-            continue;
+          if (!manifest.discarded) {
+            if (now - manifest.createdAt <= MAX_AGE_MS) {
+              found.push(manifest);
+              continue;
+            }
+            expired.push(manifest);
           }
-          expired.push(manifest);
         } else {
           const info = await stat(path).catch(() => null);
           if (!info?.isDirectory() || now - info.mtimeMs <= MAX_AGE_MS) continue;
         }
-        await rm(path, { recursive: true, force: true });
+        // One folder held open must not keep the other recordings from being sent.
+        await rm(path, { recursive: true, force: true }).catch(() => undefined);
       }
       return { found, expired };
     },

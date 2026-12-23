@@ -119,3 +119,31 @@ test("a chunk another program has open is read again, not dropped", async () => 
   expect(api.chunk).toHaveBeenCalledTimes(1);
   expect(store.drop).not.toHaveBeenCalled();
 });
+
+test("a chunk locked for good is given up and the rest still completes", async () => {
+  vi.useFakeTimers();
+  try {
+    const { api, store, queue } = setup(async () => undefined);
+    const locked = Object.assign(new Error("locked"), { code: "EPERM" });
+    store.get.mockImplementation(async (_id?: string, index?: number) => {
+      if (index === 0) throw locked;
+      return Buffer.from([1]);
+    });
+    store.drop.mockRejectedValue(locked);
+    store.remove.mockRejectedValue(locked);
+    await queue.add(new Uint8Array([1]));
+    await queue.add(new Uint8Array([2]));
+    await queue.finish();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(api.complete).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(api.chunk.mock.calls.map(([, index]) => index)).toEqual([1]);
+    expect(api.complete).toHaveBeenCalledTimes(1);
+    expect(store.saveManifest).toHaveBeenLastCalledWith(
+      expect.objectContaining({ discarded: true }),
+    );
+    expect(queue.progress()).toMatchObject({ pending: 0, failed: false });
+  } finally {
+    vi.useRealTimers();
+  }
+});

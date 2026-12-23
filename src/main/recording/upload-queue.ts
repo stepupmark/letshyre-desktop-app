@@ -14,6 +14,8 @@ const PARK_MS = 30_000;
 // Each lost upload session doubles the rest before the next; after this many the upload stops
 // until the next launch.
 const MAX_LOST_SESSIONS = 5;
+// A chunk another program still holds after this many rests (about 5 minutes) is given up.
+const MAX_BUSY_RESTS = 10;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -62,6 +64,7 @@ export const createUploadQueue = ({
   let uploadGeneration = 0;
   let chunkWrites = Promise.resolve();
   let retryDelay = PARK_MS;
+  const busyRests = new Map<number, number>();
 
   const uploadId = (): Promise<string> => {
     if (manifest.uploadId) return Promise.resolve(manifest.uploadId);
@@ -109,8 +112,21 @@ export const createUploadQueue = ({
   const skip = async (index: number, reason: string) => {
     manifest.incomplete = true;
     record({ type: "recording.chunkLost", index, reason });
-    await store.drop(manifest.id, index);
+    await store
+      .drop(manifest.id, index)
+      .catch((error: unknown) => logger.warn(`chunk ${index} could not be deleted`, error));
     await store.saveManifest(manifest);
+  };
+
+  // A file still held open cannot be deleted; the mark stops the next launch sending it again.
+  const discard = async () => {
+    try {
+      await store.remove(manifest.id);
+    } catch (error) {
+      logger.warn("Recording files could not be deleted yet", error);
+      manifest.discarded = true;
+      await store.saveManifest(manifest);
+    }
   };
 
   const stop = async (status?: number) => {
@@ -128,8 +144,12 @@ export const createUploadQueue = ({
     try {
       bytes = await retryWhileBusy(() => store.get(manifest.id, index));
     } catch (error) {
-      if (isBusy(error)) return "retry";
-      await skip(index, "unreadable");
+      const rests = busyRests.get(index) ?? 0;
+      if (isBusy(error) && rests < MAX_BUSY_RESTS) {
+        busyRests.set(index, rests + 1);
+        return "retry";
+      }
+      await skip(index, isBusy(error) ? "locked" : "unreadable");
       return null;
     }
     let failure: UploadFailure = "retry";
@@ -191,7 +211,7 @@ export const createUploadQueue = ({
     completing = true;
     try {
       if (!manifest.sent?.length) {
-        await store.remove(manifest.id);
+        await discard();
         await stop();
         return;
       }
@@ -199,8 +219,8 @@ export const createUploadQueue = ({
       const id = await uploadId();
       if (!isSignedIn() || failed) return;
       await api.complete(id);
-      await store.remove(manifest.id);
       done = true;
+      await discard();
       record({ type: "recording.uploaded", chunks: manifest.nextIndex });
     } catch (error) {
       logger.warn("recording complete failed", error);
