@@ -1,12 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { isAxiosError } from "axios";
-import type {
-  AnswerInput,
-  DraftInput,
-  VoiceDraftInput,
-  VoiceTake,
-} from "@shared/interview/interview.schema";
+import type { AnswerInput, DraftInput, VoiceDraftInput } from "@shared/interview/interview.schema";
 import {
   initialInterview,
   isLive,
@@ -35,6 +30,7 @@ import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { dispatchSession, getSession } from "@main/session/session-store";
 import { UNSUPPORTED, type Heartbeat } from "@main/api/contract.api";
+import { createAnswerOutbox } from "./answer-outbox";
 import { createMissCounter, deadlineCorrectionMs } from "./check-in";
 import { createInterviewClock } from "./interview-clock";
 import { clearPendingSubmission, savePendingSubmission } from "./pending-submission";
@@ -47,6 +43,9 @@ const AUTO_SUBMIT_ATTEMPTS = 3;
 const AUTO_SUBMIT_GIVE_UP_MS = 120_000;
 const START_RETRY_DELAY_MS = 3000;
 const DRAFT_SAVE_MS = 2000;
+// How long ending the interview waits for an answer already being sent.
+const ANSWER_WAIT_MS = 15_000;
+const SHUTDOWN_ANSWER_WAIT_MS = 2000;
 const SETTLE_POLL_MS = 100;
 // A problem reported within this long is shown as still there; checks run every 5 s.
 const STILL_DETECTED_MS = 8000;
@@ -100,8 +99,7 @@ export const createInterviewController = (options: ControllerOptions) => {
   let state: InterviewState = initialInterview;
   let ledger: ViolationLedger = emptyLedger;
   let ids: InterviewIds | null = null;
-  let draft: DraftInput | null = null;
-  let voice: (VoiceTake & { questionNumber: number }) | null = null;
+  const outbox = createAnswerOutbox(api);
   const clock = createInterviewClock(durationMs, () => dispatch({ type: "timeUp" }));
   const { remainingMs } = clock;
   let suspendedAt: { wall: number; mono: number } | null = null;
@@ -131,8 +129,7 @@ export const createInterviewController = (options: ControllerOptions) => {
   let storage: Promise<void> = Promise.resolve();
   let submission: Promise<void> | null = null;
 
-  const draftText = (): string =>
-    draft && draft.questionNumber === state.questionNumber ? draft.text : "";
+  const draftText = (): string => outbox.text(state.questionNumber);
 
   const stillDetected = (code: ViolationCode): boolean =>
     Date.now() - (seenAt.get(code) ?? -Infinity) < STILL_DETECTED_MS;
@@ -173,7 +170,7 @@ export const createInterviewController = (options: ControllerOptions) => {
   // Written while live too, so a killed app still sends the draft at the next sign-in.
   const savePending = (reason: TerminationReason) => {
     if (!ids || !userId || options.practice) return;
-    const take = voice?.questionNumber === state.questionNumber ? voice : null;
+    const take = outbox.take(state.questionNumber);
     const entry = {
       userId,
       ...ids,
@@ -264,28 +261,15 @@ export const createInterviewController = (options: ControllerOptions) => {
     }, NETWORK_PROBE_MS);
   };
 
-  // A recorded voice answer the candidate had not sent yet still counts.
-  const sendUnsentVoice = async () => {
-    const take = voice;
-    if (!ids || !take || take.questionNumber !== state.questionNumber) return undefined;
-    const result = await api.answer(
-      ids,
-      { kind: "audio", audio: take.audio, mimeType: take.mimeType },
-      take.questionNumber,
-    );
-    voice = null;
-    if (state.reason && !result.completed) savePending(state.reason);
-    record({ type: "interview.voiceSentOnSubmit" });
-    return result;
-  };
-
   const sendAutoSubmit = async () => {
     if (!ids || !state.reason || !isOwnerActive()) return;
     try {
-      const voiceResult = await sendUnsentVoice();
+      const wait = state.reason === "system_shutdown" ? SHUTDOWN_ANSWER_WAIT_MS : ANSWER_WAIT_MS;
+      const completed = await outbox.flush(ids, state.questionNumber, wait);
+      if (!completed) savePending(state.reason);
       if (!isOwnerActive()) return;
-      const result = voiceResult?.completed
-        ? { scorecard: voiceResult.scorecard, terminated: false }
+      const result = completed
+        ? { scorecard: completed.scorecard, terminated: false }
         : await api.autoSubmit(ids, state.reason, draftText(), lastCounted);
       dispatch({
         type: "autoSubmitted",
@@ -362,11 +346,7 @@ export const createInterviewController = (options: ControllerOptions) => {
     const previous = state;
     state = reduceInterview(state, event, limits);
     if (state === previous) return;
-    if (event.type === "answerAccepted") {
-      draft = null;
-      voice = null;
-      if (isLive(state.phase)) savePending("system_shutdown");
-    }
+    if (event.type === "answerAccepted" && isLive(state.phase)) savePending("system_shutdown");
     onEnter(previous);
     options.onChange(view());
   }
@@ -466,7 +446,7 @@ export const createInterviewController = (options: ControllerOptions) => {
         record({ type: "answer.typing", question: state.questionNumber, ...input.typing });
       }
       try {
-        const reply = await api.answer(ids, input, state.questionNumber);
+        const reply = await outbox.send(ids, input, state.questionNumber);
         dispatch({
           type: "answerAccepted",
           next: reply.next,
@@ -483,16 +463,16 @@ export const createInterviewController = (options: ControllerOptions) => {
 
     saveDraft: (input: DraftInput): void => {
       if (!isLive(state.phase) || input.questionNumber !== state.questionNumber) return;
-      draft = input;
+      outbox.saveDraft(input);
       draftTimer ??= setTimeout(() => {
         draftTimer = null;
         if (isLive(state.phase)) savePending("system_shutdown");
       }, DRAFT_SAVE_MS);
     },
 
-    saveVoice: ({ questionNumber, take }: VoiceDraftInput): void => {
-      if (!isLive(state.phase) || questionNumber !== state.questionNumber) return;
-      voice = take ? { ...take, questionNumber } : null;
+    saveVoice: (input: VoiceDraftInput): void => {
+      if (!isLive(state.phase) || input.questionNumber !== state.questionNumber) return;
+      outbox.saveVoice(input);
       savePending("system_shutdown");
     },
 

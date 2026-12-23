@@ -73,3 +73,43 @@ test("a submission that keeps failing is saved and the candidate let out", async
     pendingOnDisk: true,
   });
 });
+
+const reply = { next: { text: "Q2" }, questionNumber: 2, completed: false, scorecard: null };
+
+test.each([
+  ["text", { kind: "text", answer: "typed" }],
+  ["voice", { kind: "audio", audio: new Uint8Array([1]), mimeType: "audio/webm" }],
+] as const)("ending while a %s answer is being sent delivers it once", async (_kind, input) => {
+  const sent = Promise.withResolvers<unknown>();
+  const answer = vi.fn(() => sent.promise);
+  const autoSubmit = vi.fn(async () => ({ scorecard: null, terminated: false }));
+  const controller = controllerWith({ start: async () => started, answer, autoSubmit } as never);
+  await controller.begin();
+  if (input.kind === "text") controller.saveDraft({ questionNumber: 1, text: input.answer });
+  else controller.saveVoice({ questionNumber: 1, take: input });
+
+  void controller.answer(input);
+  controller.exit();
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(autoSubmit).not.toHaveBeenCalled();
+  sent.resolve(reply);
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(answer).toHaveBeenCalledTimes(1);
+  expect(autoSubmit).toHaveBeenCalledExactlyOnceWith(expect.anything(), "candidate_exit", "", null);
+  expect(controller.view().phase).toBe("ended");
+});
+
+test("an answer that fails as the interview ends still goes with the submission", async () => {
+  const answer = vi.fn().mockRejectedValue(offline());
+  const autoSubmit = vi.fn(async () => ({ scorecard: null, terminated: false }));
+  const controller = controllerWith({ start: async () => started, answer, autoSubmit });
+  await controller.begin();
+
+  const failed = expect(controller.answer({ kind: "text", answer: "typed" })).rejects.toThrow();
+  controller.exit();
+  await vi.advanceTimersByTimeAsync(0);
+  await failed;
+
+  expect(autoSubmit).toHaveBeenCalledWith(expect.anything(), "candidate_exit", "typed", null);
+});
