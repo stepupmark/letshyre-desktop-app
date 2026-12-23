@@ -87,7 +87,7 @@ const inline = (text: string, key: string): ReactNode[] =>
 
 export function CodeBlock({ code }: { code: string }) {
   return (
-    <pre className="overflow-x-auto rounded-lg border border-code-border bg-code p-4 font-mono text-mono text-code-foreground select-none">
+    <pre className="overflow-x-auto rounded-lg border bg-code p-4 font-mono text-mono text-code-foreground select-none">
       <code>{code}</code>
     </pre>
   );

@@ -6,6 +6,9 @@ export const duration = {
   base: 0.18,
   slow: 0.24,
   page: 0.3,
+  // The three moments a candidate should remember; nothing else passes page.
+  photosMeet: 0.6,
+  door: 0.48,
   moment: 0.8,
 } as const;
 

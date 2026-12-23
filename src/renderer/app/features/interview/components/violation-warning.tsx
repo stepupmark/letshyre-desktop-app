@@ -108,7 +108,7 @@ export function ViolationWarning({ warning }: ViolationWarningProps) {
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
-            <DialogTitle className="text-section">{t(copy.title)}</DialogTitle>
+            <DialogTitle className="text-section font-semibold">{t(copy.title)}</DialogTitle>
             <DialogDescription className="text-base">
               {t(copy.description, { object: objects })}
             </DialogDescription>

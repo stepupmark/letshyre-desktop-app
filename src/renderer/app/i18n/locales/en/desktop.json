@@ -476,6 +476,10 @@
     "count": "Step {number} of {total}",
     "beforeStart": "Before you start"
   },
+  "room": {
+    "title": "Your room",
+    "done": "Done"
+  },
   "practice": {
     "badge": "Practice",
     "statusReady": "Camera ready for practice",

@@ -17,7 +17,6 @@
 :root {
   --background: #f4f6fa;
   --surface-tint: #edf2fa;
-  --interview-panel: #172841;
   --foreground: #111111;
   --card: #ffffff;
   --card-foreground: #111111;
@@ -97,14 +96,14 @@
   --color-scrim: #000000;
 }
 
-/* code is always dark; text passes 4.5:1 and the brand ring 3:1 on both surfaces */
+/* text passes 4.5:1 on both surfaces, the border 3:1 */
 @theme {
-  --color-code: #101b2d;
-  --color-code-gutter: #0b1424;
-  --color-code-foreground: #e6ebf3;
-  --color-code-muted-foreground: #9aa8bf;
-  --color-code-border: #26364f;
-  --color-code-selection: color-mix(in oklab, #266fff 45%, #101b2d);
+  --color-code: #f7f9fd;
+  --color-code-gutter: #edf2fa;
+  --color-code-foreground: #16233a;
+  --color-code-muted-foreground: #56647d;
+  --color-code-border: #868b94;
+  --color-code-selection: #c5d9ff;
 }
 
 /* The type scale. 16px is the default; text-xs is for times, units and axis numbers only. */
@@ -158,7 +157,6 @@
   --color-surface-tint: var(--surface-tint);
   --color-subtle: var(--subtle);
   --color-subtle-hover: var(--subtle-hover);
-  --color-interview-panel: var(--interview-panel);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -219,6 +217,7 @@
   --animate-led: led 2.2s ease-in-out infinite;
   --animate-scan: scan 1.15s var(--ease-out) infinite;
   --animate-shimmer: shimmer 1.1s var(--ease-out) infinite;
+  --animate-room-scan: room-scan 1.6s ease-in-out infinite alternate;
 
   @keyframes item-reveal {
     from {
@@ -302,6 +301,12 @@
     }
     to {
       transform: translateX(100%);
+    }
+  }
+
+  @keyframes room-scan {
+    to {
+      transform: translateY(66px);
     }
   }
 

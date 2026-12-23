@@ -2,7 +2,7 @@ import type { RefObject } from "react";
 
 export function CameraProof({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
   return (
-    <span className="relative block h-9.5 w-14 overflow-hidden rounded-sm border bg-interview-panel">
+    <span className="relative block h-9.5 w-14 overflow-hidden rounded-sm border bg-surface-tint">
       <video
         ref={videoRef}
         autoPlay

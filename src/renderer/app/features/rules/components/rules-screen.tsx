@@ -56,7 +56,7 @@ export function RulesScreen() {
             />
             <Label htmlFor={agreeId}>{t("rules.agree")}</Label>
           </div>
-          <p id={noteId} className="mt-0.5 min-h-4 text-base text-muted-foreground">
+          <p id={noteId} className="mt-0.5 min-h-4 text-sm text-muted-foreground">
             {nudges > 0 && !hasAgreed ? (
               <span role="status" className="font-medium text-destructive">
                 {t("rules.tickFirst")}

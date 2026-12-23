@@ -39,7 +39,7 @@ export function InterviewRail({ cameraRef, onCameraFrame, health, practice }: In
     >
       <figure
         style={{ aspectRatio: aspect }}
-        className="relative w-32 shrink-0 overflow-hidden rounded-lg bg-interview-panel md:max-h-[60dvh] md:w-full md:rounded-xl"
+        className="relative w-32 shrink-0 overflow-hidden rounded-lg border bg-surface-tint md:max-h-[60dvh] md:w-full md:rounded-xl"
       >
         <video
           ref={cameraRef}
@@ -56,7 +56,7 @@ export function InterviewRail({ cameraRef, onCameraFrame, health, practice }: In
           className="size-full -scale-x-100 object-contain"
         />
         {!live && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-scrim/60 p-3 text-center text-sm font-medium text-on-media">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-tint p-3 text-center text-sm font-medium text-muted-foreground">
             {health.camera ? (
               <LoaderCircle
                 aria-hidden

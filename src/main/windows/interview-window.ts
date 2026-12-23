@@ -55,7 +55,7 @@ export const createInterviewWindow = (
     movable: false,
     resizable: false,
     skipTaskbar: true,
-    backgroundColor: "#f7f8fa",
+    backgroundColor: "#edf2fa",
     webPreferences: {
       preload: join(__dirname, "../preload/app.cjs"),
       sandbox: true,

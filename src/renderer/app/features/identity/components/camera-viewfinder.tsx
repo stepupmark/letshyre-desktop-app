@@ -32,9 +32,9 @@ export function CameraViewfinder({
 }: CameraViewfinderProps) {
   const { t } = useTranslation();
   return (
-    <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl border bg-interview-panel">
+    <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl border bg-surface-tint">
       {error ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm text-on-media">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm">
           {error}
         </div>
       ) : photo ? (
