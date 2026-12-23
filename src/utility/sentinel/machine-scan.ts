@@ -74,8 +74,9 @@ export const createMachineScan = (
     const check = (name: string, run: () => void) => {
       try {
         run();
-      } catch {
+      } catch (error) {
         failed.push(name);
+        flags.push(`checkFailed:${name}:${error instanceof Error ? error.message : String(error)}`);
       }
     };
 

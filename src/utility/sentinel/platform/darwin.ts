@@ -7,8 +7,7 @@ import type { DisplayDevice, ProcessInfo, WindowInfo } from "@shared/sentinel/de
 import type { Platform } from "./platform";
 
 // Written and type-checked on Windows; every native call here needs the macOS rows of the
-// lab matrix. Each check falls back to the old answer when its binding fails, so a wrong
-// binding never turns into an unverified scan.
+// lab matrix. A binding that fails makes its check unverified, never "nothing found".
 
 const TIMEOUT_MS = 8000;
 const DEVICE_REFRESH_MS = 60_000;
@@ -216,19 +215,22 @@ type Native = ReturnType<typeof createNative>;
 
 export const createDarwinPlatform = (): Platform => {
   let native: Native | null = null;
+  let loadError: unknown = null;
   try {
     native = createNative();
-  } catch {
-    native = null;
+  } catch (error) {
+    loadError = error;
   }
-  // A binding that throws is dropped for the rest of the run, and the old answer is used.
-  const guarded = <T>(call: (bindings: Native) => T, fallback: () => T): T => {
-    if (!native) return fallback();
+  const bindings = (): Native => {
+    if (!native) throw loadError;
+    return native;
+  };
+  // ps gives the same list, so a failed binding here is not a failed check.
+  const processes = (): ProcessInfo[] => {
     try {
-      return call(native);
+      return bindings().processes();
     } catch {
-      native = null;
-      return fallback();
+      return psProcesses();
     }
   };
   const cameras = backgroundList(
@@ -240,28 +242,15 @@ export const createDarwinPlatform = (): Platform => {
   );
 
   return {
-    processes: () => guarded((bindings) => bindings.processes(), psProcesses),
-    windows: () =>
-      guarded(
-        (bindings) => bindings.windows(process.ppid),
-        () => [],
-      ),
+    processes,
+    windows: () => bindings().windows(process.ppid),
     // Screen Sharing and Remote Management start this only while someone is connected.
-    remoteSession: () =>
-      guarded(
-        (bindings) =>
-          bindings.processes().some((proc) => basename(proc.path ?? "") === "screensharingd"),
-        () => false,
-      ),
+    remoteSession: () => processes().some((proc) => basename(proc.path ?? "") === "screensharingd"),
     virtualMachine: () => run("sysctl", ["-n", "kern.hv_vmm_present"]).trim() === "1",
     cameraNames: cameras,
     obsVirtualCamLive: () => null,
     audioDeviceNames: audio,
-    displays: () =>
-      guarded(
-        (bindings) => bindings.displays(),
-        () => null,
-      ),
+    displays: () => bindings().displays(),
     originalName: () => null,
     terminate: (pid) => {
       try {
