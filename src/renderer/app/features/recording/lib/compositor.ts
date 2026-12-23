@@ -1,6 +1,7 @@
 import {
   drawInto,
   HEIGHT,
+  openCamera,
   openMicrophone,
   pickMime,
   playing,
@@ -51,6 +52,7 @@ export const startCompositor = async ({
   let screenStream: MediaStream;
   let windowStream: MediaStream;
   let micStream: MediaStream | null;
+  let cameraStream: MediaStream | null;
   let screen: HTMLVideoElement;
   let window: HTMLVideoElement;
   let camera: HTMLVideoElement | null;
@@ -65,9 +67,7 @@ export const startCompositor = async ({
     micStream = await openMicrophone(microphoneId);
     sources.push(micStream);
     // No camera still records the rest; main's watchdog reports a camera that is gone.
-    const cameraStream = await navigator.mediaDevices
-      .getUserMedia({ video: cameraId ? { deviceId: { exact: cameraId } } : true, audio: false })
-      .catch(() => null);
+    cameraStream = await openCamera(cameraId);
     sources.push(cameraStream);
     [screen, window, camera] = await Promise.all([
       playing(screenStream),
@@ -185,11 +185,35 @@ export const startCompositor = async ({
     onError("microphone restored");
     nextSegment();
   };
-  // Queued, so a burst of device events opens the microphone once.
-  let reopening = Promise.resolve();
-  const onDeviceChange = () => {
-    reopening = reopening.then(reopenMicrophone);
+
+  // A camera that ends would leave its last frame in the recording.
+  const watchCamera = (stream: MediaStream) => {
+    stream.getVideoTracks()[0]?.addEventListener("ended", () => {
+      if (stopped) return;
+      drop(stream);
+      camera = null;
+      onError("camera ended");
+      onDeviceChange();
+    });
   };
+  const reopenCamera = async () => {
+    if (stopped || camera) return;
+    const reopened = await openCamera(cameraId);
+    if (!reopened) return;
+    const video = await playing(reopened).catch(() => null);
+    if (!video || stopped) return release(reopened);
+    camera = video;
+    sources.push(reopened);
+    watchCamera(reopened);
+    onError("camera restored");
+  };
+
+  // Queued, so a burst of device events opens each device once.
+  let reopening = Promise.resolve();
+  function onDeviceChange() {
+    reopening = reopening.then(reopenMicrophone).then(reopenCamera);
+  }
+  if (cameraStream) watchCamera(cameraStream);
   navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
 
   return {

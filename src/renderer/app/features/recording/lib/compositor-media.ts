@@ -55,6 +55,11 @@ export const drawInto = (
 export const release = (stream: MediaStream | null) =>
   stream?.getTracks().forEach((track) => track.stop());
 
+export const openCamera = (cameraId: string | null) =>
+  navigator.mediaDevices
+    .getUserMedia({ video: cameraId ? { deviceId: { exact: cameraId } } : true, audio: false })
+    .catch(() => null);
+
 export const openMicrophone = (microphoneId: string | null) =>
   navigator.mediaDevices
     .getUserMedia({
