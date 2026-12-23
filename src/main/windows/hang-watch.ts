@@ -2,7 +2,8 @@ import type { BrowserWindow } from "electron";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 
-// Chromium reports a hang after a few seconds; this long on top means it is not coming back.
+// Chromium reports a hang about 15 s after input goes unanswered, and never while DevTools is
+// open; this long on top means it is not coming back.
 const HUNG_MS = 10_000;
 
 // A page that stops answering is crashed on purpose, so the window's crash handler reloads it.

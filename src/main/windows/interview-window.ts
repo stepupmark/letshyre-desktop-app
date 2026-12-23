@@ -79,7 +79,6 @@ export const createInterviewWindow = (
   window.webContents.on("before-input-event", (event, input) => {
     if (input.type === "keyDown" && isBlockedKey(input)) event.preventDefault();
   });
-  void window.webContents.setVisualZoomLevelLimits(1, 1);
 
   // The lockdown stays; main still holds the interview, so the page picks up where it was.
   const reload = () => {
