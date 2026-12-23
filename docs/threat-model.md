@@ -15,12 +15,12 @@ testers and reviewers should start here. Update this file when a defence changes
 
 ## Adversaries
 
-| Level            | Who                         | Typical attempt                                                                                | Our answer                                                                                                             |
-| ---------------- | --------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 1. Opportunistic | Most candidates who cheat   | Second browser tab, phone on the desk, a friend in the room, copy and paste                    | Lockdown window, focus and clipboard watch, camera and vision checks, recording (Phases 3 to 5)                        |
-| 2. Tool-assisted | Uses off-the-shelf software | AI overlay, screen sharing, remote desktop, virtual camera, second monitor                     | Sentinel process and window scans, physical display count, close app (built); content protection (Phase 4)             |
-| 3. Technical     | Can modify software         | Edit the app's files, patch memory, run it under a debugger, fake API responses                | V8 bytecode and encrypted journal (built); fuses, asar integrity, signing, server-side decisions (Phase 6 and backend) |
-| 4. Out of reach  | Physical or kernel access   | Second device out of camera view, HDMI capture hardware, kernel drivers, a VM we cannot detect | Not defended. Recording and human review are the backstop                                                              |
+| Level            | Who                         | Typical attempt                                                                                | Our answer                                                                                                 |
+| ---------------- | --------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 1. Opportunistic | Most candidates who cheat   | Second browser tab, phone on the desk, a friend in the room, copy and paste                    | Lockdown window, focus and clipboard watch, camera and vision checks, recording (Phases 3 to 5)            |
+| 2. Tool-assisted | Uses off-the-shelf software | AI overlay, screen sharing, remote desktop, virtual camera, second monitor                     | Sentinel process and window scans, physical display count, close app (built); content protection (Phase 4) |
+| 3. Technical     | Can modify software         | Edit the app's files, patch memory, run it under a debugger, fake API responses                | Encrypted journal (built); fuses, asar integrity, signing, server-side decisions (Phase 6 and backend)     |
+| 4. Out of reach  | Physical or kernel access   | Second device out of camera view, HDMI capture hardware, kernel drivers, a VM we cannot detect | Not defended. Recording and human review are the backstop                                                  |
 
 ## Defences by surface
 

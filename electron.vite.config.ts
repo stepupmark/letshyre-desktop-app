@@ -15,7 +15,6 @@ const config = {
     define: { NATIVE_FILE_HASHES: JSON.stringify(nativeFiles()) },
     build: {
       outDir: "out/main",
-      bytecode: true,
       rolldownOptions: {
         input: {
           main: "src/main/main.ts",
