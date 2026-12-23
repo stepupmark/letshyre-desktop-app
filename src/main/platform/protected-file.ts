@@ -61,5 +61,9 @@ export const protectedFile = (path: string) => {
     write,
     setAside,
     remove: () => rm(path, { force: true }),
+    // Takes a copy that was set aside too, for secrets that must not outlive their use.
+    purge: async (): Promise<void> => {
+      await Promise.all([path, `${path}.corrupt`].map((each) => rm(each, { force: true })));
+    },
   };
 };

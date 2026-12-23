@@ -50,7 +50,7 @@ export const createAuthManager = (api: AuthApi) => {
   const persist = (): Promise<void> => {
     const snapshot = current;
     const next = writes.then(async () => {
-      if (!snapshot) await vault.remove();
+      if (!snapshot) await vault.purge();
       else if (!(await vault.write(JSON.stringify(snapshot)))) {
         logger.warn("OS keystore unavailable; the session will not survive a restart");
       }
