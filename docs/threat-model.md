@@ -78,7 +78,7 @@ blocks importing `shell` anywhere else.
 
 **Evidence (journal built; server decisions planned, needs backend work).** The journal is
 append-only, encrypted per line and authenticated, with the key in the OS keystore. The server,
-not the client, is to have the final word on strikes and termination (plan section 12, item 9).
+not the client, is to have the final word on strikes and termination (`archive/implementation-plan.md` section 12, item 9).
 
 **The machine (built on Windows).** The sentinel releases every OS-level change if main stops
 answering for 10 seconds and takes the interview window out of always-on-top. If main is still
@@ -115,7 +115,7 @@ while locked open the exit dialog too, once per lock; unawaited rejections don't
   (audit plan B1, backend work).
 - Ctrl+Alt+Del, Win+L, UAC prompts and the power button cannot be blocked on Windows.
 - Content protection on macOS 15 and later may not hide our window from other apps. It needs
-  testing on a Mac (plan section 11).
+  testing on a Mac (`archive/implementation-plan.md` section 11).
 - On macOS a native call that fails leaves the window, overlay or display check unverified, which
   stops setup; it used to pass as nothing found. None of those calls has run on a Mac yet.
 - The deep scan does not yet check network connections, loaded modules or command-line flags,

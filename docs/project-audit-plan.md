@@ -3,8 +3,8 @@
 Date: 2026-12-21. Branch `feat/setup-redesign` at 9f85884 (35 commits ahead of `main`), about
 31,600 lines in `src`.
 
-This pass sits on top of `audit-plan.md`, `refactor-plan.md`, `memory-security-audit.md`,
-`account-pages-audit.md` and `anti-slop-audit.md`. Their findings are not repeated. It covers what
+This pass sits on top of `audit-plan.md`, `archive/refactor-plan.md`, `memory-security-audit.md`,
+`archive/account-pages-audit.md` and `archive/anti-slop-audit.md`. Their findings are not repeated. It covers what
 they could not: the setup redesign on this branch, device and window fit, and what is still
 unverified across all of them.
 
@@ -81,7 +81,7 @@ above or in an open item from an earlier audit.
 | F5  | Ship the backend-blocked items already in code: heartbeat, idempotency keys, forced-update gate (B6), signed blocklist | Listed open in `audit-plan.md` phase 9                                                           | Backend         | Backend team                       |
 
 The speaker test was considered and rejected in the setup redesign (D2 in
-`setup-redesign-plan.md`), so it is not proposed again.
+`archive/setup-redesign-plan.md`), so it is not proposed again.
 
 ## 4. Implementation plan
 

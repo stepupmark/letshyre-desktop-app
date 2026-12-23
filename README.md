@@ -16,7 +16,9 @@ pnpm test
 
 Run one test file with `pnpm vitest run <path>`.
 
-- [Implementation plan](docs/implementation-plan.md)
+- [Release readiness](docs/production-readiness-audit.md)
+- [Device lab results](docs/lab-results.md)
 - [Decisions](docs/decisions)
 - [Threat model](docs/threat-model.md)
+- [Finished plans and audits](docs/archive)
 - `spikes/` holds the Phase 0 experiments. Run one with `pnpm exec electron spikes/<file>`.

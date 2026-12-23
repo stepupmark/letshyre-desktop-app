@@ -537,7 +537,7 @@ Offered, not included, because each needs a decision from you:
 
 ## 10. Phases
 
-Work found after phase 6 by the code audit is planned in [audit-plan.md](audit-plan.md).
+Work found after phase 6 by the code audit is planned in [audit-plan.md](../audit-plan.md).
 
 | Phase                  | Scope                                                                                                                                                                                                                                                                                          | Done when                                                                                         |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -559,36 +559,36 @@ required tool turns out not to run on TypeScript 7, the fallback is 6.0 with ESL
 typescript-eslint, which provides the same deprecation rule.
 
 Phase 0 is done. Results, including the two fallbacks taken, are in
-[decisions/0001-phase-0-spike-results.md](decisions/0001-phase-0-spike-results.md).
+[decisions/0001-phase-0-spike-results.md](../decisions/0001-phase-0-spike-results.md).
 
 Phase 1 is done against a local mock of the API; see
-[decisions/0002-phase-1-platform-core.md](decisions/0002-phase-1-platform-core.md) and
-[threat-model.md](threat-model.md).
+[decisions/0002-phase-1-platform-core.md](../decisions/0002-phase-1-platform-core.md) and
+[threat-model.md](../threat-model.md).
 
 Phase 2 is done with the Node-only scanners; see
-[decisions/0003-phase-2-setup-flow.md](decisions/0003-phase-2-setup-flow.md).
+[decisions/0003-phase-2-setup-flow.md](../decisions/0003-phase-2-setup-flow.md).
 
 Phase 3 is done on Windows with koffi in place of the Rust addon, and the lockdown pieces moved
-to Phase 4; see [decisions/0004-phase-3-sentinel.md](decisions/0004-phase-3-sentinel.md).
+to Phase 4; see [decisions/0004-phase-3-sentinel.md](../decisions/0004-phase-3-sentinel.md).
 
 Phase 4 is done on Windows: the interview runs in main behind a locked window, with the
 keyboard hook, taskbar and dead man's switch in the sentinel; see
-[decisions/0005-phase-4-interview.md](decisions/0005-phase-4-interview.md).
+[decisions/0005-phase-4-interview.md](../decisions/0005-phase-4-interview.md).
 
 Phase 5 is done on Windows; the soak on this PC is in
-[decisions/0011-phase-5-soak.md](decisions/0011-phase-5-soak.md), and the 4 GB laptop run is
+[decisions/0011-phase-5-soak.md](../decisions/0011-phase-5-soak.md), and the 4 GB laptop run is
 still owed. Its first slice, face verification during the interview, is in
-[decisions/0006-phase-5-face-verification.md](decisions/0006-phase-5-face-verification.md). The second,
+[decisions/0006-phase-5-face-verification.md](../decisions/0006-phase-5-face-verification.md). The second,
 camera checks for an empty seat, other people and phones, is in
-[decisions/0007-phase-5-camera-checks.md](decisions/0007-phase-5-camera-checks.md). Screen
-recording and upload are in [decisions/0008-phase-5-recording.md](decisions/0008-phase-5-recording.md). Voice
+[decisions/0007-phase-5-camera-checks.md](../decisions/0007-phase-5-camera-checks.md). Screen
+recording and upload are in [decisions/0008-phase-5-recording.md](../decisions/0008-phase-5-recording.md). Voice
 activity detection is in
-[decisions/0009-phase-5-voice-activity.md](decisions/0009-phase-5-voice-activity.md). The
+[decisions/0009-phase-5-voice-activity.md](../decisions/0009-phase-5-voice-activity.md). The
 vision worker and device tiers are in
-[decisions/0010-phase-5-vision-worker.md](decisions/0010-phase-5-vision-worker.md).
+[decisions/0010-phase-5-vision-worker.md](../decisions/0010-phase-5-vision-worker.md).
 
 Phase 6 has everything but the credentials; see
-[decisions/0012-phase-6-release.md](decisions/0012-phase-6-release.md). Its done-when, an
+[decisions/0012-phase-6-release.md](../decisions/0012-phase-6-release.md). Its done-when, an
 update in place from 1.4.6 on both platforms, needs signed builds and a clean test machine.
 
 ## 11. Risks and open items

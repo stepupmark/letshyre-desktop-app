@@ -35,4 +35,4 @@ styling.
 ## Consequences
 
 Going back to earlier questions, question titles, points and running code all need backend
-changes first. The plan is in `docs/interview-scorecard-redesign-plan.md`.
+changes first. The plan is in `docs/archive/interview-scorecard-redesign-plan.md`.
