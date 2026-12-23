@@ -4,10 +4,25 @@ import { safeStorage } from "electron";
 import { writeFileAtomic } from "./atomic-write";
 import { logger } from "./logger";
 
+const KEYSTORE_ATTEMPTS = 5;
+const KEYSTORE_RETRY_MS = 200;
+
+// Electron has no error code for this; the message is all that tells it from damaged bytes.
+const isKeystoreBusy = (error: unknown): boolean =>
+  error instanceof Error && error.message.includes("temporarily unavailable");
+
 // Null when the keystore works but the bytes no longer open.
 const decrypt = async (bytes: Buffer) => {
   if (!(await safeStorage.isAsyncEncryptionAvailable())) throw new Error("Keystore unavailable");
-  return safeStorage.decryptStringAsync(bytes).catch(() => null);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await safeStorage.decryptStringAsync(bytes);
+    } catch (error) {
+      if (!isKeystoreBusy(error)) return null;
+      if (attempt >= KEYSTORE_ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, KEYSTORE_RETRY_MS));
+    }
+  }
 };
 
 // A small file encrypted with the OS keystore (DPAPI / Keychain).
