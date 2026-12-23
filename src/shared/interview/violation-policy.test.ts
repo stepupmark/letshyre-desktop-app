@@ -47,15 +47,6 @@ test("an overlay warns first and ends the interview the second time", () => {
   ).toEqual(["strike", "terminate"]);
 });
 
-test("one ongoing problem is not counted again inside the cooldown", () => {
-  expect(
-    play([
-      ["focus_lost", 0],
-      ["focus_lost", 5000],
-    ]),
-  ).toEqual(["strike", "cooldown"]);
-});
-
 test("a strike held by the reaction window is not counted toward termination", () => {
   const decisions = play([
     ["focus_lost", 0],

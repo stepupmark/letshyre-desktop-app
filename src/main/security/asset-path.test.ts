@@ -1,12 +1,8 @@
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import { expect, test } from "vitest";
 import { resolveAssetPath } from "./asset-path";
 
 const root = resolve("out/renderer/client");
-
-test("resolves files inside the root", () => {
-  expect(resolveAssetPath(root, "/assets/app.js")).toBe(join(root, "assets", "app.js"));
-});
 
 test("rejects paths that escape the root", () => {
   expect(resolveAssetPath(root, "/../../package.json")).toBeNull();

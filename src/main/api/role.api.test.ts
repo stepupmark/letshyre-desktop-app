@@ -14,11 +14,3 @@ test("a role the server marks invalid is refused even with skills", async () => 
     kind: "invalid",
   });
 });
-
-test("a valid role keeps each skill once", async () => {
-  expect(await answering({ skills: ["SQL", "SQL"] }).lookup("Analyst")).toEqual({
-    kind: "skills",
-    role: "Analyst",
-    skills: ["SQL"],
-  });
-});

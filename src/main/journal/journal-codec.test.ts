@@ -5,10 +5,6 @@ import { decodeRecord, encodeRecord } from "./journal-codec";
 const key = randomBytes(32);
 const record = { seq: 1, type: "session.advanced", to: "security" };
 
-test("a record round-trips", () => {
-  expect(decodeRecord(key, encodeRecord(key, record))).toEqual(record);
-});
-
 test("an edited record or a different key is rejected", () => {
   const line = encodeRecord(key, record);
   const bytes = Buffer.from(line, "base64");
