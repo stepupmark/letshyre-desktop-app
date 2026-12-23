@@ -487,8 +487,9 @@ export const createInterviewFlow = (options: FlowOptions) => {
     const current = controller;
     if (!current) return;
     current.endFor("system_shutdown");
+    const saved = Promise.allSettled([current.settle(SHUTDOWN_WAIT_MS), recorder.stop()]);
     try {
-      await current.settle(SHUTDOWN_WAIT_MS);
+      await Promise.race([saved, new Promise((resolve) => setTimeout(resolve, SHUTDOWN_WAIT_MS))]);
     } finally {
       if (!practice && nativeLockdown) await setLockdown(false);
     }

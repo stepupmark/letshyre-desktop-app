@@ -239,7 +239,7 @@ const start = async (): Promise<void> => {
     });
     restrictPermissions();
     removeDefaultMenu();
-    powerMonitor.on("shutdown", () => finishThenQuit());
+    powerMonitor.on("shutdown", (event?: Electron.Event) => finishThenQuit(event));
     onSessionChange(({ step, user }, prev) => {
       if (prev.step === "idle" && user) void checkAllowedVersion(contract);
       if (GUARDED_STEPS.includes(step)) startGuard();
@@ -298,8 +298,9 @@ const focusApp = () => {
 // Quit, shutdown or sign-out mid-interview: submit, or at least save, the interview first.
 let quitting = false;
 const finishThenQuit = (event?: Electron.Event): void => {
-  if (quitting || !flow?.controller()) return;
+  if (!flow?.controller()) return;
   event?.preventDefault();
+  if (quitting) return;
   quitting = true;
   record({ type: "app.quitDuringInterview" });
   void (flow?.shutdown() ?? Promise.resolve())
