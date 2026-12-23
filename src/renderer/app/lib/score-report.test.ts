@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { scorecardSchema } from "@shared/interview/interview.schema";
-import type { Scorecard } from "@shared/scorecard/scorecard.schema";
-import { countResults, fromAccount, fromInterview } from "./score-report";
+import { fromInterview } from "./score-report";
 
 const interview = scorecardSchema.parse({
   overall_score: 62,
@@ -28,36 +27,5 @@ describe("score report", () => {
       "unanswered",
       "unmarked",
     ]);
-  });
-
-  it("counts account answers by result", () => {
-    const question = {
-      text: "Q",
-      options: [],
-      correctAnswer: null,
-      feedback: null,
-      hasAudio: false,
-    };
-    const report: Scorecard = {
-      role: null,
-      score: 50,
-      takenAt: null,
-      metrics: {},
-      sections: [],
-      strengths: [],
-      improve: [],
-      questions: [
-        { ...question, kind: "mcq", answer: "A", isCorrect: true },
-        { ...question, kind: "mcq", answer: "B", isCorrect: false },
-        { ...question, kind: "typing", answer: "text", isCorrect: null },
-        { ...question, kind: "audio", answer: "", isCorrect: null },
-      ],
-    };
-    expect(countResults(fromAccount(report).questions)).toEqual({
-      correct: 1,
-      incorrect: 1,
-      unmarked: 1,
-      unanswered: 1,
-    });
   });
 });

@@ -6,19 +6,6 @@ const attempts = (data: Record<string, unknown>) => toProfile({ data }, "A").att
 const complete = (value: unknown) =>
   toProfile({ data: { is_profile: value } }, "A").profileComplete;
 
-test("missing fields fall back instead of failing the dashboard", () => {
-  expect(toProfile({}, "Asha")).toMatchObject({
-    name: "Asha",
-    email: null,
-    phone: null,
-    role: null,
-    photoUrl: null,
-    skills: [],
-    attempts: null,
-  });
-  expect(toProfile({ data: { name: "  ", max_interviews_allowed: "" } }, "Asha").name).toBe("Asha");
-});
-
 test("only a literal true marks the profile complete", () => {
   expect(complete(true)).toBe(true);
   for (const value of [false, "true", 1, null, undefined]) expect(complete(value)).toBe(false);

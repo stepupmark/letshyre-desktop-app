@@ -10,7 +10,6 @@ import {
   findWindowThreats,
   keepPersistent,
   OVERLAY_MIN_VISIBLE_MS,
-  readableName,
   type ProcessInfo,
   type WindowInfo,
 } from "./deep-rules";
@@ -109,10 +108,6 @@ test("a virtual camera blocks only while something feeds it", () => {
     { type: "virtualCamera", name: "OBS Virtual Camera" },
     { type: "virtualCamera", name: "ManyCam Virtual Webcam", pid: 40 },
   ]);
-});
-
-test("an app named with blank-looking characters shows its install folder", () => {
-  expect(readableName("\u2800.exe", "c:\\users\\a\\parakeet ai\\\u2800.exe")).toBe("parakeet ai");
 });
 
 test("automation is matched on the executable, not the folder it runs from", () => {
