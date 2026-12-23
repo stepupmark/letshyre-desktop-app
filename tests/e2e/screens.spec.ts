@@ -104,7 +104,7 @@ test("the signed-in pages keep their layout at each screen size", async () => {
       if (size.pages === "all") await shot(page, `score-cards-${size.name}`);
 
       await page.getByRole("link", { name: "Open score card" }).click();
-      await expect(page.getByText("Up 16 since Oct 28")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Your answers" })).toBeVisible();
       await shot(page, `score-card-${size.name}`);
 
       if (size.pages === "all") {

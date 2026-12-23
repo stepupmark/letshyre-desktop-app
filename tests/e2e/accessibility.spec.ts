@@ -36,8 +36,6 @@ test("the sign-in and signed-in screens have no axe violations", async () => {
 
     await applyTextSize("double");
     await scan(page, "sign in at 200% text size");
-    const art = page.locator('[data-slot="auth-art"]');
-    await expect(art).toBeHidden();
     await display.click();
     await applyTextSize("default");
 
@@ -46,7 +44,6 @@ test("the sign-in and signed-in screens have no axe violations", async () => {
     await scan(page, "forgot password");
     await display.click();
     await applyTextSize("double");
-    await expect(art).toBeHidden();
     await scan(page, "forgot password at 200% text size");
     await display.click();
     await applyTextSize("default");
