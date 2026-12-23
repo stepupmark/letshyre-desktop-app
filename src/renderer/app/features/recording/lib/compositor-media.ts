@@ -33,7 +33,6 @@ export const playing = async (stream: MediaStream): Promise<HTMLVideoElement> =>
   return video;
 };
 
-// Fits a video into its tile of the canvas, letterboxed.
 export const drawInto = (
   context: CanvasRenderingContext2D,
   video: HTMLVideoElement | null,

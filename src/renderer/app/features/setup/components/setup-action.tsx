@@ -2,7 +2,6 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
-// The larger buttons of the setup footer.
 export function SetupAction({
   variant = "default",
   className,

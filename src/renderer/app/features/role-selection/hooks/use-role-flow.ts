@@ -11,7 +11,6 @@ export type Stage =
   | { name: "clarify"; asked: string; suggestions: string[] }
   | { name: "skills"; role: string; skills: string[] };
 
-// The role step's stages, the candidate's answers in each, and the calls that move between them.
 export function useRoleFlow(assignedRole: string | null, held: CurrentRole | undefined) {
   const [stage, setStage] = useState<Stage | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);

@@ -67,7 +67,6 @@ export function ScoreScale({ score, animationId }: { score: number; animationId:
   );
 }
 
-// The same rule in a row: three zones and a tick at the score.
 export function MiniScale({ score }: { score: number | null }) {
   const band = score === null ? null : bandOf(score);
   return (

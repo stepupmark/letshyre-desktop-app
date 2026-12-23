@@ -7,7 +7,6 @@ import { subscribe } from "@/lib/ipc-client";
 import { installUpdateMutation } from "../mutations/update.mutations";
 import { updateStateQuery } from "../queries/update.queries";
 
-// Shows a download in progress or a downloaded update.
 export function UpdateBanner() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();

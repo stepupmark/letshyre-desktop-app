@@ -118,7 +118,6 @@ export function Tick({
   );
 }
 
-/** An interview score, the arc filling on arrival. */
 export function ScoreRing({
   cx,
   cy,
@@ -161,7 +160,6 @@ export function ScoreRing({
   );
 }
 
-/** Anything else in a scene that should rise in after `wait` ms. */
 export function Rise({
   wait,
   className,

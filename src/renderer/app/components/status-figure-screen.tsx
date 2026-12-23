@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { StatusScreen } from "@/components/status-screen";
 
-// A StatusScreen headed by a drawing of what happened.
 export function StatusFigureScreen({
   figure,
   children,

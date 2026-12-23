@@ -6,7 +6,7 @@ type IdentityStageStore = {
   setStage: (stage: IdentityStage | null) => void;
 };
 
-// The identity stage on screen, which lives in the page, for the step bar in the header.
+// The identity stage on screen, which lives in the page, for the step counter.
 export const useIdentityStageStore = create<IdentityStageStore>()((set) => ({
   stage: null,
   setStage: (stage) => set({ stage }),

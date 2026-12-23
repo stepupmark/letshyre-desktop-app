@@ -3,14 +3,11 @@ import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
 
 type FillProps = {
-  // How full, from 0 to 1.
   amount: number;
   // false shows it full already, for a bar seen before in this run.
   play?: boolean;
   delay?: number;
-  // The track: size, shape and empty colour.
   className?: string;
-  // The filled part's colour.
   fillClassName?: string;
 };
 

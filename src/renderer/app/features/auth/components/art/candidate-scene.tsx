@@ -4,7 +4,6 @@ import { IconDot, Line, Panel, Rise, ScoreRing, Tick } from "./scene-svg";
 
 const MATCHES = [80, 64, 72];
 
-/** One interview, a scorecard, then roles that fit. */
 export function CandidateScene() {
   const steps = [
     { cx: 76, cy: 326, icon: Mic, done: true },

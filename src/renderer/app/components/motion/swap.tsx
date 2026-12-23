@@ -4,7 +4,6 @@ import { fadeRise, slide } from "@/lib/motion";
 import { useLeavingProps } from "./leaving";
 
 type SwapProps = {
-  // What is showing; a new value plays the change.
   id: string | number;
   // 1 when moving forward through steps, -1 going back, 0 when the change has no direction.
   direction?: -1 | 0 | 1;
@@ -14,7 +13,6 @@ type SwapProps = {
 
 const isRtl = () => document.documentElement.dir === "rtl";
 
-// One stage replacing another: the old one leaves, then the new one arrives.
 export function Swap({ id, direction = 0, className, children }: SwapProps) {
   const custom = direction * (isRtl() ? -1 : 1);
   const [shown, setShown] = useState({ id, swapped: false });

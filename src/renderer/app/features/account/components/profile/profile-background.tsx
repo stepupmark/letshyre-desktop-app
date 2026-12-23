@@ -19,7 +19,6 @@ export function ProfileBackground({ profile }: { profile: CandidateProfile }) {
     <div className="flex flex-col gap-10">
       {profile.experience.length > 0 && (
         <Section title={t("profilePage.experience")}>
-          {/* A timeline: the most recent role first. */}
           <ol className="flex flex-col">
             {profile.experience.map((job, i) => (
               <li key={i} className="relative flex gap-4 pb-6 last:pb-0">

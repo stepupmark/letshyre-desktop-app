@@ -1,8 +1,6 @@
 import { m } from "motion/react";
 import { duration, easeOut } from "@/lib/motion";
 
-// A tick that draws itself: the confirmation for something that just succeeded. Size and
-// colour come from className (size-*, text-*).
 export function CheckDraw({
   className,
   delay = 0,

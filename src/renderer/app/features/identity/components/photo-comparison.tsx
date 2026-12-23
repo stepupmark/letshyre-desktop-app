@@ -93,7 +93,6 @@ function RegisteredPhoto() {
   );
 }
 
-// The registered and live photos side by side, joined by the outcome.
 export function PhotoComparison({
   photo,
   match,

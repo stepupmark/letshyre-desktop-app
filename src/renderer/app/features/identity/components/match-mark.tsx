@@ -4,7 +4,6 @@ import { CheckDraw } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import { duration, easeOut } from "@/lib/motion";
 
-// An ✕ that draws one stroke after the other, the counterpart of CheckDraw.
 function CrossDraw({ className, delay }: { className?: string; delay: number }) {
   return (
     <svg

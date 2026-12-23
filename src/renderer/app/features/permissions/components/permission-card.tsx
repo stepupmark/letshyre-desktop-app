@@ -12,7 +12,6 @@ type PermissionCardProps = {
   name: string;
   desc: string;
   tone: PermissionTone;
-  // Under the description, such as the device picker.
   detail?: ReactNode;
   proof?: ReactNode;
   state: ReactNode;
