@@ -98,40 +98,45 @@ export function useCameraVision(active: boolean) {
       let lastPhone = -Infinity;
       let lastLocal = -Infinity;
       let at = 0;
+      // Resolves to false once even the lowest tier is too slow: the cloud checks carry on alone.
+      const watchOnce = async (video: HTMLVideoElement): Promise<boolean> => {
+        const now = performance.now();
+        const phone =
+          loaded && settings.phoneWatchMs !== null && now - lastPhone >= settings.phoneWatchMs;
+        if (phone) lastPhone = now;
+        at = Math.max(now, at + 2);
+        const result = await vision.watch(await grab(video, WATCH_WIDTH), at, phone);
+        if (!result || stopped) return true;
+        const state = feed(result, now);
+        if (state) report(state === "ok" ? "live" : state);
+        if (fallback && now - lastLocal >= LOCAL_SAMPLE_MS) {
+          lastLocal = now;
+          const sample = { faces: Math.min(result.faces, 20), phone: result.phone };
+          invokeQuietly("vision.local", sample);
+        }
+        const { trigger, tooSlow } = watch.observe(result);
+        if (trigger && now - lastTrigger >= TRIGGER_GAP_MS) {
+          lastTrigger = now;
+          void sendFrame();
+        }
+        if (!tooSlow) return true;
+        const wasLowest = settings.tier === "C";
+        settings = await invoke("vision.degrade", {
+          reason: phone ? "phoneWatchSlow" : "faceWatchSlow",
+        });
+        return !wasLowest;
+      };
       const step = async () => {
         const video = videoRef.current;
         if (stopped || settings.faceWatchMs === null) return;
-        if (video && ready()) {
-          const now = performance.now();
-          const phone =
-            loaded && settings.phoneWatchMs !== null && now - lastPhone >= settings.phoneWatchMs;
-          if (phone) lastPhone = now;
-          at = Math.max(now, at + 2);
-          const result = await vision.watch(await grab(video, WATCH_WIDTH), at, phone);
-          if (result && !stopped) {
-            const state = feed(result, now);
-            if (state) report(state === "ok" ? "live" : state);
-            if (fallback && now - lastLocal >= LOCAL_SAMPLE_MS) {
-              lastLocal = now;
-              const sample = { faces: Math.min(result.faces, 20), phone: result.phone };
-              invokeQuietly("vision.local", sample);
-            }
-            const { trigger, tooSlow } = watch.observe(result);
-            if (trigger && now - lastTrigger >= TRIGGER_GAP_MS) {
-              lastTrigger = now;
-              void sendFrame();
-            }
-            if (tooSlow) {
-              const wasLowest = settings.tier === "C";
-              settings = await invoke("vision.degrade", {
-                reason: phone ? "phoneWatchSlow" : "faceWatchSlow",
-              });
-              // Even the lowest tier is too slow: the cloud checks carry on alone.
-              if (wasLowest) return;
-            }
-          }
+        let watching = true;
+        try {
+          if (video && ready()) watching = await watchOnce(video);
+        } catch {
+          // A camera between two streams has no frame to give; the next step tries again.
         }
-        if (settings.faceWatchMs !== null) later(settings.faceWatchMs, () => void step());
+        if (watching && !stopped && settings.faceWatchMs !== null)
+          later(settings.faceWatchMs, () => void step());
       };
       void step();
     };
