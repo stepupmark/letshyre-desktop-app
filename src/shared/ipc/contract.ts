@@ -413,7 +413,7 @@ export const contract = {
   "update.get": { input: z.void(), output: updateStateSchema, roles: SETUP, states: SESSION_STEPS },
   "update.install": {
     input: z.void(),
-    output: z.void(),
+    output: z.strictObject({ ok: z.boolean() }),
     roles: SETUP,
     states: ["idle", "authenticated"],
   },

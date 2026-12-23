@@ -120,6 +120,10 @@ const start = async (): Promise<void> => {
       createRecordingApi(backend),
       () => auth.getUser()?.id ?? null,
     );
+    const hasUnsavedAnswers = (): boolean => {
+      const userId = auth.getUser()?.id;
+      return !!userId && hasUnsavedSubmission(userId);
+    };
     // Closing while the recording still uploads asks first; otherwise it resumes at the next
     // sign-in, within seven days.
     const openSetup = () => {
@@ -148,8 +152,7 @@ const start = async (): Promise<void> => {
         window.close();
       };
       window.on("close", (event) => {
-        const userId = auth.getUser()?.id;
-        const unsaved = !!userId && hasUnsavedSubmission(userId);
+        const unsaved = hasUnsavedAnswers();
         if (confirmed || (!unsaved && recorder.progress().pending === 0)) return;
         event.preventDefault();
         void ask(unsaved);
@@ -228,7 +231,10 @@ const start = async (): Promise<void> => {
       ),
       ...createInterviewHandlers(interview),
       ...createRecordingHandlers(recorder, interview.speech),
-      ...createUpdateHandlers(updater),
+      ...createUpdateHandlers(
+        updater,
+        () => hasUnsavedAnswers() || recorder.progress().pending > 0,
+      ),
       ...createCheckupHandlers(contract, interview.governor),
     });
     restrictPermissions();

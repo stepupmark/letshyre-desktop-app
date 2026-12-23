@@ -7,8 +7,7 @@ import { subscribe } from "@/lib/ipc-client";
 import { installUpdateMutation } from "../mutations/update.mutations";
 import { updateStateQuery } from "../queries/update.queries";
 
-// Shows a download in progress or a downloaded update. A ready update also installs on
-// its own when the app is closed.
+// Shows a download in progress or a downloaded update.
 export function UpdateBanner() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -35,7 +34,7 @@ export function UpdateBanner() {
         </p>
         <p className="text-sm text-muted-foreground">
           {ready
-            ? t("updater.readyBody")
+            ? t(install.data?.ok === false ? "updater.waiting" : "updater.readyBody")
             : t("updater.downloadingInBackground", { size: ` (${data.percent ?? 0}%)` })}
         </p>
       </div>
