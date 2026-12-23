@@ -1,42 +1,38 @@
-import { Check, Minus, X } from "lucide-react";
+import { Check, CircleDashed, Minus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { AnswerResult } from "@/lib/score-report";
 import { cn } from "@/lib/cn";
 
-const ICONS = { correct: Check, incorrect: X, unmarked: Minus, unanswered: Minus } as const;
+const ICONS = { correct: Check, incorrect: X, unmarked: Minus, unanswered: CircleDashed } as const;
 
-export function ResultMark({ result }: { result: AnswerResult }) {
-  const { t } = useTranslation();
+export function ResultIcon({ result }: { result: AnswerResult }) {
   const Icon = ICONS[result];
   return (
-    <span
+    <Icon
+      aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-semibold",
-        result === "correct" && "bg-band-strong-muted text-band-strong",
-        result === "incorrect" && "bg-band-low-muted text-band-low",
-        (result === "unmarked" || result === "unanswered") && "bg-muted text-muted-foreground",
+        "size-4 shrink-0",
+        result === "correct" && "text-band-strong",
+        result === "incorrect" && "text-band-low",
+        (result === "unmarked" || result === "unanswered") && "text-muted-foreground",
       )}
-    >
-      <Icon aria-hidden className="size-3.5" />
-      {t(`scorecard.result.${result}`)}
-    </span>
+    />
   );
 }
 
-export function ResultDot({ result }: { result: AnswerResult }) {
+export function ResultMark({ result }: { result: AnswerResult }) {
   const { t } = useTranslation();
   return (
-    <>
-      <span
-        aria-hidden
-        className={cn(
-          "size-2 shrink-0 rounded-full",
-          result === "correct" && "bg-band-strong",
-          result === "incorrect" && "bg-band-low",
-          (result === "unmarked" || result === "unanswered") && "bg-faint-foreground",
-        )}
-      />
-      <span className="sr-only">{t(`scorecard.result.${result}`)}</span>
-    </>
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold",
+        result === "correct" && "text-band-strong",
+        result === "incorrect" && "text-band-low",
+        (result === "unmarked" || result === "unanswered") && "text-muted-foreground",
+      )}
+    >
+      <ResultIcon result={result} />
+      {t(`scorecard.result.${result}`)}
+    </span>
   );
 }

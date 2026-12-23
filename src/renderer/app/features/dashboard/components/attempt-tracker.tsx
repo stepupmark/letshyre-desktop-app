@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next";
 import type { CandidateProfile } from "@shared/profile/profile.schema";
-import { Fill } from "@/components/motion";
 import { cn } from "@/lib/cn";
 
-// The API owns max, so a bad value must not flood the page with segments.
-const MAX_SEGMENTS = 10;
+// The API owns max, so a bad value must not flood the page with marks.
+const MAX_MARKS = 10;
 
 type AttemptTrackerProps = { attempts: NonNullable<CandidateProfile["attempts"]> };
 
@@ -14,30 +13,25 @@ export function AttemptTracker({ attempts }: AttemptTrackerProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <span className="font-medium">{t("dashboard.attemptsLabel")}</span>
-        {attempts.max > 0 && attempts.max <= MAX_SEGMENTS && (
-          <div className="flex w-32 gap-1.5" aria-hidden>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {attempts.max > 0 && attempts.max <= MAX_MARKS && (
+          <div className="flex gap-1.5" aria-hidden>
             {Array.from({ length: attempts.max }, (_, index) => (
-              <Fill
+              <span
                 key={index}
-                amount={index < attempts.remaining ? 1 : 0}
-                play={false}
-                className="h-1.5 flex-1 rounded-full bg-muted"
-                fillClassName="bg-brand"
+                className={cn(
+                  "h-2.5 w-7 rounded-full border",
+                  index < attempts.remaining ? "border-brand bg-brand" : "border-input bg-card",
+                )}
               />
             ))}
           </div>
         )}
-        <span
-          className={cn("font-figures", isExhausted ? "font-semibold" : "text-muted-foreground")}
-        >
+        <span className={cn("font-figures", isExhausted && "font-semibold")}>
           {t("account.attemptsLeft", { remaining: attempts.remaining, max: attempts.max })}
         </span>
       </div>
-      {isExhausted && (
-        <p className="text-sm text-muted-foreground">{t("dashboard.attemptsExhausted")}</p>
-      )}
+      {isExhausted && <p className="text-muted-foreground">{t("dashboard.attemptsExhausted")}</p>}
     </div>
   );
 }

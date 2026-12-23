@@ -8,10 +8,10 @@ import { CheckProfileAgain, OpenProfileWeb } from "./profile-gate-actions";
 export function ProfileGateNote() {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col gap-3 border-t bg-brand-muted px-6 py-4 @3xl:px-7">
+    <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
       <div className="flex items-start gap-3">
-        <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-text" />
-        <div className="flex flex-col gap-0.5 text-sm">
+        <Lock aria-hidden className="mt-1 size-4 shrink-0 text-brand-text" />
+        <div className="flex flex-col gap-1">
           <p className="font-semibold text-foreground">{t("profileGate.title")}</p>
           <p>{t("profileGate.note")}</p>
         </div>

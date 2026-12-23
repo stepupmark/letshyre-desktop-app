@@ -6,7 +6,7 @@ import {
   powerState,
   type Readiness,
 } from "@/features/readiness";
-import type { Check } from "./checkup-row";
+import type { Check } from "./check";
 
 export const readinessChecks = (t: TFunction, { battery, freeMegabytes }: Readiness): Check[] => {
   const power = powerState(battery);

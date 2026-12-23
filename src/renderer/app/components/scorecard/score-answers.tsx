@@ -67,14 +67,14 @@ export function ScoreAnswers({ questions, filter, onFilter, renderAudio }: Score
       {questions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("scorecard.none")}</p>
       ) : shown.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 rounded-xl border bg-card p-6">
-          <p className="text-sm">{t("scorecard.filter.empty")}</p>
+        <div className="flex flex-col items-start gap-3 border-t pt-6">
+          <p>{t("scorecard.filter.empty")}</p>
           <Button variant="outline" onClick={() => onFilter("all")}>
             {t("scorecard.filter.showAll")}
           </Button>
         </div>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col border-b">
           {shown.map((q) => (
             <AnswerCard key={q.number} q={q} audio={renderAudio(q)} />
           ))}

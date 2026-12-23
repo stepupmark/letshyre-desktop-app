@@ -6,10 +6,11 @@ export function PageTitle({
   className,
   children,
   ...props
-}: ComponentProps<"h1"> & { size?: "page" | "step" | "heading" | "notice" }) {
+}: ComponentProps<"h1"> & { size?: "display" | "page" | "step" | "heading" | "notice" }) {
   return (
     <h1
       className={cn(
+        size === "display" && "text-display",
         size === "page" && "text-page",
         size === "step" && "text-step",
         size === "heading" && "text-heading",

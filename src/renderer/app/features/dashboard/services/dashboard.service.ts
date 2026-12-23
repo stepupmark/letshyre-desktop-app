@@ -1,5 +1,6 @@
 import { mediaErrorKey, type MediaErrorKey } from "@/features/permissions";
 import { readReadiness } from "@/features/readiness";
+import type { CheckupResult } from "../lib/check";
 import { invoke } from "@/lib/ipc-client";
 
 const testDevice = async (constraints: MediaStreamConstraints): Promise<MediaErrorKey | null> => {
@@ -12,7 +13,7 @@ const testDevice = async (constraints: MediaStreamConstraints): Promise<MediaErr
   }
 };
 
-export const runCheckup = async () => {
+export const runCheckup = async (): Promise<CheckupResult> => {
   const [machine, camera, microphone, readiness] = await Promise.all([
     invoke("checkup.run"),
     testDevice({ video: true }),

@@ -206,7 +206,6 @@
   --duration-page: 300ms;
   --duration-step: 220ms;
   --duration-door: 480ms;
-  --animate-score-marker: score-marker 280ms var(--ease-out) both;
   --animate-ready-pop: ready-pop 340ms var(--ease-out);
   --animate-nudge: nudge 340ms var(--ease-out);
   --animate-shutter: shutter 220ms var(--ease-out) both;
@@ -308,12 +307,6 @@
   @keyframes room-scan {
     to {
       transform: translateY(66px);
-    }
-  }
-
-  @keyframes score-marker {
-    from {
-      left: 0%;
     }
   }
 }

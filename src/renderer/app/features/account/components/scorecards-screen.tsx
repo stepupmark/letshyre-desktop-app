@@ -15,7 +15,8 @@ import { dateOf } from "../lib/format";
 import { CardLink } from "./card-link";
 import { ScoreHistory } from "./score-history";
 import { LoadFailed, PageHeader } from "./page-state";
-import { MiniScale } from "@/components/score-scale";
+import { MiniScale } from "@/components/mini-scale";
+import { PageBody } from "./page-body";
 
 const SKILLS = 5;
 
@@ -168,7 +169,7 @@ export function ScorecardsScreen() {
   })();
 
   return (
-    <div className="flex flex-col gap-8">
+    <PageBody>
       <PageHeader
         title={t("scorecards.title")}
         lead={t("scorecards.lead")}
@@ -181,6 +182,6 @@ export function ScorecardsScreen() {
         }
       />
       {body}
-    </div>
+    </PageBody>
   );
 }

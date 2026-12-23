@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
-// Matches the cards' scroll-mt-24, so a card counts as current once it reaches that line.
-const TOP_OFFSET_PX = 96;
+// Matches the answers' scroll-mt-36, so one counts as current once it reaches that line.
+const TOP_OFFSET_PX = 144;
 
-// The answer card nearest the top of the window, for the jump list. `idList` is the card ids
-// joined with commas, so the observer is only rebuilt when the cards change.
+// The answer nearest the top of the window, for the answer strip. `idList` is the answers' ids
+// joined with commas, so the observer is only rebuilt when they change.
 export function useActiveAnswer(idList: string): string | null {
   const [active, setActive] = useState<string | null>(null);
 

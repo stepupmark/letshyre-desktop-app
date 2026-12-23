@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { CandidateProfile } from "@shared/profile/profile.schema";
 import { ProfileGateCard, profileQuery } from "@/features/profile";
 import { dateOf, lakhsOf } from "../lib/format";
+import { PageBody } from "./page-body";
 import { LoadFailed } from "./page-state";
 import { ProfileBackground } from "./profile/profile-background";
 import { ProfileHeader } from "./profile/profile-header";
@@ -62,14 +63,18 @@ function Loaded({ profile }: { profile: CandidateProfile }) {
 export function ProfileScreen() {
   const { t } = useTranslation();
   const query = useQuery(profileQuery());
-  if (query.data) return <Loaded profile={query.data} />;
-  if (query.isError) {
-    return <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />;
-  }
   return (
-    <Loading label={t("profilePage.loading")} className="gap-8">
-      <Skeleton className="h-24 rounded-xl" />
-      <Skeleton className="h-80 rounded-xl" />
-    </Loading>
+    <PageBody>
+      {query.data ? (
+        <Loaded profile={query.data} />
+      ) : query.isError ? (
+        <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />
+      ) : (
+        <Loading label={t("profilePage.loading")} className="gap-8">
+          <Skeleton className="h-24 rounded-xl" />
+          <Skeleton className="h-80 rounded-xl" />
+        </Loading>
+      )}
+    </PageBody>
   );
 }

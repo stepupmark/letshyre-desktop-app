@@ -108,28 +108,27 @@ export function ScoreScreen({
   }
 
   return (
-    <div className="mx-auto flex max-w-account flex-col gap-8 px-4 py-8 sm:px-8 sm:py-10">
-      <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-        <div ref={heading} tabIndex={-1} className="flex max-w-prose flex-col gap-2">
-          <PageTitle size="page">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
-          <p className="text-muted-foreground">{t(`scoreCard.ending.${ending}.subtitle`)}</p>
+    <ScoreReportView
+      report={fromInterview(scorecard)}
+      animationId="completion"
+      header={
+        <div className="flex flex-col items-start gap-5">
+          <div ref={heading} tabIndex={-1} className="flex flex-col gap-2 outline-none">
+            <PageTitle size="page">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
+            <p className="text-muted-foreground">{t(`scoreCard.ending.${ending}.subtitle`)}</p>
+          </div>
+          <Button size="lg" disabled={finish.isPending} onClick={() => finish.mutate()}>
+            {tDesktop("interviewWindow.leave")}
+          </Button>
         </div>
-        <Button size="lg" disabled={finish.isPending} onClick={() => finish.mutate()}>
-          {tDesktop("interviewWindow.leave")}
-        </Button>
-      </header>
-
-      <ScoreReportView
-        report={fromInterview(scorecard)}
-        animationId="completion"
-        notice={practice ? undefined : <UploadStatus />}
-        renderAudio={(q) => (
-          <p className="text-sm text-muted-foreground">
-            {tDesktop(q.hasAudio ? "scorecard.audioSaved" : "scorecard.noAudio")}
-          </p>
-        )}
-      />
-    </div>
+      }
+      notice={practice ? undefined : <UploadStatus />}
+      renderAudio={(q) => (
+        <p className="text-sm text-muted-foreground">
+          {tDesktop(q.hasAudio ? "scorecard.audioSaved" : "scorecard.noAudio")}
+        </p>
+      )}
+    />
   );
 }
 

@@ -25,6 +25,7 @@ export type ReportQuestion = {
 export type ScoreReport = {
   score: number | null;
   metrics: Partial<Record<MetricKey, number | null>>;
+  sections: AccountScorecard["sections"];
   strengths: string[];
   improve: string[];
   recommendations: string[];
@@ -59,6 +60,7 @@ export const fromInterview = (scorecard: InterviewScorecard): ScoreReport => {
   return {
     score: scorecard.overall_score,
     metrics: Object.fromEntries(METRIC_KEYS.map((key) => [key, scorecard.comm_metrics[key]])),
+    sections: [],
     strengths: scorecard.strengths,
     improve: scorecard.areas_for_improvement,
     recommendations: scorecard.recommendations,
@@ -82,6 +84,7 @@ export const fromInterview = (scorecard: InterviewScorecard): ScoreReport => {
 export const fromAccount = (report: AccountScorecard): ScoreReport => ({
   score: report.score,
   metrics: report.metrics,
+  sections: report.sections,
   strengths: report.strengths,
   improve: report.improve,
   recommendations: [],
