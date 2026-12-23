@@ -57,6 +57,7 @@ export const startCompositor = async ({
   let window: HTMLVideoElement;
   let camera: HTMLVideoElement | null;
   let context: CanvasRenderingContext2D;
+  let mimeType: string;
   // A start that fails halfway must not leave the screen, camera or microphone captured.
   try {
     screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
@@ -77,6 +78,7 @@ export const startCompositor = async ({
     const drawing = canvas.getContext("2d", { alpha: false });
     if (!drawing) throw new Error("no 2d context");
     context = drawing;
+    mimeType = await pickMime(fps, bitsPerSecond);
   } catch (error) {
     sources.forEach(release);
     throw error;
@@ -96,7 +98,6 @@ export const startCompositor = async ({
 
   const videoTracks = canvas.captureStream(fps).getVideoTracks();
   let recorded = new MediaStream([...videoTracks, ...(micStream?.getAudioTracks() ?? [])]);
-  const mimeType = await pickMime(fps, bitsPerSecond);
   // Segments drain one after another so chunks reach main in recording order.
   let flushes = Promise.resolve();
   const record = (videoBitsPerSecond: number) =>
@@ -108,7 +109,14 @@ export const startCompositor = async ({
   };
 
   let currentBitrate = bitsPerSecond;
-  let segment = record(currentBitrate);
+  let segment: Segment;
+  try {
+    segment = record(currentBitrate);
+  } catch (error) {
+    clearInterval(timer);
+    sources.forEach(release);
+    throw error;
+  }
   let stopped = false;
 
   // The next segment starts before this one stops, so no frames fall between them.
@@ -211,7 +219,10 @@ export const startCompositor = async ({
   // Queued, so a burst of device events opens each device once.
   let reopening = Promise.resolve();
   function onDeviceChange() {
-    reopening = reopening.then(reopenMicrophone).then(reopenCamera);
+    reopening = reopening
+      .then(reopenMicrophone)
+      .then(reopenCamera)
+      .catch(() => onError("device reopen failed"));
   }
   if (cameraStream) watchCamera(cameraStream);
   navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
@@ -226,8 +237,11 @@ export const startCompositor = async ({
       stopped = true;
       navigator.mediaDevices.removeEventListener("devicechange", onDeviceChange);
       clearInterval(timer);
-      await finish(segment);
-      sources.forEach(release);
+      try {
+        await finish(segment);
+      } finally {
+        sources.forEach(release);
+      }
     },
   };
 };

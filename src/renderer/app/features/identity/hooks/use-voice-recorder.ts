@@ -97,7 +97,17 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
     const samples: number[] = [];
     let elapsed = 0;
     const mimeType = PREFERRED_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      recorder.start();
+    } catch {
+      stream.getTracks().forEach((track) => track.stop());
+      void listener?.finish().catch(() => null);
+      setError("identity.micLost");
+      setState("idle");
+      return;
+    }
     const chunks: Blob[] = [];
     recorder.ondataavailable = (event) => {
       if (event.data.size > 0) chunks.push(event.data);
@@ -111,7 +121,7 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
       levelRef.current = 0;
       setLevel(0);
       setState("processing");
-      const speech = (await listener?.finish()) ?? null;
+      const speech = (await listener?.finish().catch(() => null)) ?? null;
       if (stale()) return;
       if (lost) {
         setError("identity.micLost");
@@ -136,7 +146,6 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
     };
 
     recorderRef.current = recorder;
-    recorder.start();
     setState("recording");
     setElapsedMs(0);
     timerRef.current = window.setInterval(() => {
