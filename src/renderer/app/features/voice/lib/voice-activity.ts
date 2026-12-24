@@ -11,7 +11,7 @@ const isReply = (value: unknown): value is Reply =>
 
 // Listens to a recording's stream: a live level for the meter and, at the end, how much of
 // it was speech. A summary of null means it could not tell, which never blocks a candidate.
-export const listenForSpeech = async (stream: MediaStream, onLevel: (level: number) => void) => {
+export const listenForSpeech = async (stream: MediaStream, onLevel?: (level: number) => void) => {
   const context = new AudioContext({ sampleRate: 16_000 });
   const worker = new Worker(new URL("./vad.worker.ts", import.meta.url), { type: "module" });
   try {
@@ -21,7 +21,7 @@ export const listenForSpeech = async (stream: MediaStream, onLevel: (level: numb
     node.port.postMessage(channel.port1, [channel.port1]);
     worker.postMessage(channel.port2, [channel.port2]);
     node.port.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
-      if (typeof data === "number") onLevel(data);
+      if (typeof data === "number") onLevel?.(data);
     });
     node.port.start();
     context.createMediaStreamSource(stream).connect(node);
