@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { CODE_ANSWER_MAX } from "@shared/interview/interview.schema";
@@ -23,10 +23,18 @@ type CodeEditorProps = {
   onChange: (value: string) => void;
   onBlur: () => void;
   questionNumber: number;
+  action: ReactNode;
   errorId?: string | undefined;
 };
 
-export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }: CodeEditorProps) {
+export function CodeEditor({
+  value,
+  onChange,
+  onBlur,
+  questionNumber,
+  action,
+  errorId,
+}: CodeEditorProps) {
   const { t } = useTranslation("questions");
   const [caret, setCaret] = useState(0);
   const [pasteBlocked, setPasteBlocked] = useState(false);
@@ -108,81 +116,82 @@ export function CodeEditor({ value, onChange, onBlur, questionNumber, errorId }:
   const { line, column } = caretPosition(value, Math.min(caret, value.length));
 
   return (
-    <div className="relative flex min-h-72 flex-1 flex-col overflow-hidden rounded-lg border border-code-border bg-code text-code-foreground after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] focus-within:after:ring-3 focus-within:after:ring-ring focus-within:after:ring-inset xl:not-cramped:min-h-0 xl:not-cramped:rounded-none xl:not-cramped:border-0">
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-code-border bg-code-gutter px-3 py-1.5">
-        <span className="text-sm font-medium text-code-muted-foreground">{t("code.yourCode")}</span>
-        <Button
-          type="button"
-          variant="ghost"
-          aria-pressed={tabMovesFocus}
-          className="min-h-7 text-sm text-code-foreground hover:bg-code-selection/60 hover:text-code-foreground aria-pressed:bg-code-selection"
-          onClick={() => setTabMovesFocus(!tabMovesFocus)}
-        >
-          {t("code.tabMovesFocus", { defaultValue: "Tab moves focus" })}
-        </Button>
-      </div>
-      <div className="flex min-h-0 flex-1">
-        <div
-          aria-hidden
-          className="relative w-12 shrink-0 border-e border-code-border bg-code-gutter font-mono text-mono text-code-muted-foreground select-none"
-        >
-          <div ref={gutterRef} className="absolute inset-0 overflow-hidden py-3 pe-3 text-end">
-            {Array.from({ length: lineCount }, (_, index) => (
-              <div key={index}>{index + 1}</div>
-            ))}
-          </div>
+    <div className="flex min-h-72 flex-1 flex-col md:not-cramped:min-h-0">
+      <div className="border-y">
+        <div className="mx-auto flex min-h-11 w-full max-w-interview flex-wrap items-center gap-x-1 px-5 py-1 text-sm sm:px-8 lg:px-12">
+          <span className="me-auto font-semibold">{t("code.yourCode")}</span>
+          <Button
+            type="button"
+            variant="ghost"
+            aria-pressed={tabMovesFocus}
+            className="font-normal text-muted-foreground aria-pressed:bg-brand-muted aria-pressed:text-brand-text"
+            onClick={() => setTabMovesFocus(!tabMovesFocus)}
+          >
+            {t("code.tabMovesFocus")}
+          </Button>
+          {action}
         </div>
-        {/* oxlint-disable-next-line local/no-bare-controls -- it shares one frame, scroll and focus ring with the line numbers */}
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={(event) => {
-            const input = event.nativeEvent;
-            const typing =
-              input instanceof InputEvent &&
-              input.inputType === "insertText" &&
-              /^\S+$/.test(input.data ?? "");
-            change(event.target.value, typing);
-            setCaret(event.target.selectionStart);
-          }}
-          onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
-          onBlur={onBlur}
-          maxLength={CODE_ANSWER_MAX}
-          onKeyDown={onKeyDown}
-          onScroll={(event) => {
-            if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop;
-          }}
-          {...guardedInputProps}
-          onPaste={(event) => {
-            event.preventDefault();
-            setPasteBlocked(true);
-          }}
-          placeholder={t("code.placeholder")}
-          aria-label={t("code.editorLabel", { number: questionNumber })}
-          aria-invalid={errorId ? true : undefined}
-          aria-describedby={errorId ? `${errorId} ${statusId}` : statusId}
-          className="min-w-0 flex-1 resize-none overflow-auto bg-transparent px-4 py-3 font-mono text-mono whitespace-pre [tab-size:2] caret-code-foreground selection:bg-code-selection placeholder:text-code-muted-foreground focus:outline-none"
-        />
       </div>
-      <p
-        id={statusId}
-        className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-code-border bg-code-gutter px-3 py-2 text-sm text-code-muted-foreground"
-      >
-        <span className="font-figures">
-          {t("code.position", { line, column })} ·{" "}
-          {t("code.characters", { count: value.length, max: CODE_ANSWER_MAX })}
-        </span>
-        <span>
-          {tabMovesFocus
-            ? t("code.tabFocusHint", { defaultValue: "Use Tab or Shift+Tab to leave the editor." })
-            : t("code.leaveHint")}
-        </span>
-        {pasteBlocked && (
-          <span role="status" className="w-full font-medium text-code-foreground">
-            {t("code.pasteDisabled")}
-          </span>
-        )}
-      </p>
+      <div className="min-h-0 flex-1 bg-code text-code-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-inset">
+        <div className="mx-auto flex h-full w-full max-w-interview px-5 sm:px-8 lg:px-12">
+          <div
+            aria-hidden
+            className="relative w-7 shrink-0 font-mono text-mono text-code-muted-foreground select-none"
+          >
+            <div ref={gutterRef} className="absolute inset-0 overflow-hidden py-4 text-start">
+              {Array.from({ length: lineCount }, (_, index) => (
+                <div key={index}>{index + 1}</div>
+              ))}
+            </div>
+          </div>
+          {/* oxlint-disable-next-line local/no-bare-controls -- it shares one frame, scroll and focus ring with the line numbers */}
+          <textarea
+            ref={textareaRef}
+            value={value}
+            onChange={(event) => {
+              const input = event.nativeEvent;
+              const typing =
+                input instanceof InputEvent &&
+                input.inputType === "insertText" &&
+                /^\S+$/.test(input.data ?? "");
+              change(event.target.value, typing);
+              setCaret(event.target.selectionStart);
+            }}
+            onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
+            onBlur={onBlur}
+            maxLength={CODE_ANSWER_MAX}
+            onKeyDown={onKeyDown}
+            onScroll={(event) => {
+              if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop;
+            }}
+            {...guardedInputProps}
+            onPaste={(event) => {
+              event.preventDefault();
+              setPasteBlocked(true);
+            }}
+            placeholder={t("code.placeholder")}
+            aria-label={t("code.editorLabel", { number: questionNumber })}
+            aria-invalid={errorId ? true : undefined}
+            aria-describedby={errorId ? `${errorId} ${statusId}` : statusId}
+            className="min-w-0 flex-1 resize-none overflow-auto bg-transparent px-3 py-4 font-mono text-mono whitespace-pre [tab-size:2] caret-code-foreground selection:bg-code-selection placeholder:text-code-muted-foreground focus:outline-none"
+          />
+        </div>
+      </div>
+      <div className="border-t text-sm text-muted-foreground">
+        <p
+          id={statusId}
+          className="mx-auto flex min-h-10 w-full max-w-interview flex-wrap items-center justify-between gap-x-4 px-5 py-1.5 sm:px-8 lg:px-12"
+        >
+          {pasteBlocked ? (
+            <span role="status" className="font-medium text-foreground">
+              {t("code.pasteDisabled")}
+            </span>
+          ) : (
+            <span className="font-figures">{t("code.position", { line, column })}</span>
+          )}
+          <span>{t(tabMovesFocus ? "code.tabFocusHint" : "code.leaveHint")}</span>
+        </p>
+      </div>
     </div>
   );
 }

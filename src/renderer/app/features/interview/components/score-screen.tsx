@@ -1,7 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SectionTitle } from "@/components/section-title";
 import { useEffect, useRef } from "react";
 import type { Scorecard } from "@shared/interview/interview.schema";
 import type { EndReason } from "@shared/interview/termination";
@@ -11,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/page-title";
 import { cn } from "@/lib/cn";
 import { finishMutation } from "../mutations/interview.mutations";
-import { ClosingRoom } from "./closing-room";
+import { EndingPanel } from "./ending-panel";
 import { UploadStatus } from "./upload-status";
 
 const ENDINGS = {
@@ -65,28 +64,14 @@ export function ScoreScreen({
 
   if (!scorecard) {
     return (
-      <ClosingRoom
-        parts={
-          practice
-            ? {
-                camera: cameraChecked ? "passed" : "warning",
-                microphone: voiceChecked ? "passed" : "warning",
-              }
-            : endReason === "pending"
-              ? { network: submissionRefused ? "fault" : "warning" }
-              : {}
-        }
-      >
-        <div ref={heading} tabIndex={-1} className="flex flex-col gap-2" aria-live="polite">
-          <PageTitle>{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
-          <p className="text-reading text-muted-foreground">
-            {t(`scoreCard.ending.${ending}.subtitle`)}
-          </p>
+      <EndingPanel>
+        <div ref={heading} tabIndex={-1} className="outline-none" aria-live="polite">
+          <PageTitle size="notice">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
+          <p className="mt-1 text-muted-foreground">{t(`scoreCard.ending.${ending}.subtitle`)}</p>
         </div>
-        {practice ? (
-          <section className="flex w-full flex-col gap-3 border-t border-brand/20 pt-5">
-            <SectionTitle size="label">{t("rehearsal.checklist")}</SectionTitle>
-            <ul className="flex flex-col gap-3">
+        <div className="mt-6 empty:hidden">
+          {practice ? (
+            <ul aria-label={t("rehearsal.checklist")} className="divide-y text-sm">
               <RehearsalCheck
                 done={cameraChecked}
                 text={t(cameraChecked ? "rehearsal.cameraReady" : "rehearsal.cameraHelp")}
@@ -96,49 +81,61 @@ export function ScoreScreen({
                 text={t(voiceChecked ? "rehearsal.voiceReady" : "rehearsal.voiceHelp")}
               />
             </ul>
-          </section>
-        ) : (
-          <UploadStatus />
-        )}
-        <Button size="lg" disabled={finish.isPending} onClick={() => finish.mutate()}>
+          ) : (
+            <UploadStatus />
+          )}
+        </div>
+        <Button
+          className="mt-7 h-10 self-end px-5"
+          disabled={finish.isPending}
+          onClick={() => finish.mutate()}
+        >
           {tDesktop("interviewWindow.leave")}
         </Button>
-      </ClosingRoom>
+      </EndingPanel>
     );
   }
 
   return (
-    <ScoreReportView
-      report={fromInterview(scorecard)}
-      animationId="completion"
-      header={
-        <div className="flex flex-col items-start gap-5">
-          <div ref={heading} tabIndex={-1} className="flex flex-col gap-2 outline-none">
-            <PageTitle size="page">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
-            <p className="text-muted-foreground">{t(`scoreCard.ending.${ending}.subtitle`)}</p>
-          </div>
-          <Button size="lg" disabled={finish.isPending} onClick={() => finish.mutate()}>
-            {tDesktop("interviewWindow.leave")}
-          </Button>
-        </div>
-      }
-      notice={practice ? undefined : <UploadStatus />}
-      renderAudio={(q) => (
-        <p className="text-sm text-muted-foreground">
-          {tDesktop(q.hasAudio ? "scorecard.audioSaved" : "scorecard.noAudio")}
-        </p>
-      )}
-    />
+    <div className="min-h-dvh bg-background">
+      <ScoreReportView
+        report={fromInterview(scorecard)}
+        animationId="completion"
+        header={
+          <>
+            <div ref={heading} tabIndex={-1} className="outline-none">
+              <PageTitle size="heading">{t(`scoreCard.ending.${ending}.title`)}</PageTitle>
+              <p className="mt-0.5 text-muted-foreground">
+                {t(`scoreCard.ending.${ending}.subtitle`)}
+              </p>
+            </div>
+            <Button
+              className="mt-4 h-10 px-4"
+              disabled={finish.isPending}
+              onClick={() => finish.mutate()}
+            >
+              {tDesktop("interviewWindow.leave")}
+            </Button>
+          </>
+        }
+        notice={practice ? undefined : <UploadStatus />}
+        renderAudio={(q) => (
+          <p className="text-sm text-muted-foreground">
+            {tDesktop(q.hasAudio ? "scorecard.audioSaved" : "scorecard.noAudio")}
+          </p>
+        )}
+      />
+    </div>
   );
 }
 
 function RehearsalCheck({ done, text }: { done: boolean; text: string }) {
   const Icon = done ? CircleCheck : TriangleAlert;
   return (
-    <li className="flex gap-3">
+    <li className="flex gap-3 py-3.5">
       <Icon
         aria-hidden
-        className={cn("mt-1 size-4 shrink-0", done ? "text-success" : "text-warning")}
+        className={cn("size-4.5 shrink-0", done ? "text-success" : "text-warning")}
       />
       {text}
     </li>

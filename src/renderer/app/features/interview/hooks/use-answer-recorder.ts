@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { hasSpeech } from "@shared/voice/speech";
-import type { VoiceTakeData } from "@/components/voice-take";
 import { listenForSpeech } from "@/features/voice";
 import { devicesQuery } from "../queries/interview.queries";
 
-export type Recording = VoiceTakeData & { audio: Uint8Array<ArrayBuffer>; mimeType: string };
+export type Recording = { url: string; audio: Uint8Array<ArrayBuffer>; mimeType: string };
 
 type RecorderError =
   "voice.errors.micUnavailable" | "voice.errors.noSound" | "voice.errors.micLost";
@@ -15,10 +14,8 @@ const MIME_TYPE = "audio/webm;codecs=opus";
 const PARTIAL_MS = 5000;
 // Leaves time to hand the take to main before the interview runs out.
 const DEADLINE_MARGIN_MS = 2000;
-// One bar of the voiceprint per sample.
-const SAMPLE_MS = 100;
-export const LIVE_BARS = 96;
-const SILENT = { samples: [], elapsedMs: 0 };
+// The candidate is told this long before a take reaches its limit.
+const NEAR_LIMIT_MS = 15_000;
 
 type RecorderOptions = {
   recording: Recording | null;
@@ -40,8 +37,7 @@ export function useAnswerRecorder({
   const recorderRef = useRef<MediaRecorder | null>(null);
   const takeRef = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<"idle" | "starting" | "recording" | "processing">("idle");
-  const [live, setLive] = useState<{ samples: number[]; elapsedMs: number }>(SILENT);
-  const levelRef = useRef(0);
+  const [nearLimit, setNearLimit] = useState(false);
   const [error, setError] = useState<RecorderError | null>(null);
   const [hitLimit, setHitLimit] = useState(false);
 
@@ -92,9 +88,7 @@ export function useAnswerRecorder({
     }
     signal.addEventListener("abort", release, { once: true });
 
-    const listener = await listenForSpeech(stream, (level) => {
-      levelRef.current = level;
-    }).catch(() => null);
+    const listener = await listenForSpeech(stream).catch(() => null);
     const finishSpeech = async () => (await listener?.finish().catch(() => null)) ?? null;
     if (signal.aborted) {
       void finishSpeech();
@@ -102,9 +96,8 @@ export function useAnswerRecorder({
     }
 
     const chunks: Blob[] = [];
-    const samples: number[] = [];
-    let sampler: ReturnType<typeof setInterval> | undefined;
-    let startedAt = 0;
+    let warn: ReturnType<typeof setTimeout> | undefined;
+    let limit: ReturnType<typeof setTimeout> | undefined;
     let lost = false;
     try {
       const recorder = new MediaRecorder(stream, { mimeType: MIME_TYPE });
@@ -129,8 +122,8 @@ export function useAnswerRecorder({
       recorder.addEventListener("error", onLost);
       for (const track of stream.getAudioTracks()) track.addEventListener("ended", onLost);
       recorder.onstop = async () => {
-        clearInterval(sampler);
-        const durationMs = performance.now() - startedAt;
+        clearTimeout(warn);
+        clearTimeout(limit);
         release();
         if (!signal.aborted) setStatus("processing");
         try {
@@ -152,8 +145,6 @@ export function useAnswerRecorder({
               audio,
               mimeType: MIME_TYPE,
               url: URL.createObjectURL(blob),
-              waveform: samples,
-              durationMs,
             });
         } catch {
           if (!signal.aborted) setError("voice.errors.micLost");
@@ -170,25 +161,20 @@ export function useAnswerRecorder({
       setStatus("idle");
       return;
     }
-    startedAt = performance.now();
-    levelRef.current = 0;
-    setLive(SILENT);
+    setNearLimit(false);
     setStatus("recording");
-    sampler = setInterval(() => {
-      const elapsedMs = performance.now() - startedAt;
-      samples.push(levelRef.current);
-      setLive({ samples: samples.slice(-LIVE_BARS), elapsedMs });
-      if (elapsedMs < maxTakeMs) return;
+    warn = setTimeout(() => setNearLimit(true), maxTakeMs - NEAR_LIMIT_MS);
+    limit = setTimeout(() => {
       setHitLimit(true);
       recorderRef.current?.stop();
-    }, SAMPLE_MS);
+    }, maxTakeMs);
   };
 
   return {
     status,
     error,
     hitLimit,
-    live,
+    nearLimit,
     start,
     stop: () => recorderRef.current?.stop(),
   };

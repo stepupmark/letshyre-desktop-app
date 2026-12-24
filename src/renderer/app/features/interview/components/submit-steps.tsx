@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check, Circle, LoaderCircle, TriangleAlert } from "lucide-react";
+import { Circle, CircleCheck, LoaderCircle, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 import { uploadProgressQuery } from "../queries/interview.queries";
@@ -9,7 +9,7 @@ type StepState = "pending" | "active" | "done" | "failed";
 const ICONS = {
   pending: Circle,
   active: LoaderCircle,
-  done: Check,
+  done: CircleCheck,
   failed: TriangleAlert,
 } as const;
 
@@ -19,7 +19,7 @@ function Step({ state, label, detail }: { state: StepState; label: string; detai
     <li
       aria-current={state === "active" ? "step" : undefined}
       className={cn(
-        "flex items-start gap-3 py-3",
+        "flex items-center gap-3 py-3.5",
         state === "pending" && "text-muted-foreground",
         state === "active" && "font-medium",
         state === "failed" && "font-medium text-destructive",
@@ -28,7 +28,7 @@ function Step({ state, label, detail }: { state: StepState; label: string; detai
       <Icon
         aria-hidden
         className={cn(
-          "mt-1 size-4 shrink-0",
+          "size-4.5 shrink-0",
           state === "active" && "animate-spin text-primary",
           state === "done" && "text-success",
         )}
@@ -47,7 +47,7 @@ export function SubmitSteps({ failed }: { failed: boolean }) {
     (upload?.failed ?? 0) > 0 ? "failed" : pending > 0 ? "active" : "done";
 
   return (
-    <ol className="flex w-full max-w-md flex-col divide-y divide-brand/20 border-y border-brand/20">
+    <ol className="mt-5 flex w-full flex-col divide-y text-sm">
       <Step
         state={failed ? "failed" : "active"}
         label={t("submitSteps.answers")}

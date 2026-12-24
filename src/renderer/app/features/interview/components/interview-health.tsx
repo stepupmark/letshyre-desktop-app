@@ -65,14 +65,11 @@ export function HealthProblems({ health }: { health: Health }) {
 export function SavedNotice({ saved }: { saved: number | null }) {
   const { t } = useTranslation("questions");
   return (
-    <p role="status" className="flex items-center gap-1.5 text-sm text-success empty:hidden">
+    <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground empty:hidden">
       {saved !== null && (
         <>
-          <CircleCheck aria-hidden className="size-3.5" />
-          {t("shell.answerSubmitted", {
-            number: saved,
-            defaultValue: "Answer to question {number} submitted",
-          })}
+          <CircleCheck aria-hidden className="size-4 text-success" />
+          {t("shell.answerSubmitted", { number: saved })}
         </>
       )}
     </p>

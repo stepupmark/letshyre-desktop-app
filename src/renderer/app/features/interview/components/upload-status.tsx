@@ -27,7 +27,7 @@ export function UploadStatus() {
     ) : null;
   }
   return (
-    <div role="status" className="flex flex-col gap-2 rounded-xl border bg-card p-4 text-sm">
+    <div role="status" className="flex flex-col gap-2 rounded-lg border bg-card p-4 text-sm">
       <p>{t("interviewWindow.uploading", { count: pending })}</p>
       {failed > 0 && <p className="text-destructive">{t("interviewWindow.uploadIncomplete")}</p>}
       {total > 0 && (

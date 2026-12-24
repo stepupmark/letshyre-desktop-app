@@ -54,15 +54,25 @@ export function Countdown(props: ClockProps) {
   const tone = left <= URGENT_MS ? "urgent" : left <= WARN_FROM_MS ? "warn" : "calm";
   return (
     <div
-      className={cn(
-        "font-figures transition-colors duration-(--duration-page)",
-        tone === "warn" && "text-warning",
-        tone === "urgent" ? "text-display text-destructive" : "text-heading",
-      )}
       role="timer"
       aria-label={t("interviewWindow.timeLeft")}
+      className={cn(
+        "flex h-10.5 items-center gap-2.5 rounded-lg px-3.5 transition-colors duration-(--duration-page) short:h-9.5",
+        tone === "calm" && "bg-brand-muted text-brand-text",
+        tone === "warn" && "bg-warning-muted text-warning",
+        tone === "urgent" && "bg-destructive-muted text-destructive",
+      )}
     >
-      {formatClock(left, { padMinutes: true })}
+      <Clock aria-hidden className="size-5" strokeWidth={1.75} />
+      <span
+        className={cn(
+          "font-figures text-heading leading-none",
+          tone === "calm" && "text-foreground",
+        )}
+      >
+        {formatClock(left, { padMinutes: true })}
+      </span>
+      <span className="text-sm">{t("interviewWindow.left")}</span>
     </div>
   );
 }

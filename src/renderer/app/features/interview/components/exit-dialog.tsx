@@ -1,8 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { emergencyKeys } from "@/lib/emergency-keys";
 import { subscribe } from "@/lib/ipc-client";
 import { exitShown } from "../services/interview.service";
@@ -15,7 +14,6 @@ type ExitDialogProps = { open: boolean; onOpenChange: (open: boolean) => void };
 export function ExitDialog({ open, onOpenChange }: ExitDialogProps) {
   const { t } = useTranslation();
   const exit = useMutation(exitMutation());
-  const stay = useRef<HTMLButtonElement>(null);
   const practice = useQuery(interviewQuery()).data?.practice === true;
 
   // Main shows its own dialog unless told this one opened.
@@ -29,30 +27,22 @@ export function ExitDialog({ open, onOpenChange }: ExitDialogProps) {
   );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent initialFocus={stay} className="sm:max-w-md">
-        <DialogTitle className="text-section font-semibold">
-          {t(practice ? "interviewWindow.exitTitlePractice" : "interviewWindow.exitTitle")}
-        </DialogTitle>
-        <DialogDescription className="text-base">
-          {t(practice ? "interviewWindow.exitBodyPractice" : "interviewWindow.exitBody")}
-        </DialogDescription>
-        <p className="text-sm text-muted-foreground">
-          {t("interviewWindow.emergency", { keys: emergencyKeys() })}
-        </p>
-        <div className="flex justify-end gap-3">
-          <Button ref={stay} variant="outline" onClick={() => onOpenChange(false)}>
-            {t("interviewWindow.exitCancel")}
-          </Button>
-          <Button
-            variant="destructive"
-            disabled={exit.isPending}
-            onClick={() => exit.mutate(undefined, { onSettled: () => onOpenChange(false) })}
-          >
-            {t(practice ? "interviewWindow.exitConfirmPractice" : "interviewWindow.exitConfirm")}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={open}
+      title={t(practice ? "interviewWindow.exitTitlePractice" : "interviewWindow.exitTitle")}
+      body={t(practice ? "interviewWindow.exitBodyPractice" : "interviewWindow.exitBody")}
+      cancelLabel={t("interviewWindow.exitCancel")}
+      confirmLabel={t(
+        practice ? "interviewWindow.exitConfirmPractice" : "interviewWindow.exitConfirm",
+      )}
+      tone="destructive"
+      pending={exit.isPending}
+      onCancel={() => onOpenChange(false)}
+      onConfirm={() => exit.mutate(undefined, { onSettled: () => onOpenChange(false) })}
+    >
+      <p className="mt-4 text-sm text-muted-foreground">
+        {t("interviewWindow.emergency", { keys: emergencyKeys() })}
+      </p>
+    </ConfirmDialog>
   );
 }

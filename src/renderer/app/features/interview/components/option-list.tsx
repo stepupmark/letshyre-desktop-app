@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -41,19 +41,19 @@ export function OptionList({ options, selected, onSelect, label, errorId }: Opti
       aria-label={label}
       aria-invalid={errorId ? true : undefined}
       aria-describedby={errorId}
-      className="gap-0 divide-y overflow-hidden rounded-xl border"
+      className="gap-3"
     >
       {labelsOf(options).map((text, index) => {
         const letter = String.fromCharCode(65 + index);
         return (
           <Label
             key={letter}
-            className="group/option relative min-h-15 cursor-pointer items-center gap-4 px-5 py-3.5 text-base leading-normal font-normal transition-colors duration-(--duration-fast) hover:bg-subtle has-focus-visible:ring-3 has-focus-visible:ring-ring has-focus-visible:ring-inset has-data-checked:bg-primary has-data-checked:text-primary-foreground has-data-checked:has-focus-visible:ring-foreground"
+            className="group/option relative min-h-16.5 cursor-pointer items-center gap-4 rounded-xl border bg-card px-4 py-3 text-base leading-normal font-normal transition-[background-color,border-color,box-shadow] duration-(--duration-fast) hover:border-input has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-checked:border-primary has-data-checked:bg-brand-muted/50 has-data-checked:not-has-focus-visible:ring-1 has-data-checked:not-has-focus-visible:ring-primary short:min-h-14 short:py-2.5"
           >
             <RadioGroupItem value={String(index)} className="absolute opacity-0" />
             <span
               aria-hidden
-              className="w-4 shrink-0 font-semibold text-muted-foreground group-has-data-checked/option:text-primary-foreground"
+              className="grid size-8.5 shrink-0 place-items-center rounded-md bg-muted text-sm font-semibold text-muted-foreground transition-colors duration-(--duration-fast) group-has-data-checked/option:bg-primary group-has-data-checked/option:text-primary-foreground"
             >
               {letter}
             </span>
@@ -61,9 +61,9 @@ export function OptionList({ options, selected, onSelect, label, errorId }: Opti
               <span className="sr-only">{letter}. </span>
               {text}
             </span>
-            <Check
+            <CircleCheck
               aria-hidden
-              className="size-5 shrink-0 opacity-0 group-has-data-checked/option:opacity-100"
+              className="me-1 size-5.5 shrink-0 text-primary opacity-0 group-has-data-checked/option:opacity-100"
             />
           </Label>
         );

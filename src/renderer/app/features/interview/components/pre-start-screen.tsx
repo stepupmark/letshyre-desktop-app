@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 import type { InterviewView } from "@shared/interview/interview-machine";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { OpeningRoom } from "@/components/opening-room";
+import { OpeningScreen } from "@/components/opening-screen";
 import { beginMutation, exitMutation } from "../mutations/interview.mutations";
+import { EndingPanel } from "./ending-panel";
 
 const FAILURE_COPY = {
   network: { title: "startFailed.network.title", description: "startFailed.network.description" },
@@ -21,9 +22,9 @@ export function Preparing({ children }: { children?: ReactNode }) {
   const { t } = useTranslation("interview");
   const { t: tCommon } = useTranslation("common");
   return (
-    <OpeningRoom title={tCommon("initialLoading.heading")} note={t("preStart.preparing")}>
+    <OpeningScreen title={tCommon("initialLoading.heading")} note={t("preStart.preparing")}>
       {children}
-    </OpeningRoom>
+    </OpeningScreen>
   );
 }
 
@@ -58,21 +59,24 @@ export function PreStartScreen({ view }: { view: InterviewView }) {
   }
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-surface-tint px-6">
-      <div className="flex w-full max-w-md flex-col gap-4">
-        <Alert variant="destructive">
-          <AlertTitle>{tCommon(failure.title)}</AlertTitle>
-          <AlertDescription>{tCommon(failure.description)}</AlertDescription>
-        </Alert>
-        <div className="flex flex-wrap justify-end gap-3">
-          <Button variant="ghost" disabled={leave.isPending} onClick={() => leave.mutate()}>
-            {tDesktop("interviewWindow.leave")}
-          </Button>
-          <Button disabled={leave.isPending} onClick={() => begin()}>
-            {tCommon("startFailed.retry")}
-          </Button>
-        </div>
+    <EndingPanel>
+      <Alert variant="destructive" className="border-0 p-0">
+        <AlertTitle className="text-section">{tCommon(failure.title)}</AlertTitle>
+        <AlertDescription>{tCommon(failure.description)}</AlertDescription>
+      </Alert>
+      <div className="mt-7 flex flex-wrap justify-end gap-3">
+        <Button
+          variant="outline"
+          className="h-10 px-4"
+          disabled={leave.isPending}
+          onClick={() => leave.mutate()}
+        >
+          {tDesktop("interviewWindow.leave")}
+        </Button>
+        <Button className="h-10 px-4" disabled={leave.isPending} onClick={() => begin()}>
+          {tCommon("startFailed.retry")}
+        </Button>
       </div>
-    </div>
+    </EndingPanel>
   );
 }

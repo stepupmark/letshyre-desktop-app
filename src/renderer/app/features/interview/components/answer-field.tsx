@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Question } from "@shared/interview/interview.schema";
 import type { useAnswerDraft } from "../hooks/use-answer-draft";
 import type { AnswerKind } from "../lib/answer-kind";
@@ -18,7 +19,8 @@ type AnswerFieldProps = {
   onPartial: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
   remainingMs: number;
   practice: boolean;
-  countId: string;
+  // Beside the editor title: folds the question away.
+  editorAction: ReactNode;
   errorId: string | undefined;
 };
 
@@ -33,7 +35,7 @@ export function AnswerField({
   onPartial,
   remainingMs,
   practice,
-  countId,
+  editorAction,
   errorId,
 }: AnswerFieldProps) {
   switch (kind) {
@@ -54,6 +56,7 @@ export function AnswerField({
           onChange={draft.edit}
           onBlur={draft.flushDraft}
           questionNumber={questionNumber}
+          action={editorAction}
           errorId={errorId}
         />
       );
@@ -74,7 +77,6 @@ export function AnswerField({
           value={draft.answer}
           onChange={draft.edit}
           onBlur={draft.flushDraft}
-          countId={countId}
           errorId={errorId}
         />
       );
