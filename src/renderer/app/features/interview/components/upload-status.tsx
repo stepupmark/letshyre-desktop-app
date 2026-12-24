@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Progress } from "@/components/ui/progress";
 import { uploadProgressQuery } from "../queries/interview.queries";
 
 // The recording keeps uploading after the score shows; quitting early only delays it.
@@ -31,9 +32,8 @@ export function UploadStatus() {
       <p>{t("interviewWindow.uploading", { count: pending })}</p>
       {failed > 0 && <p className="text-destructive">{t("interviewWindow.uploadIncomplete")}</p>}
       {total > 0 && (
-        <progress
+        <Progress
           aria-label={t("interviewWindow.uploadProgress")}
-          className="h-2 w-full accent-primary"
           max={total}
           value={Math.max(0, total - pending)}
         />
