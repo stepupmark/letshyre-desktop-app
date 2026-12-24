@@ -14,7 +14,9 @@ fixes. Still open:
 - **Fixed since:** 26. The head turn can be skipped; the face still has to match, and a reviewer is told. And 10: the camera
   strikes stay, and the rules now name them and their times. The site shows the old text and needs the same check.
 - **Kept as it is:** 11, typed answers stop at 100 words, so the site has to change from 200. And 20, only `is_profile: true` lets a candidate in, because the profile has to be complete first.
-- **Backend:** 9, 19, whether a voice question takes the text sent for a skip (8), and accepting the previous refresh token for a minute (7).
+- **Settled since:** 7 on the server too. It does not cancel a refresh token when it is used, so a lost reply can be retried.
+- **Backend:** 9, 19, 16 (missing recording pieces) and 8 (skipped voice question), written up in
+  [backend-follow-ups.md](./backend-follow-ups.md).
 
 What turned up while fixing them:
 
