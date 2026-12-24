@@ -23,13 +23,11 @@ test("the native sentinel can return a preflight result", async () => {
     await signIn(page);
     await button(page, "Take interview").click();
     await expect(
-      page.getByRole("status").filter({
-        hasText:
-          /Nothing to close|Close the apps above to continue|Fix the items above to continue|Some checks couldn’t be completed/,
+      page.getByRole("heading", {
+        name: /Your computer is ready|to continue$|didn’t finish$/,
       }),
     ).toBeVisible({ timeout: 15_000 });
-    await expect(button(page, "Rescan")).toBeEnabled();
-    await expect(page.getByText(/deep scan didn’t finish/)).toHaveCount(0);
+    await expect(button(page, "Check again")).toBeEnabled();
   } finally {
     await closeApp(app);
   }
@@ -77,7 +75,10 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
     await recordFor(interview, 4000);
     await expect(interview.locator("audio")).toHaveAttribute("src", /^blob:/);
     await button(interview, "Submit interview").click();
-    await interview.getByRole("dialog").getByRole("button", { name: "Submit interview" }).click();
+    await interview
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Submit interview" })
+      .click();
 
     await expect(interview.getByText("Interview complete")).toBeVisible({ timeout: 30_000 });
     await expectAccessible(interview, "score");
@@ -118,16 +119,12 @@ test("a candidate can choose a custom role before starting the interview", async
   const app = await launchWithMedia();
   try {
     const interview = await throughSetup(app, false, async (setup) => {
-      await button(setup, "Choose a different role").click();
+      await setup.getByRole("radio", { name: /^A different role/ }).click();
       await setup.getByRole("searchbox", { name: "Job title" }).fill("Developer");
       await button(setup, "Find role").click();
-      await expect(
-        setup.getByRole("heading", { name: "Skills for Frontend Developer" }),
-      ).toBeVisible();
       await setup.getByRole("radio", { name: "Backend Developer" }).click();
-      await expect(
-        setup.getByRole("heading", { name: "Skills for Backend Developer" }),
-      ).toBeVisible();
+      await expect(button(setup, "Continue")).toBeEnabled();
+      await expect(setup.getByRole("region", { name: "Skills" })).toBeVisible();
       await button(setup, "Continue").click();
     });
     await expect(interview.getByText("B. useEffect")).toBeVisible();

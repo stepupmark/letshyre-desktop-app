@@ -17,13 +17,13 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
   try {
     const page = await app.firstWindow();
     await signIn(page);
-    await button(page, "Practice first").click();
+    await button(page, "Start practice").click();
 
     await expect(button(page, "Continue")).toBeEnabled({ timeout: 30_000 });
     await scan(page, "security check");
     await button(page, "Continue").click();
 
-    const granted = page.getByText("3 of 3 granted · Ready");
+    const granted = page.getByText("All 3 allowed");
     const allow = button(page, "Allow all");
     await expect(allow.or(granted)).toBeVisible();
     if (await allow.isVisible()) await allow.click();
@@ -42,13 +42,13 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await scan(page, "voice");
     await expect(button(page, /^Stop recording$/i)).toBeEnabled({ timeout: 5000 });
     await button(page, /^Stop recording$/i).click();
-    await button(page, "Submit").click();
+    await button(page, "Continue").click();
 
     // Stepping back within identity keeps the accepted voice take.
     const capture = button(page, "Capture photo");
     await expect(capture).toBeVisible();
     await button(page, "Back to Voice").click();
-    await expect(button(page, "Re-record")).toBeVisible();
+    await expect(button(page, "Record again")).toBeVisible();
     await button(page, "Continue").click();
 
     await expect(capture).toBeEnabled();
@@ -62,7 +62,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await button(page, "Back to Photo").click();
     await expect(page.getByText("This photo is verified. Continue, or retake it.")).toBeVisible();
     await button(page, "Back to Voice").click();
-    await button(page, "Back to Permissions").click();
+    await button(page, "Back to Devices").click();
     await expect(granted).toBeVisible();
     await button(page, "Continue").click();
     await expect(page.getByText("Identity verified")).toBeVisible();
@@ -72,12 +72,12 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await expect(page.getByText("Identity verified")).toBeVisible();
     await button(page, "Continue").click();
 
-    const skills = page.getByRole("region", { name: "Frontend Engineer" });
-    await expect(skills.getByRole("listitem")).toHaveText(["React", "TypeScript", "Accessibility"]);
+    await expect(page.getByRole("radio", { name: /^Frontend Engineer/ })).toBeChecked();
+    await expect(page.getByText("Accessibility", { exact: true })).toBeVisible();
     await scan(page, "role");
-    await button(page, "Yes, continue").click();
+    await button(page, "Continue").click();
 
-    await expect(page.getByRole("heading", { name: "Before you begin" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Interview rules" })).toBeVisible();
     await scan(page, "rules");
     await fromAccountMenu(page, "Home");
     await expect(button(page, "Take interview")).toBeVisible();

@@ -275,24 +275,24 @@ test("setup and the practice interview keep their layout", async () => {
     await resize(setup, 960, 640);
     await signIn(setup);
     await pluggedIn(setup);
-    await button(setup, "Practice first").click();
+    await button(setup, "Start practice").click();
 
-    await expect(setup.getByText("Nothing to close. You can continue.")).toBeVisible({
+    await expect(setup.getByRole("heading", { name: "Your computer is ready" })).toBeVisible({
       timeout: 30_000,
     });
     await shotFlow(setup, "setup-security");
     await fitsDoubleText(app, setup);
     await setFakeScan(app, "dirty");
-    await button(setup, "Rescan").click();
+    await button(setup, "Check again").click();
     await expect(button(setup, "Continue")).toBeDisabled();
-    await expect(setup.getByText("Needs attention")).toBeVisible();
+    await expect(setup.getByRole("heading", { name: /to continue$/ })).toBeVisible();
     await shotFlow(setup, "setup-security-blocked");
     await setFakeScan(app, "clean");
-    await button(setup, "Rescan").click();
-    await expect(setup.getByText("Nothing to close. You can continue.")).toBeVisible();
+    await button(setup, "Check again").click();
+    await expect(setup.getByRole("heading", { name: "Your computer is ready" })).toBeVisible();
     await button(setup, "Continue").click();
 
-    const granted = setup.getByText("3 of 3 granted · Ready");
+    const granted = setup.getByText("All 3 allowed");
     const allow = button(setup, "Allow all");
     await expect(allow.or(granted)).toBeVisible();
     if (await allow.isVisible()) await allow.click();
@@ -305,7 +305,7 @@ test("setup and the practice interview keep their layout", async () => {
     await shotFlow(setup, "setup-voice");
     await fitsDoubleText(app, setup);
     await recordFor(setup, 4000);
-    await button(setup, "Submit").click();
+    await button(setup, "Continue").click();
 
     await expect(button(setup, "Capture photo")).toBeEnabled();
     await shotFlow(setup, "setup-photo");
@@ -314,23 +314,20 @@ test("setup and the practice interview keep their layout", async () => {
     await button(setup, "Verify photo").click();
     await button(setup, "Continue").click();
 
-    await expect(button(setup, "Yes, continue")).toBeVisible({ timeout: 15_000 });
-    const skills = setup.getByRole("region", { name: "Frontend Engineer" });
-    await expect(skills.getByText("Accessibility", { exact: true })).toBeVisible();
+    await expect(setup.getByText("Accessibility", { exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
     await shotFlow(setup, "setup-role");
     await fitsDoubleText(app, setup);
-    await button(setup, "Choose a different role").click();
+    await setup.getByRole("radio", { name: /^A different role/ }).click();
     await setup.getByRole("searchbox", { name: "Job title" }).fill("Developer");
     await button(setup, "Find role").click();
-    await expect(
-      setup.getByRole("heading", { name: "Skills for Frontend Developer" }),
-    ).toBeVisible();
+    await expect(setup.getByRole("region", { name: "Skills" })).toBeVisible();
     await shotFlow(setup, "setup-role-search");
-    await button(setup, "Back to Assigned role").click();
-    await button(setup, "Yes, continue").click();
+    await setup.getByRole("radio", { name: /^Frontend Engineer/ }).click();
+    await button(setup, "Continue").click();
 
-    await expect(setup.getByRole("heading", { name: "Before you begin" })).toBeVisible();
-    await expect(setup.getByText("Loading the limits…")).toHaveCount(0);
+    await expect(setup.getByRole("heading", { name: "Interview rules" })).toBeVisible();
     await shotFlow(setup, "setup-rules");
     await fitsDoubleText(app, setup);
     await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
@@ -361,13 +358,16 @@ test("setup and the practice interview keep their layout", async () => {
     await isStill(interview);
 
     await button(interview, "Leave interview").click();
-    await expect(interview.getByRole("dialog")).toBeVisible();
+    await expect(interview.getByRole("alertdialog")).toBeVisible();
     await shotFlow(interview, "interview-leave");
     await interview.keyboard.press("Escape");
 
     await recordFor(interview, 3000);
     await button(interview, "Submit interview").click();
-    await interview.getByRole("dialog").getByRole("button", { name: "Submit interview" }).click();
+    await interview
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Submit interview" })
+      .click();
     await expect(interview.getByText("Practice complete")).toBeVisible({ timeout: 30_000 });
     await shotFlow(interview, "interview-practice-complete");
 

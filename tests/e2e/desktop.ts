@@ -10,12 +10,13 @@ export const launchDesktop = async (args: string[] = [], env: NodeJS.ProcessEnv 
     env: { ...process.env, PROCTOR_FAKE_SCAN: "clean", ...env },
   });
   // Someone using the desktop can minimise the window, which then paints once a second.
+  // Restored inside the event itself, it can stay that slow.
   await app.evaluate(({ app: electron, BrowserWindow }) => {
     electron.on("browser-window-created", (_event, window) => {
-      window.on("minimize", () => window.restore());
+      window.on("minimize", () => setTimeout(() => window.restore(), 200));
     });
     for (const window of BrowserWindow.getAllWindows()) {
-      window.on("minimize", () => window.restore());
+      window.on("minimize", () => setTimeout(() => window.restore(), 200));
     }
   });
   return app;
@@ -51,15 +52,10 @@ export const pluggedIn = (page: Page) =>
     });
   });
 
-// Setup has no header, so the way out is Back through every step to Home.
 export const exitSetup = async (page: Page, timeout = 0) => {
-  const home = page.getByRole("button", { name: "Practice first", exact: true });
-  await expect(async () => {
-    if (!(await home.isVisible())) {
-      await page.getByRole("button", { name: /^Back to / }).click({ timeout: 2000 });
-    }
-    await expect(home).toBeVisible({ timeout: 1000 });
-  }).toPass({ timeout: timeout || 60_000 });
+  await button(page, "Exit setup").click({ timeout });
+  await button(page, "Leave setup").click({ timeout });
+  await expect(button(page, "Start practice")).toBeVisible({ timeout: timeout || 15_000 });
 };
 
 // The pages and Log out live in the avatar menu. A timeout of 0 waits as long as the test.
@@ -131,13 +127,13 @@ export const recordFor = async (page: Page, ms: number) => {
 // Sign-in and setup up to the photo being checked.
 export const toPhotoCheck = async (setup: Page, practice: boolean) => {
   await signIn(setup);
-  await button(setup, practice ? "Practice first" : "Take interview").click();
+  await button(setup, practice ? "Start practice" : "Take interview").click();
 
   await expect(button(setup, "Continue")).toBeEnabled({ timeout: 30_000 });
   await button(setup, "Continue").click();
 
   // Devices already granted in an earlier run show as allowed.
-  const granted = setup.getByText("3 of 3 granted · Ready");
+  const granted = setup.getByText("All 3 allowed");
   const allow = button(setup, "Allow all");
   await expect(allow.or(granted)).toBeVisible();
   if (await allow.isVisible()) await allow.click();
@@ -145,7 +141,7 @@ export const toPhotoCheck = async (setup: Page, practice: boolean) => {
   await button(setup, "Continue").click();
 
   await recordFor(setup, 4000);
-  await button(setup, /^(Submit|Continue)/).click();
+  await button(setup, "Continue").click();
   await capturePhoto(setup);
   await button(setup, "Verify photo").click();
 };
@@ -155,18 +151,16 @@ export const throughSetup = async (
   app: ElectronApplication,
   practice: boolean,
   chooseRole = async (page: Page) => {
-    const skills = page.getByRole("region", { name: "Frontend Engineer" });
-    await expect(skills.getByText("Accessibility", { exact: true })).toBeVisible();
+    await expect(page.getByText("Accessibility", { exact: true })).toBeVisible();
     await expect(button(page, "Accessibility")).toHaveCount(0);
-    await button(page, "Yes, continue").click();
+    await button(page, "Continue").click();
   },
 ): Promise<Page> => {
   const setup = await app.firstWindow();
   await toPhotoCheck(setup, practice);
   await button(setup, "Continue").click();
 
-  const confirmation = setup.getByRole("region", { name: "Frontend Engineer", exact: true });
-  await expect(confirmation).toBeVisible();
+  await expect(setup.getByRole("radio", { name: /^Frontend Engineer/ })).toBeChecked();
   await chooseRole(setup);
   await setup.getByRole("checkbox", { name: "I have read and understand these rules" }).check();
 

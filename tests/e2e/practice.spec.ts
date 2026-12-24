@@ -48,8 +48,10 @@ test("a candidate rehearses with local voice playback", async () => {
     ).toBe(true);
     await button(interview, "Leave interview").focus();
     await interview.keyboard.press("Enter");
-    await expect(interview.getByRole("dialog")).toBeVisible();
-    await expect(interview.getByRole("dialog").getByRole("button", { name: "Stay" })).toBeFocused();
+    await expect(interview.getByRole("alertdialog")).toBeVisible();
+    await expect(
+      interview.getByRole("alertdialog").getByRole("button", { name: "Stay" }),
+    ).toBeFocused();
     await expectAccessible(interview, "leave dialog");
     await interview.keyboard.press("Escape");
     await playback.evaluate((audio) => (audio as unknown as { play: () => Promise<void> }).play());
@@ -59,10 +61,13 @@ test("a candidate rehearses with local voice playback", async () => {
       )
       .toBeGreaterThan(0);
     await button(interview, "Submit interview").click();
-    await interview.getByRole("dialog").getByRole("button", { name: "Submit interview" }).click();
+    await interview
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Submit interview" })
+      .click();
 
     await expect(interview.getByText("Practice complete")).toBeVisible({ timeout: 30_000 });
-    await expect(interview.getByText("Rehearsal checks")).toBeVisible();
+    await expect(interview.getByRole("list", { name: "Practice checks" })).toBeVisible();
     await expect(interview.getByText("The camera preview worked.")).toBeVisible();
     await expect(interview.getByText(/Your microphone recorded a sample/)).toBeVisible();
     await expect(playback).toHaveCount(0);

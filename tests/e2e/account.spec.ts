@@ -35,6 +35,7 @@ test("a candidate resets their password and reviews interview answers", async ()
     await expect(page.getByText("Correct answer")).toBeHidden();
     // A spoken answer loads through main and plays from memory.
     await page.getByRole("button", { name: /^All/ }).click();
+    await page.getByRole("button", { name: /Spoken/ }).click();
     await page.getByRole("button", { name: "Play your answer" }).click();
     await expect(page.locator("audio")).toHaveAttribute("src", /^blob:/);
   } finally {
@@ -49,7 +50,7 @@ test("an unfinished profile keeps the real interview shut but not practice", asy
     await signIn(page, { email: "newcomer@example.test", password: "Mock-Pass-104" });
     await expect(page.getByText("Complete your profile first")).toBeVisible();
     await expect(page.getByRole("button", { name: "Take interview" })).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Practice first" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Start practice" })).toBeEnabled();
     await page.getByRole("button", { name: "Check again" }).click();
     await expect(
       page.getByText("Your profile still isn’t complete.", { exact: false }),
