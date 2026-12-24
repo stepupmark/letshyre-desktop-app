@@ -12,6 +12,7 @@ const MAX_QUEUED = 500;
 // lost evidence, and the app's own trouble.
 const FORWARDED = new Set([
   "interview.violation",
+  "interview.appClose",
   "interview.rendererGone",
   "interview.offline",
   "interview.longSend",

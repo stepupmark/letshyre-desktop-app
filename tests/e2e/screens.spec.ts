@@ -111,6 +111,7 @@ const strike = (count: number): InterviewView["warning"] => ({
   count,
   of: 3,
   apps: ["Slack"],
+  app: null,
   stillDetected: true,
 });
 

@@ -29,6 +29,6 @@ no appeal in the moment.
 - What is recorded for a reviewer stays on the candidate's computer until the server takes the log
   (finding 9). Until then a reviewer has only the recording.
 - A monitor on a second computer, in view of the camera, is a note for a reviewer instead of a strike.
-- Blocked apps, AI tools and remote sessions still end the interview on the second scan. The site and
-  1.4.x give a strike there; that is still to be decided.
+- Blocked apps, AI tools and remote sessions still ended the interview on the second scan. Decision
+  [0028](./0028-close-apps-in-the-interview.md) replaced that.
 - Another program that takes focus for more than a second is still a strike.

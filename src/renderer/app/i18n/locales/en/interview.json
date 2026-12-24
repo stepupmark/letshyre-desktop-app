@@ -254,6 +254,23 @@
     "fixed": "Fixed",
     "confirm": "I understand, return to interview",
     "dismissFailed": "That didn’t go through. Press the button again.",
-    "nowClear": "No longer detected"
+    "nowClear": "No longer detected",
+    "app": {
+      "open": "We tried to close {count, plural, =0 {it, but it’s} one {it, but it’s} other {them, but they’re}} still open. Press the button to try again.",
+      "reopened": "We closed {count, plural, =0 {it} one {it} other {them}}. This counts because {count, plural, =0 {it had} one {it had} other {they had}} already been closed once.",
+      "denied": "We can’t close {count, plural, =0 {it} one {it} other {them}} from here, so this counts once and we’ve noted it for the hiring team.",
+      "close": "Close {count, plural, =0 {it} one {{name}} other {them}}",
+      "closeFailed": "{count, plural, =0 {It’s} one {It’s} other {They’re}} still open. Try once more.",
+      "closed": "Closed",
+      "countsOnce": "Won’t count again",
+      "reopenedTitle": "{count, plural, =0 {An app} one {An app} other {Apps}} you can’t use opened again",
+      "closedTitle": "{count, plural, =0 {The app is} one {The app is} other {The apps are}} closed now",
+      "closedNow": "This strike stays, but nothing more is added. It counts again only if {count, plural, =0 {it opens} one {it opens} other {one opens}} again."
+    }
+  },
+  "appClosed": {
+    "title": "We closed {apps}",
+    "description": "Only the interview can be open until you finish. This isn’t a strike, but it will be if it opens again.",
+    "confirm": "Continue interview"
   }
 }

@@ -23,7 +23,7 @@ import { logger } from "@main/platform/logger";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
 import { startRestoreGuard } from "@main/lockdown/restore-guard";
 import { watchLockFailures } from "@main/lockdown/failure-watch";
-import { isCaptureCard, isVirtualCamera } from "@shared/sentinel/deep-rules";
+import { isCaptureCard, isSuspiciousStart, isVirtualCamera } from "@shared/sentinel/deep-rules";
 import { isVirtualAudio } from "@shared/sentinel/virtual-audio";
 import { FRAME_GAP_MS } from "@shared/vision/feed-watch";
 import {
@@ -34,6 +34,7 @@ import {
   setLockdown,
 } from "@main/sentinel/sentinel-client";
 import { noteApiCertificate } from "@main/security/network-trust";
+import { isThreatPid } from "@main/scanners/scanners";
 import { dispatchSession, getSession } from "@main/session/session-store";
 import { getReferencePhoto } from "@main/setup/reference-photo";
 import { getEvidence } from "@main/setup/setup-evidence";
@@ -106,7 +107,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
   let stopGuard: (() => void) | null = null;
   let stopRestoreGuard: (() => void) | null = null;
   let stopFailureWatch: (() => void) | null = null;
-  let stopDetection: (() => void) | null = null;
+  let detection: ReturnType<typeof startDetection> | null = null;
   let faces: FaceMonitor | null = null;
   let camera: CameraMonitor | null = null;
   let liveTimers: NodeJS.Timeout[] = [];
@@ -145,8 +146,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
   // The OS-level lockdown ends with the interview; the window stays locked until the
   // candidate leaves the score page.
   const release = () => {
-    stopDetection?.();
-    stopDetection = null;
+    detection?.stop();
+    detection = null;
     faces?.stop();
     faces = null;
     camera?.stop();
@@ -287,14 +288,17 @@ export const createInterviewFlow = (options: FlowOptions) => {
     const writes = evidenceWrites;
     scannerReady = true;
     if (!practice)
-      stopDetection ??= startDetection(
-        ({ code, apps }) =>
-          code === "blocked_app" && wifi?.isLoginPage(apps) ? null : current.report(code, apps),
-        (ready) => {
+      detection ??= startDetection({
+        report: current.report,
+        isFlagged: (code) => rules.modes[code] === "flag",
+        isExpected: (name) => wifi?.isLoginPage([name]) ?? false,
+        onClosed: current.appsClosed,
+        onCleared: current.appsCleared,
+        onHealth: (ready) => {
           scannerReady = ready;
           pushHealth(current);
         },
-      );
+      });
     camera ??= createCameraMonitor({
       api: vision,
       heldMs: rules.rules.heldSeconds * 1000,
@@ -423,6 +427,13 @@ export const createInterviewFlow = (options: FlowOptions) => {
     if (!practice && nativeLockdown) {
       stopGuard = startLockdownGuard(opened, {
         onViolation: (code) => current.report(code, []),
+        onBlockedFocus: ({ name, pid }) => {
+          const handled =
+            detection !== null &&
+            ((name !== null && isSuspiciousStart(name)) || (pid !== null && isThreatPid(pid)));
+          if (handled) detection?.check();
+          return handled;
+        },
         onEmergency,
         foregroundOwner: foregroundWithSentinel,
         dialogOpen: () => nativeDialog,
@@ -542,6 +553,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
     governor,
     controller: () => controller,
     wifi: () => wifi,
+    // Closes what cost a strike and is still open. The page names nothing; main knows.
+    closeApps: () => detection?.closeApps() ?? Promise.resolve(true),
   };
 };
 

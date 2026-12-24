@@ -4,6 +4,7 @@ import {
   BROWSER_APPS,
   CASTING_APPS,
   MEETING_APPS,
+  REMOTE_CONTROL_APPS,
   SCREEN_SHARING_APPS,
 } from "./app-list";
 
@@ -22,6 +23,11 @@ export const BLOCKLIST: Readonly<Record<ProcessCategory, readonly string[]>> = {
 export const ALL_BLOCKED: readonly string[] = [...new Set(Object.values(BLOCKLIST).flat())];
 
 export const displayName = (image: string): string => APP_DISPLAY_NAMES[image] ?? image;
+
+const REMOTE_CONTROL: ReadonlySet<string> = new Set(REMOTE_CONTROL_APPS.map(displayName));
+
+// By the name shown, so a renamed copy counts too.
+export const isRemoteControl = (name: string): boolean => REMOTE_CONTROL.has(name);
 
 // The outermost app bundle in a macOS path, lowercased ("brave browser.app"), so helpers
 // inside it count as the app. Null outside a bundle.

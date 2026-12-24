@@ -378,6 +378,12 @@ export const contract = {
     roles: INTERVIEW,
     states: ["interviewing", "submitting"],
   },
+  "interview.closeApps": {
+    input: z.void(),
+    output: z.boolean(),
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
   "interview.retrySubmit": {
     input: z.void(),
     output: z.void(),

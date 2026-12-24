@@ -35,6 +35,8 @@ const STALL_MS = 5000;
 
 type GuardOptions = {
   onViolation: (code: ViolationCode) => void;
+  // True for a program the scan closes and counts by itself, so its focus isn't a second strike.
+  onBlockedFocus: (owner: ForegroundOwner) => boolean;
   onEmergency: () => void;
   // Null when the sentinel gave no answer; a null pid when no window has focus.
   foregroundOwner: () => Promise<ForegroundOwner | null>;
@@ -165,6 +167,8 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
       // sentinel cannot explain, or stopping it would hide every loss.
       const settling = loss === "nobody" && isWin;
       if (loss === "system") record({ type: "lockdown.systemFocus", owner: found?.name });
+      else if (loss === "violation" && found && options.onBlockedFocus(found))
+        record({ type: "lockdown.blockedFocus", owner: found.name });
       else if (loss !== "ours" && !settling) options.onViolation("focus_lost");
       if (!settling) return;
       if (!noted) record({ type: "lockdown.systemFocus", owner: "nobody" });
@@ -206,7 +210,7 @@ export const startLockdownGuard = (window: BrowserWindow, options: GuardOptions)
     try {
       const found = await askOwner();
       if (!found || window.isDestroyed() || !options.dialogOpen()) return;
-      if (classifyFocusLoss(found, process.pid) !== "violation") {
+      if (classifyFocusLoss(found, process.pid) !== "violation" || options.onBlockedFocus(found)) {
         escaped = false;
         return;
       }

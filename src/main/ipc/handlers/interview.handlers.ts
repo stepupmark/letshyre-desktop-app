@@ -16,6 +16,7 @@ type InterviewChannel =
   | "interview.saveDraft"
   | "interview.saveVoice"
   | "interview.dismissWarning"
+  | "interview.closeApps"
   | "interview.retrySubmit"
   | "interview.exit"
   | "interview.exitShown"
@@ -73,6 +74,8 @@ export const createInterviewHandlers = (
     "interview.saveVoice": async (input) => controller().saveVoice(input),
 
     "interview.dismissWarning": async () => controller().dismissWarning(),
+
+    "interview.closeApps": () => flow.closeApps(),
 
     "interview.retrySubmit": async () => controller().retrySubmit(),
 

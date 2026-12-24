@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { MachineCheck } from "@shared/policy/scan.schema";
-import { findingsOf, scanHealth } from "./detection-engine";
+import { appsOf, findingsOf, scanHealth } from "./detection-engine";
 
 const silent: MachineCheck = {
   display: { status: "clear", count: 1 },
@@ -27,5 +27,39 @@ test("a blocked app running only in the background is not reported", () => {
     processes: { status: "clear", found: ["msedge.exe", "zoom.exe"], background: ["msedge.exe"] },
     deep: { status: "done", result: { threats: [], notices: [], failed: [] } },
   };
-  expect(findingsOf(check)).toEqual([{ code: "blocked_app", apps: ["Zoom"] }]);
+  expect(appsOf(check).map(({ name }) => name)).toEqual(["Zoom"]);
+});
+
+test("an app that breaks two rules or runs twice is one app, and a remote session has none", () => {
+  const check: MachineCheck = {
+    display: { status: "clear", count: 1 },
+    processes: { status: "clear", found: ["zoom.exe", "anydesk.exe"] },
+    deep: {
+      status: "done",
+      result: {
+        threats: [
+          { type: "windowTitle", name: "Helper", pid: 7 },
+          { type: "aiTool", name: "Cluely", pid: 7 },
+          { type: "aiTool", name: "Helper", pid: 8 },
+          { type: "remoteSession", name: "" },
+        ],
+        notices: [],
+        failed: [],
+      },
+    },
+  };
+  expect(appsOf(check)).toEqual([
+    {
+      name: "Helper",
+      code: "ai_tool",
+      remote: false,
+      targets: [
+        { kind: "pid", pid: 7 },
+        { kind: "pid", pid: 8 },
+      ],
+    },
+    expect.objectContaining({ name: "Zoom", remote: false }),
+    expect.objectContaining({ name: "AnyDesk", remote: true }),
+  ]);
+  expect(findingsOf(check)).toEqual([{ code: "remote_session", apps: [] }]);
 });

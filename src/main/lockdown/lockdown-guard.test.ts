@@ -79,6 +79,7 @@ const loseFocus = async (found: ForegroundOwner | null) => {
   const onViolation = vi.fn();
   const stop = startLockdownGuard(window as unknown as BrowserWindow, {
     onViolation,
+    onBlockedFocus: ({ name }) => name === "slack.exe",
     onEmergency: () => undefined,
     foregroundOwner: async () => found,
     dialogOpen: () => false,
@@ -93,6 +94,11 @@ const loseFocus = async (found: ForegroundOwner | null) => {
 
 test("lost focus counts when the sentinel gives no answer", async () => {
   expect(await loseFocus(null)).toEqual([["focus_lost"]]);
+});
+
+test("focus taken by an app the scan deals with is not a second strike", async () => {
+  expect(await loseFocus(owner("slack.exe", 99))).toEqual([]);
+  expect(await loseFocus(owner("notepad.exe", 99))).toEqual([["focus_lost"]]);
 });
 
 test.runIf(process.platform === "win32")(

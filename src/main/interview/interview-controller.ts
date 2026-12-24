@@ -18,6 +18,7 @@ import {
   admitViolation,
   emptyLedger,
   VIOLATION_COOLDOWN_MS,
+  type AppState,
   type RuleMode,
   type ViolationCode,
   type ViolationDecision,
@@ -496,10 +497,24 @@ export const createInterviewController = (options: ControllerOptions) => {
     seenAt.set(code, Date.now());
   };
 
-  const report = (code: ViolationCode, apps: string[]): ViolationDecision | null => {
+  // The Close button worked, so the warning says so without waiting for the next scan.
+  const appsCleared = () => {
+    const warning = state.warning;
+    if (warning?.kind !== "strike" || !warning.app) return;
+    seenAt.delete(warning.code);
+    shownStill = false;
+    options.onChange(view());
+  };
+
+  const report = (
+    code: ViolationCode,
+    apps: string[],
+    app: AppState | null = null,
+  ): ViolationDecision | null => {
     if (!isLive(state.phase)) return null;
     const now = Date.now();
-    noteSeen(code);
+    if (app === "reopened") seenAt.delete(code);
+    else noteSeen(code);
     const admitted = admitViolation(ledger, code, now, options.modeOf(code));
     ledger = admitted.ledger;
     if (admitted.decision === "strike" || admitted.decision === "terminate") {
@@ -510,13 +525,13 @@ export const createInterviewController = (options: ControllerOptions) => {
     const held = admitted.decision === "cooldown" || admitted.decision === "flag";
     if (!held || now - (heldLoggedAt.get(code) ?? -Infinity) >= VIOLATION_COOLDOWN_MS) {
       if (held) heldLoggedAt.set(code, now);
-      record({ type: "interview.violation", code, decision: admitted.decision, apps });
+      record({ type: "interview.violation", code, decision: admitted.decision, apps, app });
     }
     if (admitted.decision === "terminate")
       dispatch({ type: "terminate", reason: "electron_security" });
     if (admitted.decision === "strike") {
-      shownStill = true;
-      dispatch({ type: "strike", code, apps });
+      shownStill = stillDetected(code);
+      dispatch({ type: "strike", code, apps, app });
     }
     return admitted.decision;
   };
@@ -656,6 +671,9 @@ export const createInterviewController = (options: ControllerOptions) => {
 
     flagIdentity: (count: number, of: number): void =>
       dispatch({ type: "identityFlagged", count, of }),
+
+    appsClosed: (apps: string[]): void => dispatch({ type: "appClosed", apps }),
+    appsCleared,
 
     dismissWarning: (): void => dispatch({ type: "warningDismissed" }),
 

@@ -1,6 +1,5 @@
-// How a desktop violation counts during the interview. Ported from v1's sendViolation and
-// the site's electronViolations: high severity ends the interview, medium warns once then
-// ends it, and window, display and camera problems are strikes on the normal limit.
+// How a desktop violation counts during the interview. Everything is a strike on the normal
+// limit, as on the site; only a rule the server sets can end the interview at once.
 export const VIOLATION_CODES = [
   "blocked_app",
   "ai_tool",
@@ -34,37 +33,25 @@ export const VIOLATION_CODES = [
 
 export type ViolationCode = (typeof VIOLATION_CODES)[number];
 
-const HIGH: ReadonlySet<ViolationCode> = new Set([
-  "blocked_app",
-  "ai_tool",
-  "renamed_app",
-  "automation",
-  "remote_session",
-  "virtual_machine",
-  "check_unverified",
-]);
-
-const MEDIUM: ReadonlySet<ViolationCode> = new Set([
-  "overlay",
-  "hidden_window",
-  "suspicious_window",
-  "virtual_camera",
-  "virtual_audio",
-]);
-
 // The same violation inside this window is one event, not several. It matches the rules'
 // held time, so a condition left in place costs a strike every 30 s, which the warning says.
 export const VIOLATION_COOLDOWN_MS = 30_000;
-// A HIGH finding ends the interview only when a second scan within this window sees it too.
+// A rule set to terminate does so only when a second scan within this window sees it too.
 export const CONFIRM_WINDOW_MS = 15_000;
 // After a strike the candidate gets this long to react before another can land.
 export const REACTION_WINDOW_MS = 10_000;
 
-// "confirm": a HIGH finding seen once, waiting for a second scan before it can end anything.
+// How an app found during the interview stands. "reopened": closed again, but it had been closed
+// before. "open": it won't close. "denied": it can't be closed from here, so it counts once.
+export const APP_STATES = ["reopened", "open", "denied"] as const;
+
+export type AppState = (typeof APP_STATES)[number];
+
+// "confirm": seen once, waiting for a second scan before it can end anything.
 // "flag": a rule the server runs in flag mode; recorded, never counted.
 export type ViolationDecision = "terminate" | "strike" | "cooldown" | "confirm" | "flag";
 
-// How the server wants a rule enforced; without one, the built-in severity decides.
+// How the server wants a rule enforced; without one, it is a strike.
 export type RuleMode = "terminate" | "strike" | "flag";
 
 export type ViolationLedger = {
@@ -88,9 +75,8 @@ export const admitViolation = (
   mode?: RuleMode,
 ): { decision: ViolationDecision; ledger: ViolationLedger } => {
   if (mode === "flag") return { decision: "flag", ledger };
-  const high = mode ? mode === "terminate" : HIGH.has(code);
-  const medium = !mode && MEDIUM.has(code);
-  if (high) {
+  const terminates = mode === "terminate";
+  if (terminates) {
     const first = ledger.unconfirmed.get(code);
     if (first === undefined || now - first > CONFIRM_WINDOW_MS) {
       return {
@@ -111,7 +97,7 @@ export const admitViolation = (
     lastStrikeAt,
     unconfirmed: ledger.unconfirmed,
   });
-  if (high || (medium && count >= 2)) {
+  if (terminates) {
     return { decision: "terminate", ledger: recorded(ledger.lastStrikeAt) };
   }
   // Held back, not counted: a condition that persists is seen again on the next check.

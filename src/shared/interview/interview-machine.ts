@@ -7,7 +7,7 @@ import {
   type EndReason,
   type TerminationReason,
 } from "./termination";
-import { VIOLATION_CODES, type ViolationCode } from "./violation-policy";
+import { APP_STATES, VIOLATION_CODES, type AppState, type ViolationCode } from "./violation-policy";
 
 export const INTERVIEW_PHASES = [
   "ready",
@@ -47,9 +47,18 @@ const connectionSchema = z.discriminatedUnion("state", [
 
 export type ConnectionView = z.infer<typeof connectionSchema>;
 
-// A strike, or a counted identity mismatch, which ends the interview on its own limit.
+// A strike, an app closed in time, which costs nothing, or a counted identity mismatch, which
+// ends the interview on its own limit.
 export type Warning =
-  | { kind: "strike"; code: ViolationCode; count: number; of: number; apps: string[] }
+  | {
+      kind: "strike";
+      code: ViolationCode;
+      count: number;
+      of: number;
+      apps: string[];
+      app: AppState | null;
+    }
+  | { kind: "appClosed"; apps: string[] }
   | { kind: "identity"; count: number; of: number };
 
 export type InterviewState = {
@@ -79,7 +88,8 @@ export type InterviewEvent =
       completed: boolean;
       scorecard: Scorecard | null;
     }
-  | { type: "strike"; code: ViolationCode; apps: string[] }
+  | { type: "strike"; code: ViolationCode; apps: string[]; app?: AppState | null }
+  | { type: "appClosed"; apps: string[] }
   | { type: "identityFlagged"; count: number; of: number }
   | { type: "warningDismissed" }
   | { type: "terminate"; reason: TerminationReason }
@@ -163,9 +173,17 @@ export const reduceInterview = (
           count: strikes,
           of: limits.strikes,
           apps: event.apps,
+          app: event.app ?? null,
         },
       };
       return strikes >= limits.strikes ? autoSubmit(warned, "violation_limit") : warned;
+    }
+    // Never replaces something that counted.
+    case "appClosed": {
+      const { warning } = state;
+      if (!isLive(state.phase) || (warning && warning.kind !== "appClosed")) return state;
+      const apps = [...new Set([...(warning?.apps ?? []), ...event.apps])];
+      return { ...state, warning: { kind: "appClosed", apps } };
     }
     // A strike notice outranks it.
     case "identityFlagged":
@@ -228,9 +246,11 @@ export const interviewViewSchema = z.strictObject({
         count: z.number(),
         of: z.number(),
         apps: z.array(z.string()),
+        app: z.enum(APP_STATES).nullable(),
         // Whether the problem was still seen in the last few seconds.
         stillDetected: z.boolean(),
       }),
+      z.strictObject({ kind: z.literal("appClosed"), apps: z.array(z.string()) }),
       z.strictObject({ kind: z.literal("identity"), count: z.number(), of: z.number() }),
     ])
     .nullable(),

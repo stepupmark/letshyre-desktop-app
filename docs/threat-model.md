@@ -56,6 +56,12 @@ blocklisted names or PIDs from the latest scan, and never touches this app's own
 app the candidate closed is closed again whenever it starts until the session ends (decision
 0017); nothing on the machine is changed to stop it starting.
 
+**Apps found during the interview (built, limited).** Main closes them itself (decision 0028). One closed in
+time is a warning, one that stays or comes back is a strike every 30 seconds, and three strikes end the
+interview, so a tool that can't be closed gets about a minute instead of 3 seconds. One running as
+administrator can't be closed and counts once, unless it is a remote control app. The page's
+`interview.closeApps` names nothing: main closes only what its own scans found. Every attempt is recorded.
+
 **Configuration (built).** The API address is compiled in. A packaged build refuses plain `http`.
 The support and privacy links are compiled in and must be `https`. A packaged build refuses to
 start with any command-line switch except the updater's `--updated`, so `--proxy-server`,

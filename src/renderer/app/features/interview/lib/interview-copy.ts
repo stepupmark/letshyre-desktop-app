@@ -1,5 +1,5 @@
 import type { TerminationReason } from "@shared/interview/termination";
-import type { ViolationCode } from "@shared/interview/violation-policy";
+import type { AppState, ViolationCode } from "@shared/interview/violation-policy";
 
 type ViolationCopy = { title: string; description: string };
 
@@ -72,6 +72,15 @@ export const VIOLATION_COPY = {
     description: "violations.protectionStopped.description",
   },
 } as const satisfies Record<ViolationCode, ViolationCopy>;
+
+// The candidate can't close an app behind the locked screen, so these say what we did.
+export const APP_STATE_COPY = {
+  open: { title: null, description: "strike.app.open" },
+  denied: { title: null, description: "strike.app.denied" },
+  reopened: { title: "strike.app.reopenedTitle", description: "strike.app.reopened" },
+  // "open" once a later try worked.
+  closed: { title: "strike.app.closedTitle", description: "strike.app.closedNow" },
+} as const satisfies Record<AppState | "closed", { title: string | null; description: string }>;
 
 const termination = <K extends string>(key: K) =>
   ({ title: `termination.${key}.title`, description: `termination.${key}.description` }) as const;

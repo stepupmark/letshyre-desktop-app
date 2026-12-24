@@ -12,7 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-const STRIKES = ["window", "people", "devices", "screens", "camera"] as const;
+const STRIKES = ["window", "apps", "people", "devices", "screens", "camera"] as const;
 const WARNINGS = ["faceFrame", "lighting", "cameraPause"] as const;
 const CAMERA_LIMITS = { dark: FEED_HOLD_MS / 1000, off: FRAME_GAP_MS / 1000 };
 
@@ -46,7 +46,6 @@ export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) 
             title={t("rules.strikesTitle")}
             items={STRIKES.map((key) => t(`rules.strikeList.${key}`, CAMERA_LIMITS))}
           />
-          <Rules title={t("rules.endsTitle")} items={[t("rules.endsNote")]} />
           <Rules
             title={t("rules.warningsTitle")}
             items={WARNINGS.map((key) => t(`rules.warnings.${key}`, CAMERA_LIMITS))}

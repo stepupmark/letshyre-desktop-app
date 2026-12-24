@@ -12,6 +12,7 @@ export const interviewKeys = {
   chooseMicrophone: () => [...interviewKeys.all, "chooseMicrophone"] as const,
   answer: () => [...interviewKeys.all, "answer"] as const,
   dismissWarning: () => [...interviewKeys.all, "dismissWarning"] as const,
+  closeApps: () => [...interviewKeys.all, "closeApps"] as const,
   exit: () => [...interviewKeys.all, "exit"] as const,
   finish: () => [...interviewKeys.all, "finish"] as const,
   retrySubmit: () => [...interviewKeys.all, "retrySubmit"] as const,

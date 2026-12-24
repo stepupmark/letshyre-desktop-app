@@ -2,6 +2,7 @@ import { mutationOptions } from "@tanstack/react-query";
 import {
   beginInterview,
   chooseMicrophone,
+  closeApps,
   dismissWarning,
   exitInterview,
   finishInterview,
@@ -33,6 +34,9 @@ export const chooseMicrophoneMutation = () =>
 
 export const dismissWarningMutation = () =>
   mutationOptions({ mutationKey: interviewKeys.dismissWarning(), mutationFn: dismissWarning });
+
+export const closeAppsMutation = () =>
+  mutationOptions({ mutationKey: interviewKeys.closeApps(), mutationFn: closeApps });
 
 export const exitMutation = () =>
   mutationOptions({ mutationKey: interviewKeys.exit(), mutationFn: exitInterview });

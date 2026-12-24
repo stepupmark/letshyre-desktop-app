@@ -7,7 +7,8 @@ Date: 2026-12-24. Branch `main` at 4a603f5. Nothing in the code was changed for 
 ([0026](./decisions/0026-no-lost-answers.md)). The rest of this document describes `main` before those
 fixes. Still open:
 
-- **To decide:** 3.
+- **Settled since:** 3. An app found during the interview is closed, and costs a strike only if it stays or opens again
+  ([0028](./decisions/0028-close-apps-in-the-interview.md)).
 - **Settled since:** 12. Losing the internet no longer ends the interview: the clock waits, up to a limit, and the candidate can
   join another Wi-Fi network inside the window ([0027](./decisions/0027-reconnect-inside-the-interview.md)).
 - **Fixed since:** 26. The head turn can be skipped; the face still has to match, and a reviewer is told. And 10: the camera
