@@ -53,6 +53,8 @@ const FLOW_SIZES = [
 ] as const;
 
 const shotFlow = async (page: Page, name: string) => {
+  // Left where the last click was, the mouse would show one control as hovered.
+  await page.mouse.move(0, 0);
   for (const size of FLOW_SIZES) {
     await resize(page, size.width, size.height);
     await page.evaluate("window.scrollTo(0, 0)");
@@ -152,6 +154,22 @@ const SENT_STATES: { name: string; ready: string; view: Partial<InterviewView> }
   },
   { name: "strike", ready: "Slack", view: { warning: strike(1) } },
   { name: "last-strike", ready: "Slack", view: { strikes: 2, warning: strike(2) } },
+  { name: "app-closed", ready: "Slack", view: { warning: { kind: "appClosed", apps: ["Slack"] } } },
+  {
+    name: "app-open",
+    ready: "Close Slack",
+    view: {
+      warning: {
+        kind: "strike",
+        code: "blocked_app",
+        count: 1,
+        of: 3,
+        apps: ["Slack"],
+        app: "open",
+        stillDetected: true,
+      },
+    },
+  },
   {
     name: "submit-failed",
     ready: "Try again",
@@ -377,6 +395,10 @@ test("setup and the practice interview keep their layout", async () => {
     for (const state of SENT_STATES) {
       await sendView(app, { ...live, ...state.view });
       await expect(interview.getByText(state.ready).first()).toBeVisible();
+      // Main has no such question, so its draft can't be saved; until that shows, "Saved" does.
+      if (!state.view.phase) {
+        await expect(interview.getByText("we couldn’t save a copy")).toBeVisible();
+      }
       // Masks sit above everything, so a masked camera would cover the warning.
       await interview
         .locator("video")
