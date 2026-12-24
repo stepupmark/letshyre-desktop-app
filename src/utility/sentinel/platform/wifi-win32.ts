@@ -39,6 +39,9 @@ const JOIN_POLL_MS = 100;
 const JOIN_LIMIT_MS = 25_000;
 // Windows drops the old network before it starts on the new one, which is not a failure yet.
 const JOIN_SETTLE_MS = 3000;
+// Windows doesn't say when a password is wrong, it checks again every 7 seconds or so. A right one
+// passes in well under a second, so this leaves room for one lost check and the next.
+const PASSWORD_CHECK_MS = 8000;
 const GOOD_SIGNAL = 40;
 
 const LEVELS: readonly InternetLevel[] = ["unknown", "none", "local", "internet", "login"];
@@ -356,12 +359,18 @@ export const createWin32Wifi = (): Wifi => {
       ),
     );
     if (result !== OK) return { joined: false, authenticated: false };
+    const stopsEarly = network.kind === "password" && network.signal >= GOOD_SIGNAL;
     let authenticated = false;
+    let checkingSince: number | null = null;
     let tried = false;
     while (Date.now() - started < JOIN_LIMIT_MS) {
       await wait(JOIN_POLL_MS);
       const state = stateOf(network.guid);
-      if (state === STATE_AUTHENTICATING) authenticated = true;
+      if (state === STATE_AUTHENTICATING) {
+        authenticated = true;
+        checkingSince ??= Date.now();
+        if (stopsEarly && Date.now() - checkingSince >= PASSWORD_CHECK_MS) break;
+      } else checkingSince = null;
       if (state === STATE_CONNECTED) {
         if (connectedTo(network.guid) === network.id) return { joined: true, authenticated };
         if (Date.now() - started > JOIN_SETTLE_MS) break;
