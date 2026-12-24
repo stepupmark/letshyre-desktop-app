@@ -38,34 +38,29 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
   const date = dateOf(report.takenAt);
   const list = useQuery(scorecardsQuery()).data;
   const change = list ? changeSince(list, id) : null;
-  const view = fromAccount(report);
-  const answered = view.questions.filter((q) => q.result !== "unanswered").length;
 
   return (
     <ScoreReportView
       key={id}
-      report={view}
+      report={fromAccount(report)}
       animationId={id}
+      back={<Back />}
       header={
-        <div className="flex flex-col items-start gap-5">
-          <Back />
-          <div className="flex flex-col gap-2">
-            <PageTitle size="page" className="first-letter:uppercase">
-              {report.role ?? t("scorecards.interview")}
-            </PageTitle>
-            <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-              {date && <span>{t("scorecard.taken", { date })}</span>}
-              <span>{t("scorecard.answered", { count: answered })}</span>
-              {change && <ScoreChange change={change} />}
-            </p>
-          </div>
-        </div>
+        <>
+          <PageTitle size="heading" className="first-letter:uppercase">
+            {report.role ?? t("scorecards.interview")}
+          </PageTitle>
+          {date && (
+            <p className="mt-0.5 text-sm text-muted-foreground">{t("scorecard.taken", { date })}</p>
+          )}
+          {change && <ScoreChange change={change} className="mt-1.5 text-sm" />}
+        </>
       }
       renderAudio={(q) =>
         q.hasAudio ? (
           <SpokenAnswer id={id} index={q.number - 1} />
         ) : (
-          <p className="text-muted-foreground">{t("scorecard.noAudio")}</p>
+          <p className="text-sm text-muted-foreground">{t("scorecard.noAudio")}</p>
         )
       }
     />
@@ -89,7 +84,7 @@ export function ScorecardScreen({ id }: { id: string }) {
       ) : query.isError ? (
         <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />
       ) : (
-        <Loading label={t("scorecard.loading")} className="gap-8">
+        <Loading label={t("scorecard.loading")} className="gap-4">
           <Skeleton className="h-64 rounded-xl" />
           <Skeleton className="h-24 rounded-xl" />
           <Skeleton className="h-48 rounded-xl" />

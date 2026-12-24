@@ -1,187 +1,129 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Loading } from "@/components/loading";
-import { Skeleton } from "@/components/ui/skeleton";
-import { SectionTitle } from "@/components/section-title";
 import { Link } from "react-router";
-import { bandOf, type ScorecardItem } from "@shared/scorecard/scorecard.schema";
-import { profileQuery } from "@/features/profile";
-import { BAND_TEXT } from "@/lib/bands";
+import type { ScorecardItem } from "@shared/scorecard/scorecard.schema";
+import { Loading } from "@/components/loading";
+import { Panel, PanelHeader } from "@/components/panel";
+import { ScoreRing } from "@/components/scorecard";
+import { SectionTitle } from "@/components/section-title";
 import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { scorecardsQuery } from "../queries/account.queries";
 import { dateOf } from "../lib/format";
+import { changeSince } from "../lib/history";
 import { CardLink } from "./card-link";
-import { ScoreHistory } from "./score-history";
-import { LoadFailed, PageHeader } from "./page-state";
-import { MiniScale } from "@/components/mini-scale";
 import { PageBody } from "./page-body";
+import { LoadFailed, PageHeader } from "./page-state";
+import { ScoreChange } from "./score-change";
 
-const SKILLS = 5;
-
-function Latest({ item }: { item: ScorecardItem }) {
+function Latest({ items, item }: { items: ScorecardItem[]; item: ScorecardItem }) {
   const { t } = useTranslation();
   const date = dateOf(item.takenAt);
-  const more = item.skills.length - SKILLS;
-
+  const change = changeSince(items, item.id);
   return (
-    <div className="flex min-w-0 flex-col gap-5 p-6">
-      <div className="flex flex-col gap-1">
+    <Panel className="flex flex-wrap items-center gap-x-7 gap-y-5 px-8 py-7 short:px-6 short:py-5">
+      <ScoreRing score={item.score} size="md" animationId={`list:${item.id}`} />
+      <div className="min-w-0 flex-1 basis-60">
         <SectionTitle className="first-letter:uppercase">
           {item.role ?? t("scorecards.interview")}
         </SectionTitle>
-        <p className="text-sm text-muted-foreground">
+        <p className="mt-0.5 text-sm text-muted-foreground">
           {t("scorecards.latest")}
           {date && `, ${date}`}
         </p>
+        {change && <ScoreChange change={change} className="mt-1.5 text-sm" />}
       </div>
-      {item.score === null ? (
-        <p className="text-sm text-muted-foreground">{t("scorecards.notScored")}</p>
-      ) : (
-        <div className="flex items-baseline gap-2 border-y py-3">
-          <span className="font-figures text-step">{item.score}</span>
-          <span className="text-sm text-muted-foreground">{t("scorecard.outOf")}</span>
-        </div>
-      )}
-      {item.skills.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5">
-          {item.skills.slice(0, SKILLS).map((skill) => (
-            <li key={skill} className="rounded-md border px-2 py-0.5 text-sm">
-              {skill}
-            </li>
-          ))}
-          {more > 0 && (
-            <li className="px-1 py-0.5 text-sm text-muted-foreground">
-              {t("scorecards.more", { count: more })}
-            </li>
-          )}
-        </ul>
-      )}
-      <CardLink
-        item={item}
-        data-slot="button"
-        className={cn(buttonVariants({ size: "lg" }), "self-start px-4")}
-      >
+      <CardLink item={item} data-slot="button" className={cn(buttonVariants(), "h-10 press px-4")}>
         {t("scorecards.open")}
-        <ChevronRight aria-hidden data-icon="inline-end" className="rtl:-scale-x-100" />
+        <ArrowRight aria-hidden className="rtl:-scale-x-100" />
       </CardLink>
-    </div>
+    </Panel>
   );
 }
 
-function Rows({ items }: { items: ScorecardItem[] }) {
+function Earlier({ items }: { items: ScorecardItem[] }) {
   const { t } = useTranslation();
   return (
-    <section aria-labelledby="earlier" className="flex flex-col gap-3">
-      <SectionTitle id="earlier" size="label">
-        {t("scorecards.earlier")}
-      </SectionTitle>
-      <ul className="divide-y overflow-hidden rounded-xl border bg-card">
-        {items.map((item) => {
-          const band = item.score === null ? null : bandOf(item.score);
-          return (
-            <li key={item.id}>
-              <CardLink
-                item={item}
-                className="group grid grid-cols-[minmax(0,1fr)_minmax(6.5rem,auto)_minmax(5rem,10rem)_1rem] items-center gap-4 px-5 py-4 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
-              >
-                <span className="truncate text-sm font-medium first-letter:uppercase">
+    <Panel aria-labelledby="earlier" className="overflow-hidden">
+      <PanelHeader titleId="earlier" title={t("scorecards.earlier")} />
+      <ul className="divide-y">
+        {items.map((item) => (
+          <li key={item.id}>
+            <CardLink
+              item={item}
+              className="group flex min-h-18 items-center gap-5 px-6 py-3 transition-colors outline-none hover:bg-subtle focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium first-letter:uppercase">
                   {item.role ?? t("scorecards.interview")}
                 </span>
-                <span className="text-sm text-muted-foreground">
+                <span className="block text-sm text-muted-foreground">
                   {dateOf(item.takenAt) ?? t("scorecards.noDate")}
                 </span>
-                <span className="flex items-center gap-3">
-                  <MiniScale score={item.score} />
-                  <span
-                    className={cn(
-                      "w-14 font-figures text-sm font-semibold",
-                      band ? BAND_TEXT[band] : "text-muted-foreground",
-                    )}
-                  >
-                    {item.score ?? "—"}
-                  </span>
-                </span>
-                <ChevronRight
-                  aria-hidden
-                  className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-                />
-              </CardLink>
-            </li>
-          );
-        })}
+              </span>
+              {item.score === null ? (
+                <span className="text-sm text-muted-foreground">{t("scorecards.notScored")}</span>
+              ) : (
+                <span className="font-figures text-label">{item.score}</span>
+              )}
+              <ChevronRight
+                aria-hidden
+                className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+              />
+            </CardLink>
+          </li>
+        ))}
       </ul>
-    </section>
+    </Panel>
   );
 }
 
 function Empty() {
   const { t } = useTranslation();
   return (
-    <section className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-8">
+    <Panel className="flex flex-col items-start p-8">
       <SectionTitle>{t("scorecards.emptyTitle")}</SectionTitle>
-      <p className="max-w-note text-sm text-muted-foreground">{t("scorecards.emptyBody")}</p>
+      <p className="mt-1 text-muted-foreground">{t("scorecards.emptyBody")}</p>
       <Link
         to="/dashboard"
         data-slot="button"
-        className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-2 px-3.5")}
+        className={cn(buttonVariants({ variant: "outline" }), "mt-6 h-10 px-4")}
       >
         {t("scorecards.emptyAction")}
       </Link>
-    </section>
+    </Panel>
+  );
+}
+
+function List({ items }: { items: ScorecardItem[] }) {
+  const [latest, ...earlier] = items;
+  if (!latest) return <Empty />;
+  return (
+    <>
+      <Latest items={items} item={latest} />
+      {earlier.length > 0 && <Earlier items={earlier} />}
+    </>
   );
 }
 
 export function ScorecardsScreen() {
   const { t } = useTranslation();
   const list = useQuery(scorecardsQuery());
-  const attempts = useQuery(profileQuery()).data?.attempts;
-
-  const body = (() => {
-    if (list.data === undefined) {
-      return list.isError ? (
-        <LoadFailed onRetry={() => void list.refetch()} retrying={list.isRefetching} />
-      ) : (
-        <Loading label={t("scorecards.loading")}>
-          <Skeleton className="h-80 rounded-xl" />
-        </Loading>
-      );
-    }
-    const [latest, ...earlier] = list.data;
-    if (!latest) return <Empty />;
-    return (
-      <div className="@container flex flex-col gap-7">
-        <section
-          aria-label={t("scorecards.latest")}
-          className={cn(
-            "grid overflow-hidden rounded-xl border bg-card",
-            list.data.filter((item) => item.score !== null).length >= 2 &&
-              "@3xl:grid-cols-[minmax(0,1fr)_18rem]",
-          )}
-        >
-          <Latest item={latest} />
-          <ScoreHistory items={list.data} />
-        </section>
-        {earlier.length > 0 && <Rows items={earlier} />}
-      </div>
-    );
-  })();
-
   return (
     <PageBody>
-      <PageHeader
-        title={t("scorecards.title")}
-        lead={t("scorecards.lead")}
-        aside={
-          attempts && (
-            <p className="font-figures text-sm text-muted-foreground">
-              {t("account.attemptsLeft", { remaining: attempts.remaining, max: attempts.max })}
-            </p>
-          )
-        }
-      />
-      {body}
+      <PageHeader title={t("scorecards.title")} lead={t("scorecards.lead")} />
+      {list.data ? (
+        <List items={list.data} />
+      ) : list.isError ? (
+        <LoadFailed onRetry={() => void list.refetch()} retrying={list.isRefetching} />
+      ) : (
+        <Loading label={t("scorecards.loading")} className="gap-4">
+          <Skeleton className="h-36 rounded-xl" />
+          <Skeleton className="h-52 rounded-xl" />
+        </Loading>
+      )}
     </PageBody>
   );
 }

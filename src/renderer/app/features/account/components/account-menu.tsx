@@ -24,17 +24,18 @@ export function AccountMenu() {
     <Menu.Root>
       <Menu.Trigger
         aria-label={t("account.menu.open", { name: user.name })}
-        className="group flex items-center gap-1.5 rounded-full p-1 pe-2 text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring data-popup-open:bg-muted data-popup-open:text-foreground"
+        className="group flex items-center gap-2 rounded-full p-1.25 pe-2.5 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring data-popup-open:bg-muted"
       >
-        <CandidateAvatar name={user.name} className="size-8" />
+        <CandidateAvatar name={user.name} className="size-7.5" />
+        <span className="max-w-40 truncate max-sm:hidden">{user.name}</span>
         <ChevronDown
           aria-hidden
-          className="size-4 transition-transform duration-(--duration-base) ease-out group-data-popup-open:rotate-180"
+          className="size-4 text-muted-foreground transition-transform duration-(--duration-base) ease-out group-data-popup-open:rotate-180"
         />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={6} className="isolate z-50">
-          <Menu.Popup className="w-72 origin-(--transform-origin) rounded-lg bg-popover p-1.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+          <Menu.Popup className="w-68 origin-(--transform-origin) rounded-lg bg-popover p-1.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
             <Menu.Group>
               <Menu.GroupLabel className="flex items-center gap-3 px-2 pt-2 pb-3">
                 <CandidateAvatar name={user.name} className="size-10" />

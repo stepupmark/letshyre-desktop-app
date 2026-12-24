@@ -6,14 +6,13 @@ export function AccountBar({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "mx-auto flex h-14 items-center justify-between gap-4 px-4 sm:h-16 sm:px-8 short:h-12",
+        "mx-auto flex h-15 items-center justify-between gap-4 px-4 sm:px-8 short:h-13.5",
         className,
       )}
     >
-      <img src="/logo.png" alt="LetsHyre" className="h-6 w-auto" />
-      <div className="flex items-center gap-2">
-        <DisplayMenu />
-        <span aria-hidden className="h-6 w-px bg-border" />
+      <img src="/logo.png" alt="LetsHyre" className="h-5 w-auto" />
+      <div className="flex items-center gap-1.5">
+        <DisplayMenu compact />
         <AccountMenu />
       </div>
     </div>

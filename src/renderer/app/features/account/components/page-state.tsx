@@ -59,9 +59,9 @@ export function PageHeader({
   aside?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-      <div className="flex max-w-prose flex-col gap-2">
-        <PageTitle size="page">{title}</PageTitle>
+    <header className="mb-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div className="flex max-w-prose flex-col gap-1">
+        <PageTitle size="step">{title}</PageTitle>
         {lead && <p className="text-muted-foreground">{lead}</p>}
       </div>
       {aside}

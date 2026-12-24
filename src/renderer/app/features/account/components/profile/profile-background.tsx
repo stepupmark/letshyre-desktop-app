@@ -1,87 +1,78 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { CandidateProfile } from "@shared/profile/profile.schema";
 import { durationOf } from "../../lib/format";
 import { Chips, Section } from "./profile-parts";
 
+const joined = (...parts: (string | null)[]) => parts.filter(Boolean).join(", ");
+
+function Entry({ title, meta, children }: { title: string; meta?: string; children?: ReactNode }) {
+  return (
+    <li>
+      <p className="font-medium">{title}</p>
+      {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
+      {children && <p className="mt-1 max-w-prose text-sm">{children}</p>}
+    </li>
+  );
+}
+
 export function ProfileBackground({ profile }: { profile: CandidateProfile }) {
   const { t } = useTranslation();
-  const empty =
-    profile.experience.length +
-      profile.education.length +
-      profile.projects.length +
-      profile.skills.length +
-      profile.certifications.length ===
-    0;
-  if (empty)
+  const { experience, education, projects, skills, certifications } = profile;
+  if ([experience, education, projects, skills, certifications].every((list) => list.length === 0))
     return <p className="text-sm text-muted-foreground">{t("profilePage.emptyBackground")}</p>;
 
   return (
-    <div className="flex flex-col gap-10">
-      {profile.experience.length > 0 && (
+    <>
+      {experience.length > 0 && (
         <Section title={t("profilePage.experience")}>
-          <ol className="flex flex-col">
-            {profile.experience.map((job, i) => (
-              <li key={i} className="relative flex gap-4 pb-6 last:pb-0">
-                <span aria-hidden className="relative flex w-3 justify-center">
-                  <span className="mt-1.5 size-2.5 rounded-full border-2 border-primary bg-card" />
-                  {i < profile.experience.length - 1 && (
-                    <span className="absolute top-5 bottom-[-0.375rem] w-px bg-border" />
-                  )}
-                </span>
-                <div className="flex min-w-0 flex-col gap-1">
-                  <p className="font-medium">{job.role ?? job.company}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {[job.role ? job.company : null, durationOf(job.duration)]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </p>
-                  {job.description && <p className="max-w-prose text-sm">{job.description}</p>}
-                </div>
-              </li>
+          <ol className="flex flex-col gap-5">
+            {experience.map((job, i) => (
+              <Entry
+                key={i}
+                title={job.role ?? job.company ?? ""}
+                meta={joined(job.role ? job.company : null, durationOf(job.duration))}
+              >
+                {job.description}
+              </Entry>
             ))}
           </ol>
         </Section>
       )}
-      {profile.education.length > 0 && (
+      {education.length > 0 && (
         <Section title={t("profilePage.education")}>
           <ul className="flex flex-col gap-4">
-            {profile.education.map((school, i) => (
-              <li key={i} className="flex flex-col gap-0.5">
-                <p className="font-medium">{school.degree ?? school.institution}</p>
-                <p className="text-sm text-muted-foreground">
-                  {[school.degree ? school.institution : null, school.duration]
-                    .filter(Boolean)
-                    .join(", ")}
-                </p>
-              </li>
+            {education.map((school, i) => (
+              <Entry
+                key={i}
+                title={school.degree ?? school.institution ?? ""}
+                meta={joined(school.degree ? school.institution : null, school.duration)}
+              />
             ))}
           </ul>
         </Section>
       )}
-      {profile.projects.length > 0 && (
+      {projects.length > 0 && (
         <Section title={t("profilePage.projects")}>
           <ul className="flex flex-col gap-4">
-            {profile.projects.map((project, i) => (
-              <li key={i} className="flex flex-col gap-0.5">
-                <p className="font-medium">{project.title ?? t("profilePage.untitled")}</p>
-                {project.description && (
-                  <p className="max-w-prose text-sm text-muted-foreground">{project.description}</p>
-                )}
-              </li>
+            {projects.map((project, i) => (
+              <Entry key={i} title={project.title ?? t("profilePage.untitled")}>
+                {project.description}
+              </Entry>
             ))}
           </ul>
         </Section>
       )}
-      {profile.skills.length > 0 && (
+      {skills.length > 0 && (
         <Section title={t("profilePage.skills")}>
-          <Chips items={profile.skills} />
+          <Chips items={skills} />
         </Section>
       )}
-      {profile.certifications.length > 0 && (
+      {certifications.length > 0 && (
         <Section title={t("profilePage.certifications")}>
-          <Chips items={profile.certifications} />
+          <Chips items={certifications} />
         </Section>
       )}
-    </div>
+    </>
   );
 }
