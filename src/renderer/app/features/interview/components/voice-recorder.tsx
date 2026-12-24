@@ -5,12 +5,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { formatClock } from "@/lib/format-clock";
 import { MicrophoneFallback } from "./microphone-fallback";
+import { SkipQuestion } from "./skip-question";
 import { useAnswerRecorder, type Recording } from "../hooks/use-answer-recorder";
 
 type VoiceRecorderProps = Omit<Parameters<typeof useAnswerRecorder>[0], "maxTakeMs"> & {
   recording: Recording | null;
   maxTakeMs?: number | undefined;
   errorId?: string | undefined;
+  isLast: boolean;
+  onSkip: () => void;
 };
 
 const MAX_TAKE_MS = 3 * 60 * 1000;
@@ -18,14 +21,14 @@ const MAX_TAKE_MS = 3 * 60 * 1000;
 export function VoiceRecorder({
   errorId,
   maxTakeMs = MAX_TAKE_MS,
+  isLast,
+  onSkip,
   ...options
 }: VoiceRecorderProps) {
   const { t } = useTranslation("questions");
   const { recording } = options;
-  const { status, error, hitLimit, nearLimit, start, stop, clearError } = useAnswerRecorder({
-    ...options,
-    maxTakeMs,
-  });
+  const { status, error, failedIds, hitLimit, nearLimit, start, stop, clearError } =
+    useAnswerRecorder({ ...options, maxTakeMs });
 
   const isRecording = status === "recording";
   const isWorking = status === "starting" || status === "processing";
@@ -75,7 +78,11 @@ export function VoiceRecorder({
           </AlertDescription>
         </Alert>
       )}
-      {error && <MicrophoneFallback onChosen={clearError} />}
+      {error && (
+        <MicrophoneFallback onChosen={clearError} failedIds={failedIds}>
+          {!recording && <SkipQuestion isLast={isLast} onSkip={onSkip} />}
+        </MicrophoneFallback>
+      )}
     </div>
   );
 }

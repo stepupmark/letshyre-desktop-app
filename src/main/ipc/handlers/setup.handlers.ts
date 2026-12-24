@@ -172,7 +172,7 @@ export const createSetupHandlers = (
     record({ type: "identity.voiceSubmitted", bytes: input.audio.byteLength });
   },
 
-  "identity.submitPhoto": async ({ jpeg, deviceId }) => {
+  "identity.submitPhoto": async ({ jpeg, deviceId, headTurn }) => {
     const current = getSession();
     const userId = signedInId();
     if (!current.practice && (await photoTries(userId)).attemptsLeft === 0)
@@ -183,11 +183,17 @@ export const createSetupHandlers = (
     // Only an answer uses up a try; a lost connection or a server error does not.
     if (!current.practice) await notePhotoTry(userId, match);
     assertCurrent(current);
-    updateEvidence({ faceMatched: match });
+    updateEvidence({ faceMatched: match, headTurn: match ? headTurn : null });
     if (match) chooseDevice({ cameraId: deviceId });
     setReferencePhoto(match ? jpeg : null);
     const tries = await photoTries(userId);
-    record({ type: "identity.photoChecked", match, reason, attemptsLeft: tries.attemptsLeft });
+    record({
+      type: "identity.photoChecked",
+      match,
+      reason,
+      headTurn,
+      attemptsLeft: tries.attemptsLeft,
+    });
     return { match, reason, ...tries };
   },
 

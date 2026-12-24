@@ -6,13 +6,21 @@ export type CheckState = "done" | "current" | "waiting";
 
 const ICONS = { done: CircleCheck, current: CircleDot, waiting: CircleDashed };
 
-type LivenessChecksProps = { left: CheckState; right: CheckState; framed: CheckState };
+type LivenessChecksProps = {
+  left: CheckState;
+  right: CheckState;
+  framed: CheckState;
+  headTurnDeclined: boolean;
+};
 
-export function LivenessChecks({ left, right, framed }: LivenessChecksProps) {
+export function LivenessChecks({ left, right, framed, headTurnDeclined }: LivenessChecksProps) {
   const { t } = useTranslation();
-  const checks = [
+  const turns = [
     { state: left, label: "identity.turnLeft" },
     { state: right, label: "identity.turnRight" },
+  ] as const;
+  const checks = [
+    ...(headTurnDeclined ? [] : turns),
     { state: framed, label: "identity.faceInFrame" },
   ] as const;
   const done = checks.filter(({ state }) => state === "done").length;

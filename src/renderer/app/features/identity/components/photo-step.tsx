@@ -20,6 +20,7 @@ import { useIdentityTakesStore, type CapturedPhoto } from "../stores/identity-ta
 import { submitErrorKey } from "../lib/identity-errors";
 import { CameraViewfinder } from "./camera-viewfinder";
 import { DeviceRecovery } from "./device-recovery";
+import { HeadTurnHelp } from "./head-turn-help";
 import { LivenessChecks, type CheckState } from "./liveness-checks";
 import { RegisteredPhoto } from "./registered-photo";
 import { RetakeVerifiedDialog } from "./retake-verified-dialog";
@@ -62,8 +63,8 @@ export function PhotoStep({
   const watch = useFaceWatch(video, isLive && !photo);
   const submit = useMutation({
     mutationKey: identityKeys.photo(),
-    mutationFn: async (blob: Blob) =>
-      submitPhoto(new Uint8Array(await blob.arrayBuffer()), cameraId),
+    mutationFn: async ({ blob, headTurn }: CapturedPhoto) =>
+      submitPhoto(new Uint8Array(await blob.arrayBuffer()), cameraId, headTurn),
   });
 
   useEffect(() => {
@@ -87,17 +88,19 @@ export function PhotoStep({
     right: -(watch.sample?.minYaw ?? 0) >= TURN,
   };
   const alive = turned.left && turned.right;
+  const declined = useIdentityTakesStore((state) => state.headTurnDeclined);
+  const facing = alive || declined;
   const framing = watch.sample?.framing ?? null;
   // The on-device model is a help, never a gate: without it the candidate can still go on.
   const canCapture =
-    wait === 0 && isLive && hasFrame && (watch.unavailable || (alive && framing === "ok"));
+    wait === 0 && isLive && hasFrame && (watch.unavailable || (facing && framing === "ok"));
   const guidance = canCapture
     ? t("identity.readyToCapture")
     : watch.unavailable || !isLive || !hasFrame
       ? null
-      : !turned.left
+      : !facing && !turned.left
         ? t("identity.turnLeft")
-        : !turned.right
+        : !facing && !turned.right
           ? t("identity.turnRight")
           : framing && framing !== "ok"
             ? t(`identity.framing.${framing}`)
@@ -105,7 +108,8 @@ export function PhotoStep({
 
   const handleCapture = async () => {
     const blob = await capture();
-    if (blob) setPhoto({ blob, url: URL.createObjectURL(blob) });
+    const headTurn = alive ? "done" : declined ? "declined" : "unchecked";
+    if (blob) setPhoto({ blob, url: URL.createObjectURL(blob), headTurn });
   };
 
   const countdown = useCaptureCountdown(canCapture && !photo, () => void handleCapture());
@@ -163,7 +167,7 @@ export function PhotoStep({
               pending={submit.isPending}
               onClick={() => {
                 if (photo === kept) onKept();
-                else submit.mutate(photo.blob, { onSuccess: (result) => onChecked(photo, result) });
+                else submit.mutate(photo, { onSuccess: (result) => onChecked(photo, result) });
               }}
             >
               {photo === kept ? undefined : t("identity.verifyPhoto")}
@@ -218,7 +222,13 @@ export function PhotoStep({
             <LivenessChecks
               left={photo ? "done" : stateOf(turned.left, true)}
               right={photo ? "done" : stateOf(turned.right, turned.left)}
-              framed={photo ? "done" : stateOf(alive && framing === "ok", alive)}
+              framed={photo ? "done" : stateOf(facing && framing === "ok", facing)}
+              headTurnDeclined={declined}
+            />
+          )}
+          {!watch.unavailable && !photo && !facing && (
+            <HeadTurnHelp
+              onDecline={() => useIdentityTakesStore.setState({ headTurnDeclined: true })}
             />
           )}
         </Panel>

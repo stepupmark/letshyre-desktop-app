@@ -20,6 +20,16 @@ const UPLOAD_BYTES_PER_MS = 64;
 export const expectedUploadMs = (input: AnswerInput): number =>
   input.kind === "audio" ? Math.round(input.audio.byteLength / UPLOAD_BYTES_PER_MS) : 0;
 
+// The server has no field for a skipped question, so the answer itself says why it is missing.
+const SKIPPED_ANSWER = "[No answer: the candidate's microphone did not work]";
+
+const answerBody = (input: AnswerInput) => {
+  if (input.kind === "text") return { answer: input.answer };
+  if (input.kind === "skip") return { answer: SKIPPED_ANSWER };
+  const audio = Buffer.from(input.audio).toString("base64");
+  return { audio_file: `data:${input.mimeType};base64,${audio}` };
+};
+
 const id = z.union([z.string(), z.number()]).transform(String);
 
 const count = z
@@ -141,15 +151,9 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
     input: AnswerInput,
     questionNumber: number,
   ): Promise<AnswerReply> => {
-    const body =
-      input.kind === "text"
-        ? { answer: input.answer }
-        : {
-            audio_file: `data:${input.mimeType};base64,${Buffer.from(input.audio).toString("base64")}`,
-          };
     const response = await backend.post<unknown>(
       `${BASE}/answer/`,
-      { interview_id: ids.interviewId, session_id: ids.sessionId, ...body },
+      { interview_id: ids.interviewId, session_id: ids.sessionId, ...answerBody(input) },
       {
         timeout: ANSWER_TIMEOUT_MS + expectedUploadMs(input),
         ...idempotent(`${ids.interviewId}:${questionNumber}`),

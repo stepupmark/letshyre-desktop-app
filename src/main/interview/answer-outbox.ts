@@ -27,7 +27,8 @@ export const createAnswerOutbox = (api: InterviewApi) => {
   ): Promise<AnswerReply> => {
     // Held first, so an answer that fails to send still goes with the submission.
     if (input.kind === "text") draft = { questionNumber, text: input.answer };
-    else voice = { audio: input.audio, mimeType: input.mimeType, questionNumber };
+    else if (input.kind === "audio")
+      voice = { audio: input.audio, mimeType: input.mimeType, questionNumber };
     const request = api.answer(ids, input, questionNumber);
     inFlight = request;
     try {

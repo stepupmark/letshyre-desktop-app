@@ -6,6 +6,7 @@ import {
   type CameraHint,
 } from "@shared/vision/camera-incidents";
 import type { DetectFinding } from "@shared/vision/detect-rules";
+import { FRAME_GAP_MS } from "@shared/vision/feed-watch";
 import type { VisionApi } from "@main/api/vision.api";
 import { record } from "@main/journal/event-journal";
 
@@ -184,9 +185,6 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
 };
 
 export type CameraMonitor = ReturnType<typeof createCameraMonitor>;
-
-// No frame for this long while live means the camera is gone or covered with a dead feed.
-export const FRAME_GAP_MS = 20_000;
 
 // Raises one `camera_lost` per silent gap; a frame resets it.
 export const createFrameWatchdog = (onLost: () => void, now: () => number = Date.now) => {

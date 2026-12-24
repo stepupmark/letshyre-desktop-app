@@ -1,6 +1,6 @@
 import type { GuardState } from "@shared/policy/guard-machine";
 import type { SessionStep } from "@shared/session/session-machine";
-import type { MediaAccess, RoleChoice } from "./setup.schema";
+import type { HeadTurn, MediaAccess, RoleChoice } from "./setup.schema";
 
 export const PREFLIGHT_MAX_AGE_MS = 60_000;
 
@@ -25,6 +25,8 @@ export type SetupEvidence = {
   media: MediaAccess | null;
   voiceSubmitted: boolean;
   faceMatched: boolean;
+  // How the matched photo was shown to be of a live person. It opens no door.
+  headTurn: HeadTurn | null;
   roleChoice: RoleChoice | null;
   guard: GuardState["status"];
 };
@@ -36,6 +38,7 @@ export const emptyEvidence: SetupEvidence = {
   media: null,
   voiceSubmitted: false,
   faceMatched: false,
+  headTurn: null,
   roleChoice: null,
   guard: "clear",
 };

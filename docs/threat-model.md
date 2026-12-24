@@ -80,6 +80,11 @@ blocks importing `shell` anywhere else.
 by the same targets it may close, main reads the icon only for a program its latest scan found, and
 only the picture leaves main, never the path.
 
+**Live person at the photo check (flagged when skipped).** Turning the head shows that the camera sees a
+person and not a held-up photo. The renderer judges it, so it is a help and not proof. A candidate can say
+they cannot do it, and it is also skipped when the face model does not run. The face match, done by the server, is always
+required. Main records a skip as `identity.headTurnSkipped` once the interview starts, for a reviewer (decision 0026).
+
 **Signing in again (built).** If the server ends the sign-in during an interview, the interview window
 asks for the password (`interview.signIn`). Main adds the email itself, accepts only the account that is
 taking the interview, and only once a refresh has been refused. The new tokens stay in main, and the

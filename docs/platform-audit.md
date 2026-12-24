@@ -7,9 +7,12 @@ Date: 2026-12-24. Branch `main` at 4a603f5. Nothing in the code was changed for 
 ([0026](./decisions/0026-no-lost-answers.md)). The rest of this document describes `main` before those
 fixes. Still open:
 
-- **To decide:** 3, 10, 11, 20 and 26; whether a question can be skipped (8); and a limit on total time
+- **To decide:** 3, and a limit on total time
   offline (12).
-- **Backend:** 9, 19, and accepting the previous refresh token for a minute (7).
+- **Fixed since:** 26. The head turn can be skipped; the face still has to match, and a reviewer is told. And 10: the camera
+  strikes stay, and the rules now name them and their times. The site shows the old text and needs the same check.
+- **Kept as it is:** 11, typed answers stop at 100 words, so the site has to change from 200. And 20, only `is_profile: true` lets a candidate in, because the profile has to be complete first.
+- **Backend:** 9, 19, whether a voice question takes the text sent for a skip (8), and accepting the previous refresh token for a minute (7).
 
 What turned up while fixing them:
 

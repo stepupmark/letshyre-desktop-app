@@ -24,6 +24,7 @@ import { startRestoreGuard } from "@main/lockdown/restore-guard";
 import { watchLockFailures } from "@main/lockdown/failure-watch";
 import { isCaptureCard, isVirtualCamera } from "@shared/sentinel/deep-rules";
 import { isVirtualAudio } from "@shared/sentinel/virtual-audio";
+import { FRAME_GAP_MS } from "@shared/vision/feed-watch";
 import {
   foregroundWithSentinel,
   onInputReport,
@@ -38,12 +39,7 @@ import { createInterviewWindow } from "@main/windows/interview-window";
 import { followTextSize } from "@main/platform/text-size";
 import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window-registry";
 import { createDeviceGovernor } from "@main/vision/device-governor";
-import {
-  createCameraMonitor,
-  createFrameWatchdog,
-  FRAME_GAP_MS,
-  type CameraMonitor,
-} from "./camera-monitor";
+import { createCameraMonitor, createFrameWatchdog, type CameraMonitor } from "./camera-monitor";
 import { startDetection } from "./detection-engine";
 import { saveEvidence } from "./evidence-store";
 import type { ReviewUploads } from "./review-upload";
@@ -313,6 +309,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
     watchSignals(current);
     if (scope) events.start(scope, options.candidateIsActive(scope.userId));
     noteApiCertificate();
+    const { headTurn } = getEvidence();
+    if (headTurn !== "done") record({ type: "identity.headTurnSkipped", why: headTurn });
     if (interviewId && userId) {
       void recorder.start(interviewId, userId).catch((error: unknown) => {
         recorder.failed("Recording could not start");

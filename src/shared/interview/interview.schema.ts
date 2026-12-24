@@ -138,6 +138,8 @@ export const answerInputSchema = z.discriminatedUnion("kind", [
   }),
   // `quiet`: hardly any speech was heard in it, and the candidate sent it anyway.
   voiceTakeSchema.extend({ kind: z.literal("audio"), quiet: z.boolean().optional() }),
+  // A voice question left unanswered because no microphone worked.
+  z.strictObject({ kind: z.literal("skip") }),
 ]);
 
 export type AnswerInput = z.infer<typeof answerInputSchema>;

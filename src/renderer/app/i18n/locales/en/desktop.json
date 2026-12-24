@@ -191,8 +191,8 @@
     "warningsTitle": "These only give you a warning",
     "warnings": {
       "faceFrame": "Your face briefly leaving the frame",
-      "lighting": "Poor lighting or an unclear view of your face",
-      "cameraPause": "Your camera pausing for a moment"
+      "lighting": "A dim room, as long as your face can still be seen",
+      "cameraPause": "Your camera pausing for less than {off} seconds"
     },
     "limits": {
       "strikes": "After {max} strikes the interview ends and your answers are submitted.",
@@ -228,7 +228,8 @@
       "window": "Leaving this window or full screen",
       "people": "Someone else in view, or nobody in view",
       "devices": "A phone or another device in view",
-      "screens": "Screen sharing or an extra display"
+      "screens": "Screen sharing or an extra display",
+      "camera": "A camera that is covered, completely dark or frozen for {dark} seconds, or off for {off} seconds"
     },
     "endsTitle": "These can end the interview at once",
     "endsNote": "A blocked app, an AI tool or remote access that is still running when we look again seconds later.",
@@ -298,6 +299,13 @@
     "turnLeft": "Turn your head left",
     "turnRight": "Turn your head right",
     "faceInFrame": "Look straight at the camera",
+    "headTurn": {
+      "action": "I can’t turn my head",
+      "title": "Continue without turning your head?",
+      "body": "That’s fine. You still take the photo and it still has to match your profile. We’ll note that this check was skipped, so a reviewer can look at your recording.",
+      "cancel": "Go back",
+      "confirm": "Continue without it"
+    },
     "retakePhoto": "Retake photo",
     "retakeVerifiedTitle": "Take a new photo?",
     "retakeVerifiedBody": "This photo is already verified. A new one replaces it, has to match again and uses one of your tries.",

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { InterviewRules } from "@shared/setup/setup.schema";
+import { FEED_HOLD_MS, FRAME_GAP_MS } from "@shared/vision/feed-watch";
 import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,8 +12,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-const STRIKES = ["window", "people", "devices", "screens"] as const;
+const STRIKES = ["window", "people", "devices", "screens", "camera"] as const;
 const WARNINGS = ["faceFrame", "lighting", "cameraPause"] as const;
+const CAMERA_LIMITS = { dark: FEED_HOLD_MS / 1000, off: FRAME_GAP_MS / 1000 };
 
 function Rules({ title, items }: { title: string; items: string[] }) {
   return (
@@ -42,12 +44,12 @@ export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) 
         <div className="mt-6 flex max-h-[55vh] flex-col gap-6 overflow-y-auto short:mt-4">
           <Rules
             title={t("rules.strikesTitle")}
-            items={STRIKES.map((key) => t(`rules.strikeList.${key}`))}
+            items={STRIKES.map((key) => t(`rules.strikeList.${key}`, CAMERA_LIMITS))}
           />
           <Rules title={t("rules.endsTitle")} items={[t("rules.endsNote")]} />
           <Rules
             title={t("rules.warningsTitle")}
-            items={WARNINGS.map((key) => t(`rules.warnings.${key}`))}
+            items={WARNINGS.map((key) => t(`rules.warnings.${key}`, CAMERA_LIMITS))}
           />
           <Rules
             title={t("rules.limitsTitle")}

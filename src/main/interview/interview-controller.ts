@@ -469,6 +469,8 @@ export const createInterviewController = (options: ControllerOptions) => {
     // Throws when the server did not take the answer, so the page can offer a retry.
     answer: async (input: AnswerInput): Promise<void> => {
       if (!ids || state.phase !== "active") return;
+      if (input.kind === "skip" && state.question?.kind !== "voice")
+        throw new IpcError("WRONG_STATE");
       holdForSend(input);
       const sentAt = performance.now();
       dispatch({ type: "answerSent" });
@@ -477,6 +479,9 @@ export const createInterviewController = (options: ControllerOptions) => {
       }
       if (input.kind === "audio" && input.quiet) {
         record({ type: "answer.quietVoice", question: state.questionNumber });
+      }
+      if (input.kind === "skip") {
+        record({ type: "answer.skipped", question: state.questionNumber });
       }
       try {
         const reply = await outbox.send(ids, input, state.questionNumber);

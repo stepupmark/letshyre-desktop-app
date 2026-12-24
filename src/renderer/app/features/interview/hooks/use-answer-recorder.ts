@@ -46,6 +46,8 @@ export function useAnswerRecorder({
   const [status, setStatus] = useState<"idle" | "starting" | "recording" | "processing">("idle");
   const [nearLimit, setNearLimit] = useState(false);
   const [error, setError] = useState<RecorderError | null>(null);
+  // The microphone of each failed try on this question, "" for the system default.
+  const [failedIds, setFailedIds] = useState<readonly string[]>([]);
   const [hitLimit, setHitLimit] = useState(false);
 
   useEffect(() => () => takeRef.current?.abort(), []);
@@ -67,6 +69,11 @@ export function useAnswerRecorder({
     [recording],
   );
 
+  const fail = (reason: RecorderError) => {
+    setError(reason);
+    setFailedIds((ids) => [...ids, devices.data?.microphoneId ?? ""]);
+  };
+
   const start = async () => {
     if (status !== "idle") return;
     const take = new AbortController();
@@ -83,7 +90,7 @@ export function useAnswerRecorder({
       });
     } catch {
       if (!signal.aborted) {
-        setError("voice.errors.micUnavailable");
+        fail("voice.errors.micUnavailable");
         setStatus("idle");
       }
       return;
@@ -137,7 +144,7 @@ export function useAnswerRecorder({
           const speech = await finishSpeech();
           if (signal.aborted) return;
           if (lost) {
-            setError("voice.errors.micLost");
+            fail("voice.errors.micLost");
             return;
           }
           const blob = new Blob(chunks, { type: MIME_TYPE });
@@ -145,7 +152,7 @@ export function useAnswerRecorder({
           if (blob.size === 0 || (quiet && !heardLittle.current)) {
             heardLittle.current = quiet;
             if (!recording) onPartial(null);
-            setError("voice.errors.noSound");
+            fail("voice.errors.noSound");
             return;
           }
           const audio = new Uint8Array(await blob.arrayBuffer());
@@ -157,7 +164,7 @@ export function useAnswerRecorder({
               quiet,
             });
         } catch {
-          if (!signal.aborted) setError("voice.errors.micLost");
+          if (!signal.aborted) fail("voice.errors.micLost");
         } finally {
           if (!signal.aborted) setStatus("idle");
         }
@@ -167,7 +174,7 @@ export function useAnswerRecorder({
     } catch {
       release();
       void finishSpeech();
-      setError("voice.errors.micUnavailable");
+      fail("voice.errors.micUnavailable");
       setStatus("idle");
       return;
     }
@@ -183,6 +190,7 @@ export function useAnswerRecorder({
   return {
     status,
     error,
+    failedIds,
     hitLimit,
     nearLimit,
     start,

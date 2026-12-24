@@ -106,7 +106,7 @@ test("only answered photos use up tries, and the pause outlives a sign-out and a
     async () => null,
     {} as RulesSource,
   );
-  const photo = { jpeg: new Uint8Array([1]), deviceId: "camera" };
+  const photo = { jpeg: new Uint8Array([1]), deviceId: "camera", headTurn: "done" as const };
   await expect(handlers["identity.submitPhoto"](photo, event)).rejects.toMatchObject({
     code: "NETWORK",
   });
@@ -128,6 +128,28 @@ test("only answered photos use up tries, and the pause outlives a sign-out and a
   const restarted = await import("@main/setup/photo-tries");
   expect(restarted.photoTries).not.toBe(photoTries);
   expect(await restarted.photoTries("u1")).toMatchObject({ attemptsLeft: 0 });
+});
+
+test("a skipped head turn still needs a matching face, and is kept for the reviewer", async () => {
+  session.current = signedInAs("u3");
+  resetEvidence(false);
+  const event = {} as IpcMainInvokeEvent;
+  const submitPhoto = vi
+    .fn<IdentityApi["submitPhoto"]>()
+    .mockResolvedValueOnce({ match: false, reason: null })
+    .mockResolvedValue({ match: true, reason: null });
+  const handlers = createSetupHandlers(
+    { submitVoice: vi.fn(), submitPhoto },
+    {} as RoleApi,
+    async () => null,
+    {} as RulesSource,
+  );
+  const photo = { jpeg: new Uint8Array([1]), deviceId: null, headTurn: "declined" as const };
+
+  await handlers["identity.submitPhoto"](photo, event);
+  expect(getEvidence()).toMatchObject({ faceMatched: false, headTurn: null });
+  await handlers["identity.submitPhoto"](photo, event);
+  expect(getEvidence()).toMatchObject({ faceMatched: true, headTurn: "declined" });
 });
 
 test("a back from a step the candidate already left changes nothing", async () => {

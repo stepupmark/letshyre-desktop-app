@@ -36,6 +36,13 @@
     "recordedStatus": "Listen back, or record it again.",
     "quietStatus": "We could barely hear you. Listen back, and record it again if you can.",
     "useAnother": "Use another microphone",
+    "skip": {
+      "note": "No microphone is working? You can move on without an answer.",
+      "action": "Skip question",
+      "title": "Skip this question?",
+      "body": "It will have no answer, and we’ll note that your microphone didn’t work. You can’t come back to it.",
+      "bodyLast": "It will have no answer, and we’ll note that your microphone didn’t work. This is the last question, so your interview will be submitted."
+    },
     "recordingStatus": "Take your time. Press stop when you have finished.",
     "readyStatus": "Press the microphone when you are ready. You have up to {time}.",
     "nearLimit": "Finish your answer. The recording stops in a few seconds.",

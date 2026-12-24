@@ -1,13 +1,16 @@
 import { create } from "zustand";
+import type { HeadTurn } from "@shared/setup/setup.schema";
 import { isSetupStep } from "@shared/session/session-machine";
 import { useSessionStore } from "@/features/session";
 
 export type Recording = { blob: Blob; url: string };
-export type CapturedPhoto = { blob: Blob; url: string };
+export type CapturedPhoto = { blob: Blob; url: string; headTurn: HeadTurn };
 
 type IdentityTakesStore = {
   voice: Recording | null;
   photo: CapturedPhoto | null;
+  // Asked once per setup, not again for each retake.
+  headTurnDeclined: boolean;
   keepVoice: (voice: Recording | null) => void;
   keepPhoto: (photo: CapturedPhoto | null) => void;
 };
@@ -21,6 +24,7 @@ const release = (previous: { url: string } | null, next: { url: string } | null)
 export const useIdentityTakesStore = create<IdentityTakesStore>()((set, get) => ({
   voice: null,
   photo: null,
+  headTurnDeclined: false,
   keepVoice: (voice) => {
     release(get().voice, voice);
     set({ voice });
@@ -38,4 +42,5 @@ useSessionStore.subscribe(({ snapshot }, previous) => {
   const { keepVoice, keepPhoto } = useIdentityTakesStore.getState();
   keepVoice(null);
   keepPhoto(null);
+  useIdentityTakesStore.setState({ headTurnDeclined: false });
 });

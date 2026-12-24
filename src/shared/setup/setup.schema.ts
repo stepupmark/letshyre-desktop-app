@@ -45,7 +45,17 @@ export const voiceInputSchema = z.strictObject({
   deviceId,
 });
 
-export const photoInputSchema = z.strictObject({ jpeg: bytes(PHOTO_MAX_BYTES), deviceId });
+// `declined`: the candidate said they cannot turn their head. `unchecked`: the on-device face
+// model did not run. A reviewer checks both.
+const headTurnSchema = z.enum(["done", "declined", "unchecked"]);
+
+export type HeadTurn = z.infer<typeof headTurnSchema>;
+
+export const photoInputSchema = z.strictObject({
+  jpeg: bytes(PHOTO_MAX_BYTES),
+  deviceId,
+  headTurn: headTurnSchema,
+});
 
 export const chosenDevicesSchema = z.strictObject({
   cameraId: z.string().nullable(),

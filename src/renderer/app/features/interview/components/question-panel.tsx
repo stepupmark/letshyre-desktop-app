@@ -123,6 +123,9 @@ export function QuestionPanel({
     if (input) send.mutate(input);
   };
 
+  const skip = () => send.mutate({ kind: "skip" });
+  const resend = () => (send.variables?.kind === "skip" && !recording ? skip() : submit());
+
   const busy = isSending || send.isPending;
   const showSkeleton = useSlow(busy && !isLast, SKELETON_AFTER_MS);
   const showMissing = missing && !tooLong && payload() === null;
@@ -196,6 +199,8 @@ export function QuestionPanel({
             onPartial={onPartial}
             remainingMs={remainingMs}
             practice={practice}
+            isLast={isLast}
+            onSkip={skip}
             errorId={errorId}
             editorAction={
               <Button
@@ -220,7 +225,7 @@ export function QuestionPanel({
               missing={showMissing && t(MISSING_ANSWER[kind])}
               sendFailed={send.isError}
               draftFailed={Boolean(failedRecording) || draft.saveFailed}
-              onResend={submit}
+              onResend={resend}
               onResave={() =>
                 failedRecording ? void keepRecording(failedRecording) : draft.flushDraft()
               }
@@ -238,7 +243,7 @@ export function QuestionPanel({
         onNext={submit}
         canFinish={() => requireAnswer() !== null}
       />
-      <SignInAgain open={signInNeeded} onSignedIn={submit} onLeave={onLeave} />
+      <SignInAgain open={signInNeeded} onSignedIn={resend} onLeave={onLeave} />
     </div>
   );
 }

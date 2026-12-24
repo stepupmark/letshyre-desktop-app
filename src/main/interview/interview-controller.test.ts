@@ -65,6 +65,27 @@ const controllerWith = (api: Partial<InterviewApi>, options: Options = {}) =>
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
+test("only a voice question can be skipped, and the interview moves on", async () => {
+  const voice = {
+    ...started,
+    question: { ...started.question, kind: "voice" },
+  } as StartedInterview;
+  const answer = vi.fn<InterviewApi["answer"]>().mockResolvedValue({
+    next: { ...started.question, kind: "typing" } as StartedInterview["question"],
+    questionNumber: 2,
+    completed: false,
+    scorecard: null,
+  });
+  const controller = controllerWith({ start: async () => voice, answer });
+  await controller.begin();
+
+  await controller.answer({ kind: "skip" });
+  expect(controller.view().questionNumber).toBe(2);
+  await expect(controller.answer({ kind: "skip" })).rejects.toMatchObject({ code: "WRONG_STATE" });
+  expect(answer).toHaveBeenCalledTimes(1);
+  controller.dispose();
+});
+
 test("a start lost to the network is retried with the same key", async () => {
   const start = vi.fn().mockRejectedValueOnce(offline()).mockResolvedValueOnce(started);
   const controller = controllerWith({ start });

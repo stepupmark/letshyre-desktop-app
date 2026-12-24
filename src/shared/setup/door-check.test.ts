@@ -9,6 +9,7 @@ const ready: SetupEvidence = {
   media: { camera: "granted", microphone: "granted" },
   voiceSubmitted: true,
   faceMatched: true,
+  headTurn: "done",
   roleChoice: { custom: false },
   guard: "clear",
 };

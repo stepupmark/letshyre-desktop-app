@@ -17,6 +17,11 @@ tries. Sending an answer stopped the clock with no limit, which could be used to
   that window is recorded.
 - **Microphone:** when the chosen one fails, the others are offered, without the virtual ones. The recording
   moves to the new one too. A take with hardly any speech is turned down once, then accepted and flagged.
+- **Skipping a voice question:** offered only after two failed tries, once every microphone has failed.
+  It is sent as a text answer that says the microphone did not work, and `answer.skipped` is recorded.
+- **Head turn:** a candidate who cannot turn their head can say so and continue. The photo still has to match
+  the profile, and `identity.headTurnSkipped` tells a reviewer to check the recording. The same is recorded
+  when the on-device face model did not run, which used to pass without a trace.
 - **Clock while sending:** 30 s per question are free, plus the time a voice answer needs to upload. After
   that the clock runs and `interview.longSend` is recorded.
 - **Disconnects:** only a server that cannot be reached counts, not one that answers with an error.
@@ -31,6 +36,10 @@ tries. Sending an answer stopped the clock with no limit, which could be used to
 
 - Total time offline has no limit of its own; one long outage still counts once. A limit would be a new
   rule for candidates, so it is left to decide.
+- Someone holding up a photo can also say they cannot turn their head. Only a reviewer who sees the flag
+  catches that, and the flag stays on the computer until the server takes events (finding 9).
+- A candidate who unplugs every microphone can skip a voice question. It goes in without an answer and is recorded.
+- The server has no field for a skip, so the text answer needs confirming with the backend.
 - A candidate can send a nearly silent voice answer on the second try. It is flagged for a reviewer.
 - If the server ends the sign-in because the password was changed or the account was blocked, the
   candidate can only leave. Their answers are kept for the next sign-in.
