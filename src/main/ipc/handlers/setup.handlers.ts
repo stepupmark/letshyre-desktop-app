@@ -1,6 +1,6 @@
 import { IpcError } from "@shared/ipc/result";
 import { checkDoor } from "@shared/setup/door-check";
-import { MIN_SKILLS, PHOTO_ATTEMPTS, type RoleLookupResult } from "@shared/setup/setup.schema";
+import { MIN_SKILLS, type RoleLookupResult } from "@shared/setup/setup.schema";
 import { reduceSession, type SessionStep } from "@shared/session/session-machine";
 import { toIpcError } from "@main/api/api-error";
 import type { IdentityApi } from "@main/api/identity.api";
@@ -21,6 +21,7 @@ import {
   readScreenAccess,
   requestMediaAccess,
 } from "@main/setup/media-access";
+import { notePhotoTry, photoTries } from "@main/setup/photo-tries";
 import { runPreflight } from "@main/setup/preflight";
 import { setReferencePhoto } from "@main/setup/reference-photo";
 import { chooseDevice, getEvidence, updateEvidence } from "@main/setup/setup-evidence";
@@ -63,28 +64,18 @@ const orIpcError = async <T>(work: Promise<T>): Promise<T> => {
   }
 };
 
-// A held-up photo should not get endless tries.
-const PHOTO_COOLDOWN_MS = 10 * 60 * 1000;
-
-let photoAttempts = 0;
-let photoLockedUntil = 0;
 // The last lookup main made itself; a chosen role and skills must come from it.
 let lookupSequence = 0;
 let lastLookup: Extract<RoleLookupResult, { kind: "skills" }> | null = null;
 
-// Leaving setup keeps the photo tries and pause, or Home would hand out fresh ones.
 onSessionChange(({ step }) => {
-  if (step !== "idle" && step !== "authenticated") return;
-  lastLookup = null;
-  if (step !== "idle") return;
-  photoAttempts = 0;
-  photoLockedUntil = 0;
+  if (step === "idle" || step === "authenticated") lastLookup = null;
 });
 
-const photoTries = (now: number) => {
-  const retryInSeconds = Math.max(0, Math.ceil((photoLockedUntil - now) / 1000));
-  const used = photoAttempts >= PHOTO_ATTEMPTS && retryInSeconds === 0 ? 0 : photoAttempts;
-  return { attemptsLeft: PHOTO_ATTEMPTS - used, retryInSeconds };
+const signedInId = (): string => {
+  const { user } = getSession();
+  if (!user) throw new IpcError("WRONG_STATE");
+  return user.id;
 };
 
 export const createSetupHandlers = (
@@ -183,23 +174,21 @@ export const createSetupHandlers = (
 
   "identity.submitPhoto": async ({ jpeg, deviceId }) => {
     const current = getSession();
-    const now = Date.now();
-    if (now < photoLockedUntil) throw new IpcError("RATE_LIMITED");
-    if (photoAttempts >= PHOTO_ATTEMPTS) photoAttempts = 0;
-    photoAttempts += 1;
+    const userId = signedInId();
+    if (!current.practice && (await photoTries(userId)).attemptsLeft === 0)
+      throw new IpcError("RATE_LIMITED");
     const { match, reason } = current.practice
       ? { match: true, reason: null }
       : await orIpcError(identity.submitPhoto(jpeg));
+    // Only an answer uses up a try; a lost connection or a server error does not.
+    if (!current.practice) await notePhotoTry(userId, match);
     assertCurrent(current);
     updateEvidence({ faceMatched: match });
     if (match) chooseDevice({ cameraId: deviceId });
     setReferencePhoto(match ? jpeg : null);
-    record({ type: "identity.photoChecked", match, reason, attempt: photoAttempts });
-    const locked = !match && photoAttempts >= PHOTO_ATTEMPTS;
-    const attemptsLeft = match ? PHOTO_ATTEMPTS : PHOTO_ATTEMPTS - photoAttempts;
-    if (match) photoAttempts = 0;
-    if (locked) photoLockedUntil = now + PHOTO_COOLDOWN_MS;
-    return { match, reason, attemptsLeft, retryInSeconds: locked ? PHOTO_COOLDOWN_MS / 1000 : 0 };
+    const tries = await photoTries(userId);
+    record({ type: "identity.photoChecked", match, reason, attemptsLeft: tries.attemptsLeft });
+    return { match, reason, ...tries };
   },
 
   "permissions.screen": async () => readScreenAccess(),
@@ -208,7 +197,7 @@ export const createSetupHandlers = (
 
   "identity.progress": async () => {
     const { voiceSubmitted, faceMatched } = getEvidence();
-    return { voiceSubmitted, faceMatched, ...photoTries(Date.now()) };
+    return { voiceSubmitted, faceMatched, ...(await photoTries(signedInId())) };
   },
 
   "role.lookup": async (name) => {
@@ -256,6 +245,7 @@ export const createSetupHandlers = (
 
   "rules.get": async () => {
     await rules.refresh();
-    return rules.current().rules;
+    const current = rules.current();
+    return { ...current.rules, durationMinutes: Math.round(current.durationMs / 60_000) };
   },
 });

@@ -10,6 +10,13 @@ const rootOf = (certificate: Electron.Certificate): Electron.Certificate => {
   return current;
 };
 
+let certificate: { root: string; issuer: string; verified: string } | null = null;
+
+// Seen at sign-in, before the interview has a record of its own, so it is noted there again.
+export const noteApiCertificate = (): void => {
+  if (certificate) record({ type: "network.apiCertificate", ...certificate });
+};
+
 // Records the root that vouched for the API, so an interception proxy's own root shows up for a
 // reviewer. Chromium's verdict stands; corporate TLS inspection keeps working.
 export const watchApiCertificate = (apiBaseUrl: string): void => {
@@ -20,12 +27,12 @@ export const watchApiCertificate = (apiBaseUrl: string): void => {
       const root = rootOf(request.certificate);
       if (root.fingerprint !== seen) {
         seen = root.fingerprint;
-        record({
-          type: "network.apiCertificate",
+        certificate = {
           root: root.subjectName,
           issuer: request.certificate.issuerName,
           verified: request.verificationResult,
-        });
+        };
+        noteApiCertificate();
       }
     }
     callback(-3);

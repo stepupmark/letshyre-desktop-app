@@ -1,22 +1,30 @@
 import type { IpcMainInvokeEvent } from "electron";
+import { AxiosError } from "axios";
 import { expect, test, vi } from "vitest";
 import type { IdentityApi } from "@main/api/identity.api";
 import type { RoleApi } from "@main/api/role.api";
 import type { RulesSource } from "@main/config/rules-source";
 import { initialSession } from "@shared/session/session-machine";
 import { getEvidence, resetEvidence } from "@main/setup/setup-evidence";
+import { photoTries } from "@main/setup/photo-tries";
 import { createSetupHandlers } from "./setup.handlers";
 
-const session = vi.hoisted(() => ({
-  current: {},
-  changed: (_next: { step: string }): void => undefined,
-}));
+const session = vi.hoisted(() => ({ current: {} }));
 vi.mock("@main/session/session-store", () => ({
   getSession: () => session.current,
-  onSessionChange: (listener: (next: { step: string }) => void) => {
-    session.changed = listener;
-  },
+  onSessionChange: () => undefined,
   dispatchSession: () => true,
+}));
+const disk = vi.hoisted(() => ({ text: null as string | null }));
+vi.mock("electron", () => ({ app: { getPath: () => "" } }));
+vi.mock("@main/platform/protected-file", () => ({
+  protectedFile: () => ({
+    read: async () => disk.text,
+    write: async (text: string) => {
+      disk.text = text;
+      return true;
+    },
+  }),
 }));
 vi.mock("@main/update/version-gate", () => ({}));
 vi.mock("@main/guard/flow-guard", () => ({}));
@@ -78,13 +86,20 @@ test.each(["Frontend Engineer", null])(
   },
 );
 
-test("leaving setup keeps the photo pause, logging out ends it", async () => {
-  session.current = { ...initialSession, step: "identity" };
+const signedInAs = (id: string) => ({
+  ...initialSession,
+  step: "identity",
+  user: { id, name: "", email: "", role: "Candidate" },
+});
+
+test("only answered photos use up tries, and the pause outlives a sign-out and a restart", async () => {
+  session.current = signedInAs("u1");
   const event = {} as IpcMainInvokeEvent;
-  const identity: IdentityApi = {
-    submitVoice: vi.fn(),
-    submitPhoto: async () => ({ match: false, reason: null }),
-  };
+  const submitPhoto = vi
+    .fn<IdentityApi["submitPhoto"]>()
+    .mockRejectedValueOnce(new AxiosError("offline"))
+    .mockResolvedValue({ match: false, reason: null });
+  const identity: IdentityApi = { submitVoice: vi.fn(), submitPhoto };
   const handlers = createSetupHandlers(
     identity,
     {} as RoleApi,
@@ -92,9 +107,12 @@ test("leaving setup keeps the photo pause, logging out ends it", async () => {
     {} as RulesSource,
   );
   const photo = { jpeg: new Uint8Array([1]), deviceId: "camera" };
+  await expect(handlers["identity.submitPhoto"](photo, event)).rejects.toMatchObject({
+    code: "NETWORK",
+  });
+  expect(await handlers["identity.progress"](undefined, event)).toMatchObject({ attemptsLeft: 5 });
   for (let i = 0; i < 5; i += 1) await handlers["identity.submitPhoto"](photo, event);
 
-  session.changed({ step: "authenticated" });
   await expect(handlers["identity.submitPhoto"](photo, event)).rejects.toMatchObject({
     code: "RATE_LIMITED",
   });
@@ -103,8 +121,13 @@ test("leaving setup keeps the photo pause, logging out ends it", async () => {
     retryInSeconds: 600,
   });
 
-  session.changed({ step: "idle" });
+  session.current = signedInAs("u2");
   expect(await handlers["identity.progress"](undefined, event)).toMatchObject({ attemptsLeft: 5 });
+
+  vi.resetModules();
+  const restarted = await import("@main/setup/photo-tries");
+  expect(restarted.photoTries).not.toBe(photoTries);
+  expect(await restarted.photoTries("u1")).toMatchObject({ attemptsLeft: 0 });
 });
 
 test("a back from a step the candidate already left changes nothing", async () => {

@@ -201,6 +201,7 @@ const start = async (): Promise<void> => {
       contract,
       rules,
       reviews,
+      needsSignIn: auth.needsSignIn,
       candidateIsActive,
       vision: createVisionApi(createHttp(config.aiDetectionUrl, fetch)),
       recorder,
@@ -229,7 +230,7 @@ const start = async (): Promise<void> => {
         },
         rules,
       ),
-      ...createInterviewHandlers(interview),
+      ...createInterviewHandlers(interview, auth),
       ...createRecordingHandlers(recorder, interview.speech),
       ...createUpdateHandlers(
         updater,

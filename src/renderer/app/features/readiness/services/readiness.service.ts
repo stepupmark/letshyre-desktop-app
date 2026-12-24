@@ -1,18 +1,17 @@
 import { invoke } from "@/lib/ipc-client";
 import type { Battery, Readiness } from "../lib/readiness";
 
-type WithBattery = Navigator & { getBattery: () => Promise<Battery> };
+type BatteryManager = Battery & EventTarget;
+type WithBattery = Navigator & { getBattery: () => Promise<BatteryManager> };
 
 const hasBattery = (value: Navigator): value is WithBattery => "getBattery" in value;
 
+export const openBattery = async (): Promise<BatteryManager | null> =>
+  hasBattery(navigator) ? navigator.getBattery().catch(() => null) : null;
+
 const readBattery = async (): Promise<Battery | null> => {
-  if (!hasBattery(navigator)) return null;
-  try {
-    const { charging, level } = await navigator.getBattery();
-    return { charging, level };
-  } catch {
-    return null;
-  }
+  const battery = await openBattery();
+  return battery && { charging: battery.charging, level: battery.level };
 };
 
 export const readReadiness = async (): Promise<Readiness> => {

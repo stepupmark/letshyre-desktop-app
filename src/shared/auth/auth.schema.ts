@@ -18,6 +18,7 @@ export type LoginInput = z.infer<typeof loginInputSchema>;
 export const AUTH_ERROR_CODES = [
   "invalidCredentials",
   "accountInactive",
+  "refused",
   "wrongRole",
   "rateLimited",
   "serverError",
@@ -28,13 +29,25 @@ export const AUTH_ERROR_CODES = [
 
 export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[number];
 
+const loginFailureSchema = z.strictObject({
+  ok: z.literal(false),
+  code: z.enum(AUTH_ERROR_CODES),
+  retryAfterSeconds: z.number().optional(),
+});
+
 export const loginResultSchema = z.discriminatedUnion("ok", [
   z.strictObject({ ok: z.literal(true), user: authUserSchema }),
-  z.strictObject({
-    ok: z.literal(false),
-    code: z.enum(AUTH_ERROR_CODES),
-    retryAfterSeconds: z.number().optional(),
-  }),
+  loginFailureSchema,
 ]);
 
 export type LoginResult = z.infer<typeof loginResultSchema>;
+
+// The password only: the account is the one already taking the interview.
+export const signInAgainInputSchema = z.strictObject({ password: z.string().min(1).max(1024) });
+
+export const signInAgainResultSchema = z.discriminatedUnion("ok", [
+  z.strictObject({ ok: z.literal(true) }),
+  loginFailureSchema,
+]);
+
+export type SignInAgainResult = z.infer<typeof signInAgainResultSchema>;

@@ -124,6 +124,7 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
     await done;
     stopped = null;
     closeWindow();
+    for (const each of sending.keys()) each.resume();
     const finished = queue;
     queue = null;
     await finished?.finish();
@@ -155,7 +156,7 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
         api,
         store: spill,
         manifest,
-        isSignedIn: () => getCandidateId() === userId,
+        canSend: () => getCandidateId() === userId,
         onPark: trouble,
         onBacklog: (backlog) => {
           const changed = bitrate.observe(backlog, performance.now());
@@ -278,7 +279,8 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
           store: spill,
           manifest,
           waiting,
-          isSignedIn: () => getCandidateId() === userId,
+          // Waits while an interview is being recorded, so it takes none of its connection.
+          canSend: () => !window && getCandidateId() === userId,
         });
         sending.set(leftover, userId);
         leftover.resume();

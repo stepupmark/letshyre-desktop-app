@@ -1,9 +1,16 @@
 import type { AnswerInput, DraftInput, VoiceDraftInput } from "@shared/interview/interview.schema";
+import type { IpcInput } from "@shared/ipc/contract";
 import { invoke } from "@/lib/ipc-client";
 
 export const beginInterview = () => invoke("interview.begin");
 
 export const sendAnswer = (input: AnswerInput) => invoke("interview.answer", input);
+
+export const signInAgain = (input: IpcInput<"interview.signIn">) =>
+  invoke("interview.signIn", input);
+
+export const chooseMicrophone = (deviceId: string) =>
+  invoke("media.chooseMicrophone", { deviceId });
 
 export const saveDraft = (input: DraftInput) => invoke("interview.saveDraft", input);
 

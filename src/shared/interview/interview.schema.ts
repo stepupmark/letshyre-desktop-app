@@ -136,7 +136,8 @@ export const answerInputSchema = z.discriminatedUnion("kind", [
       })
       .optional(),
   }),
-  voiceTakeSchema.extend({ kind: z.literal("audio") }),
+  // `quiet`: hardly any speech was heard in it, and the candidate sent it anyway.
+  voiceTakeSchema.extend({ kind: z.literal("audio"), quiet: z.boolean().optional() }),
 ]);
 
 export type AnswerInput = z.infer<typeof answerInputSchema>;

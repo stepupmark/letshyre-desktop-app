@@ -22,13 +22,15 @@ import { logger } from "@main/platform/logger";
 import { startLockdownGuard } from "@main/lockdown/lockdown-guard";
 import { startRestoreGuard } from "@main/lockdown/restore-guard";
 import { watchLockFailures } from "@main/lockdown/failure-watch";
-import { isCaptureCard, isVirtualAudio, isVirtualCamera } from "@shared/sentinel/deep-rules";
+import { isCaptureCard, isVirtualCamera } from "@shared/sentinel/deep-rules";
+import { isVirtualAudio } from "@shared/sentinel/virtual-audio";
 import {
   foregroundWithSentinel,
   onInputReport,
   onSentinelExit,
   setLockdown,
 } from "@main/sentinel/sentinel-client";
+import { noteApiCertificate } from "@main/security/network-trust";
 import { dispatchSession, getSession } from "@main/session/session-store";
 import { getReferencePhoto } from "@main/setup/reference-photo";
 import { getEvidence } from "@main/setup/setup-evidence";
@@ -81,6 +83,7 @@ type FlowOptions = {
   contract: ContractApi;
   rules: RulesSource;
   reviews: ReviewUploads;
+  needsSignIn: () => boolean;
   candidateIsActive: (userId: string) => () => boolean;
   openSetupWindow: () => void;
 };
@@ -309,6 +312,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     if (nativeLockdown) liveTimers.push(setInterval(() => clipboard.clear(), CLIPBOARD_CLEAR_MS));
     watchSignals(current);
     if (scope) events.start(scope, options.candidateIsActive(scope.userId));
+    noteApiCertificate();
     if (interviewId && userId) {
       void recorder.start(interviewId, userId).catch((error: unknown) => {
         recorder.failed("Recording could not start");
@@ -361,6 +365,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
           return "flag";
         return rules.modes[code];
       },
+      needsSignIn: options.needsSignIn,
       onVisionToken: vision.setToken,
       onChange: (view) => {
         if (controller !== current) return;

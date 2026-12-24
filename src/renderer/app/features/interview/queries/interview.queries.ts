@@ -8,6 +8,8 @@ export const interviewKeys = {
   devices: () => [...interviewKeys.all, "devices"] as const,
   uploadProgress: () => [...interviewKeys.all, "uploadProgress"] as const,
   begin: () => [...interviewKeys.all, "begin"] as const,
+  signInAgain: () => [...interviewKeys.all, "signInAgain"] as const,
+  chooseMicrophone: () => [...interviewKeys.all, "chooseMicrophone"] as const,
   answer: () => [...interviewKeys.all, "answer"] as const,
   dismissWarning: () => [...interviewKeys.all, "dismissWarning"] as const,
   exit: () => [...interviewKeys.all, "exit"] as const,
@@ -33,7 +35,7 @@ export const interviewQuery = () =>
     retry: false,
   });
 
-// The camera and microphone that passed the identity step.
+// The camera and microphone that passed the identity step, or the one chosen since.
 export const devicesQuery = () =>
   queryOptions({
     queryKey: interviewKeys.devices(),

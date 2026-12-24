@@ -18,17 +18,18 @@ const HINT_GAP_MS = 5000;
 const LOCAL_WINDOW = 4;
 const LOCAL_NEEDED = 3;
 const GAZE_SHARE_MS = 60_000;
+// A television stays where it is, so one note a minute is enough.
+const SCREEN_NOTE_MS = 60_000;
 
 export const OUTAGE_HINT_MS = 30_000;
 export const OUTAGE_FALLBACK_MS = 60_000;
-export const OUTAGE_BLOCKED_MS = 120_000;
 
-export type OutageStep = "hint" | "fallbackOn" | "fallbackOff" | "blocked" | null;
+export type OutageStep = "hint" | "fallbackOn" | "fallbackOff" | null;
 
-// A vision host that stops answering while our own API still does looks like a blocked
-// host, not an outage: a hint, then the on-device checks, then a strike, which repeats every
-// minute after. An API that is down too is our network, and counts for nothing.
-export const createVisionOutage = () => {
+// A vision host that stops answering while our own API still does gets a hint, then the
+// on-device checks. It never strikes: our outage and a host the candidate blocked look the
+// same from here, so a reviewer decides. An API that is down too is the network.
+const createVisionOutage = () => {
   let since: number | null = null;
   let stage = 0;
   return (available: boolean, apiUp: boolean, now: number): OutageStep => {
@@ -44,10 +45,6 @@ export const createVisionOutage = () => {
     }
     since ??= now;
     const elapsed = now - since;
-    if (elapsed >= OUTAGE_BLOCKED_MS) {
-      since = now - OUTAGE_FALLBACK_MS;
-      return "blocked";
-    }
     if (stage < 2 && elapsed >= OUTAGE_FALLBACK_MS) {
       stage = 2;
       return "fallbackOn";
@@ -77,7 +74,7 @@ type CameraMonitorOptions = {
 };
 
 // Sends camera frames to the detector and turns what it sees into strikes. A detector that
-// cannot answer never counts by itself; one that stays silent while the API answers does.
+// cannot answer never counts.
 export const createCameraMonitor = (options: CameraMonitorOptions) => {
   const incidents = createCameraIncidents({ heldMs: options.heldMs });
   const local = createCameraIncidents({
@@ -93,6 +90,7 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
   const hinted = new Map<CameraHint, number>();
   let gaze: { at: number; away: boolean }[] = [];
   let gazeReportedAt = performance.now();
+  let screenNotedAt = -Infinity;
 
   const hint = (each: CameraHint, now: number) => {
     if (now - (hinted.get(each) ?? -Infinity) < HINT_GAP_MS) return;
@@ -131,11 +129,17 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
     record({ type: "camera.gazeShare", share: Math.round(share * 100) / 100 });
   };
 
+  const noteScreen = (findings: DetectFinding[], now: number) => {
+    if (now - screenNotedAt < SCREEN_NOTE_MS) return;
+    if (!findings.some((finding) => finding.kind === "screen")) return;
+    screenNotedAt = now;
+    record({ type: "camera.screenSeen" });
+  };
+
   const onOutage = (step: OutageStep, now: number) => {
     if (step === null) return;
     record({ type: "camera.visionOutage", step });
     if (step === "hint") hint("checksUnavailable", now);
-    if (step === "blocked") options.report("camera_checks_blocked", []);
     if (step === "fallbackOn" || step === "fallbackOff") {
       fallback = step === "fallbackOn";
       options.onFallback(fallback);
@@ -158,6 +162,7 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
           return;
         }
         trackGaze(findings, now);
+        noteScreen(findings, now);
         const pending = strike(incidents, findings, now, jpeg);
         bursts = pending ? bursts + 1 : 0;
         if (pending && bursts <= MAX_BURSTS) options.requestFrame(BURST_MS);
@@ -166,7 +171,7 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
       }
     },
 
-    // An on-device sample; it only counts while the cloud checks are blocked.
+    // An on-device sample; it only counts while the cloud checks don't answer.
     local: (faces: number, phone: number | null): void => {
       if (stopped || !fallback) return;
       strike(local, localFindings(faces, phone), performance.now(), null);

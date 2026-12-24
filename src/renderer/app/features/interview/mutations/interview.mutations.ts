@@ -1,19 +1,35 @@
 import { mutationOptions } from "@tanstack/react-query";
 import {
   beginInterview,
+  chooseMicrophone,
   dismissWarning,
   exitInterview,
   finishInterview,
   retrySubmit,
   sendAnswer,
+  signInAgain,
 } from "../services/interview.service";
-import { interviewKeys } from "../queries/interview.queries";
+import { devicesQuery, interviewKeys } from "../queries/interview.queries";
 
 export const beginMutation = () =>
   mutationOptions({ mutationKey: interviewKeys.begin(), mutationFn: beginInterview });
 
 export const answerMutation = () =>
   mutationOptions({ mutationKey: interviewKeys.answer(), mutationFn: sendAnswer });
+
+export const signInAgainMutation = () =>
+  mutationOptions({ mutationKey: interviewKeys.signInAgain(), mutationFn: signInAgain });
+
+export const chooseMicrophoneMutation = () =>
+  mutationOptions({
+    mutationKey: interviewKeys.chooseMicrophone(),
+    mutationFn: chooseMicrophone,
+    onSuccess: (_data, microphoneId, _result, { client }) =>
+      client.setQueryData(
+        devicesQuery().queryKey,
+        (devices) => devices && { ...devices, microphoneId },
+      ),
+  });
 
 export const dismissWarningMutation = () =>
   mutationOptions({ mutationKey: interviewKeys.dismissWarning(), mutationFn: dismissWarning });

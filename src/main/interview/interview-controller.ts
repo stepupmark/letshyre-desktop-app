@@ -23,8 +23,8 @@ import {
 } from "@shared/interview/violation-policy";
 import type { TerminationReason } from "@shared/interview/termination";
 import type { RoleChoice } from "@shared/setup/setup.schema";
-import type { InterviewApi, InterviewIds } from "@main/api/interview.api";
-import { isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
+import { expectedUploadMs, type InterviewApi, type InterviewIds } from "@main/api/interview.api";
+import { httpStatus, isNoReply, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
 import { IpcError } from "@shared/ipc/result";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
@@ -46,6 +46,10 @@ const DRAFT_SAVE_MS = 2000;
 // How long ending the interview waits for an answer already being sent.
 const ANSWER_WAIT_MS = 15_000;
 const SHUTDOWN_ANSWER_WAIT_MS = 2000;
+// The server grades an answer before replying, so this much sending per question is free.
+// Past it the clock runs, or a blocked connection would buy time to think.
+const FREE_SEND_MS = 30_000;
+const SIGN_IN_PAUSE_MS = 3 * 60_000;
 const SETTLE_POLL_MS = 100;
 // A problem reported within this long is shown as still there; checks run every 5 s.
 const STILL_DETECTED_MS = 8000;
@@ -66,6 +70,8 @@ type ControllerOptions = {
     beat: Heartbeat,
   ) => Promise<{ remainingMs: number | null } | typeof UNSUPPORTED>;
   modeOf: (code: ViolationCode) => RuleMode | undefined;
+  // The server ended the sign-in, so nothing can be sent until the candidate signs in again.
+  needsSignIn: () => boolean;
   onVisionToken: (token: string | null) => void;
   onChange: (view: InterviewView) => void;
   // Live from the first question until the interview is submitted.
@@ -130,6 +136,8 @@ export const createInterviewController = (options: ControllerOptions) => {
   // Saving and clearing the pending submission run in order, never interleaved.
   let storage: Promise<void> = Promise.resolve();
   let submission: Promise<void> | null = null;
+  let signInNeeded = false;
+  let sending = { question: 0, usedMs: 0 };
 
   const draftText = (): string => outbox.text(state.questionNumber);
 
@@ -147,6 +155,8 @@ export const createInterviewController = (options: ControllerOptions) => {
     questionNumber: state.questionNumber,
     totalQuestions: state.totalQuestions,
     remainingMs: remainingMs(),
+    clockRunning: clock.isRunning(),
+    signInNeeded,
     strikes: state.strikes,
     maxStrikes: limits.strikes,
     disconnects: state.disconnects,
@@ -236,8 +246,9 @@ export const createInterviewController = (options: ControllerOptions) => {
           return true;
         }
         heartbeatSupported = false;
-      } catch {
-        return false;
+      } catch (error) {
+        // An error reply is the server's trouble, not the candidate's connection.
+        if (!isNoReply(error)) return true;
       }
     }
     return options.isReachable().catch(() => false);
@@ -247,9 +258,10 @@ export const createInterviewController = (options: ControllerOptions) => {
     const reached = await checkIn();
     if (reached === null) return;
     const change = misses.observe(reached);
-    if (change === "disconnected") dispatch({ type: "disconnected" });
-    if (change === "reconnected" && state.phase === "autoSubmitFailed")
-      dispatch({ type: "autoSubmitRetried" });
+    if (change?.type === "disconnected" && change.counts) dispatch({ type: "disconnected" });
+    if (change?.type !== "reconnected") return;
+    record({ type: "interview.offline", offlineMs: change.offlineMs });
+    if (state.phase === "autoSubmitFailed") dispatch({ type: "autoSubmitRetried" });
   };
 
   const startNetworkProbe = () => {
@@ -300,12 +312,24 @@ export const createInterviewController = (options: ControllerOptions) => {
     }
   };
 
+  const holdForSend = (input: AnswerInput) => {
+    const question = state.questionNumber;
+    if (sending.question !== question) sending = { question, usedMs: 0 };
+    const left = FREE_SEND_MS + expectedUploadMs(input) - sending.usedMs;
+    if (left <= 0) return;
+    clock.pauseFor(left, () => {
+      record({ type: "interview.longSend", question });
+      options.onChange(view());
+    });
+  };
+
   const onEnter = (previous: InterviewState) => {
     if (previous.phase === state.phase) return;
     record({ type: "interview.phase", phase: state.phase, reason: state.reason });
     switch (state.phase) {
       case "active":
-        clock.run();
+        if (signInNeeded) clock.pauseFor(SIGN_IN_PAUSE_MS, () => options.onChange(view()));
+        else clock.run();
         if (previous.phase === "starting") {
           if (!options.practice) startNetworkProbe();
           // Pushes the warning again when its problem goes away or comes back.
@@ -321,9 +345,6 @@ export const createInterviewController = (options: ControllerOptions) => {
           options.onLiveChange(true);
           savePending("system_shutdown");
         }
-        return;
-      case "answering":
-        clock.pause();
         return;
       case "autoSubmitting":
         clock.pause();
@@ -448,9 +469,14 @@ export const createInterviewController = (options: ControllerOptions) => {
     // Throws when the server did not take the answer, so the page can offer a retry.
     answer: async (input: AnswerInput): Promise<void> => {
       if (!ids || state.phase !== "active") return;
+      holdForSend(input);
+      const sentAt = performance.now();
       dispatch({ type: "answerSent" });
       if (input.kind === "text" && input.typing) {
         record({ type: "answer.typing", question: state.questionNumber, ...input.typing });
+      }
+      if (input.kind === "audio" && input.quiet) {
+        record({ type: "answer.quietVoice", question: state.questionNumber });
       }
       try {
         const reply = await outbox.send(ids, input, state.questionNumber);
@@ -463,9 +489,21 @@ export const createInterviewController = (options: ControllerOptions) => {
         });
         endIfNoQuestion();
       } catch (error) {
+        sending.usedMs += performance.now() - sentAt;
+        if (view().phase === "answering" && httpStatus(error) === 401 && options.needsSignIn()) {
+          signInNeeded = true;
+          record({ type: "interview.signInNeeded", question: state.questionNumber });
+        }
         dispatch({ type: "answerRejected" });
         throw error;
       }
+    },
+
+    signedIn: (): void => {
+      if (!signInNeeded) return;
+      signInNeeded = false;
+      if (state.phase === "active") clock.run();
+      options.onChange(view());
     },
 
     saveDraft: (input: DraftInput): void => {

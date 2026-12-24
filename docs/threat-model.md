@@ -80,6 +80,22 @@ blocks importing `shell` anywhere else.
 by the same targets it may close, main reads the icon only for a program its latest scan found, and
 only the picture leaves main, never the path.
 
+**Signing in again (built).** If the server ends the sign-in during an interview, the interview window
+asks for the password (`interview.signIn`). Main adds the email itself, accepts only the account that is
+taking the interview, and only once a refresh has been refused. The new tokens stay in main, and the
+password is never shown in plain text, because that window is recorded (decision 0026).
+
+**Stopping the clock (limited).** The clock waits while an answer is sent, but only 30 seconds per question plus the
+time to upload a voice answer, and up to 3 minutes for a new sign-in. A candidate who blocks the
+server gains that much at most, and `interview.longSend` shows it. The real fix is a deadline kept
+by the server.
+
+**Camera checks (flagged when they stop).** The checks run on their own host, so a candidate can block
+it while answers still flow. That looks the same as our own outage, so it never counts (decision 0025):
+after 60 seconds the on-device checks take over for faces and phones, but not identity, and the outage
+is recorded. The record reaches a reviewer only once the server takes the log. A camera that is off sends no frames and is a strike after 20 seconds. Televisions and
+monitors in view are recorded, never counted.
+
 **Evidence (journal built; server decisions planned, needs backend work).** The journal is
 append-only, encrypted per line and authenticated, with the key in the OS keystore. The server,
 not the client, is to have the final word on strikes and termination (`archive/implementation-plan.md` section 12, item 9).
@@ -97,7 +113,8 @@ key press unanswered is reloaded after about 25 seconds. An emergency key chord 
 dialog nor anything else our own process shows counts as lost focus; "our own" is matched by PID,
 not image name, and moving from that dialog to another app still counts. On Windows, focus that nobody
 holds yet is noted, not counted, and asked about again every second until it returns or an owner is
-known. A loss that lasts a second also counts when the sentinel gives no answer, so stopping it hides
+known. Windows' own prompts (UAC, sign-in, Windows Update, Windows Security, SmartScreen, crash reports) are
+noted too, matched by name and by running from the Windows folder or as the system. A loss that lasts a second also counts when the sentinel gives no answer, so stopping it hides
 nothing, and on macOS, where the owner is never named. Three failures that can leave the
 lock or session half done (a throw escaping a handler, a failing session listener) within a minute
 while locked open the exit dialog too, once per lock; unawaited rejections don't count.

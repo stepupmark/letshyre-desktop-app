@@ -1,4 +1,4 @@
-import { AxiosError } from "axios";
+import { AxiosError, AxiosHeaders } from "axios";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { InterviewApi, StartedInterview } from "@main/api/interview.api";
 import { createInterviewController } from "./interview-controller";
@@ -9,6 +9,8 @@ vi.mock("@main/session/session-store", () => ({
   getSession: () => ({ step: "locked", user: { id: "u1" } }),
   dispatchSession: () => false,
 }));
+// Fake timers move Date but not Node's own monotonic clock.
+vi.mock("node:perf_hooks", () => ({ performance: { now: () => Date.now() } }));
 const pending = vi.hoisted(() => ({ saved: false }));
 vi.mock("./pending-submission", () => ({
   savePendingSubmission: async () => (pending.saved = true),
@@ -31,7 +33,18 @@ const started = {
 
 const offline = () => new AxiosError("offline");
 
-const controllerWith = (api: Partial<InterviewApi>) =>
+const answeredWith = (status: number) =>
+  new AxiosError("refused", undefined, undefined, undefined, {
+    status,
+    statusText: "",
+    headers: {},
+    config: { headers: new AxiosHeaders() },
+    data: null,
+  });
+
+type Options = Partial<Parameters<typeof createInterviewController>[0]>;
+
+const controllerWith = (api: Partial<InterviewApi>, options: Options = {}) =>
   createInterviewController({
     api: api as InterviewApi,
     limits: { strikes: 3, disconnects: 3 },
@@ -41,10 +54,12 @@ const controllerWith = (api: Partial<InterviewApi>) =>
     isReachable: async () => true,
     heartbeat: async () => ({ remainingMs: null }),
     modeOf: () => undefined,
+    needsSignIn: () => false,
     onVisionToken: () => undefined,
     onChange: () => undefined,
     onLiveChange: () => undefined,
     onLateSubmit,
+    ...options,
   });
 
 beforeEach(() => vi.useFakeTimers());
@@ -118,6 +133,77 @@ test("an answer that fails as the interview ends still goes with the submission"
   await failed;
 
   expect(autoSubmit).toHaveBeenCalledWith(expect.anything(), "candidate_exit", "typed", null);
+});
+
+test("a voice answer the server refuses for good does not hold back the submission", async () => {
+  const answer = vi.fn().mockRejectedValue(answeredWith(422));
+  const autoSubmit = vi.fn(async () => ({ scorecard: null, terminated: false }));
+  const controller = controllerWith({ start: async () => started, answer, autoSubmit });
+  await controller.begin();
+  controller.saveVoice({
+    questionNumber: 1,
+    take: { audio: new Uint8Array([1]), mimeType: "audio/webm" },
+  });
+
+  controller.exit();
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(answer).toHaveBeenCalledTimes(1);
+  expect(autoSubmit).toHaveBeenCalledTimes(1);
+  expect(controller.view()).toMatchObject({ phase: "ended", submissionRefused: false });
+});
+
+test("a sign-in that ended pauses the clock until the candidate signs in, within a limit", async () => {
+  const answer = vi.fn().mockRejectedValue(answeredWith(401));
+  const controller = controllerWith(
+    { start: async () => started, answer },
+    { needsSignIn: () => true },
+  );
+  await controller.begin();
+  const send = () => expect(controller.answer({ kind: "text", answer: "typed" })).rejects.toThrow();
+
+  await send();
+  expect(controller.view()).toMatchObject({ signInNeeded: true, clockRunning: false });
+  controller.signedIn();
+  expect(controller.view()).toMatchObject({ signInNeeded: false, clockRunning: true });
+
+  await send();
+  const { remainingMs } = controller.view();
+  await vi.advanceTimersByTimeAsync(4 * 60_000);
+  expect(controller.view().remainingMs).toBe(remainingMs - 60_000);
+  controller.dispose();
+});
+
+test("sending an answer stops the clock for a normal send only, however often it is tried", async () => {
+  const answer = vi.fn(
+    () =>
+      new Promise<never>((_resolve, reject) => {
+        setTimeout(() => reject(offline()), 20_000);
+      }),
+  );
+  const controller = controllerWith({ start: async () => started, answer });
+  await controller.begin();
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const failed = expect(controller.answer({ kind: "text", answer: "a" })).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(20_000);
+    await failed;
+  }
+
+  expect(controller.view().remainingMs).toBe(600_000 - 30_000);
+  controller.dispose();
+});
+
+test("a server that answers with errors is not the candidate's lost connection", async () => {
+  const heartbeat = vi.fn().mockRejectedValue(answeredWith(503));
+  const controller = controllerWith({ start: async () => started }, { heartbeat });
+  await controller.begin();
+
+  await vi.advanceTimersByTimeAsync(120_000);
+
+  expect(heartbeat.mock.calls.length).toBeGreaterThan(5);
+  expect(controller.view()).toMatchObject({ phase: "active", disconnects: 0 });
+  controller.dispose();
 });
 
 test("a submission taken after the candidate was let out is not kept to send again", async () => {

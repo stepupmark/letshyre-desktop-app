@@ -123,6 +123,8 @@ export const interviewRulesSchema = z.strictObject({
 
 export type InterviewRules = z.infer<typeof interviewRulesSchema>;
 
+export const shownRulesSchema = interviewRulesSchema.extend({ durationMinutes: z.number() });
+
 export const advanceResultSchema = z.discriminatedUnion("ok", [
   z.strictObject({ ok: z.literal(true) }),
   z.strictObject({ ok: z.literal(false), refusal: z.enum([...DOOR_REFUSALS, "outOfOrder"]) }),

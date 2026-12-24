@@ -1,5 +1,8 @@
 import { expect, test, vi } from "vitest";
-import { createFrameWatchdog, createVisionOutage } from "./camera-monitor";
+import type { VisionApi } from "@main/api/vision.api";
+import { createCameraMonitor, createFrameWatchdog } from "./camera-monitor";
+
+vi.mock("@main/journal/event-journal", () => ({ record: () => undefined }));
 
 test("no frames for 20 s gives exactly one camera_lost, and a frame resets the wait", () => {
   let now = 0;
@@ -15,14 +18,34 @@ test("no frames for 20 s gives exactly one camera_lost, and a frame resets the w
   expect(onLost).toHaveBeenCalledTimes(1);
 });
 
-const blocksIn = (apiUp: boolean) => {
-  const outage = createVisionOutage();
-  const seen = [];
-  for (let now = 0; now <= 120_000; now += 5000) seen.push(outage(false, apiUp, now));
-  return seen.filter((step) => step === "blocked").length;
-};
+const FRAME_MS = 5000;
 
-test("vision silent for 120 s while the API answers gives one block; with the API down, none", () => {
-  expect(blocksIn(true)).toBe(1);
-  expect(blocksIn(false)).toBe(0);
+test("a vision outage as long as the interview moves to on-device checks and never strikes", async () => {
+  vi.useFakeTimers();
+  const report = vi.fn(() => null);
+  const onFallback = vi.fn();
+  const detect = vi.fn<VisionApi["detect"]>(async () => null);
+  const monitor = createCameraMonitor({
+    api: { detect } as unknown as VisionApi,
+    heldMs: 30_000,
+    report,
+    requestFrame: () => undefined,
+    hint: () => undefined,
+    apiUp: () => true,
+    onFallback,
+    seen: () => undefined,
+    evidence: () => undefined,
+  });
+  for (let at = 0; at <= 15 * 60_000; at += FRAME_MS) {
+    await monitor.frame(new Uint8Array());
+    monitor.local(1, null);
+    vi.advanceTimersByTime(FRAME_MS);
+  }
+  expect(onFallback.mock.calls).toEqual([[true]]);
+
+  detect.mockResolvedValue([]);
+  await monitor.frame(new Uint8Array());
+  expect(onFallback).toHaveBeenLastCalledWith(false);
+  expect(report).not.toHaveBeenCalled();
+  vi.useRealTimers();
 });

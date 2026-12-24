@@ -34,6 +34,8 @@
     "reRecord": "Record again",
     "processing": "Preparing playback…",
     "recordedStatus": "Listen back, or record it again.",
+    "quietStatus": "We could barely hear you. Listen back, and record it again if you can.",
+    "useAnother": "Use another microphone",
     "recordingStatus": "Take your time. Press stop when you have finished.",
     "readyStatus": "Press the microphone when you are ready. You have up to {time}.",
     "nearLimit": "Finish your answer. The recording stops in a few seconds.",
@@ -41,7 +43,7 @@
     "previousKept": "Your last recording is kept and will be sent.",
     "errors": {
       "micUnavailable": "We can’t use your microphone. Check that it is connected, then try again.",
-      "noSound": "No sound was captured. Check that your microphone is connected and not muted, then record again.",
+      "noSound": "We couldn’t hear you. Check that your microphone is connected and not muted, then record again.",
       "micLost": "The microphone stopped. Check it is connected, then record again."
     },
     "starting": "Starting…",

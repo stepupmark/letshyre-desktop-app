@@ -14,6 +14,10 @@ const PARK_MS = 30_000;
 // Each lost upload session doubles the rest before the next; after this many the upload stops
 // until the next launch.
 const MAX_LOST_SESSIONS = 5;
+// Refusals in a row that point at something in the way (a proxy, a size limit), not the chunk.
+const MAX_REFUSED_RUN = 3;
+// The queue rests longer after each such run; after this many it stops until the next launch.
+const MAX_REFUSED_RESTS = 5;
 // A chunk another program still holds after this many rests (about 5 minutes) is given up.
 const MAX_BUSY_RESTS = 10;
 
@@ -22,7 +26,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export type UploadFailure = "retry" | "signedOut" | "sessionLost" | "refused";
 
 // Network trouble, timeouts, 5xx and 429 pass; a lost upload session starts a new one; any
-// other 4xx will fail the same way every time.
+// other 4xx is a refusal.
 export const classifyUploadError = (error: unknown): UploadFailure => {
   const status = httpStatus(error);
   if (status === 401) return "signedOut";
@@ -35,20 +39,21 @@ type QueueOptions = {
   store: SpillStore;
   manifest: Manifest;
   waiting?: number[];
-  isSignedIn: () => boolean;
+  canSend: () => boolean;
   onBacklog?: (backlog: number) => void;
   onPark?: () => void;
 };
 
 // Uploads one interview's chunks from disk, two at a time, and completes the upload once the
 // recording has finished. Chunks stay on disk until then, so a session the server loses can be
-// sent again in full. Each chunk plays on its own, so a lost one is skipped, not fatal.
+// sent again in full. Each chunk plays on its own, so a lost one is skipped, not fatal. A
+// refused one is set aside and offered again before the upload completes without it.
 export const createUploadQueue = ({
   api,
   store,
   manifest,
   waiting = [],
-  isSignedIn,
+  canSend,
   onBacklog,
   onPark,
 }: QueueOptions) => {
@@ -65,6 +70,9 @@ export const createUploadQueue = ({
   let chunkWrites = Promise.resolve();
   let retryDelay = PARK_MS;
   const busyRests = new Map<number, number>();
+  const refused = new Set<number>();
+  let refusedRun = 0;
+  let refusedRests = 0;
 
   const uploadId = (): Promise<string> => {
     if (manifest.uploadId) return Promise.resolve(manifest.uploadId);
@@ -99,6 +107,7 @@ export const createUploadQueue = ({
       manifest.sent = [];
       await store.saveManifest(manifest);
       queue.splice(0, queue.length, ...(await store.waiting(manifest.id)));
+      refused.clear();
       if (lostSessions >= MAX_LOST_SESSIONS) await stop(404);
       else {
         retryDelay = Math.max(retryDelay, PARK_MS * 2 ** (lostSessions - 1));
@@ -107,6 +116,16 @@ export const createUploadQueue = ({
     } finally {
       restarting = false;
     }
+  };
+
+  const restAfterRefusals = async (status?: number) => {
+    refusedRun = 0;
+    refusedRests += 1;
+    queue.unshift(...[...refused].filter((index) => !queue.includes(index)));
+    refused.clear();
+    if (refusedRests >= MAX_REFUSED_RESTS) return stop(status);
+    retryDelay = Math.max(retryDelay, PARK_MS * 2 ** (refusedRests - 1));
+    park();
   };
 
   const skip = async (index: number, reason: string) => {
@@ -156,11 +175,12 @@ export const createUploadQueue = ({
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       try {
         if (generation !== uploadGeneration) return null;
-        if (!isSignedIn()) return "signedOut";
+        if (!canSend()) return "signedOut";
         const id = await uploadId();
         if (generation !== uploadGeneration) return null;
-        if (!isSignedIn() || failed) return "signedOut";
+        if (!canSend() || failed) return "signedOut";
         await api.chunk(id, index, bytes);
+        refusedRun = 0;
         if (generation === uploadGeneration) await markSent(index);
         return null;
       } catch (error) {
@@ -168,7 +188,11 @@ export const createUploadQueue = ({
         failure = classifyUploadError(error);
         logger.warn(`chunk ${index} upload failed (attempt ${attempt + 1}, ${failure})`, error);
         if (failure === "refused") {
-          await skip(index, `refused ${httpStatus(error) ?? ""}`.trim());
+          const status = httpStatus(error);
+          refused.add(index);
+          refusedRun += 1;
+          record({ type: "recording.chunkRefused", index, status: status ?? null });
+          if (refusedRun >= MAX_REFUSED_RUN) await restAfterRefusals(status);
           return null;
         }
         if (failure !== "retry") return failure;
@@ -185,7 +209,7 @@ export const createUploadQueue = ({
 
   const park = () => {
     if (parked || done || failed) return;
-    record({ type: "recording.parked", backlog: queue.length, signedIn: isSignedIn() });
+    record({ type: "recording.parked", backlog: queue.length, signedIn: canSend() });
     onPark?.();
     parked = setTimeout(
       () => {
@@ -210,14 +234,20 @@ export const createUploadQueue = ({
       return;
     completing = true;
     try {
+      if (refused.size > 0 && (refusedRests === 0 || !manifest.sent?.length)) {
+        await restAfterRefusals();
+        return;
+      }
       if (!manifest.sent?.length) {
         await discard();
         await stop();
         return;
       }
-      if (!isSignedIn()) return;
+      if (!canSend()) return;
       const id = await uploadId();
-      if (!isSignedIn() || failed) return;
+      if (!canSend() || failed) return;
+      for (const index of refused)
+        record({ type: "recording.chunkLost", index, reason: "refused" });
       await api.complete(id);
       done = true;
       await discard();
@@ -249,7 +279,7 @@ export const createUploadQueue = ({
   function pump(): void {
     if (done || failed || parked || restarting) return;
     // Every call would only try to refresh a session that is gone.
-    if (!isSignedIn()) {
+    if (!canSend()) {
       return;
     }
     while (active < PARALLEL && queue.length > 0) {

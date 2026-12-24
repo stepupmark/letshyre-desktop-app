@@ -13,6 +13,10 @@ const MAX_QUEUED = 500;
 const FORWARDED = new Set([
   "interview.violation",
   "interview.rendererGone",
+  "interview.offline",
+  "interview.longSend",
+  "interview.signInNeeded",
+  "interview.answerRefused",
   "interview.injectedInput",
   "interview.printScreen",
   "interview.startCancelledLate",
@@ -22,7 +26,9 @@ const FORWARDED = new Set([
   "camera.visionOutage",
   "camera.state",
   "camera.gazeShare",
+  "camera.screenSeen",
   "media.captureCard",
+  "media.microphoneChanged",
   "face.registerOverdue",
   "detection.flag",
   "detection.scanHealth",
@@ -30,8 +36,11 @@ const FORWARDED = new Set([
   "evidence.saved",
   "audio.speech",
   "answer.typing",
+  "answer.quietVoice",
   "lockdown.rehomed",
   "app.childGone",
+  "app.integrity",
+  "network.apiCertificate",
   "window.unresponsive",
 ]);
 

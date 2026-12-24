@@ -76,11 +76,15 @@ export function PermissionsScreen() {
     >
       <Panel>
         <ul>
-          <DeviceRow kind="camera" state={camera.state} onRequest={() => void camera.request()} />
+          <DeviceRow
+            kind="camera"
+            state={camera.state}
+            onRequest={(id) => void camera.request(id)}
+          />
           <DeviceRow
             kind="microphone"
             state={microphone.state}
-            onRequest={() => void microphone.request()}
+            onRequest={(id) => void microphone.request(id)}
           />
           <ScreenAccessRow
             access={screen}

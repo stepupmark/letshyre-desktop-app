@@ -17,6 +17,9 @@ const START_TIMEOUT_MS = 60_000;
 const ANSWER_TIMEOUT_MS = 45_000;
 const UPLOAD_BYTES_PER_MS = 64;
 
+export const expectedUploadMs = (input: AnswerInput): number =>
+  input.kind === "audio" ? Math.round(input.audio.byteLength / UPLOAD_BYTES_PER_MS) : 0;
+
 const id = z.union([z.string(), z.number()]).transform(String);
 
 const count = z
@@ -144,12 +147,11 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
         : {
             audio_file: `data:${input.mimeType};base64,${Buffer.from(input.audio).toString("base64")}`,
           };
-    const uploadMs = input.kind === "audio" ? input.audio.byteLength / UPLOAD_BYTES_PER_MS : 0;
     const response = await backend.post<unknown>(
       `${BASE}/answer/`,
       { interview_id: ids.interviewId, session_id: ids.sessionId, ...body },
       {
-        timeout: ANSWER_TIMEOUT_MS + Math.round(uploadMs),
+        timeout: ANSWER_TIMEOUT_MS + expectedUploadMs(input),
         ...idempotent(`${ids.interviewId}:${questionNumber}`),
       },
     );

@@ -120,6 +120,20 @@ test("a recovered voice take is acknowledged before finalization", async () => {
   expect(disk.text).toBeNull();
 });
 
+test("a recovered voice take the server refuses for good does not block the submission", async () => {
+  await savePendingSubmission({
+    ...entry("s2"),
+    voice: { audio: "AQ==", mimeType: "audio/webm", questionNumber: 2 },
+  });
+  const autoSubmit = vi.fn(async (_ids: InterviewIds) => ({ scorecard: null, terminated: false }));
+  const answer = vi.fn<InterviewApi["answer"]>().mockRejectedValue(refused(422));
+
+  await sendPendingSubmission({ ...apiWith(autoSubmit), answer }, "u1");
+
+  expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1", "s2"]);
+  expect(disk.text).toBeNull();
+});
+
 test("a failed disk write is reported while the app keeps the draft in memory", async () => {
   disk.writable = false;
   expect(await savePendingSubmission(entry("s3"))).toBe(false);

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { useSessionStore } from "@/features/session";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { EmergencyNote } from "@/components/emergency-note";
 import { OpeningScreen } from "@/components/opening-screen";
@@ -32,11 +33,16 @@ export function RulesScreen() {
   const [nudges, setNudges] = useState(0);
   const { advance, refusalKey, isPending } = useAdvance("locked");
   const limits = rules.data;
+  const practice = useSessionStore((state) => state.snapshot.practice);
 
   return (
     <SetupStep
       title={t("rules.title")}
-      lead={t("rules.timerNote")}
+      lead={
+        limits && !practice
+          ? t("rules.duration", { minutes: limits.durationMinutes })
+          : t("rules.timerNote")
+      }
       busy={isPending}
       error={refusalKey && t(refusalKey)}
       leading={

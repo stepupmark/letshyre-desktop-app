@@ -17,7 +17,6 @@ import {
   Smartphone,
   UserRoundX,
   UsersRound,
-  WifiOff,
   type LucideIcon,
 } from "lucide-react";
 import type { ViolationCode } from "@shared/interview/violation-policy";
@@ -49,7 +48,6 @@ export const VIOLATION_ICONS: Record<ViolationCode, LucideIcon> = {
   screen_reader: Cast,
   injected_input: Keyboard,
   protection_stopped: ShieldAlert,
-  camera_checks_blocked: WifiOff,
   camera_frozen: CameraOff,
   camera_covered: CameraOff,
 };

@@ -3,6 +3,7 @@ import type { AuthErrorCode } from "@shared/auth/auth.schema";
 export const LOGIN_ERROR_KEYS = {
   invalidCredentials: "login.errors.invalidCredentials",
   accountInactive: "login.errors.accountInactive",
+  refused: "login.errors.refused",
   wrongRole: "login.errors.wrongRole",
   rateLimited: "login.errors.rateLimited",
   serverError: "login.errors.serverError",

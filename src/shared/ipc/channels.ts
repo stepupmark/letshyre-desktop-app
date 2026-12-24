@@ -49,6 +49,7 @@ export const IPC_CHANNELS = [
   "interview.get",
   "interview.begin",
   "interview.answer",
+  "interview.signIn",
   "interview.saveDraft",
   "interview.saveVoice",
   "interview.dismissWarning",
@@ -58,6 +59,7 @@ export const IPC_CHANNELS = [
   "interview.finish",
   "media.devices",
   "media.opened",
+  "media.chooseMicrophone",
   "vision.frame",
   "vision.cameraState",
   "vision.local",
@@ -88,6 +90,7 @@ export const IPC_EVENTS = [
   "interview.health",
   "update.changed",
   "motion.changed",
+  "media.microphoneChanged",
   "recording.setBitrate",
   "recording.stop",
 ] as const;

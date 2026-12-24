@@ -2,6 +2,7 @@ import { CircleCheck, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { IpcEventPayload } from "@shared/ipc/contract";
+import { useLowBattery } from "@/features/readiness";
 import { subscribe } from "@/lib/ipc-client";
 
 export type Health = IpcEventPayload<"interview.health">;
@@ -37,12 +38,14 @@ export function useInterviewHealth(questionNumber: number): InterviewHealth {
 
 export function HealthProblems({ health }: { health: Health }) {
   const { t } = useTranslation();
+  const lowBattery = useLowBattery();
   const problems = (
     [
       !health.online && "interviewWindow.statusOffline",
       !health.camera && "interviewWindow.statusCamera",
       !health.recording && "interviewWindow.statusRecording",
       !health.scanner && "interviewWindow.statusScanner",
+      lowBattery && "interviewWindow.statusBattery",
     ] as const
   ).filter((problem) => problem !== false);
 

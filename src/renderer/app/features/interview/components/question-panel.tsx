@@ -17,6 +17,7 @@ import { CodeBlock, QuestionContent } from "@/components/question-content";
 import { QuestionAlerts } from "./question-alerts";
 import { QuestionFooter, type DraftState } from "./question-footer";
 import { QuestionSkeleton } from "./question-skeleton";
+import { SignInAgain } from "./sign-in-again";
 
 // Longer questions read better a size smaller.
 const SHORT_QUESTION = 240;
@@ -29,6 +30,7 @@ type QuestionPanelProps = {
   practice: boolean;
   onPracticeVoice: () => void;
   isSending: boolean;
+  signInNeeded: boolean;
   initialDraft: string;
   remainingMs: number;
   status: ReactNode;
@@ -42,6 +44,7 @@ export function QuestionPanel({
   practice,
   onPracticeVoice,
   isSending,
+  signInNeeded,
   initialDraft,
   remainingMs,
   status,
@@ -93,7 +96,12 @@ export function QuestionPanel({
   const payload = (): AnswerInput | null => {
     if (kind === "voice") {
       return recording
-        ? { kind: "audio", audio: recording.audio, mimeType: recording.mimeType }
+        ? {
+            kind: "audio",
+            audio: recording.audio,
+            mimeType: recording.mimeType,
+            quiet: recording.quiet,
+          }
         : null;
     }
     const { answer } = draft;
@@ -230,6 +238,7 @@ export function QuestionPanel({
         onNext={submit}
         canFinish={() => requireAnswer() !== null}
       />
+      <SignInAgain open={signInNeeded} onSignedIn={submit} onLeave={onLeave} />
     </div>
   );
 }

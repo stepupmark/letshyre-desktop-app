@@ -18,7 +18,11 @@ const TONE = {
   denied: "blocked",
 } as const;
 
-type DeviceRowProps = { kind: DeviceKind; state: DeviceState; onRequest: () => void };
+type DeviceRowProps = {
+  kind: DeviceKind;
+  state: DeviceState;
+  onRequest: (id?: string) => void;
+};
 
 export function DeviceRow({ kind, state, onRequest }: DeviceRowProps) {
   const { t } = useTranslation();
@@ -26,6 +30,8 @@ export function DeviceRow({ kind, state, onRequest }: DeviceRowProps) {
   const label = t(copy.name);
   const allowed = state.status === "allowed";
   const requesting = state.status === "requesting";
+  // Another camera or microphone may work where this one did not; blocked access hides them all.
+  const broken = state.status === "denied" && state.errorKey !== "perm.errorBlocked";
 
   return (
     <PermissionRow
@@ -33,7 +39,10 @@ export function DeviceRow({ kind, state, onRequest }: DeviceRowProps) {
       name={label}
       tone={TONE[state.status]}
       desc={t(copy.desc)}
-      picker={allowed && <DevicePicker kind={kind} />}
+      picker={
+        (allowed && <DevicePicker kind={kind} />) ||
+        (broken && <DevicePicker kind={kind} showSingle={false} onPick={onRequest} />)
+      }
       action={
         allowed ? (
           <GrantedMark />
@@ -43,7 +52,7 @@ export function DeviceRow({ kind, state, onRequest }: DeviceRowProps) {
             className="h-8.5 px-3.5"
             aria-label={t("perm.allowDevice", { label })}
             disabled={requesting}
-            onClick={onRequest}
+            onClick={() => onRequest()}
           >
             <Spinner show={requesting} />
             {requesting

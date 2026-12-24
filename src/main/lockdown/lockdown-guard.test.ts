@@ -43,17 +43,24 @@ test("a window covers its display past its border, and not at 80% of it", () => 
   expect(coversDisplay({ ...screen, x: 1536 }, screen)).toBe(false);
 });
 
-test("focus counts as ours only by PID, never by a look-alike name", () => {
+const owner = (name: string | null, pid: number | null, fromWindows = false) => ({
+  name,
+  pid,
+  fromWindows,
+});
+
+test("focus counts as ours only by PID, and as a Windows prompt only from Windows itself", () => {
   const own = "letshyre secure interview.exe";
-  expect(classifyFocusLoss({ name: own, pid: 10 }, 10)).toBe("ours");
-  expect(classifyFocusLoss({ name: own, pid: 11 }, 10)).toBe("violation");
-  expect(classifyFocusLoss({ name: "consent.exe", pid: 12 }, 10)).toBe("system");
-  expect(classifyFocusLoss({ name: "chrome.exe", pid: 13 }, 10)).toBe("violation");
-  expect(classifyFocusLoss({ name: null, pid: null }, 10)).toBe("nobody");
+  expect(classifyFocusLoss(owner(own, 10), 10)).toBe("ours");
+  expect(classifyFocusLoss(owner(own, 11), 10)).toBe("violation");
+  expect(classifyFocusLoss(owner("smartscreen.exe", 12, true), 10)).toBe("system");
+  expect(classifyFocusLoss(owner("smartscreen.exe", 12), 10)).toBe("violation");
+  expect(classifyFocusLoss(owner("notepad.exe", 13, true), 10)).toBe("violation");
+  expect(classifyFocusLoss(owner(null, null), 10)).toBe("nobody");
 });
 
 // The window loses focus for a second, then the watchdog brings it back.
-const loseFocus = async (owner: ForegroundOwner | null) => {
+const loseFocus = async (found: ForegroundOwner | null) => {
   vi.useFakeTimers();
   let focused = true;
   const window = Object.assign(new EventEmitter(), {
@@ -73,7 +80,7 @@ const loseFocus = async (owner: ForegroundOwner | null) => {
   const stop = startLockdownGuard(window as unknown as BrowserWindow, {
     onViolation,
     onEmergency: () => undefined,
-    foregroundOwner: async () => owner,
+    foregroundOwner: async () => found,
     dialogOpen: () => false,
   });
   focused = false;
@@ -91,6 +98,6 @@ test("lost focus counts when the sentinel gives no answer", async () => {
 test.runIf(process.platform === "win32")(
   "focus that no window holds for a moment does not count",
   async () => {
-    expect(await loseFocus({ name: null, pid: null })).toEqual([]);
+    expect(await loseFocus(owner(null, null))).toEqual([]);
   },
 );

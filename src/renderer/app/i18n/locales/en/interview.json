@@ -153,7 +153,6 @@
     "objects": {
       "cellPhone": "phone",
       "laptop": "laptop",
-      "tv": "screen",
       "book": "book"
     },
     "faceMismatch": {
@@ -162,7 +161,7 @@
     },
     "cameraLost": {
       "title": "The camera stopped",
-      "description": "Keep it connected and uncovered for the rest of the interview."
+      "description": "We keep trying to reconnect it. If it came unplugged, put it back in the same port."
     },
     "systemSuspend": {
       "title": "The computer went to sleep",
@@ -180,10 +179,6 @@
       "title": "The security monitor stopped",
       "description": "It was stopped several times. Leave it running until you finish."
     },
-    "cameraChecksBlocked": {
-      "title": "The camera checks are blocked",
-      "description": "The camera check service can’t be reached while the rest of the app works. Turn off anything blocking it, such as a firewall rule or a VPN."
-    },
     "cameraFrozen": {
       "title": "The camera picture is frozen",
       "description": "Make sure your own webcam is live and nothing replaces its picture."
@@ -194,7 +189,7 @@
     },
     "checksUnavailable": {
       "title": "Camera checks unavailable",
-      "description": "We can’t reach the camera check service. Check your internet connection, firewall or VPN."
+      "description": "We can’t reach the camera check service right now. Carry on, this doesn’t count against you."
     }
   },
   "termination": {

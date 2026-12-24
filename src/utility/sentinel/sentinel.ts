@@ -181,7 +181,7 @@ const start = (): void => {
       return Promise.reject(new Error(`native layer unavailable: ${failure}`));
     if (command.op === "foreground") {
       const owner = platform?.foregroundProcess() ?? null;
-      return Promise.resolve({ name: owner?.name ?? null, pid: owner?.pid ?? null });
+      return Promise.resolve(owner ?? { name: null, pid: null, fromWindows: false });
     }
     if (command.op === "close") {
       const target = command.input;

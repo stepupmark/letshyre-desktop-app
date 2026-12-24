@@ -4,6 +4,7 @@ import { RecordButton } from "@/components/record-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { formatClock } from "@/lib/format-clock";
+import { MicrophoneFallback } from "./microphone-fallback";
 import { useAnswerRecorder, type Recording } from "../hooks/use-answer-recorder";
 
 type VoiceRecorderProps = Omit<Parameters<typeof useAnswerRecorder>[0], "maxTakeMs"> & {
@@ -21,7 +22,7 @@ export function VoiceRecorder({
 }: VoiceRecorderProps) {
   const { t } = useTranslation("questions");
   const { recording } = options;
-  const { status, error, hitLimit, nearLimit, start, stop } = useAnswerRecorder({
+  const { status, error, hitLimit, nearLimit, start, stop, clearError } = useAnswerRecorder({
     ...options,
     maxTakeMs,
   });
@@ -41,7 +42,7 @@ export function VoiceRecorder({
     : isRecorded
       ? hitLimit
         ? t("voice.limitReached", { time: formatClock(maxTakeMs) })
-        : t("voice.recordedStatus")
+        : t(recording.quiet ? "voice.quietStatus" : "voice.recordedStatus")
       : t("voice.readyStatus", { time: formatClock(maxTakeMs) });
 
   return (
@@ -74,6 +75,7 @@ export function VoiceRecorder({
           </AlertDescription>
         </Alert>
       )}
+      {error && <MicrophoneFallback onChosen={clearError} />}
     </div>
   );
 }

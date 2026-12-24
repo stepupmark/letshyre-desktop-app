@@ -59,10 +59,6 @@ export const VIOLATION_COPY = {
     title: "violations.injectedInput.title",
     description: "violations.injectedInput.description",
   },
-  camera_checks_blocked: {
-    title: "violations.cameraChecksBlocked.title",
-    description: "violations.cameraChecksBlocked.description",
-  },
   camera_frozen: {
     title: "violations.cameraFrozen.title",
     description: "violations.cameraFrozen.description",
@@ -90,7 +86,6 @@ export const OBJECT_NAMES = {
   "cell phone": "violations.objects.cellPhone",
   laptop: "violations.objects.laptop",
   book: "violations.objects.book",
-  tv: "violations.objects.tv",
 } as const;
 
 export const TERMINATION_COPY = {

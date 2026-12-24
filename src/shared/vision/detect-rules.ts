@@ -1,9 +1,9 @@
 // What a `/api/v1/detect` answer shows, ported from the site's detectViolations. Objects are
 // reported whatever the faces show: a phone held up while leaning out of frame is still a
-// phone. Gaze only counts for a candidate seen alone.
+// phone. Gaze only counts for a candidate seen alone. A television is noted, never counted.
 
-// A book is notes; a "tv" is any second screen, monitors included.
-export const OBJECT_LABELS = ["cell phone", "laptop", "book", "tv"] as const;
+// What a candidate must not have in reach. A book is notes.
+const OBJECT_LABELS = ["cell phone", "laptop", "book"] as const;
 
 export type ObjectLabel = (typeof OBJECT_LABELS)[number];
 
@@ -11,6 +11,7 @@ export type DetectFinding =
   | { kind: "noFace" }
   | { kind: "multipleFaces" }
   | { kind: "object"; label: ObjectLabel; instant: boolean }
+  | { kind: "screen" }
   | { kind: "notLooking" }
   | { kind: "eyesClosed" };
 
@@ -25,10 +26,12 @@ const OBJECT_RULES: Record<ObjectLabel, { classId: number; minArea: number; inst
   {
     "cell phone": { classId: 67, minArea: 0.004, instantAt: 0.6 },
     laptop: { classId: 63, minArea: 0.005 },
-    // Larger floors: a shelf of books or a TV across the room is not in reach.
+    // A larger floor: a shelf of books across the room is not in reach.
     book: { classId: 73, minArea: 0.02 },
-    tv: { classId: 62, minArea: 0.03 },
   };
+
+// A television or monitor. Most are furniture, so it is noted for a reviewer, never counted.
+const SCREEN = { classId: 62, label: "tv", minArea: 0.03 };
 
 type Json = Record<string, unknown>;
 
@@ -86,22 +89,29 @@ const labelOf = (item: Json): ObjectLabel | null => {
   return OBJECT_LABELS.find((known) => known === label) ?? null;
 };
 
+const isScreen = (item: Json) =>
+  item["class_id"] === SCREEN.classId || String(item["label"]).toLowerCase() === SCREEN.label;
+
+// A payload without a score is matched on its label rather than dropped.
+const confidenceOf = (item: Json) => num(item["confidence"]) ?? num(item["score"]) ?? 1;
+
+const isClear = (item: Json, minArea: number): boolean =>
+  confidenceOf(item) >= OBJECT_CONFIDENCE_FLOOR && (num(item["area_ratio"]) ?? minArea) >= minArea;
+
 const objectFindings = (result: Json): DetectFinding[] => {
+  const items = list(result["objects_detected"]);
   const best = new Map<ObjectLabel, number>();
-  for (const item of list(result["objects_detected"])) {
+  for (const item of items) {
     const label = labelOf(item);
-    if (!label) continue;
-    // A payload without a score is matched on its label rather than dropped.
-    const confidence = num(item["confidence"]) ?? num(item["score"]) ?? 1;
-    const area = num(item["area_ratio"]);
-    if (confidence < OBJECT_CONFIDENCE_FLOOR) continue;
-    if (area !== undefined && area < OBJECT_RULES[label].minArea) continue;
-    best.set(label, Math.max(best.get(label) ?? 0, confidence));
+    if (!label || !isClear(item, OBJECT_RULES[label].minArea)) continue;
+    best.set(label, Math.max(best.get(label) ?? 0, confidenceOf(item)));
   }
-  return [...best].map(([label, confidence]) => {
+  const objects = [...best].map(([label, confidence]): DetectFinding => {
     const instantAt = OBJECT_RULES[label].instantAt;
     return { kind: "object", label, instant: instantAt !== undefined && confidence >= instantAt };
   });
+  const screen = items.some((item) => isScreen(item) && isClear(item, SCREEN.minArea));
+  return screen ? [...objects, { kind: "screen" }] : objects;
 };
 
 // Null when the service gave no verdict; a failed check never counts against anyone.

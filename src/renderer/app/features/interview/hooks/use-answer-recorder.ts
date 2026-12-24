@@ -4,7 +4,13 @@ import { hasSpeech } from "@shared/voice/speech";
 import { listenForSpeech } from "@/features/voice";
 import { devicesQuery } from "../queries/interview.queries";
 
-export type Recording = { url: string; audio: Uint8Array<ArrayBuffer>; mimeType: string };
+export type Recording = {
+  url: string;
+  audio: Uint8Array<ArrayBuffer>;
+  mimeType: string;
+  // Taken with hardly any speech heard in it, after a first try like it was turned down.
+  quiet: boolean;
+};
 
 type RecorderError =
   "voice.errors.micUnavailable" | "voice.errors.noSound" | "voice.errors.micLost";
@@ -35,6 +41,7 @@ export function useAnswerRecorder({
 }: RecorderOptions) {
   const devices = useQuery(devicesQuery());
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const heardLittle = useRef(false);
   const takeRef = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<"idle" | "starting" | "recording" | "processing">("idle");
   const [nearLimit, setNearLimit] = useState(false);
@@ -134,7 +141,9 @@ export function useAnswerRecorder({
             return;
           }
           const blob = new Blob(chunks, { type: MIME_TYPE });
-          if (blob.size === 0 || (speech && !hasSpeech(speech))) {
+          const quiet = speech !== null && !hasSpeech(speech);
+          if (blob.size === 0 || (quiet && !heardLittle.current)) {
+            heardLittle.current = quiet;
             if (!recording) onPartial(null);
             setError("voice.errors.noSound");
             return;
@@ -145,6 +154,7 @@ export function useAnswerRecorder({
               audio,
               mimeType: MIME_TYPE,
               url: URL.createObjectURL(blob),
+              quiet,
             });
         } catch {
           if (!signal.aborted) setError("voice.errors.micLost");
@@ -176,6 +186,7 @@ export function useAnswerRecorder({
     hitLimit,
     nearLimit,
     start,
+    clearError: () => setError(null),
     stop: () => recorderRef.current?.stop(),
   };
 }

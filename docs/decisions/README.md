@@ -29,3 +29,5 @@ record that supersedes the old one; old records stay as written.
 | [0022](./0022-no-bytecode.md)                    | No V8 bytecode, which stops the app opening on Electron 45.7    |
 | [0023](./0023-stage-and-type-scale.md)           | The stage, the room plan and one type scale                     |
 | [0024](./0024-panels-and-setup-bar.md)           | Panels instead of the stage, and a setup bar                    |
+| [0025](./0025-no-unfair-strikes.md)              | No strikes for outages, camera drops, Windows prompts or TVs    |
+| [0026](./0026-no-lost-answers.md)                | Refusals, expired sign-ins and dead headsets cost nothing       |

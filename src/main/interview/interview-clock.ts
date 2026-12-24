@@ -6,24 +6,41 @@ export const createInterviewClock = (durationMs: number, onTimeUp: () => void) =
   let usedMs = 0;
   let runningSince: number | null = null;
   let timer: NodeJS.Timeout | null = null;
+  let pauseLimit: NodeJS.Timeout | null = null;
 
   const elapsedMs = (): number =>
     usedMs + (runningSince === null ? 0 : performance.now() - runningSince);
 
   const remainingMs = (): number => Math.max(0, Math.round(durationMs - elapsedMs()));
 
+  const clearPauseLimit = (): void => {
+    if (pauseLimit) clearTimeout(pauseLimit);
+    pauseLimit = null;
+  };
+
   const run = (): void => {
+    clearPauseLimit();
     if (runningSince !== null) return;
     runningSince = performance.now();
     timer = setTimeout(onTimeUp, remainingMs());
   };
 
   const pause = (): void => {
+    clearPauseLimit();
     if (runningSince === null) return;
     usedMs += performance.now() - runningSince;
     runningSince = null;
     if (timer) clearTimeout(timer);
     timer = null;
+  };
+
+  // Runs again by itself after `limitMs`, so nothing can hold the clock for good.
+  const pauseFor = (limitMs: number, onLimit: () => void): void => {
+    pause();
+    pauseLimit = setTimeout(() => {
+      run();
+      onLimit();
+    }, limitMs);
   };
 
   // Takes time that has already gone; it never gives any back.
@@ -34,5 +51,5 @@ export const createInterviewClock = (durationMs: number, onTimeUp: () => void) =
     if (running) run();
   };
 
-  return { remainingMs, run, pause, charge, isRunning: () => runningSince !== null };
+  return { remainingMs, run, pause, pauseFor, charge, isRunning: () => runningSince !== null };
 };

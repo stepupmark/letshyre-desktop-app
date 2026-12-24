@@ -2,6 +2,7 @@
 // rules are ported from v1's agent.py, which stays the reference for behaviour.
 import { ALL_BLOCKED, displayName } from "@shared/blocklist/blocklist";
 import type { Threat } from "./threat.schema";
+import { isVirtualAudio } from "./virtual-audio";
 
 export type ProcessInfo = { pid: number; ppid: number; name: string; path: string | null };
 
@@ -156,19 +157,6 @@ const OVERLAY_TRUSTED_IN_DRIVER_STORE = new Set(["fnhotkeyutility.exe"]);
 export const OVERLAY_MIN_VISIBLE_MS = 5000;
 
 // "loopback" alone also names ordinary audio interfaces, so only Rogue Amoeba's is listed.
-const VIRTUAL_AUDIO_KEYWORDS = [
-  "vb-cable",
-  "vb-audio",
-  "voicemeeter",
-  "virtual cable",
-  "blackhole",
-  "soundflower",
-  "loopback audio",
-  "virtual audio",
-  "cable input",
-  "cable output",
-];
-
 // Apps that route audio through a virtual device while they run.
 const VIRTUAL_AUDIO_FEEDERS = ["voicemeeter", "voicemeeterpro", "voicemeeter8", "audiorelay"];
 
@@ -505,9 +493,6 @@ export const findDisplayThreats = (devices: readonly DisplayDevice[]): Threat[] 
     if (includesAny(text, VIRTUAL_DISPLAY_KEYWORDS)) return [{ type: "virtualDisplay", name }];
     return [];
   });
-
-export const isVirtualAudio = (label: string): boolean =>
-  includesAny(lower(label), VIRTUAL_AUDIO_KEYWORDS);
 
 // Installed is only a notice, as with cameras; a routing app running makes it a threat. The
 // microphone the interview actually opened is checked by label in main.

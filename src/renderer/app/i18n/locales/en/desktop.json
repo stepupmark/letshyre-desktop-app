@@ -22,6 +22,7 @@
       "invalidCredentials": "Incorrect email or password.",
       "invalidEmail": "Please enter a valid email address.",
       "accountInactive": "Your account is inactive. Contact support for help.",
+      "refused": "We couldn’t sign in to this account. Check the email address, or contact support if it keeps happening.",
       "wrongRole": "This account isn’t a candidate account. Please use the correct portal.",
       "rateLimited": "Too many attempts. Please wait and try again.",
       "rateLimitedCountdown": "Too many attempts. Please wait {seconds, plural, one {# second} other {# seconds}} and try again.",
@@ -197,12 +198,13 @@
       "strikes": "After {max} strikes the interview ends and your answers are submitted.",
       "held": "A device left in view, or a camera left off, costs another strike every {seconds} seconds.",
       "face": "If your face doesn’t match your photo {inARow} times in a row, or {total} times in all, the interview ends.",
-      "network": "If your internet drops {max} times, the interview is submitted. Drops are not strikes."
+      "network": "If your internet drops {max} times, the interview is submitted. Drops within 2 minutes of each other count once. Drops are not strikes."
     },
     "limitsLater": "The exact limits will be shown when the interview opens.",
     "retryLimits": "Load them now",
     "loading": "Loading the limits…",
     "agree": "I have read and understand these rules",
+    "duration": "You have {minutes, plural, one {# minute} other {# minutes}}. The timer starts when your first question appears.",
     "timerNote": "The timer starts when your first question appears.",
     "start": "Start interview",
     "startUnavailable": "Unable to start the interview. Please restart the app.",
@@ -442,6 +444,12 @@
     "badge": "Practice",
     "setupNote": "No attempt is used, and your answers stay on this computer."
   },
+  "signInAgain": {
+    "title": "Sign in again to continue",
+    "body": "Your sign-in ended, so we couldn’t send your answer. It is kept here, and the clock is paused for up to 3 minutes.",
+    "wrongPassword": "That password isn’t right. Please try again.",
+    "submit": "Sign in and send"
+  },
   "interviewWindow": {
     "title": "Interview questions",
     "leave": "Back to dashboard",
@@ -465,6 +473,7 @@
     "statusCamera": "Camera needed. Check that it is connected and nothing covers it.",
     "statusScanner": "A security check is temporarily unavailable. The app will retry while you continue.",
     "statusRecording": "The recording hit a problem and is retrying. Keep going.",
+    "statusBattery": "Battery low. Plug in your charger so the computer stays on.",
     "restored": "We restored your interview. Your answers are safe.",
     "twoMinutes": "2 minutes left. Finish your current answer.",
     "uploading": "Uploading your recording. Keep the app open until it finishes: {count, plural, one {# part} other {# parts}} left.",

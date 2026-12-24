@@ -2,10 +2,13 @@ import { useCallback, useEffect, useRef } from "react";
 import type { CameraState } from "@shared/vision/camera-incidents";
 import { createFeedWatch } from "@shared/vision/feed-watch";
 import { invoke, invokeQuietly, subscribe } from "@/lib/ipc-client";
+import { createLiveCamera } from "../lib/live-camera";
 import { createLocalWatch } from "../lib/local-watch";
 import { createVisionClient } from "../lib/vision-client";
 
 const CLOUD_MS = 5000;
+// Long enough for a camera that just opened to adjust to the light.
+const FIRST_FRAME_MS = 1000;
 // While the cloud checks are blocked, on-device samples go to main at most this often.
 const LOCAL_SAMPLE_MS = 1000;
 const WATCH_WIDTH = 320;
@@ -57,12 +60,13 @@ export function useCameraVision(active: boolean) {
       return timer;
     };
     const vision = createVisionClient();
-    const ready = () => !stopped && Boolean(videoRef.current?.videoWidth);
+    const ready = () => !stopped && camera.isLive() && Boolean(videoRef.current?.videoWidth);
 
     let sending = false;
     let lastTrigger = -Infinity;
     let cloudWidth = 640;
     let fallback = false;
+    let feed = createFeedWatch();
     const offFallback = subscribe("vision.fallback", ({ on }) => {
       fallback = on;
     });
@@ -94,7 +98,6 @@ export function useCameraVision(active: boolean) {
       }
       if (stopped) return;
       const watch = createLocalWatch();
-      const feed = createFeedWatch();
       let lastPhone = -Infinity;
       let lastLocal = -Infinity;
       let at = 0;
@@ -143,52 +146,33 @@ export function useCameraVision(active: boolean) {
 
     const report = (state: CameraState) => invokeQuietly("vision.cameraState", state);
 
-    // The camera that passed the identity step, never a fallback: a missing one is reported
-    // and main's frame watchdog counts it. A stream that ends is reopened once.
-    let reopened = false;
-    const open = async () => {
-      const { cameraId } = await invoke("media.devices");
-      let stream: MediaStream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
+    // The camera that passed the identity step, never a fallback. While it is gone no frame is
+    // sent, and main's frame watchdog counts it if it stays gone.
+    let watching = false;
+    const camera = createLiveCamera({
+      open: async () => {
+        const { cameraId } = await invoke("media.devices");
+        return navigator.mediaDevices.getUserMedia({
           video: {
             ...(cameraId && { deviceId: { exact: cameraId } }),
             width: { ideal: PREVIEW_WIDTH },
           },
         });
-      } catch (error) {
-        report(
-          error instanceof DOMException && error.name === "NotAllowedError" ? "denied" : "ended",
-        );
-        return;
-      }
-      if (stopped) {
-        stream.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      for (const track of stream.getVideoTracks()) {
-        track.addEventListener("mute", () => report("muted"));
-        track.addEventListener("unmute", () => report("live"));
-        track.addEventListener("ended", () => {
-          report("ended");
-          if (stopped || reopened) return;
-          reopened = true;
-          void open().catch(() => undefined);
-        });
-      }
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-      streamRef.current = stream;
-      attach(videoRef.current);
-      report("live");
-      const label = stream.getVideoTracks()[0]?.label ?? "";
-      invokeQuietly("media.opened", { kind: "camera", label });
-      if (!watching) {
+      },
+      onStream: (stream) => {
+        streamRef.current = stream;
+        attach(videoRef.current);
+        const label = stream.getVideoTracks()[0]?.label ?? "";
+        invokeQuietly("media.opened", { kind: "camera", label });
+        // Main hears that the camera is back without waiting for the next tick.
+        later(FIRST_FRAME_MS, () => void sendFrame());
+        feed = createFeedWatch();
+        if (watching) return;
         watching = true;
-        await runWatches();
-      }
-    };
-    let watching = false;
-    void open().catch(() => undefined);
+        void runWatches().catch(() => undefined);
+      },
+      report,
+    });
 
     return () => {
       stopped = true;
@@ -197,7 +181,7 @@ export function useCameraVision(active: boolean) {
       offRequest();
       offFallback();
       vision.close();
-      streamRef.current?.getTracks().forEach((track) => track.stop());
+      camera.stop();
       streamRef.current = null;
     };
   }, [active, attach]);

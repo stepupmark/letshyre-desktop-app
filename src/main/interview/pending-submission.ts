@@ -149,12 +149,22 @@ export const sendPendingSubmission = async (
       let completed = false;
       if (pending.voice) {
         const { audio, mimeType, questionNumber } = pending.voice;
-        const result = await api.answer(
-          pending,
-          { kind: "audio", audio: new Uint8Array(Buffer.from(audio, "base64")), mimeType },
-          questionNumber,
-        );
-        completed = result.completed;
+        const take = {
+          kind: "audio" as const,
+          audio: new Uint8Array(Buffer.from(audio, "base64")),
+          mimeType,
+        };
+        const result = await api.answer(pending, take, questionNumber).catch((error: unknown) => {
+          // One refused take must not hold back the rest of the submission.
+          if (!isPermanentRefusal(error)) throw error;
+          record({
+            type: "interview.answerRefused",
+            question: questionNumber,
+            status: httpStatus(error) ?? null,
+          });
+          return null;
+        });
+        completed = result?.completed ?? false;
         if (!completed) {
           const { voice: _acknowledged, ...unfinalized } = pending;
           remaining = unfinalized;

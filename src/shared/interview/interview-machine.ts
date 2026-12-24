@@ -199,6 +199,9 @@ export const interviewViewSchema = z.strictObject({
   questionNumber: z.number(),
   totalQuestions: z.number().nullable(),
   remainingMs: z.number(),
+  clockRunning: z.boolean(),
+  // The sign-in ended partway through; nothing sends until the candidate signs in again.
+  signInNeeded: z.boolean(),
   strikes: z.number(),
   maxStrikes: z.number(),
   disconnects: z.number(),

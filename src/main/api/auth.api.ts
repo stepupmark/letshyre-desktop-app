@@ -71,7 +71,9 @@ export const classifyLoginError = (error: unknown): Extract<LoginResult, { ok: f
       : { ok: false, code: "rateLimited" };
   }
   if (status >= 500) return { ok: false, code: "serverError" };
-  return { ok: false, code: "invalidCredentials" };
+  if (status === 400 || status === 401) return { ok: false, code: "invalidCredentials" };
+  if (status === 408) return { ok: false, code: "timeout" };
+  return { ok: false, code: "refused" };
 };
 
 const refreshBodySchema = z.looseObject({}).transform((body) => {

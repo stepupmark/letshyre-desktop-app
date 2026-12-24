@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { loginInputSchema, loginResultSchema } from "@shared/auth/auth.schema";
+import {
+  loginInputSchema,
+  loginResultSchema,
+  signInAgainInputSchema,
+  signInAgainResultSchema,
+} from "@shared/auth/auth.schema";
 import { motionPreferenceSchema } from "@shared/display/motion";
 import { textSizeSchema } from "@shared/display/text-size";
 import { LANGUAGE_CODES } from "@shared/i18n/languages";
@@ -22,7 +27,6 @@ import {
   currentRoleSchema,
   identityProgressSchema,
   advanceResultSchema,
-  interviewRulesSchema,
   leaveInputSchema,
   mediaAccessSchema,
   movedSchema,
@@ -32,6 +36,7 @@ import {
   roleLookupResultSchema,
   screenAccessSchema,
   ROLE_MAX_LENGTH,
+  shownRulesSchema,
   voiceInputSchema,
 } from "@shared/setup/setup.schema";
 import {
@@ -320,7 +325,7 @@ export const contract = {
     roles: SETUP,
     states: ["role"],
   },
-  "rules.get": { input: z.void(), output: interviewRulesSchema, roles: SETUP, states: ["rules"] },
+  "rules.get": { input: z.void(), output: shownRulesSchema, roles: SETUP, states: ["rules"] },
   "interview.get": {
     input: z.void(),
     output: interviewViewSchema,
@@ -331,6 +336,12 @@ export const contract = {
   "interview.answer": {
     input: answerInputSchema,
     output: z.void(),
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
+  "interview.signIn": {
+    input: signInAgainInputSchema,
+    output: signInAgainResultSchema,
     roles: INTERVIEW,
     states: ["interviewing"],
   },
@@ -387,6 +398,13 @@ export const contract = {
     }),
     output: z.void(),
     roles: ["interview", "recorder"],
+    states: ["interviewing"],
+  },
+  // The chosen microphone stopped working, so answers and the recording move to another.
+  "media.chooseMicrophone": {
+    input: z.strictObject({ deviceId: z.string().min(1).max(200) }),
+    output: z.void(),
+    roles: INTERVIEW,
     states: ["interviewing"],
   },
   "vision.cameraState": {
@@ -490,6 +508,7 @@ export const events = {
   }),
   "update.changed": updateStateSchema,
   "motion.changed": z.strictObject({ preference: motionPreferenceSchema }),
+  "media.microphoneChanged": z.strictObject({ microphoneId: z.string() }),
   "recording.setBitrate": z.strictObject({ bitsPerSecond: z.number().int().positive() }),
   "recording.stop": z.strictObject({}),
 } as const satisfies Record<IpcEvent, z.ZodType>;

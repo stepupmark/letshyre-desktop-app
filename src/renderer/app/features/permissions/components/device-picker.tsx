@@ -10,9 +10,12 @@ const KIND = { camera: "videoinput", microphone: "audioinput" } as const;
 export function DevicePicker({
   kind,
   showSingle = true,
+  onPick,
 }: {
   kind: DeviceKind;
   showSingle?: boolean;
+  // Takes the choice instead of storing it, for a device that has yet to be proved to work.
+  onPick?: (id: string) => void;
 }) {
   const { t } = useTranslation();
   const devices = useMediaDevices(KIND[kind], true);
@@ -27,13 +30,21 @@ export function DevicePicker({
     if (!showSingle) return null;
     return <p className="truncate text-sm text-muted-foreground">{devices[0]?.label}</p>;
   }
+  const known = devices.some((device) => device.deviceId === chosen);
   return (
     <NativeSelect
       aria-label={label}
-      value={chosen ?? ""}
-      onChange={(event) => setDevice(kind, event.target.value)}
+      value={known && chosen ? chosen : ""}
+      onChange={(event) =>
+        onPick ? onPick(event.target.value) : setDevice(kind, event.target.value)
+      }
       className="w-full [&>select]:h-9"
     >
+      {!known && (
+        <NativeSelectOption value="" disabled>
+          {label}
+        </NativeSelectOption>
+      )}
       {devices.map((device, index) => (
         <NativeSelectOption key={device.deviceId} value={device.deviceId}>
           {device.label || t("perm.unnamedDevice", { number: index + 1 })}

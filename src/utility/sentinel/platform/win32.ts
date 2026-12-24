@@ -415,6 +415,7 @@ export const createWin32Platform = (): Platform => {
   };
 
   const systemRoot = process.env["SystemRoot"] ?? "C:\\Windows";
+  const windowsDir = `${systemRoot.replace(/[\\/]+$/, "").toLowerCase()}\\`;
   const systemDirs = [systemRoot, process.env["ProgramFiles"], process.env["ProgramFiles(x86)"]]
     .filter((dir): dir is string => Boolean(dir))
     .map((dir) => dir.replace(/[\\/]+$/, "").toLowerCase());
@@ -472,16 +473,23 @@ export const createWin32Platform = (): Platform => {
     }
   };
 
-  const foregroundProcess = (): { pid: number; name: string | null } | null => {
+  const foregroundProcess: Platform["foregroundProcess"] = () => {
     const hwnd = Number(api.GetForegroundWindow());
     if (!hwnd) return null;
     const pid = [0];
     api.GetWindowThreadProcessId(hwnd, pid);
     if (!pid[0]) return null;
-    const path = imagePath(pid[0]);
+    const path = imagePath(pid[0])?.toLowerCase() ?? null;
+    // UAC and other prompts running as the system give no path; the process list names them.
+    const name =
+      path?.split("\\").pop() ??
+      processes()
+        .find((proc) => proc.pid === pid[0])
+        ?.name.toLowerCase();
     return {
       pid: pid[0],
-      name: path ? (path.split("\\").pop() ?? "").toLowerCase() || null : null,
+      name: name || null,
+      fromWindows: path === null || path.startsWith(windowsDir),
     };
   };
 

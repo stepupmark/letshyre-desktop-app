@@ -17,7 +17,7 @@ import { SidePanel } from "./side-panel";
 import { SubmittingScreen } from "./submitting-screen";
 import { ViolationWarning } from "./violation-warning";
 
-function Body({ onLeave }: { onLeave: () => void }) {
+function Body({ leaving, onLeave }: { leaving: boolean; onLeave: () => void }) {
   const { t } = useTranslation();
   const { view, isError, receivedAt } = useInterviewView();
   const [cameraChecked, setCameraChecked] = useState(false);
@@ -52,7 +52,7 @@ function Body({ onLeave }: { onLeave: () => void }) {
   }
 
   const isLast = view.totalQuestions !== null && view.questionNumber >= view.totalQuestions;
-  const clock = { remainingMs: view.remainingMs, receivedAt, running: view.phase === "active" };
+  const clock = { remainingMs: view.remainingMs, receivedAt, running: view.clockRunning };
 
   return (
     <div data-interview>
@@ -84,6 +84,7 @@ function Body({ onLeave }: { onLeave: () => void }) {
               practice={view.practice}
               onPracticeVoice={() => setVoiceChecked(true)}
               isSending={view.phase === "answering"}
+              signInNeeded={view.signInNeeded && !view.warning && !leaving}
               initialDraft={view.draft}
               remainingMs={view.remainingMs}
               status={<SavedNotice saved={health.saved} />}
@@ -105,7 +106,7 @@ export function InterviewScreen() {
   const [leaving, setLeaving] = useState(false);
   return (
     <main className="min-h-screen bg-card">
-      <Body onLeave={() => setLeaving(true)} />
+      <Body leaving={leaving} onLeave={() => setLeaving(true)} />
       <ExitDialog open={leaving} onOpenChange={setLeaving} />
     </main>
   );

@@ -95,6 +95,24 @@ test("a phone seen with no face still strikes as a phone", () => {
   expect(codes(createCameraIncidents({ heldMs: HELD_MS }).observe(findings, 0))).toEqual(["phone"]);
 });
 
+const roomWithTv = (...objects: object[]) =>
+  readDetection({
+    success: true,
+    face_detected: true,
+    face_count: 1,
+    objects_detected: [{ class_id: 62, label: "tv", confidence: 0.9, area_ratio: 0.3 }, ...objects],
+  }) ?? [];
+
+test("a television in the room never strikes, and does not hide a phone", () => {
+  expect(roomWithTv()).toEqual([{ kind: "screen" }]);
+
+  const incidents = createCameraIncidents({ heldMs: HELD_MS });
+  for (let at = 0; at < 15 * 60_000; at += 5000)
+    expect(incidents.observe(roomWithTv(), at)).toEqual({ due: [], pending: false, hints: [] });
+  const phoneInHand = { class_id: 67, confidence: 0.9, area_ratio: 0.02 };
+  expect(codes(incidents.observe(roomWithTv(phoneInHand), 15 * 60_000))).toEqual(["phone"]);
+});
+
 test("on-device samples need three of the last four", () => {
   const incidents = createCameraIncidents({ heldMs: HELD_MS, window: 4, needed: 3 });
   const phoneSample = localFindings(1, 0.9);

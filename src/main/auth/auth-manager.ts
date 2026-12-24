@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { isAxiosError } from "axios";
 import { app } from "electron";
 import { z } from "zod";
-import type { LoginInput, LoginResult } from "@shared/auth/auth.schema";
+import type { LoginInput, LoginResult, SignInAgainResult } from "@shared/auth/auth.schema";
 import { IpcError } from "@shared/ipc/result";
 import { authUserSchema, type AuthUser, type SessionStep } from "@shared/session/session-machine";
 import type { AuthApi, Tokens } from "@main/api/auth.api";
@@ -94,6 +94,28 @@ export const createAuthManager = (api: AuthApi) => {
     getAccessToken: (): string | null => current?.accessToken ?? null,
     getUser: (): AuthUser | null => current?.user ?? null,
     getSessionId: (): number => sessionId,
+    // The server ended the sign-in during the interview.
+    needsSignIn: (): boolean => signOutPending,
+
+    // Signs the same candidate in again without leaving the interview.
+    signInAgain: async (password: string): Promise<SignInAgainResult> => {
+      const user = current?.user;
+      if (!user || !signOutPending) throw new IpcError("WRONG_STATE");
+      const id = sessionId;
+      const outcome = await api.login({ email: user.email, password });
+      if (id !== sessionId) throw new IpcError("WRONG_STATE");
+      const sameUser = outcome.ok && outcome.user.id === user.id;
+      record({
+        type: sameUser ? "auth.signedInAgain" : "auth.signInAgainFailed",
+        ...(outcome.ok ? {} : { code: outcome.code }),
+      });
+      if (!outcome.ok) return outcome;
+      if (!sameUser) return { ok: false, code: "invalidCredentials" };
+      current = { ...outcome.tokens, user };
+      signOutPending = false;
+      await persist().catch((error: unknown) => logger.warn("Sign-in could not be saved", error));
+      return { ok: true };
+    },
 
     restore: async (): Promise<void> => {
       const text = await vault.read();
@@ -146,6 +168,8 @@ export const createAuthManager = (api: AuthApi) => {
         }
       }
       if (id !== sessionId) return null;
+      // Signed in again while this was on its way: its answer is about the old token.
+      if (current?.refreshToken !== refreshToken) return current?.accessToken ?? null;
       if (tokens && current) {
         current = { ...current, ...tokens };
         await persist().catch((error: unknown) =>

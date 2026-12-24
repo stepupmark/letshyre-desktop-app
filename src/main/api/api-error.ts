@@ -4,6 +4,8 @@ import { IpcError } from "@shared/ipc/result";
 export const httpStatus = (error: unknown): number | undefined =>
   isAxiosError(error) ? error.response?.status : undefined;
 
+export const isNoReply = (error: unknown): boolean => isAxiosError(error) && !error.response;
+
 export const isPermanentRefusal = (error: unknown): boolean => {
   const status = httpStatus(error);
   return (

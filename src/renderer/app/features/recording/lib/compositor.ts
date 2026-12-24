@@ -40,13 +40,14 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export const startCompositor = async ({
   fps,
   bitsPerSecond,
-  microphoneId,
+  microphoneId: chosenMicrophoneId,
   cameraId,
   recapture,
   onMicrophone,
   onChunk,
   onError,
 }: CompositorOptions) => {
+  let microphoneId = chosenMicrophoneId;
   const sources: (MediaStream | null)[] = [];
   const canvas = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
   let screenStream: MediaStream;
@@ -229,6 +230,12 @@ export const startCompositor = async ({
 
   return {
     mimeType,
+    setMicrophone: (next: string) => {
+      microphoneId = next;
+      if (micStream) drop(micStream);
+      micStream = null;
+      onDeviceChange();
+    },
     setBitrate: (next: number) => {
       currentBitrate = next;
       nextSegment();

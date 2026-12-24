@@ -1,5 +1,6 @@
+import { AxiosError, AxiosHeaders } from "axios";
 import { expect, test } from "vitest";
-import { parseLoginResponse } from "./auth.api";
+import { classifyLoginError, parseLoginResponse } from "./auth.api";
 
 const body = (data: Record<string, unknown>, success = true) => ({
   success,
@@ -25,6 +26,20 @@ test("only an active candidate account gets in", () => {
     ok: false,
     code: "accountInactive",
   });
+});
+
+test.each([
+  [401, "invalidCredentials"],
+  [403, "refused"],
+])("a sign-in answered with %i reads as %s", (status, code) => {
+  const error = new AxiosError("no", undefined, undefined, undefined, {
+    status,
+    statusText: "",
+    headers: {},
+    config: { headers: new AxiosHeaders() },
+    data: null,
+  });
+  expect(classifyLoginError(error)).toEqual({ ok: false, code });
 });
 
 test("a 200 with success false is a bad login, a broken body is malformed", () => {

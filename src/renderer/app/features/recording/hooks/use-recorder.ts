@@ -49,6 +49,10 @@ export function useRecorder() {
       compositor?.setBitrate(bitsPerSecond),
     );
 
+    const offMicrophone = subscribe("media.microphoneChanged", ({ microphoneId }) =>
+      compositor?.setMicrophone(microphoneId),
+    );
+
     const begin = async () => {
       const [{ bitsPerSecond }, { recordingFps: fps }, { microphoneId, cameraId }] =
         await Promise.all([
@@ -81,6 +85,7 @@ export function useRecorder() {
     return () => {
       offStop();
       offBitrate();
+      offMicrophone();
       void stop();
     };
   }, []);

@@ -65,9 +65,9 @@ export function useDeviceCheck(kind: DeviceKind) {
     };
   }, [kind]);
 
-  const request = async () => {
+  const request = async (id?: string) => {
     setState({ status: "requesting" });
-    setState(await openDevice(kind));
+    setState(await openDevice(kind, id));
   };
 
   return { kind, state, request };

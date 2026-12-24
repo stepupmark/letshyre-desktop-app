@@ -87,6 +87,8 @@ const live: InterviewView = {
   questionNumber: 3,
   totalQuestions: 10,
   remainingMs: 41 * 60_000,
+  clockRunning: true,
+  signInNeeded: false,
   strikes: 1,
   maxStrikes: 3,
   disconnects: 0,

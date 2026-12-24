@@ -32,6 +32,8 @@ export type SentinelCommand =
 export const foregroundResultSchema = z.strictObject({
   name: z.string().nullable(),
   pid: z.number().int().nullable(),
+  // Runs from the Windows folder, or as the system, which hides its path from us.
+  fromWindows: z.boolean(),
 });
 export type ForegroundOwner = z.infer<typeof foregroundResultSchema>;
 

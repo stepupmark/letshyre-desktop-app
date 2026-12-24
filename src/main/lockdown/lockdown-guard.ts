@@ -9,8 +9,23 @@ const WATCHDOG_MS = 1000;
 const EMERGENCY_CHORD = "Control+Alt+Shift+E";
 // A blur that comes back on its own within this is a toast or a flicker, not the candidate.
 const BLUR_GRACE_MS = 1000;
-// Windows prompts that take focus without the candidate doing anything.
-const SYSTEM_OWNERS = new Set(["consent.exe", "lockapp.exe", "shellexperiencehost.exe"]);
+// Windows prompts that take focus without the candidate doing anything: UAC and sign-in, the
+// lock screen, Windows Update, Windows Security, SmartScreen, crash reports and toasts.
+// The same list as 1.4.x, plus the lock screen.
+const SYSTEM_OWNERS = new Set([
+  "consent.exe",
+  "credentialuibroker.exe",
+  "lockapp.exe",
+  "logonui.exe",
+  "musnotification.exe",
+  "musnotificationux.exe",
+  "musnotifyicon.exe",
+  "securityhealthhost.exe",
+  "securityhealthsystray.exe",
+  "shellexperiencehost.exe",
+  "smartscreen.exe",
+  "werfault.exe",
+]);
 // Fractional scaling rounds window edges by a pixel or so.
 const FIT_TOLERANCE = 2;
 const isWin = process.platform === "win32";
@@ -29,14 +44,14 @@ type GuardOptions = {
 
 export type FocusLoss = "violation" | "system" | "ours" | "nobody" | "unanswered";
 
-// Who took focus from the interview window decides whether it counts. Ours is matched by PID,
-// since any program can be renamed to our image name.
+// Who took focus from the interview window decides whether it counts. Any program can be
+// renamed, so ours is matched by PID and a Windows prompt has to come from Windows itself.
 export const classifyFocusLoss = (owner: ForegroundOwner | null, ownPid: number): FocusLoss => {
   if (!owner) return "unanswered";
   // Windows has no foreground window for a moment while focus moves; nobody took it yet.
   if (owner.pid === null) return "nobody";
   if (owner.pid === ownPid) return "ours";
-  if (owner.name && SYSTEM_OWNERS.has(owner.name)) return "system";
+  if (owner.fromWindows && owner.name && SYSTEM_OWNERS.has(owner.name)) return "system";
   return "violation";
 };
 

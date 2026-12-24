@@ -28,7 +28,6 @@ export const VIOLATION_CODES = [
   "screen_reader",
   "injected_input",
   "protection_stopped",
-  "camera_checks_blocked",
   "camera_frozen",
   "camera_covered",
 ] as const;

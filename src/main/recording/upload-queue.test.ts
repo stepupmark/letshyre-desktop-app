@@ -15,7 +15,7 @@ const refused = (status: number) =>
     data: null,
   });
 
-const setup = (chunk: RecordingApi["chunk"], isSignedIn = () => true) => {
+const setup = (chunk: RecordingApi["chunk"], canSend = () => true) => {
   const api = {
     start: vi.fn(async () => "upload-1"),
     chunk: vi.fn(chunk),
@@ -39,20 +39,62 @@ const setup = (chunk: RecordingApi["chunk"], isSignedIn = () => true) => {
     finished: false,
     createdAt: 0,
   };
-  const queue = createUploadQueue({ api, store, manifest, isSignedIn });
+  const queue = createUploadQueue({ api, store, manifest, canSend });
   return { api, store, queue };
 };
 
-test("a refused chunk is dropped without a retry and the rest still completes", async () => {
-  const { api, store, queue } = setup(async (_id, index) => {
-    if (index === 0) throw refused(413);
-  });
-  await queue.add(new Uint8Array([1]));
-  await queue.add(new Uint8Array([2]));
-  await queue.finish();
-  await vi.waitFor(() => expect(api.complete).toHaveBeenCalledWith("upload-1"));
-  expect(api.chunk.mock.calls.filter(([, index]) => index === 0)).toHaveLength(1);
-  expect(store.drop).toHaveBeenCalledWith("r1", 0);
+test("a refused chunk is kept and offered once more, and the rest still completes", async () => {
+  vi.useFakeTimers();
+  try {
+    const { api, store, queue } = setup(async (_id, index) => {
+      if (index === 0) throw refused(413);
+    });
+    await queue.add(new Uint8Array([1]));
+    await queue.add(new Uint8Array([2]));
+    await queue.finish();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(api.complete).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(api.complete).toHaveBeenCalledExactlyOnceWith("upload-1");
+    expect(api.chunk.mock.calls.filter(([, index]) => index === 0)).toHaveLength(2);
+    expect(store.drop).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a recording refused in full stays on disk, and goes once the refusals stop", async () => {
+  vi.useFakeTimers();
+  try {
+    let blocked = true;
+    const chunk = async () => {
+      if (blocked) throw refused(403);
+    };
+    const add = async (queue: ReturnType<typeof setup>["queue"]) => {
+      for (let i = 0; i < 6; i += 1) await queue.add(new Uint8Array([i]));
+      await queue.finish();
+    };
+
+    const lost = setup(chunk);
+    await add(lost.queue);
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    expect(lost.api.chunk.mock.calls.length).toBeLessThan(30);
+    expect(lost.api.complete).not.toHaveBeenCalled();
+    expect(lost.store.remove).not.toHaveBeenCalled();
+    expect(lost.store.drop).not.toHaveBeenCalled();
+    expect(lost.queue.progress().failed).toBe(true);
+
+    const passing = setup(chunk);
+    await add(passing.queue);
+    await vi.advanceTimersByTimeAsync(20_000);
+    blocked = false;
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(passing.api.complete).toHaveBeenCalledTimes(1);
+    const last = passing.store.saveManifest.mock.lastCall as unknown as [Manifest];
+    expect(last[0].sent?.toSorted()).toEqual([0, 1, 2, 3, 4, 5]);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("a chunk that cannot be written does not stop the upload", async () => {

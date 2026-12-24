@@ -4,6 +4,7 @@ import type {
   VoiceDraftInput,
   VoiceTake,
 } from "@shared/interview/interview.schema";
+import { httpStatus, isPermanentRefusal } from "@main/api/api-error";
 import { record } from "@main/journal/event-journal";
 import type { AnswerReply, InterviewApi, InterviewIds } from "@main/api/interview.api";
 
@@ -57,7 +58,8 @@ export const createAnswerOutbox = (api: InterviewApi) => {
       draft?.questionNumber === questionNumber ? draft.text : "",
 
     // Waits for an answer being sent, then sends a recorded take that never was. Resolves to the
-    // reply that finished the interview, if one did.
+    // reply that finished the interview, if one did. A take the server refuses for good is let
+    // go, so it cannot hold back the rest of the submission.
     flush: async (
       ids: InterviewIds,
       questionNumber: number,
@@ -73,8 +75,18 @@ export const createAnswerOutbox = (api: InterviewApi) => {
       const unsent = take(questionNumber);
       if (unsent && !completed) {
         const { audio, mimeType } = unsent;
-        await send(ids, { kind: "audio", audio, mimeType }, questionNumber);
-        record({ type: "interview.voiceSentOnSubmit" });
+        try {
+          await send(ids, { kind: "audio", audio, mimeType }, questionNumber);
+          record({ type: "interview.voiceSentOnSubmit" });
+        } catch (error) {
+          if (!isPermanentRefusal(error)) throw error;
+          voice = null;
+          record({
+            type: "interview.answerRefused",
+            question: questionNumber,
+            status: httpStatus(error) ?? null,
+          });
+        }
       }
       return completed;
     },
