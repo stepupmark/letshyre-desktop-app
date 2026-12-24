@@ -8,7 +8,6 @@ export const MIN_RECORDING_MS = 3000;
 export const MAX_RECORDING_MS = 30_000;
 
 const PREFERRED_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
-// Also the waveform's sample rate: one bar per tick.
 const TICK_MS = 100;
 
 // "processing": stopped, and the speech check is still deciding.
@@ -20,12 +19,9 @@ export type VoiceRecorder = ReturnType<typeof useVoiceRecorder>;
 // `kept` is a take main already accepted; the recorder opens on it, ready to play.
 export function useVoiceRecorder(microphoneId: string | null, kept: Recording | null) {
   const [state, setState] = useState<RecorderState>(kept ? "recorded" : "idle");
-  const [elapsedMs, setElapsedMs] = useState(kept?.durationMs ?? 0);
+  const [elapsedMs, setElapsedMs] = useState(0);
   const [recording, setRecording] = useState<Recording | null>(kept);
   const [error, setError] = useState<RecorderError | null>(null);
-  const [level, setLevel] = useState(0);
-  const [waveform, setWaveform] = useState<number[]>(kept?.waveform ?? []);
-  const levelRef = useRef(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const timerRef = useRef<number | null>(null);
   // Bumped on release, so a mic that opens after the stage left is shut straight away.
@@ -66,7 +62,6 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
     setState("starting");
     setError(null);
     setRecording(null);
-    setWaveform([]);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -84,17 +79,12 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
     }
     let lost = false;
 
-    const onLevel = (next: number) => {
-      levelRef.current = next;
-      setLevel(next);
-    };
-    const listener = await listenForSpeech(stream, onLevel).catch(() => null);
+    const listener = await listenForSpeech(stream).catch(() => null);
     if (stale()) {
       stream.getTracks().forEach((track) => track.stop());
       void listener?.finish();
       return;
     }
-    const samples: number[] = [];
     let elapsed = 0;
     const mimeType = PREFERRED_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
     let recorder: MediaRecorder;
@@ -118,8 +108,6 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
     });
     recorder.onstop = async () => {
       stream.getTracks().forEach((track) => track.stop());
-      levelRef.current = 0;
-      setLevel(0);
       setState("processing");
       const speech = (await listener?.finish().catch(() => null)) ?? null;
       if (stale()) return;
@@ -136,12 +124,7 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
         setState("idle");
         return;
       }
-      setRecording({
-        blob,
-        url: URL.createObjectURL(blob),
-        waveform: samples,
-        durationMs: elapsed,
-      });
+      setRecording({ blob, url: URL.createObjectURL(blob) });
       setState("recorded");
     };
 
@@ -150,8 +133,6 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
     setElapsedMs(0);
     timerRef.current = window.setInterval(() => {
       elapsed = Math.min(elapsed + TICK_MS, MAX_RECORDING_MS);
-      samples.push(levelRef.current);
-      setWaveform([...samples]);
       setElapsedMs(elapsed);
       if (elapsed >= MAX_RECORDING_MS) stop();
     }, TICK_MS);
@@ -160,16 +141,12 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
   const reset = useCallback(() => {
     release();
     setRecording(null);
-    setWaveform([]);
     setElapsedMs(0);
     setState("idle");
   }, [release]);
 
   return {
     state,
-    elapsedMs,
-    level,
-    waveform,
     recording,
     error,
     start,

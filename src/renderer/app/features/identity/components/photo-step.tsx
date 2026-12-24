@@ -1,10 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
+import { Camera } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PHOTO_ATTEMPTS, type PhotoResult } from "@shared/setup/setup.schema";
 import { DevicePicker, useDevicesStore } from "@/features/permissions";
 import { SetupAction, SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
+import { Panel } from "@/components/panel";
+import { cn } from "@/lib/cn";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { formatClock } from "@/lib/format-clock";
@@ -18,6 +21,7 @@ import { submitErrorKey } from "../lib/identity-errors";
 import { CameraViewfinder } from "./camera-viewfinder";
 import { DeviceRecovery } from "./device-recovery";
 import { LivenessChecks, type CheckState } from "./liveness-checks";
+import { RegisteredPhoto } from "./registered-photo";
 import { RetakeVerifiedDialog } from "./retake-verified-dialog";
 
 type PhotoStepProps = {
@@ -26,6 +30,7 @@ type PhotoStepProps = {
   // While main pauses photo tries after too many misses.
   retryAt: number | null;
   attemptsLeft: number;
+  enter: -1 | 0 | 1;
   onBack: () => void;
   onKept: () => void;
   onChecked: (photo: CapturedPhoto, result: PhotoResult) => void;
@@ -41,6 +46,7 @@ export function PhotoStep({
   kept,
   retryAt,
   attemptsLeft,
+  enter,
   onBack,
   onKept,
   onChecked,
@@ -76,22 +82,26 @@ export function PhotoStep({
 
   // A photo held up to the camera cannot turn its head. The picture is mirrored, so the
   // candidate's left is the screen's left.
-  const reach = {
-    left: (watch.sample?.maxYaw ?? 0) / TURN,
-    right: -(watch.sample?.minYaw ?? 0) / TURN,
+  const turned = {
+    left: (watch.sample?.maxYaw ?? 0) >= TURN,
+    right: -(watch.sample?.minYaw ?? 0) >= TURN,
   };
-  const turned = { left: reach.left >= 1, right: reach.right >= 1 };
   const alive = turned.left && turned.right;
   const framing = watch.sample?.framing ?? null;
   // The on-device model is a help, never a gate: without it the candidate can still go on.
   const canCapture =
     wait === 0 && isLive && hasFrame && (watch.unavailable || (alive && framing === "ok"));
-  // The turns are led by the arcs beside the picture and the list; only framing needs words.
   const guidance = canCapture
     ? t("identity.readyToCapture")
-    : watch.unavailable || !alive || !framing || framing === "ok"
+    : watch.unavailable || !isLive || !hasFrame
       ? null
-      : t(`identity.framing.${framing}`);
+      : !turned.left
+        ? t("identity.turnLeft")
+        : !turned.right
+          ? t("identity.turnRight")
+          : framing && framing !== "ok"
+            ? t(`identity.framing.${framing}`)
+            : t("identity.faceInFrame");
 
   const handleCapture = async () => {
     const blob = await capture();
@@ -111,27 +121,11 @@ export function PhotoStep({
     ? submitErrorKey(submit.error, "identity.faceVerificationFailed")
     : null;
 
-  const isFramed = framing === "ok";
-
   return (
     <SetupStep
       title={t("identity.photoTitle")}
       lead={t("identity.sidebarPhotoDesc")}
-      stage={
-        <CameraViewfinder
-          videoRef={videoRef}
-          hasFrame={hasFrame}
-          failed={cameraError !== null}
-          onPlaying={() => setHasFrame(true)}
-          photo={photo}
-          flash={photo !== kept}
-          turned={photo || watch.unavailable || cameraError ? null : reach}
-          ready={canCapture && !photo}
-          guidance={photo ? null : guidance}
-          countdown={countdown.count}
-          scanning={submit.isPending}
-        />
-      }
+      enter={enter}
       aside={!photo && <DevicePicker kind="camera" showSingle={false} />}
       error={submitError && t(submitError)}
       status={
@@ -145,7 +139,7 @@ export function PhotoStep({
                 : t("identity.photoReady")
               : attemptsLeft < PHOTO_ATTEMPTS
                 ? t("identity.attemptsLeft", { count: attemptsLeft })
-                : null
+                : t("identity.photoHint")
       }
       back={
         <SetupBackButton
@@ -181,38 +175,59 @@ export function PhotoStep({
           </SetupAction>
         ) : (
           <SetupAction disabled={!canCapture} aria-keyshortcuts="Space" onClick={countdown.start}>
+            <Camera aria-hidden />
             {t("identity.capturePhoto")}
           </SetupAction>
         )
       }
     >
-      <div className="flex flex-col gap-5 short:gap-4">
-        {cameraError && (
-          <Alert variant="destructive">
-            <AlertDescription className="flex flex-col items-start gap-3">
-              {t(cameraError, { label: t("perm.cameraName") })}
-              <span className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={() => void start()}>
-                  {t("perm.tryAgain")}
-                </Button>
-                <DeviceRecovery errorKey={cameraError} />
-              </span>
-            </AlertDescription>
-          </Alert>
-        )}
-        {!watch.unavailable && (
-          <LivenessChecks
-            left={photo ? "done" : stateOf(turned.left, true)}
-            right={photo ? "done" : stateOf(turned.right, true)}
-            framed={photo ? "done" : stateOf(alive && isFramed, alive)}
-          />
-        )}
-        <RetakeVerifiedDialog
-          open={askRetake}
-          onKeep={() => setAskRetake(false)}
-          onRetake={handleRetake}
+      {cameraError && (
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription className="flex flex-col items-start gap-3">
+            {t(cameraError, { label: t("perm.cameraName") })}
+            <span className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => void start()}>
+                {t("perm.tryAgain")}
+              </Button>
+              <DeviceRecovery errorKey={cameraError} />
+            </span>
+          </AlertDescription>
+        </Alert>
+      )}
+      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_19.75rem] lg:grid-cols-[minmax(0,1fr)_23.25rem] short:gap-4">
+        <CameraViewfinder
+          videoRef={videoRef}
+          hasFrame={hasFrame}
+          failed={cameraError !== null}
+          onPlaying={() => setHasFrame(true)}
+          photo={photo}
+          flash={photo !== kept}
+          guidance={photo || cameraError ? null : guidance}
+          countdown={countdown.count}
         />
+        <Panel className={cn("flex flex-col p-5 short:p-4", watch.unavailable && "self-start")}>
+          <figure>
+            <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-muted short:aspect-16/10">
+              <RegisteredPhoto />
+            </div>
+            <figcaption className="mt-2.5 text-center text-sm text-muted-foreground short:mt-1.5">
+              {t("identity.registered")}
+            </figcaption>
+          </figure>
+          {!watch.unavailable && (
+            <LivenessChecks
+              left={photo ? "done" : stateOf(turned.left, true)}
+              right={photo ? "done" : stateOf(turned.right, turned.left)}
+              framed={photo ? "done" : stateOf(alive && framing === "ok", alive)}
+            />
+          )}
+        </Panel>
       </div>
+      <RetakeVerifiedDialog
+        open={askRetake}
+        onKeep={() => setAskRetake(false)}
+        onRetake={handleRetake}
+      />
     </SetupStep>
   );
 }

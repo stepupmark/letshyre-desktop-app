@@ -59,7 +59,3 @@ export const scorecardSchema = z.strictObject({
 export type Scorecard = z.infer<typeof scorecardSchema>;
 
 export type ScoreBand = "strong" | "partial" | "low";
-
-// The cut-offs the website and employers use.
-export const bandOf = (score: number): ScoreBand =>
-  score >= 70 ? "strong" : score >= 40 ? "partial" : "low";

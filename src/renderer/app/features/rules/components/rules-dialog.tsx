@@ -1,69 +1,74 @@
-import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { InterviewRules } from "@shared/setup/setup.schema";
+import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { RuleList, STRIKE_RULES, WARNING_RULES } from "./rule-parts";
+
+const STRIKES = ["window", "people", "devices", "screens"] as const;
+const WARNINGS = ["faceFrame", "lighting", "cameraPause"] as const;
+
+function Rules({ title, items }: { title: string; items: string[] }) {
+  return (
+    <section>
+      <SectionTitle size="label">{title}</SectionTitle>
+      <ul className="mt-2 flex list-disc flex-col gap-1.5 ps-5 text-sm text-muted-foreground marker:text-faint-foreground">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) {
   const { t } = useTranslation();
   return (
     <Dialog>
-      <DialogTrigger
-        render={<Button variant="link" className="group/rules h-auto gap-1 p-0 text-base" />}
-      >
+      <DialogTrigger render={<Button variant="link" className="h-auto p-0" />}>
         {t("rules.fullRules")}
-        <ChevronRight
-          aria-hidden
-          className="size-3.5 transition-transform duration-200 group-hover/rules:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/rules:-translate-x-0.5"
-        />
       </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t("rules.fullRulesTitle")}</DialogTitle>
-          <DialogDescription>{t("rules.intro")}</DialogDescription>
-        </DialogHeader>
-        <div className="flex max-h-[60vh] flex-col gap-5 overflow-y-auto">
-          <RuleList
+      <DialogContent className="gap-0 p-8 text-base sm:max-w-lg short:p-6">
+        <DialogTitle className="text-section font-semibold">
+          {t("rules.fullRulesTitle")}
+        </DialogTitle>
+        <DialogDescription className="mt-2 text-base">{t("rules.intro")}</DialogDescription>
+        <div className="mt-6 flex max-h-[55vh] flex-col gap-6 overflow-y-auto short:mt-4">
+          <Rules
             title={t("rules.strikesTitle")}
-            tone="strike"
-            items={STRIKE_RULES.map((rule) => ({ ...rule, text: t(`rules.strikes.${rule.key}`) }))}
+            items={STRIKES.map((key) => t(`rules.strikeList.${key}`))}
           />
-          <RuleList
+          <Rules title={t("rules.endsTitle")} items={[t("rules.endsNote")]} />
+          <Rules
             title={t("rules.warningsTitle")}
-            tone="warning"
-            items={WARNING_RULES.map((rule) => ({
-              ...rule,
-              text: t(`rules.warnings.${rule.key}`),
-            }))}
+            items={WARNINGS.map((key) => t(`rules.warnings.${key}`))}
           />
-          <ul className="flex flex-col gap-2 rounded-lg border bg-muted px-4 py-3 text-base text-muted-foreground">
-            {limits ? (
-              <>
-                <li>{t("rules.limits.strikes", { max: limits.strikes })}</li>
-                <li>{t("rules.limits.held", { seconds: limits.heldSeconds })}</li>
-                <li>
-                  {t("rules.limits.face", { inARow: limits.faceInARow, total: limits.faceTotal })}
-                </li>
-                <li>{t("rules.limits.network", { max: limits.disconnects })}</li>
-              </>
-            ) : (
-              <li>{t("rules.limitsLater")}</li>
-            )}
-          </ul>
+          <Rules
+            title={t("rules.limitsTitle")}
+            items={
+              limits
+                ? [
+                    t("rules.limits.strikes", { max: limits.strikes }),
+                    t("rules.limits.held", { seconds: limits.heldSeconds }),
+                    t("rules.limits.face", {
+                      inARow: limits.faceInARow,
+                      total: limits.faceTotal,
+                    }),
+                    t("rules.limits.network", { max: limits.disconnects }),
+                  ]
+                : [t("rules.limitsLater")]
+            }
+          />
         </div>
-        <DialogFooter>
-          <DialogClose render={<Button />}>{t("rules.close")}</DialogClose>
-        </DialogFooter>
+        <div className="mt-8 flex justify-end short:mt-6">
+          <DialogClose render={<Button className="h-10 px-5" />}>{t("rules.close")}</DialogClose>
+        </div>
       </DialogContent>
     </Dialog>
   );

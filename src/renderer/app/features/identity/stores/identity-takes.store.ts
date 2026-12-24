@@ -2,8 +2,7 @@ import { create } from "zustand";
 import { isSetupStep } from "@shared/session/session-machine";
 import { useSessionStore } from "@/features/session";
 
-// The waveform is the speech level sampled every tick, 0 to 1.
-export type Recording = { blob: Blob; url: string; waveform: number[]; durationMs: number };
+export type Recording = { blob: Blob; url: string };
 export type CapturedPhoto = { blob: Blob; url: string };
 
 type IdentityTakesStore = {

@@ -1,3 +1,13 @@
+import {
+  Bot,
+  CircleDot,
+  EyeOff,
+  Globe,
+  Monitor,
+  MonitorSmartphone,
+  Video,
+  type LucideIcon,
+} from "lucide-react";
 import type { CheckId } from "@shared/policy/scan.schema";
 
 export const CHECK_COPY = {
@@ -5,42 +15,46 @@ export const CHECK_COPY = {
     title: "preflight.hdmiTitle",
     why: "preflight.hdmiWhy",
     clear: "preflightResults.hdmiClear",
-    failing: "preflightResults.hdmiDetected",
   },
   meeting: {
     title: "preflight.meetingTitle",
     why: "preflight.meetingWhy",
     clear: "preflightResults.meetingClear",
-    failing: "preflightResults.meetingRunning",
   },
   screen: {
     title: "preflight.screenTitle",
     why: "preflight.screenWhy",
     clear: "preflightResults.screenClear",
-    failing: "preflightResults.screenRunning",
   },
   wireless: {
     title: "preflight.wirelessTitle",
     why: "preflight.wirelessWhy",
     clear: "preflightResults.wirelessClear",
-    failing: "preflightResults.wirelessRunning",
   },
   browser: {
     title: "preflight.browserTitle",
     why: "preflight.browserWhy",
     clear: "preflightResults.browserClear",
-    failing: "preflightResults.browserRunning",
   },
   ai: {
     title: "preflight.aiTitle",
     why: "preflight.aiWhy",
     clear: "preflightResults.aiClear",
-    failing: "preflightResults.aiRunning",
   },
   deep: {
-    title: "preflightResults.agentTitle",
+    title: "preflight.agentTitle",
     why: "preflight.agentWhy",
     clear: "preflightResults.agentClear",
-    failing: "preflightResults.agentThreatsDetected",
   },
-} as const satisfies Record<CheckId, Record<"title" | "why" | "clear" | "failing", string>>;
+} as const satisfies Record<CheckId, Record<"title" | "why" | "clear", string>>;
+
+// The order the candidate reads them in.
+export const SHOWN_CHECKS: readonly { id: CheckId; icon: LucideIcon }[] = [
+  { id: "hdmi", icon: Monitor },
+  { id: "browser", icon: Globe },
+  { id: "meeting", icon: Video },
+  { id: "screen", icon: CircleDot },
+  { id: "wireless", icon: MonitorSmartphone },
+  { id: "ai", icon: Bot },
+  { id: "deep", icon: EyeOff },
+];

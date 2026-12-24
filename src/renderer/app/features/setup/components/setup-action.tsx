@@ -13,7 +13,7 @@ export function SetupAction({
       className={cn(
         "h-10 press px-4",
         variant === "default" && "px-5",
-        variant === "outline" && "bg-subtle hover:bg-subtle-hover",
+        variant === "outline" && "hover:bg-card-hover bg-card",
         className,
       )}
       {...props}

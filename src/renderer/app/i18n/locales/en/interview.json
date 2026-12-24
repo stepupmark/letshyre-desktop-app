@@ -35,20 +35,20 @@
       },
       "practice": {
         "title": "Practice complete",
-        "subtitle": "Your rehearsal stayed on this computer. You still have the same number of interview attempts."
+        "subtitle": "Your practice stayed on this computer, and no interview attempt was used."
       },
       "practiceEnded": {
         "title": "Practice ended",
-        "subtitle": "You can start a new rehearsal from the dashboard."
+        "subtitle": "You can start a new practice from the dashboard."
       }
     }
   },
   "rehearsal": {
-    "checklist": "Rehearsal checks",
+    "checklist": "Practice checks",
     "cameraReady": "The camera preview worked.",
     "cameraHelp": "If you couldn’t see yourself, check your camera on the dashboard.",
-    "voiceReady": "Your microphone recorded a sample. If playback was hard to hear, check your volume and microphone selection.",
-    "voiceHelp": "Run rehearsal again to finish the microphone check and hear a sample."
+    "voiceReady": "Your microphone recorded a sample.",
+    "voiceHelp": "Practise again to check your microphone and hear a sample."
   },
   "autoSubmitLoader": {
     "leave": "Review submission status",
@@ -240,9 +240,9 @@
     "cancel": "Cancel and go back"
   },
   "submitSteps": {
-    "answers": "Sending your answers",
+    "answers": "Your answers",
     "recording": "Uploading your recording",
-    "score": "Preparing your score",
+    "score": "Your score",
     "inProgress": "In progress",
     "waiting": "Waiting to retry",
     "partsLeft": "{count, plural, one {# part left} other {# parts left}}",
@@ -253,12 +253,12 @@
     "count": "Strike {count} of {total}",
     "identityCheck": "Identity check {count} of {total}",
     "last": "One more strike ends your interview.",
-    "found": "What we found:",
-    "notFixed": "Not fixed yet.",
+    "notFixed": "Not fixed yet",
     "countsAgainIn": "Counts again in {seconds} s",
     "countsAgainNow": "Counts again at the next check.",
     "fixed": "Fixed",
     "confirm": "I understand, return to interview",
-    "dismissFailed": "That didn’t go through. Press the button again."
+    "dismissFailed": "That didn’t go through. Press the button again.",
+    "nowClear": "No longer detected"
   }
 }

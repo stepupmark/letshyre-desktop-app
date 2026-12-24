@@ -28,7 +28,7 @@ export const unverifiedText = (t: TFunction, verdict: Verdict): string => {
       : verdict.id === "deep"
         ? "preflightResults.agentUnverified"
         : "preflightResults.checkUnverified";
-  return t(key, { rescan: t("preflight.rescan") });
+  return t(key);
 };
 
 export const manualText = (t: TFunction, issue: ManualIssue): { title: string; detail: string } => {
@@ -42,19 +42,25 @@ export const manualText = (t: TFunction, issue: ManualIssue): { title: string; d
     };
   }
   const { verdict } = issue;
-  const copy = CHECK_COPY[verdict.id];
-  const rescan = t("preflight.rescan");
   if (issue.kind === "display") {
-    const detail = verdict.duplicate
-      ? t("preflightResults.hdmiDuplicate")
-      : verdict.displayNames?.length
-        ? t("preflightResults.hdmiNamed", { names: verdict.displayNames.join(", ") })
-        : t(copy.failing, { count: verdict.displayCount ?? 0, n: 0, rescan });
-    return { title: t(copy.title), detail };
+    return {
+      title: t(
+        verdict.duplicate
+          ? "preflightResults.hdmiDuplicateTitle"
+          : "preflightResults.hdmiFailTitle",
+      ),
+      detail: verdict.duplicate
+        ? t("preflightResults.hdmiDuplicate")
+        : verdict.displayNames?.length
+          ? t("preflightResults.hdmiNamed", { names: verdict.displayNames.join(", ") })
+          : t("preflightResults.hdmiDetected", { count: verdict.displayCount ?? 0 }),
+    };
   }
   return {
-    title: t(copy.title),
-    detail: t(copy.failing, { count: 0, n: verdict.threats?.length ?? 0, rescan }),
+    title: t(CHECK_COPY[verdict.id].title),
+    detail: t("preflightResults.problemFound", {
+      count: Math.max(1, verdict.threats?.length ?? 0),
+    }),
   };
 };
 

@@ -1,22 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
-import { Info, LoaderCircle, RefreshCw } from "lucide-react";
-import { AnimatePresence, m } from "motion/react";
+import { CircleCheck, LoaderCircle, RefreshCw } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { CHECK_IDS } from "@shared/policy/scan.schema";
-import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
-import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/notice";
+import { SetupAction, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { cn } from "@/lib/cn";
-import { duration, easeOut } from "@/lib/motion";
 import { runPreflightMutation } from "../mutations/preflight.mutations";
 import { useCloseApps } from "../hooks/use-close-apps";
 import { buildIssues } from "../lib/build-issues";
-import { IssuePanel } from "./issue-panel";
-import { CheckGrid } from "./check-grid";
-import { PassedChecks } from "./passed-checks";
-import { ReadinessNotices } from "./readiness-notices";
-import { SecurityStage } from "./security-stage";
+import { AdvicePanel } from "./advice-panel";
+import { CheckSummary, ClearChecks, WaitingChecks } from "./check-list";
+import { IssuePanels } from "./issue-panels";
 
 // Coming back to the window usually means they quit something, so check again.
 const FOCUS_RESCAN_AFTER_MS = 4000;
@@ -29,6 +22,7 @@ export function SecurityScreen() {
 
   useEffect(() => rescan(), [rescan]);
 
+  // A failed rescan clears nothing the candidate still has to fix.
   const result = scan.data;
   const issues = useMemo(() => buildIssues(result?.verdicts ?? []), [result]);
   const closer = useCloseApps(result, () => rescan());
@@ -44,50 +38,63 @@ export function SecurityScreen() {
     return () => window.removeEventListener("focus", onFocus);
   }, [isBlocked, isBusy, rescan, scan.submittedAt]);
 
-  const toFix = issues.apps.length + issues.manual.length;
-  const allClear = toFix + issues.unverified.length === 0;
-  const status = scan.isPending
-    ? t(result ? "preflightResults.checkingAgain" : "preflight.runningDiagnostics")
-    : scan.isError
-      ? t("preflightResults.unknownError")
-      : !result
-        ? ""
-        : result.canProceed
-          ? t("preflightResults.allPassed")
-          : toFix === 0
-            ? t("preflightResults.someUnverified", { rescan: t("preflight.rescan") })
-            : issues.manual.length === 0
-              ? t("preflightIssues.closeToContinue")
-              : t("preflightIssues.fixToContinue");
+  const apps = issues.apps.filter((app) => !closer.isClosed(app.key)).length;
+  const toFix = apps + issues.manual.length;
+  const unverified = issues.unverified.length;
+  const [title, lead] = scan.isError
+    ? [t("preflight.titleFailed"), t("preflight.sub")]
+    : !result
+      ? [t("preflight.titleChecking"), t("preflight.firstRunHint")]
+      : result.canProceed
+        ? [t("preflight.titleClear"), t("preflight.leadClear")]
+        : issues.manual.length > 0
+          ? [t("preflight.titleFix", { count: toFix }), t("preflight.sub")]
+          : apps > 0
+            ? [t("preflight.titleClose", { count: apps }), t("preflight.sub")]
+            : unverified > 0
+              ? [
+                  t("preflight.titleUnverified", { count: unverified }),
+                  t("preflight.leadUnverified", { count: unverified }),
+                ]
+              : [t("preflight.titleChecking"), t("preflight.sub")];
+
+  const busyText = closer.isClosing
+    ? t("preflightResults.closingApps")
+    : t(result ? "preflightResults.checkingAgain" : "preflight.runningDiagnostics");
+  const status = isBusy ? (
+    <>
+      <LoaderCircle aria-hidden className="size-4 animate-spin text-primary" />
+      {busyText}
+    </>
+  ) : scan.isError ? (
+    t("preflightResults.unknownError")
+  ) : result?.canProceed ? (
+    <>
+      <CircleCheck aria-hidden className="size-4.5" />
+      {t("preflight.allClear", { total: result.verdicts.length })}
+    </>
+  ) : (
+    t("preflightIssues.focusHint")
+  );
 
   return (
     <SetupStep
-      title={t("preflight.title")}
-      lead={t("preflight.sub")}
-      stage={
-        <SecurityStage
-          verdicts={scan.isPending ? [] : (result?.verdicts ?? [])}
-          open={issues.apps.filter((app) => !closer.isClosed(app.key))}
-          scanning={scan.isPending}
-        />
-      }
+      title={title}
+      lead={lead}
       busy={isBusy || isAdvancing}
       error={refusalKey && t(refusalKey)}
       aside={
-        result && (
-          <Button variant="outline" disabled={isBusy} onClick={() => rescan()}>
-            <RefreshCw aria-hidden />
+        (result || scan.isError) && (
+          <SetupAction variant="outline" disabled={isBusy} onClick={() => rescan()}>
+            <RefreshCw aria-hidden className="text-muted-foreground" />
             {t("preflight.rescan")}
-          </Button>
+          </SetupAction>
         )
       }
-      statusTone={scan.isError ? "error" : result?.canProceed ? "success" : "muted"}
-      status={
-        <>
-          {scan.isPending && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
-          {status}
-        </>
+      statusTone={
+        isBusy ? "muted" : scan.isError ? "error" : result?.canProceed ? "success" : "muted"
       }
+      status={status}
       actions={
         <SetupContinue
           pending={isAdvancing}
@@ -96,62 +103,27 @@ export function SecurityScreen() {
         />
       }
     >
-      {!result && scan.isPending && (
-        <div className="flex flex-col gap-5">
-          <p className="text-sm text-muted-foreground">{t("preflight.firstRunHint")}</p>
-          <CheckGrid ids={CHECK_IDS} passed={false} />
+      {result ? (
+        <div className={cn("transition-opacity", scan.isPending && "opacity-60")}>
+          {result.canProceed ? (
+            <div className="flex flex-col gap-4">
+              <ClearChecks />
+              <AdvicePanel virtualCameras={issues.notices} />
+            </div>
+          ) : (
+            <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_14.5rem] lg:grid-cols-[minmax(0,1fr)_16.5rem] cramped:grid-cols-1">
+              <IssuePanels
+                issues={issues}
+                rows={closer.rows}
+                disabled={isBusy}
+                onClose={closer.close}
+              />
+              <CheckSummary verdicts={result.verdicts} />
+            </div>
+          )}
         </div>
-      )}
-
-      <AnimatePresence initial={false}>
-        {result && toFix + issues.unverified.length > 0 && (
-          <m.div
-            key="issues"
-            className="overflow-hidden"
-            exit={{
-              opacity: 0,
-              transition: { duration: duration.slow, ease: easeOut },
-            }}
-          >
-            <IssuePanel
-              heading={t("preflightIssues.needsAttention")}
-              apps={issues.apps}
-              manual={issues.manual}
-              unverified={issues.unverified}
-              rows={closer.rows}
-              isClosing={closer.isClosing}
-              onClose={closer.close}
-              className={cn("transition-opacity", scan.isPending && "opacity-60")}
-            />
-          </m.div>
-        )}
-      </AnimatePresence>
-
-      {isBlocked && (
-        <p className="mt-3 text-sm text-muted-foreground">{t("preflightIssues.focusHint")}</p>
-      )}
-
-      {issues.notices.map((notice) => (
-        <Notice
-          key={notice}
-          className="mt-4"
-          tone="info"
-          icon={Info}
-          title={t("preflightResults.noticeVirtualCamera", { name: notice })}
-        >
-          {t("preflightResults.noticeVirtualCameraHint")}
-        </Notice>
-      ))}
-
-      <ReadinessNotices />
-
-      {result && (
-        // Remounts when the last problem clears, so the list opens then.
-        <PassedChecks
-          key={allClear ? "clear" : "issues"}
-          passed={issues.passed}
-          allClear={allClear}
-        />
+      ) : (
+        !scan.isError && <WaitingChecks />
       )}
     </SetupStep>
   );

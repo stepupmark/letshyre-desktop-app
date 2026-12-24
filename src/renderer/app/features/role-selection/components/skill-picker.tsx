@@ -1,54 +1,45 @@
-import { Check, Plus } from "lucide-react";
+import { Check } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { MIN_SKILLS } from "@shared/setup/setup.schema";
-import { SectionTitle } from "@/components/section-title";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
 
 type SkillPickerProps = {
-  role: string;
   skills: string[];
   kept: string[];
   isBusy: boolean;
   onChange: (kept: string[]) => void;
 };
 
-export function SkillPicker({ role, skills, kept, isBusy, onChange }: SkillPickerProps) {
+export function SkillPicker({ skills, kept, isBusy, onChange }: SkillPickerProps) {
   const { t } = useTranslation();
   const floor = Math.min(MIN_SKILLS, skills.length);
   const floorId = useId();
   const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <SectionTitle id={titleId} size="label" className="min-w-0 wrap-anywhere">
-          {t("role.skillsTitle", { role })}
-        </SectionTitle>
+    <section aria-labelledby={titleId} className="flex flex-col gap-3 border-t pt-4.5 text-sm">
+      <header className="flex min-h-6 flex-wrap items-baseline gap-x-2.5 gap-y-1">
+        <h3 id={titleId} className="font-medium">
+          {t("role.skillsTitle")}
+        </h3>
         {skills.length > 0 && (
-          <p role="status" className="font-figures text-sm text-muted-foreground">
+          <p role="status" className="font-figures text-muted-foreground">
             {t("role.skillsCount", { kept: kept.length, total: skills.length })}
           </p>
         )}
-      </header>
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 text-sm">
-        <p id={floorId} className="text-muted-foreground">
-          {skills.length === 0 && t("role.noSkillsListed")}
-          {skills.length > floor && t("role.skillsEditable", { min: floor })}
-          {skills.length > 0 && skills.length === floor && t("role.skillsAllIncluded")}
-        </p>
         {kept.length < skills.length && (
           <Button
             variant="link"
-            className="px-0"
+            className="ms-auto h-auto p-0"
             disabled={isBusy}
             onClick={() => onChange(skills)}
           >
             {t("role.resetSkills")}
           </Button>
         )}
-      </div>
+      </header>
       <ul className="flex flex-wrap gap-2 empty:hidden">
         {skills.map((skill) => {
           const isOn = kept.includes(skill);
@@ -60,7 +51,7 @@ export function SkillPicker({ role, skills, kept, isBusy, onChange }: SkillPicke
                 pressed={isOn}
                 disabled={isBusy || atFloor}
                 aria-describedby={atFloor ? floorId : undefined}
-                className="h-auto min-h-9 px-3 py-1.5 text-start whitespace-normal text-muted-foreground disabled:opacity-100 aria-pressed:border-primary aria-pressed:bg-brand-muted aria-pressed:text-foreground"
+                className="h-auto min-h-8.5 gap-2 px-3.5 py-1.5 text-start font-normal whitespace-normal disabled:opacity-100 aria-pressed:border-brand/40 aria-pressed:bg-brand-muted aria-pressed:text-brand-text"
                 onPressedChange={(on) =>
                   onChange(
                     on
@@ -69,13 +60,18 @@ export function SkillPicker({ role, skills, kept, isBusy, onChange }: SkillPicke
                   )
                 }
               >
-                {isOn ? <Check aria-hidden className="text-primary" /> : <Plus aria-hidden />}
+                {isOn && <Check aria-hidden />}
                 <span className="min-w-0 wrap-anywhere">{skill}</span>
               </Toggle>
             </li>
           );
         })}
       </ul>
+      <p id={floorId} className="text-note text-muted-foreground">
+        {skills.length === 0 && t("role.noSkillsListed")}
+        {skills.length > floor && t("role.skillsEditable", { min: floor })}
+        {skills.length > 0 && skills.length === floor && t("role.skillsAllIncluded")}
+      </p>
     </section>
   );
 }

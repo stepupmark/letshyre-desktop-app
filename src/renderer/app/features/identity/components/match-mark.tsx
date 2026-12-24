@@ -32,7 +32,7 @@ export function MatchMark({ match, play }: { match: boolean; play: boolean }) {
     <m.span
       aria-hidden
       className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-full border-2 border-surface-tint",
+        "grid size-12 shrink-0 place-items-center rounded-full border-4 border-card",
         match ? "bg-success text-card" : "bg-destructive text-card",
       )}
       initial={play ? { opacity: 0, scale: 0.96 } : false}

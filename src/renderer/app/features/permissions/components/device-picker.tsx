@@ -29,11 +29,10 @@ export function DevicePicker({
   }
   return (
     <NativeSelect
-      size="sm"
       aria-label={label}
       value={chosen ?? ""}
       onChange={(event) => setDevice(kind, event.target.value)}
-      className="max-w-72"
+      className="w-full [&>select]:h-9"
     >
       {devices.map((device, index) => (
         <NativeSelectOption key={device.deviceId} value={device.deviceId}>

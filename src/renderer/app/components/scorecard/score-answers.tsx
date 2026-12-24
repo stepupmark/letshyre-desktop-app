@@ -1,88 +1,76 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { SectionTitle } from "@/components/section-title";
-import { Button } from "@/components/ui/button";
+import { Panel, PanelHeader } from "@/components/panel";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { countResults, type AnswerResult, type ReportQuestion } from "@/lib/score-report";
-import { AnswerCard } from "./answer-card";
+import { AnswerRow } from "./answer-row";
 
-export type Filter = "all" | AnswerResult;
+type Filter = "all" | AnswerResult;
 
 const FILTERS: readonly Filter[] = ["all", "correct", "incorrect", "unmarked", "unanswered"];
 
-export const shownBy = (questions: readonly ReportQuestion[], filter: Filter) =>
-  questions.filter((q) => filter === "all" || q.result === filter);
-
 type ScoreAnswersProps = {
   questions: ReportQuestion[];
-  filter: Filter;
-  onFilter: (filter: Filter) => void;
   renderAudio: (q: ReportQuestion) => ReactNode;
 };
 
-export function ScoreAnswers({ questions, filter, onFilter, renderAudio }: ScoreAnswersProps) {
+export function ScoreAnswers({ questions, renderAudio }: ScoreAnswersProps) {
   const { t } = useTranslation();
+  const [filter, setFilter] = useState<Filter>("all");
   const counts = countResults(questions);
   const countOf = (value: Filter) => (value === "all" ? questions.length : counts[value]);
-  const shown = shownBy(questions, filter);
+  const shown = questions.filter((q) => filter === "all" || q.result === filter);
 
   return (
-    <section aria-labelledby="answers" className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <SectionTitle id="answers">{t("scorecard.answers")}</SectionTitle>
-          <p className="text-sm text-muted-foreground">{t("scorecard.answersHint")}</p>
-        </div>
+    <Panel aria-labelledby="answers">
+      <PanelHeader titleId="answers" title={t("scorecard.answers")}>
         {questions.length > 0 && (
           <ToggleGroup
             aria-label={t("scorecard.filter.label")}
-            variant="outline"
             value={[filter]}
             onValueChange={(value: string[]) => {
               const next = FILTERS.find((item) => item === value[0]);
-              if (next) onFilter(next);
+              if (next) setFilter(next);
             }}
-            className="flex-wrap bg-card"
+            className="flex-wrap gap-1 rounded-lg bg-muted p-1"
           >
             {FILTERS.filter((value) => value === "all" || countOf(value) > 0).map((value) => (
               <ToggleGroupItem
                 key={value}
                 value={value}
-                className="group min-h-8 gap-1.5 px-3 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                className="h-7 rounded-md border border-transparent px-3 text-note font-normal text-muted-foreground hover:text-foreground aria-pressed:border-border aria-pressed:bg-card aria-pressed:font-medium aria-pressed:text-foreground"
               >
-                {t(`scorecard.filter.${value}`)}
-                <span className="font-figures text-muted-foreground group-aria-pressed:text-primary-foreground">
-                  {countOf(value)}
-                </span>
+                {t(`scorecard.filter.${value}`)}{" "}
+                <span className="font-figures">{countOf(value)}</span>
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         )}
-      </div>
+      </PanelHeader>
 
       <p role="status" className="sr-only">
         {t("scorecard.filter.showing", { shown: shown.length, total: questions.length })}
       </p>
 
       {questions.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("scorecard.none")}</p>
-      ) : shown.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 border-t pt-6">
-          <p>{t("scorecard.filter.empty")}</p>
-          <Button variant="outline" onClick={() => onFilter("all")}>
-            {t("scorecard.filter.showAll")}
-          </Button>
-        </div>
+        <p className="p-6 text-sm text-muted-foreground">{t("scorecard.none")}</p>
       ) : (
-        <div className="flex flex-col border-b">
-          {shown.map((q) => (
-            <AnswerCard key={q.number} q={q} audio={renderAudio(q)} />
+        <ul>
+          {shown.map((q, index) => (
+            <AnswerRow
+              key={`${filter}-${q.number}`}
+              q={q}
+              audio={renderAudio(q)}
+              defaultOpen={index === 0}
+            />
           ))}
-        </div>
+        </ul>
       )}
       {counts.unmarked > 0 && (
-        <p className="text-sm text-muted-foreground">{t("scorecard.notMarked")}</p>
+        <p className="border-t px-6 py-3.5 text-sm text-muted-foreground">
+          {t("scorecard.notMarked")}
+        </p>
       )}
-    </section>
+    </Panel>
   );
 }

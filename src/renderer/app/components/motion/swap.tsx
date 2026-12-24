@@ -1,6 +1,7 @@
 import { AnimatePresence, m } from "motion/react";
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { fadeRise, slide } from "@/lib/motion";
+import { useFocusHeading } from "@/lib/use-focus-heading";
 import { useLeavingProps } from "./leaving";
 
 type SwapProps = {
@@ -32,16 +33,8 @@ export function Swap({ id, direction = 0, className, children }: SwapProps) {
   );
 }
 
-// The focused control left with the old stage, so focus goes to the heading, as on a new page.
 function Stage({ refocus, ...props }: ComponentProps<typeof m.div> & { refocus: boolean }) {
   const leaving = useLeavingProps();
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!refocus || document.activeElement !== document.body) return;
-    const heading = ref.current?.querySelector("h1") ?? document.querySelector("main h1");
-    if (!(heading instanceof HTMLElement)) return;
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
-  }, [refocus]);
-  return <m.div ref={ref} initial="hidden" animate="shown" exit="gone" {...leaving} {...props} />;
+  useFocusHeading(refocus);
+  return <m.div initial="hidden" animate="shown" exit="gone" {...leaving} {...props} />;
 }

@@ -1,3 +1,16 @@
+import {
+  AppWindow,
+  Bot,
+  Cast,
+  EyeOff,
+  Layers,
+  MonitorOff,
+  MonitorSmartphone,
+  ServerCog,
+  Webcam,
+  AudioLines,
+  type LucideIcon,
+} from "lucide-react";
 import type { ThreatType } from "@shared/sentinel/threat.schema";
 
 export const THREAT_LABELS = {
@@ -31,3 +44,19 @@ export const THREAT_HINTS: Partial<Record<ThreatType, HintKey>> = {
   virtualDisplay: "preflightResults.threatVirtualDisplayHint",
   screenCast: "preflightResults.threatScreenCastHint",
 };
+
+export const THREAT_ICONS = {
+  aiTool: Bot,
+  automation: Bot,
+  windowTitle: AppWindow,
+  windowClass: AppWindow,
+  overlay: Layers,
+  hiddenWindow: EyeOff,
+  renamedApp: AppWindow,
+  remoteSession: MonitorSmartphone,
+  virtualMachine: ServerCog,
+  virtualCamera: Webcam,
+  virtualAudio: AudioLines,
+  virtualDisplay: MonitorOff,
+  screenCast: Cast,
+} as const satisfies Record<ThreatType, LucideIcon>;

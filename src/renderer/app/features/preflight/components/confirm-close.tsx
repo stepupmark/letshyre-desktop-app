@@ -1,53 +1,38 @@
-import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import type { AppIssue } from "../lib/build-issues";
+import { AppIcon } from "./app-icon";
 
-export function ConfirmClose({
-  apps,
-  onCancel,
-  onConfirm,
-}: {
+type ConfirmCloseProps = {
   apps: readonly AppIssue[];
   onCancel: () => void;
   onConfirm: () => void;
-}) {
+};
+
+export function ConfirmClose({ apps, onCancel, onConfirm }: ConfirmCloseProps) {
   const { t } = useTranslation();
   const count = apps.length;
-  const cancel = useRef<HTMLButtonElement>(null);
   return (
-    <AlertDialog open={count > 0} onOpenChange={(open) => !open && onCancel()}>
-      <AlertDialogContent className="p-6 data-[size=default]:sm:max-w-md" initialFocus={cancel}>
-        <AlertDialogTitle className="text-section font-semibold">
-          {t("preflightResults.killConfirmTitle", { count })}
-        </AlertDialogTitle>
-        <AlertDialogDescription className="text-base">
-          {t("preflightResults.killConfirmBody", { count })}
-        </AlertDialogDescription>
-        {count > 1 && (
-          <ul className="flex flex-col gap-1 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
-            {apps.map((app) => (
-              <li key={app.key} className="truncate">
-                {app.name}
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="flex justify-end gap-3">
-          <Button ref={cancel} variant="outline" onClick={onCancel}>
-            {t("preflightResults.killConfirmCancel")}
-          </Button>
-          <Button variant="destructive" onClick={onConfirm}>
-            {t("preflightResults.killConfirmAction", { count })}
-          </Button>
-        </div>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={count > 0}
+      title={t("preflightResults.killConfirmTitle", { count })}
+      body={t("preflightResults.killConfirmBody", { count })}
+      cancelLabel={t("preflightResults.killConfirmCancel")}
+      confirmLabel={t("preflightResults.killConfirmAction", { count })}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+    >
+      <ul className="mt-6 max-h-60 overflow-y-auto rounded-lg border short:mt-4">
+        {apps.map((app) => (
+          <li
+            key={app.key}
+            className="flex items-center gap-3 border-t px-4 py-2.5 text-sm font-medium first:border-t-0"
+          >
+            <AppIcon app={app} />
+            <span className="truncate">{app.name}</span>
+          </li>
+        ))}
+      </ul>
+    </ConfirmDialog>
   );
 }

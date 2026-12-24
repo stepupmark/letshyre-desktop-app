@@ -1,10 +1,7 @@
-import { Check, CircleAlert, type LucideIcon } from "lucide-react";
-import { AnimatePresence, m } from "motion/react";
+import { CircleCheck, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { SectionTitle } from "@/components/section-title";
-import { cn } from "@/lib/cn";
-import { duration, easeOut } from "@/lib/motion";
+import { IconTile } from "@/components/icon-tile";
 
 export type PermissionTone = "idle" | "checking" | "granted" | "blocked";
 
@@ -13,50 +10,36 @@ type PermissionRowProps = {
   name: string;
   desc: string;
   tone: PermissionTone;
-  detail?: ReactNode;
+  picker?: ReactNode;
   action: ReactNode;
   note?: ReactNode;
 };
 
 export function PermissionRow({
-  icon: Icon,
+  icon,
   name,
   desc,
   tone,
-  detail,
+  picker,
   action,
   note,
 }: PermissionRowProps) {
   return (
-    <li className="py-5 short:py-4">
-      <div className="flex items-start gap-4">
-        <Icon
-          aria-hidden
-          className={cn(
-            "mt-0.5 size-5 shrink-0 text-muted-foreground transition-colors duration-(--duration-slow)",
-            tone === "granted" && "text-success",
-            tone === "blocked" && "text-destructive",
-          )}
+    <li className="border-t px-6 py-4 first:border-t-0">
+      <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-3 short:min-h-11">
+        <IconTile
+          icon={icon}
+          tone={tone === "granted" ? "brand" : tone === "blocked" ? "danger" : "neutral"}
+          className="transition-colors duration-(--duration-slow)"
         />
-        <div className="min-w-0 flex-1">
-          <SectionTitle size="label">{name}</SectionTitle>
-          <p className="mt-0.5 text-sm text-muted-foreground">{desc}</p>
-          {detail && <div className="mt-2.5">{detail}</div>}
+        <div className="min-w-0 flex-1 basis-48">
+          <p className="font-medium">{name}</p>
+          <p className="text-sm text-muted-foreground">{desc}</p>
         </div>
-        <AnimatePresence mode="wait" initial={false}>
-          <m.div
-            key={tone}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: duration.fast } }}
-            transition={{ duration: duration.base, ease: easeOut }}
-            className="flex min-h-9 shrink-0 items-center gap-3"
-          >
-            {action}
-          </m.div>
-        </AnimatePresence>
+        {picker && <div className="w-54 min-w-0">{picker}</div>}
+        <div className="flex min-w-24 justify-end">{action}</div>
       </div>
-      {note && <div className="mt-3 ps-9 text-sm">{note}</div>}
+      {note && <div className="mt-2 ps-13.5 text-sm">{note}</div>}
     </li>
   );
 }
@@ -64,19 +47,9 @@ export function PermissionRow({
 export function GrantedMark() {
   const { t } = useTranslation();
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success">
-      <Check aria-hidden className="size-4" />
+    <span className="inline-flex items-center gap-2 text-sm font-medium text-success">
+      <CircleCheck aria-hidden className="size-4.5" />
       {t("perm.granted")}
-    </span>
-  );
-}
-
-export function BlockedMark() {
-  const { t } = useTranslation();
-  return (
-    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-destructive">
-      <CircleAlert aria-hidden className="size-4" />
-      {t("perm.blocked")}
     </span>
   );
 }

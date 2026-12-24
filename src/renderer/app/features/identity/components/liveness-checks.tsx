@@ -1,52 +1,50 @@
-import type { ReactNode } from "react";
+import { CircleCheck, CircleDashed, CircleDot } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { CheckDraw } from "@/components/motion";
 import { cn } from "@/lib/cn";
 
 export type CheckState = "done" | "current" | "waiting";
 
-type LivenessChecksProps = {
-  left: CheckState;
-  right: CheckState;
-  framed: CheckState;
-};
+const ICONS = { done: CircleCheck, current: CircleDot, waiting: CircleDashed };
+
+type LivenessChecksProps = { left: CheckState; right: CheckState; framed: CheckState };
 
 export function LivenessChecks({ left, right, framed }: LivenessChecksProps) {
   const { t } = useTranslation();
-  const done = [left, right, framed].filter((state) => state === "done").length;
+  const checks = [
+    { state: left, label: "identity.turnLeft" },
+    { state: right, label: "identity.turnRight" },
+    { state: framed, label: "identity.faceInFrame" },
+  ] as const;
+  const done = checks.filter(({ state }) => state === "done").length;
   return (
     <ul
-      aria-label={t("identity.checksCount", { count: done, total: 3 })}
-      className="divide-y border-y"
+      aria-label={t("identity.checksCount", { count: done, total: checks.length })}
+      className="mt-5 flex flex-col gap-4 border-t pt-5 short:mt-3 short:gap-2.5 short:pt-3"
     >
-      <LivenessCheck state={left}>{t("identity.turnLeft")}</LivenessCheck>
-      <LivenessCheck state={right}>{t("identity.turnRight")}</LivenessCheck>
-      <LivenessCheck state={framed}>{t("identity.faceInFrame")}</LivenessCheck>
-    </ul>
-  );
-}
-
-function LivenessCheck({ state, children }: { state: CheckState; children: ReactNode }) {
-  return (
-    <li
-      className={cn(
-        "flex items-center gap-3 py-4 transition-colors duration-(--duration-base) short:py-3",
-        state === "current" ? "font-medium" : "text-muted-foreground",
-      )}
-    >
-      <span aria-hidden className="grid size-5 shrink-0 place-items-center">
-        {state === "done" ? (
-          <CheckDraw className="size-5 text-success" />
-        ) : (
-          <span
+      {checks.map(({ state, label }) => {
+        const Icon = ICONS[state];
+        return (
+          <li
+            key={label}
             className={cn(
-              "size-2 rounded-full",
-              state === "current" ? "bg-brand" : "bg-faint-foreground/50",
+              "flex items-center gap-3 short:text-sm",
+              state === "current" && "font-semibold",
+              state === "waiting" && "text-muted-foreground",
             )}
-          />
-        )}
-      </span>
-      {children}
-    </li>
+          >
+            <Icon
+              aria-hidden
+              strokeWidth={1.75}
+              className={cn(
+                "size-5 shrink-0",
+                state === "done" && "text-success",
+                state === "current" && "text-brand",
+              )}
+            />
+            {t(label)}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

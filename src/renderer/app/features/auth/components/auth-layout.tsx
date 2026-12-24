@@ -20,7 +20,6 @@ export function AuthLayout({
   return (
     <main>
       <StageLayout
-        split="even"
         stage={
           <Stage className="px-6 py-5 md:not-cramped:grid md:not-cramped:grid-rows-[auto_1fr_auto] md:not-cramped:gap-6 md:not-cramped:px-[clamp(1.5rem,3.5vw,5rem)] md:not-cramped:py-8">
             <header className="flex flex-wrap items-center justify-between gap-3">

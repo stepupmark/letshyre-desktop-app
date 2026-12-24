@@ -1,46 +1,52 @@
 {
   "mcq": {
-    "selectOption": "Please select an option to proceed.",
+    "selectOption": "Choose an option to continue.",
     "badge": "Multiple choice"
   },
   "typing": {
-    "provideAnswer": "Please provide an answer to proceed.",
+    "provideAnswer": "Write an answer to continue.",
     "badge": "Written answer",
     "placeholder": "Type your answer here…",
-    "characters": "{count} / {max} characters",
-    "words": "{count, plural, one {# word} other {# words}}"
+    "words": "{count} of {max} words",
+    "answerLabel": "Your written answer",
+    "guide": "Keep it short. A few clear sentences are enough, up to {max} words.",
+    "wordsOver": "{count} of {max} words. Remove {over} to continue."
   },
   "code": {
-    "provideAnswer": "Please provide your code answer to proceed.",
+    "provideAnswer": "Write your code to continue.",
     "badgePseudocode": "Pseudocode",
     "badgeCoding": "Coding",
     "placeholder": "Type your code here…",
     "editorLabel": "Code answer for question {number}",
-    "position": "Ln {line}, Col {column}",
-    "characters": "{count} / {max} characters",
+    "position": "Line {line}, column {column}",
     "pasteDisabled": "Pasting is turned off for this question. Please type your answer.",
-    "leaveHint": "Tab indents. Press Escape, then Tab, to leave the editor.",
-    "yourCode": "Your code"
+    "leaveHint": "Esc, then Tab, leaves the editor",
+    "yourCode": "Your code",
+    "tabFocusHint": "Tab or Shift+Tab leaves the editor",
+    "tabMovesFocus": "Tab moves focus",
+    "hideQuestion": "Hide question",
+    "showQuestion": "Show question"
   },
   "voice": {
     "badge": "Voice answer",
-    "recordAnswer": "Please record your answer to proceed.",
+    "recordAnswer": "Record your answer to continue.",
     "startRecording": "Start recording",
-    "stopRecording": "Stop recording",
-    "reRecord": "Re-record",
+    "reRecord": "Record again",
     "processing": "Preparing playback…",
-    "recordedStatus": "Recorded. Listen back, or record it again.",
-    "recordingStatus": "Take your time. Stop when you have finished.",
-    "readyStatus": "Ready to record when you are",
-    "nearLimit": "Less than {seconds} seconds of recording left. Finish your answer.",
-    "limitReached": "Recording stopped at the {time} limit. You can listen or re-record.",
+    "recordedStatus": "Listen back, or record it again.",
+    "recordingStatus": "Take your time. Press stop when you have finished.",
+    "readyStatus": "Press the microphone when you are ready. You have up to {time}.",
+    "nearLimit": "Finish your answer. The recording stops in a few seconds.",
+    "limitReached": "Recording stopped at the {time} limit. Listen back, or record it again.",
     "previousKept": "Your last recording is kept and will be sent.",
     "errors": {
-      "micUnavailable": "Microphone access was denied or is unavailable. Check your browser permissions and try again.",
+      "micUnavailable": "We can’t use your microphone. Check that it is connected, then try again.",
       "noSound": "No sound was captured. Check that your microphone is connected and not muted, then record again.",
       "micLost": "The microphone stopped. Check it is connected, then record again."
     },
-    "starting": "Starting…"
+    "starting": "Starting…",
+    "recording": "Recording",
+    "recorded": "Recorded"
   },
   "shell": {
     "submitting": "Submitting…",
@@ -52,8 +58,10 @@
     "finalConfirmTitle": "Submit your interview?",
     "finalConfirmBody": "This ends your interview. You won’t be able to change any answers.",
     "goBack": "Go back",
-    "draftSaved": "Draft saved",
-    "saving": "Saving…"
+    "draftSaved": "Saved",
+    "saving": "Saving…",
+    "draftFailed": "Your answer is still here, but we couldn’t save a copy.",
+    "answerSubmitted": "Answer to question {number} submitted"
   },
   "loader": {
     "preparing": "Preparing your next question…"

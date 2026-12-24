@@ -17,7 +17,6 @@ export type CheckId = "uplink" | "speed" | "power" | "disk" | "camera" | "microp
 export type Check = {
   id: CheckId;
   label: string;
-  detail: string;
   value: string;
   status: CheckStatus;
   fix?: ReactNode;

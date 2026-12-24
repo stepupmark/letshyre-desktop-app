@@ -16,7 +16,6 @@ const uplinkCheck = (
   const base = {
     id: "uplink",
     label: t("checkup.uplink"),
-    detail: t("checkup.uplinkDetail", { mbps: MIN_UPLINK_MBPS }),
   } as const;
   if (uplinkMbps === null) {
     return [
@@ -40,7 +39,6 @@ const deviceCheck = (
 ): Check => ({
   id,
   label: t(`checkup.${id}`),
-  detail: t("checkup.deviceDetail"),
   value: error ? t("checkup.notWorking") : t("checkup.working"),
   status: error ? "bad" : "good",
   fix: error && t(error, { label: t(`checkup.${id}`) }),
@@ -56,7 +54,6 @@ export const machineChecks = (
   {
     id: "speed",
     label: t("checkup.speed"),
-    detail: t("checkup.speedDetail"),
     value: t(`checkup.tier${machine.tier}`),
     status: machine.tier === "C" ? "warn" : "good",
     fix: t("checkup.tierSlow"),

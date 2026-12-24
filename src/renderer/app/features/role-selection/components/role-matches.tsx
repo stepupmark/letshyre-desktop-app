@@ -1,23 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Loading } from "@/components/loading";
-import { RadioCard } from "@/components/radio-card";
-import { SectionTitle } from "@/components/section-title";
-import { RadioGroup } from "@/components/ui/radio-group";
-import { Skeleton } from "@/components/ui/skeleton";
-
-export function RoleMatchesLoading() {
-  const { t } = useTranslation();
-  return (
-    <div className="flex flex-col gap-3">
-      <span className="text-sm text-muted-foreground">{t("role.findingMatches")}</span>
-      <Loading label={t("role.checkingRole")} className="flex flex-col gap-2">
-        <Skeleton className="h-10 rounded-lg" />
-        <Skeleton className="h-10 rounded-lg" />
-        <Skeleton className="h-10 rounded-lg" />
-      </Loading>
-    </div>
-  );
-}
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 type RoleMatchesProps = {
   id: string;
@@ -39,14 +22,23 @@ export function RoleMatches({
   const { t } = useTranslation();
   return (
     <section className="flex flex-col gap-3">
-      <SectionTitle id={id} size="label">
+      <h3 id={id} className="text-sm font-medium">
         {t("role.clarifyTitle", { role: asked })}
-      </SectionTitle>
-      <RadioGroup aria-labelledby={id} value={picked} onValueChange={onPick}>
+      </h3>
+      <RadioGroup
+        aria-labelledby={id}
+        value={picked}
+        className="flex flex-wrap"
+        onValueChange={(value) => onPick(String(value))}
+      >
         {suggestions.map((suggestion) => (
-          <RadioCard key={suggestion} value={suggestion} disabled={disabled}>
+          <Label
+            key={suggestion}
+            className="relative cursor-pointer rounded-lg border px-3.5 py-2 font-normal wrap-anywhere hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-checked:border-primary has-data-checked:font-medium has-data-checked:ring-1 has-data-checked:ring-primary"
+          >
+            <RadioGroupItem value={suggestion} disabled={disabled} className="absolute opacity-0" />
             {suggestion}
-          </RadioCard>
+          </Label>
         ))}
       </RadioGroup>
     </section>

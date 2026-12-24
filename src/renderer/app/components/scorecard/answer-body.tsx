@@ -17,7 +17,7 @@ function Labelled({ label, children }: { label: string; children: ReactNode }) {
 function Options({ q }: { q: ReportQuestion }) {
   const { t } = useTranslation();
   return (
-    <ul className="divide-y overflow-hidden rounded-xl border">
+    <ul className="divide-y overflow-hidden rounded-lg border text-sm">
       {q.options.map((option, index) => {
         const chosen = option === q.answer;
         const correct = q.correctAnswer !== null && option === q.correctAnswer;
@@ -28,7 +28,7 @@ function Options({ q }: { q: ReportQuestion }) {
           <li
             key={`${option}-${index}`}
             className={cn(
-              "flex items-center gap-4 px-5 py-3",
+              "flex items-center gap-4 px-4 py-2.5",
               right && "bg-band-strong-muted",
               wrong && "bg-band-low-muted",
               !right && !wrong && "text-muted-foreground",
@@ -44,7 +44,7 @@ function Options({ q }: { q: ReportQuestion }) {
             {(chosen || correct) && (
               <span
                 className={cn(
-                  "flex shrink-0 items-center gap-1.5 text-sm font-semibold",
+                  "flex shrink-0 items-center gap-1.5 font-medium",
                   right && "text-band-strong",
                   wrong && "text-band-low",
                 )}
@@ -74,16 +74,16 @@ export function AnswerBody({ q, audio }: AnswerBodyProps) {
         {q.kind === "audio" ? (
           audio
         ) : q.result === "unanswered" ? (
-          <p className="text-muted-foreground">{t("scorecard.noAnswer")}</p>
+          <p className="text-sm text-muted-foreground">{t("scorecard.noAnswer")}</p>
         ) : q.kind === "coding" ? (
           <CodeBlock code={q.answer} />
         ) : (
-          <p className="max-w-prose wrap-anywhere whitespace-pre-line">{q.answer}</p>
+          <p className="max-w-prose text-sm wrap-anywhere whitespace-pre-line">{q.answer}</p>
         )}
       </Labelled>
       {showCorrect && (
         <Labelled label={t("scorecard.correctAnswer")}>
-          <p className="max-w-prose wrap-anywhere whitespace-pre-wrap">{q.correctAnswer}</p>
+          <p className="max-w-prose text-sm wrap-anywhere whitespace-pre-wrap">{q.correctAnswer}</p>
         </Labelled>
       )}
     </>

@@ -1,0 +1,68 @@
+import { CircleHelp, MonitorX } from "lucide-react";
+import { AnimatePresence } from "motion/react";
+import { useTranslation } from "react-i18next";
+import { IconTile } from "@/components/icon-tile";
+import type { Verdict } from "@shared/policy/scan.schema";
+import type { AppIssue, ManualIssue } from "../lib/build-issues";
+import { CHECK_COPY, SHOWN_CHECKS } from "../lib/check-copy";
+import { manualText, unverifiedText } from "../lib/issue-copy";
+import { THREAT_ICONS } from "../lib/threat-copy";
+import type { RowState } from "../hooks/use-close-apps";
+import { AppRow, IssueRow } from "./issue-rows";
+
+const iconOf = (issue: ManualIssue) =>
+  issue.kind === "display"
+    ? MonitorX
+    : issue.kind === "threat"
+      ? THREAT_ICONS[issue.threat.type]
+      : (SHOWN_CHECKS.find(({ id }) => id === issue.verdict.id)?.icon ?? CircleHelp);
+
+type IssueListProps = {
+  apps?: readonly AppIssue[];
+  manual?: readonly ManualIssue[];
+  unverified?: readonly Verdict[];
+  rows?: Record<string, RowState>;
+  disabled?: boolean;
+  onClose?: (app: AppIssue) => void;
+};
+
+export function IssueList({
+  apps = [],
+  manual = [],
+  unverified = [],
+  rows = {},
+  disabled = false,
+  onClose,
+}: IssueListProps) {
+  const { t } = useTranslation();
+  return (
+    <ul>
+      <AnimatePresence initial={false}>
+        {apps.map((app) => (
+          <AppRow
+            key={app.key}
+            app={app}
+            state={rows[app.key]}
+            disabled={disabled}
+            onClose={() => onClose?.(app)}
+          />
+        ))}
+        {manual.map((issue) => (
+          <IssueRow
+            key={issue.key}
+            icon={<IconTile icon={iconOf(issue)} />}
+            {...manualText(t, issue)}
+          />
+        ))}
+        {unverified.map((verdict) => (
+          <IssueRow
+            key={`unverified:${verdict.id}`}
+            icon={<IconTile icon={CircleHelp} tone="warning" />}
+            title={t(CHECK_COPY[verdict.id].title)}
+            detail={unverifiedText(t, verdict)}
+          />
+        ))}
+      </AnimatePresence>
+    </ul>
+  );
+}

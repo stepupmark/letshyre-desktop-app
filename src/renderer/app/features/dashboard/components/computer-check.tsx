@@ -1,42 +1,22 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/motion";
-import { RoomPlan, type PartState } from "@/components/room-plan";
-import { SectionTitle } from "@/components/section-title";
+import { Panel, PanelHeader } from "@/components/panel";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { screenAccessQuery } from "@/features/permissions";
-import { cn } from "@/lib/cn";
-import type { Check, CheckId, CheckStatus } from "../lib/check";
+import type { Check, CheckStatus } from "../lib/check";
 import { machineChecks } from "../lib/machine-checks";
 import { checkupMutation } from "../mutations/dashboard.mutations";
 import { CheckRow } from "./check-row";
 import { ScreenFix } from "./screen-fix";
 
-type CheckedPart = "camera" | "microphone" | "screen" | "network" | "computer";
-
-const PART: Record<CheckId, CheckedPart> = {
-  camera: "camera",
-  microphone: "microphone",
-  screen: "screen",
-  uplink: "network",
-  speed: "computer",
-  power: "computer",
-  disk: "computer",
-};
-
-const STATE = { unknown: "idle", good: "passed", warn: "warning", bad: "fault" } as const;
 const RANK: CheckStatus[] = ["good", "unknown", "warn", "bad"];
 const rank = (check: Check) => RANK.indexOf(check.status);
 
-const CHECKING = {
-  camera: "live",
-  microphone: "live",
-  screen: "live",
-  network: "live",
-  computer: "live",
-} as const;
+const WAITING = ["camera", "microphone", "uplink", "speed", "disk"] as const;
 
 export function ComputerCheck() {
   const { t } = useTranslation();
@@ -53,7 +33,6 @@ export function ComputerCheck() {
   const screenCheck: Check = {
     id: "screen",
     label: t("perm.screenName"),
-    detail: t("perm.screenDesc"),
     value: screen.isError
       ? t("checkup.notMeasured")
       : screen.data?.granted
@@ -70,56 +49,40 @@ export function ComputerCheck() {
   ].toSorted((a, b) => rank(b) - rank(a));
   const issues = checks.filter((each) => each.status === "warn" || each.status === "bad").length;
   const unknown = checks.filter((each) => each.status === "unknown").length;
-
-  // The worst check about each part is the one drawn.
-  const parts: Partial<Record<CheckedPart, PartState>> = {};
-  for (const each of checks) parts[PART[each.id]] ??= STATE[each.status];
+  const waiting: Check[] = WAITING.map((id) => ({
+    id,
+    label: t(`checkup.${id}`),
+    value: "",
+    status: "unknown",
+  }));
 
   return (
-    <section aria-labelledby={titleId} aria-busy={checking} className="flex flex-col gap-6">
-      <RoomPlan
-        parts={checking ? CHECKING : parts}
-        scanning={checking}
-        className="mx-auto max-w-96 short:max-w-72 cramped:hidden"
-      />
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-          <SectionTitle id={titleId}>{t("checkup.title")}</SectionTitle>
-          {result && !checking ? (
-            <p
-              role="status"
-              className={cn(
-                "font-medium",
-                issues > 0 ? "text-warning" : unknown > 0 ? "text-foreground" : "text-success",
-              )}
-            >
-              {issues > 0
-                ? t("checkup.summaryIssues", { count: issues })
-                : unknown > 0
-                  ? t("checkup.summaryUnknown", { count: unknown })
-                  : t("checkup.summaryReady")}
-            </p>
-          ) : (
-            <p className="text-muted-foreground">{t("checkup.sub")}</p>
-          )}
-        </div>
-        <Button variant="outline" size="lg" disabled={checking} onClick={run}>
-          <Spinner show={checking} />
+    <Panel aria-labelledby={titleId} aria-busy={checking}>
+      <PanelHeader titleId={titleId} title={t("checkup.title")}>
+        <Button variant="outline" className="h-8.5 px-3" disabled={checking} onClick={run}>
+          {checking ? <Spinner show /> : result && <RefreshCw aria-hidden />}
           {checking ? t("checkup.running") : result ? t("checkup.again") : t("checkup.run")}
         </Button>
-      </div>
+      </PanelHeader>
+      <p role="status" className="sr-only">
+        {result &&
+          !checking &&
+          (issues > 0
+            ? t("checkup.summaryIssues", { count: issues })
+            : unknown > 0
+              ? t("checkup.summaryUnknown", { count: unknown })
+              : t("checkup.summaryReady"))}
+      </p>
       {check.isError && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="mx-6 mt-4 w-auto">
           <AlertDescription>{t("checkup.failed")}</AlertDescription>
         </Alert>
       )}
-      {checks.length > 0 && (
-        <ul aria-label={t("checkup.results")} className="grid border-b sm:grid-cols-2 sm:gap-x-10">
-          {checks.map((each) => (
-            <CheckRow key={each.id} {...each} />
-          ))}
-        </ul>
-      )}
-    </section>
+      <ul aria-label={t("checkup.results")} className="px-6 py-2.5">
+        {(checks.length > 0 ? checks : waiting).map((each) => (
+          <CheckRow key={each.id} {...each} />
+        ))}
+      </ul>
+    </Panel>
   );
 }

@@ -75,19 +75,14 @@
 
 /* page widths: the interview reads in one column, code questions get the workspace */
 @theme {
-  --container-interview: 56rem;
-  --container-account: 72rem;
-  --container-workspace: 80rem;
-  --container-setup: 48.75rem;
+  --container-interview: 67rem;
+  /* 1040px and 960px of content inside 32px gutters */
+  --container-account: 69rem;
+  --container-setup: 64rem;
   /* about 73 characters of this font, for running text */
   --max-width-prose: 60ch;
   /* shorter lines for notes under a heading */
   --container-note: 52ch;
-}
-@media (width >= 120rem) {
-  :root {
-    --container-account: 80rem;
-  }
 }
 
 /* camera views stay light-on-dark whatever the theme */
@@ -99,17 +94,14 @@
 /* text passes 4.5:1 on both surfaces, the border 3:1 */
 @theme {
   --color-code: #f7f9fd;
-  --color-code-gutter: #edf2fa;
   --color-code-foreground: #16233a;
   --color-code-muted-foreground: #56647d;
-  --color-code-border: #868b94;
   --color-code-selection: #c5d9ff;
 }
 
 /* The type scale. 16px is the default; text-xs is for times, units and axis numbers only. */
 @theme {
-  /* 34 to 52px, whatever fits one long word in its container */
-  --text-display: clamp(2.125rem, 13.5cqi, 3.25rem);
+  --text-display: 2rem;
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.025em;
   --text-display--font-weight: 600;
@@ -117,7 +109,7 @@
   --text-page--line-height: 1.1;
   --text-page--letter-spacing: -0.025em;
   --text-page--font-weight: 600;
-  --text-step: 1.75rem;
+  --text-step: 1.5rem;
   --text-step--line-height: 1.25;
   --text-step--letter-spacing: -0.02em;
   --text-step--font-weight: 600;
@@ -134,6 +126,8 @@
   --text-label: 1rem;
   --text-label--line-height: 1.4;
   --text-label--font-weight: 600;
+  --text-note: 0.8125rem;
+  --text-note--line-height: 1.45;
   --text-mono: 0.9375rem;
   --text-mono--line-height: 1.5rem;
   --text-xs--letter-spacing: 0.01em;
@@ -205,56 +199,18 @@
   --duration-slow: 240ms;
   --duration-page: 300ms;
   --duration-step: 220ms;
-  --duration-door: 480ms;
-  --animate-ready-pop: ready-pop 340ms var(--ease-out);
+  --animate-pill-open: pill-open 280ms var(--ease-out);
   --animate-nudge: nudge 340ms var(--ease-out);
   --animate-shutter: shutter 220ms var(--ease-out) both;
-  --animate-settle: settle 280ms var(--ease-out);
-  /* the loops below only run while they show something live: a check, a take, a scan, a load */
+  /* runs only while a take is recording */
   --animate-breath: breath 1.8s var(--ease-out) infinite;
-  --animate-scan: scan 1.15s var(--ease-out) infinite;
-  /* the start of the interview: the stage spreads over the window, then uncovers the question */
-  --animate-door-open: door-open var(--duration-door) var(--ease-out) both;
-  --animate-door-plan: door-plan var(--duration-door) var(--ease-out) both;
-  --animate-door-uncover: door-uncover var(--duration-door) var(--ease-out) backwards;
-  --animate-stage-close: stage-close var(--duration-page) var(--ease-out) both;
-  --animate-room-scan: room-scan 1.6s ease-in-out infinite alternate;
 
-  @keyframes door-open {
+  @keyframes pill-open {
     from {
-      clip-path: var(--door-stage);
+      clip-path: inset(0 70% 0 0 round 999px);
     }
     to {
-      clip-path: inset(0);
-    }
-  }
-  @keyframes door-plan {
-    from {
-      transform: translateX(var(--door-plan-from));
-    }
-  }
-  @keyframes door-uncover {
-    from {
-      clip-path: var(--door-end);
-    }
-    to {
-      clip-path: inset(0);
-    }
-  }
-  @keyframes stage-close {
-    from {
-      clip-path: var(--close-stage);
-    }
-    to {
-      clip-path: inset(0);
-    }
-  }
-  @keyframes ready-pop {
-    0% {
-      transform: scale(0.97);
-    }
-    55% {
-      transform: scale(1.018);
+      clip-path: inset(0 round 999px);
     }
   }
   @keyframes nudge {
@@ -279,11 +235,6 @@
       opacity: 0;
     }
   }
-  @keyframes settle {
-    from {
-      transform: scale(1.02);
-    }
-  }
   @keyframes breath {
     0% {
       opacity: 0.32;
@@ -293,20 +244,6 @@
     100% {
       opacity: 0;
       transform: scale(1.38);
-    }
-  }
-  @keyframes scan {
-    from {
-      transform: translateY(-85%);
-    }
-    to {
-      transform: translateY(85%);
-    }
-  }
-
-  @keyframes room-scan {
-    to {
-      transform: translateY(66px);
     }
   }
 }
@@ -422,28 +359,6 @@
   }
 }
 
-/* where the door starts: the setup stage's edge, and the far end of the interview's sheet;
-   the ending starts at the interview stage's edge */
-:root {
-  --close-stage: inset(0 72% 0 0);
-  --door-stage: inset(0 62% 0 0);
-  --door-plan-from: -31vw;
-  --door-end: inset(0 0 0 100%);
-}
-:root:dir(rtl) {
-  --close-stage: inset(0 0 0 72%);
-  --door-stage: inset(0 0 0 62%);
-  --door-plan-from: 31vw;
-  --door-end: inset(0 100% 0 0);
-}
-@media (width < 48rem) {
-  :root {
-    --close-stage: inset(0 0 70% 0);
-    --door-stage: inset(0 0 70% 0);
-    --door-plan-from: 0;
-  }
-}
-
 /* only named parts are captured; a full-window snapshot stalls page changes on 4K screens */
 :root {
   view-transition-name: none;
@@ -501,6 +416,9 @@
 ::view-transition-old(setup-footer),
 ::view-transition-new(setup-footer) {
   animation-duration: var(--duration-fast);
+}
+::view-transition-group(setup-bar) {
+  z-index: 1;
 }
 @keyframes page-leave {
   to {

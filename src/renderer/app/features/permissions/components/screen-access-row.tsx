@@ -1,5 +1,5 @@
 import { useMutation, type UseQueryResult } from "@tanstack/react-query";
-import { MonitorUp } from "lucide-react";
+import { Monitor } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/motion";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ export function ScreenAccessRow({
 
   return (
     <PermissionRow
-      icon={MonitorUp}
+      icon={Monitor}
       name={t("perm.screenName")}
       desc={t("perm.screenDesc")}
       tone={tone}
@@ -30,12 +30,12 @@ export function ScreenAccessRow({
         tone === "granted" ? (
           <GrantedMark />
         ) : tone === "checking" ? (
-          <Button variant="outline" size="lg" disabled>
+          <Button variant="outline" className="h-8.5 px-3.5" disabled>
             <Spinner show />
             {t("perm.checking")}
           </Button>
         ) : tone === "blocked" ? (
-          <Button size="lg" disabled={open.isPending} onClick={() => open.mutate()}>
+          <Button className="h-8.5 px-3.5" disabled={open.isPending} onClick={() => open.mutate()}>
             {t("perm.screenOpenSettings")}
           </Button>
         ) : null

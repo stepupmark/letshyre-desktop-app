@@ -7,12 +7,19 @@ import { Button } from "@/components/ui/button";
 import { openProfileWebMutation } from "../mutations/profile.mutations";
 import { profileQuery } from "../queries/profile.queries";
 
-export function OpenProfileWeb() {
+type OpenProfileWebProps = { label?: string; variant?: "default" | "outline" };
+
+export function OpenProfileWeb({ label, variant = "default" }: OpenProfileWebProps) {
   const { t } = useTranslation();
   const open = useMutation(openProfileWebMutation());
   return (
-    <Button disabled={open.isPending} onClick={() => open.mutate()}>
-      {t("profileGate.open")}
+    <Button
+      variant={variant}
+      className="h-10 px-4"
+      disabled={open.isPending}
+      onClick={() => open.mutate()}
+    >
+      {label ?? t("profileGate.open")}
       <ExternalLink aria-hidden />
     </Button>
   );
@@ -26,6 +33,7 @@ export function CheckProfileAgain() {
     <>
       <Button
         variant="outline"
+        className="h-10 px-4"
         disabled={profile.isFetching}
         onClick={() => void profile.refetch().then(() => setChecked(true))}
       >

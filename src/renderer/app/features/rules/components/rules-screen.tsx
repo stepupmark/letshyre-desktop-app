@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { RoleSummary } from "@/features/role-selection";
 import { SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { EmergencyNote } from "@/components/emergency-note";
+import { OpeningScreen } from "@/components/opening-screen";
 import { Loading } from "@/components/loading";
+import { Panel } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -12,13 +14,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { invokeQuietly } from "@/lib/ipc-client";
 import { rulesQuery } from "../queries/rules.queries";
-import { DO_RULES, RuleList, STRIKE_RULES } from "./rule-parts";
+import { RuleList } from "./rule-list";
 import { RulesDialog } from "./rules-dialog";
-import { RulesStage } from "./rules-stage";
-import { SetupDoor } from "./setup-door";
+
+const DO = ["light", "face", "camera", "window"] as const;
+const DONT = ["window", "devices", "people", "apps"] as const;
 
 export function RulesScreen() {
   const { t } = useTranslation();
+  const { t: tCommon } = useTranslation("common");
+  const { t: tInterview } = useTranslation("interview");
   const agreeId = useId();
   const noteId = useId();
   const rules = useQuery(rulesQuery());
@@ -32,8 +37,6 @@ export function RulesScreen() {
     <SetupStep
       title={t("rules.title")}
       lead={t("rules.timerNote")}
-      stage={<RulesStage />}
-      aside={<RoleSummary />}
       busy={isPending}
       error={refusalKey && t(refusalKey)}
       leading={
@@ -50,6 +53,7 @@ export function RulesScreen() {
               aria-describedby={noteId}
               checked={hasAgreed}
               className={cn(
+                "size-5",
                 nudges > 0 && !hasAgreed && "border-destructive ring-3 ring-destructive/15",
               )}
               onCheckedChange={(checked) => {
@@ -84,56 +88,69 @@ export function RulesScreen() {
         </SetupContinue>
       }
     >
-      <div className="flex flex-col gap-5 short:gap-4">
-        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+      <Panel>
+        <div className="grid sm:grid-cols-2">
           <RuleList
             title={t("rules.doTitle")}
             tone="do"
-            items={DO_RULES.map((rule) => ({ ...rule, text: t(`rules.dos.${rule.key}`) }))}
+            items={DO.map((key) => t(`rules.dos.${key}`))}
+            className="px-7 py-6 short:py-4.5"
           />
           <RuleList
             title={t("rules.dontTitle")}
-            tone="strike"
-            items={STRIKE_RULES.map((rule) => ({ ...rule, text: t(`rules.strikes.${rule.key}`) }))}
+            tone="dont"
+            items={DONT.map((key) => t(`rules.strikes.${key}`))}
+            className="px-7 py-6 max-sm:border-t sm:border-s short:py-4.5"
           />
         </div>
-
-        <div className="flex flex-col gap-2 border-t pt-4">
-          {limits ? (
-            <p className="font-medium">{t("rules.limits.strikes", { max: limits.strikes })}</p>
-          ) : rules.isPending ? (
+        <div className="border-t px-7 py-4.5 text-sm font-medium short:py-3.5">
+          {rules.isPending ? (
             <Loading label={t("rules.loading")}>
-              <Skeleton className="h-6 w-64" />
+              <Skeleton className="h-5 w-80 max-w-full" />
             </Loading>
           ) : (
             <p>
-              {t("rules.limitsLater")}{" "}
-              <Button
-                variant="link"
-                disabled={rules.isFetching}
-                className="h-auto p-0 text-base"
-                onClick={() => void rules.refetch()}
-              >
-                {t("rules.retryLimits")}
-              </Button>
+              {limits ? t("rules.strikeLimit", { max: limits.strikes }) : t("rules.limitsLater")}{" "}
+              {t("rules.blockedApps")}{" "}
+              {!limits && (
+                <Button
+                  variant="link"
+                  disabled={rules.isFetching}
+                  className="h-auto p-0"
+                  onClick={() => void rules.refetch()}
+                >
+                  {t("rules.retryLimits")}
+                </Button>
+              )}
             </p>
           )}
-          <p>{t("rules.consent")}</p>
-          <p id={noteId}>{t("rules.lockNote")}</p>
-          <EmergencyNote />
-          <div className="flex flex-wrap gap-x-6 gap-y-1">
-            <RulesDialog limits={limits} />
-            <Button
-              variant="link"
-              className="h-auto p-0 text-base"
-              onClick={() => invokeQuietly("app.privacy")}
-            >
-              {t("rules.privacyLink")}
-            </Button>
-          </div>
+        </div>
+      </Panel>
+      <div className="mt-5 text-sm text-muted-foreground short:mt-3.5">
+        <p id={noteId} className="leading-7">
+          {t("rules.consent")} <EmergencyNote />
+        </p>
+        <div className="mt-1 flex flex-wrap gap-x-6 gap-y-1">
+          <RulesDialog limits={limits} />
+          <Button
+            variant="link"
+            className="h-auto p-0"
+            onClick={() => invokeQuietly("app.privacy")}
+          >
+            {t("rules.privacyLink")}
+          </Button>
         </div>
       </div>
-      {isOpening && <SetupDoor />}
+      {isOpening &&
+        createPortal(
+          <div className="fixed inset-0 z-50 animate-in duration-(--duration-page) fade-in-0">
+            <OpeningScreen
+              title={tCommon("initialLoading.heading")}
+              note={tInterview("preStart.preparing")}
+            />
+          </div>,
+          document.body,
+        )}
     </SetupStep>
   );
 }
