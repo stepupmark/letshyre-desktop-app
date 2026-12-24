@@ -111,21 +111,22 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
   or object (lint).
 - Depth comes from a 1px border; shadows are for dialogs and menus only. One card level, radius
   up to `rounded-xl`, no accent stripes. Grey `background` canvas with white cards.
-- Widths: sign-in `max-w-sm`, notices `max-w-md`, interview `max-w-interview` (code questions
-  `max-w-workspace`), signed-in pages `max-w-account` (decision 0018), setup `max-w-setup`
-  on a white sheet beside the stage (decision 0023). Running text stops at `max-w-prose`, short notes
+- Widths: sign-in `max-w-sm`, notices `max-w-md`, interview `max-w-interview`, signed-in pages `max-w-account` (decision 0018), setup
+  `max-w-setup`. A bar's content lines up with the column under it (decision 0024). Running text stops at `max-w-prose`, short notes
   at `max-w-note`.
 - Type (decision 0023): `text-display`, `text-page`, `text-step`, `text-heading`, `text-section`,
-  `text-reading`, `text-label` and `text-mono`, then `text-base` by default, `text-sm` for supporting
+  `text-reading`, `text-label`, `text-note` (13px, a line under a label) and `text-mono`, then `text-base` by default, `text-sm` for supporting
   text and `text-xs` for times and axis numbers only. No other size and nothing over `font-semibold`
   (lint). Changing or aligned numbers use `font-figures`, never `tabular-nums` (lint).
-  Page titles use `PageTitle` (`page`, `step`, `heading` for setup, `notice`); every heading under it uses `SectionTitle` (`section`
+  Page titles use `PageTitle` (`step` for a page or setup step, `heading` inside a panel, `notice`, and `page` on sign-in); every heading under it uses `SectionTitle` (`section`
   for a page section or panel, `label` for a card or group).
-- Setup steps use `SetupStep`: what the step shows goes in its `stage`, its controls in the sheet. Its footer stays at the bottom of the window; a refusal of the
+- Content sits in `Panel` with a `PanelHeader`; buttons that act on the page are `h-10`, small ones in a panel `h-8.5`.
+  Say a thing once: no bar, dash or drawing repeats a number the text gives. Dialogs that ask first use `ConfirmDialog`.
+- Setup steps use `SetupStep`. Its footer stays at the bottom of the window; a refusal of the
   footer's action goes in its `error`, beside the buttons, and Continue is `SetupContinue`; other footer buttons are `SetupAction`. Changing status text sits in `role="status"`; other
   errors use `Alert`; warnings and confirmations use `Notice`; times use `formatClock`.
-- Split screens use `StageLayout` with a `Stage` (`surface-tint`) at the start side; the setup and interview pages own `<main>`; account pages sit in `PageBody` unless they fill the width; `RoomPlan` shows
-  which part of the room a check or violation is about. Light only, code included.
+- Only sign-in and forgot password use `StageLayout` with a `Stage` (`surface-tint`); the setup and interview pages own `<main>`; account pages sit in `PageBody` unless they fill the width.
+  Light only, code included.
 - `lib/cn-tables.ts` is generated from `app.css` by the Vite plugin. Never edit it; commit it when a
   theme change rewrites it.
 - Icons are lucide, `aria-hidden` next to text; icon-only buttons need an `aria-label`.
@@ -164,11 +165,10 @@ Motion explains a change; it doesn't decorate.
   `page-forward` / `page-back` (8px, following the direction) deeper into a section or through
   setup. The navbar, step bar and setup footer never move; the interview window has none.
 - Use `m.*`, never `motion.*` (`LazyMotion strict` throws). Reach for `components/motion` first:
-  `Swap`, `CheckDraw`, `DoneMark`, `Fill`, `Spinner`.
+  `Swap`, `CheckDraw`, `Fill`, `Spinner`.
 - Values come from `lib/motion.ts` or the matching `--duration-*` / `--ease-*` in `app.css`:
   `fast` 100, `base` 180, `slow` 240, `page` 300 ms, named as on the web.
-  Interface motion stays under 300 ms, except three moments: `photosMeet`, `door` (the start of the interview) and `moment` (the
-  score reveal).
+  Interface motion stays under 300 ms, except two moments: `photosMeet` and `moment` (the score ring).
 - Animate `transform`, `opacity` and `clip-path` only. Travel at most 12px, scale no lower than
   0.96, no bounce except `successSpring` on a success.
 - Something seen many times plays once or not at all. Nothing loops unless it shows a live state.
