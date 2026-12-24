@@ -25,7 +25,7 @@ export function QuestionHeader({ view, clock }: { view: InterviewView; clock: Cl
             </span>
           )}
         </p>
-        <Countdown {...clock} />
+        <Countdown {...clock} paused={view.connection.state !== "online" && !view.clockRunning} />
       </div>
     </header>
   );

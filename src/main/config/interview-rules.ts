@@ -6,7 +6,6 @@ export const DEFAULT_INTERVIEW_RULES: InterviewRules = {
   strikes: 3,
   faceInARow: 2,
   faceTotal: 3,
-  disconnects: 3,
   heldSeconds: 30,
 };
 

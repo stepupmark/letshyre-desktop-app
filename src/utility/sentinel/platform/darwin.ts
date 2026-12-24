@@ -275,6 +275,8 @@ export const createDarwinPlatform = (): Platform => {
         // Already gone.
       }
     },
+    internet: null,
+    wifi: null,
     driverStore: "",
     systemDirs: [],
     osDirs: ["/system/", "/usr/libexec/", "/usr/sbin/", "/usr/bin/", "/library/apple/"],

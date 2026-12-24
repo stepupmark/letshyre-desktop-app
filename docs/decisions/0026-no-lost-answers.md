@@ -26,6 +26,7 @@ tries. Sending an answer stopped the clock with no limit, which could be used to
   that the clock runs and `interview.longSend` is recorded.
 - **Disconnects:** only a server that cannot be reached counts, not one that answers with an error.
   A drop within 2 minutes of coming back is the same disconnect. How long each one lasted is recorded.
+  Drops no longer end the interview since [0027](./0027-reconnect-inside-the-interview.md).
 - **Photo tries:** only an answered check uses one. Tries are kept per account and on disk, so signing out
   or restarting no longer gives new ones. They start over 10 minutes after the last failed one.
 - **Recording:** a refused piece stays on disk and is offered again before the upload completes. After
@@ -34,8 +35,6 @@ tries. Sending an answer stopped the clock with no limit, which could be used to
 
 ## Consequences
 
-- Total time offline has no limit of its own; one long outage still counts once. A limit would be a new
-  rule for candidates, so it is left to decide.
 - Someone holding up a photo can also say they cannot turn their head. Only a reviewer who sees the flag
   catches that, and the flag stays on the computer until the server takes events (finding 9).
 - A candidate who unplugs every microphone can skip a voice question. It goes in without an answer and is recorded.

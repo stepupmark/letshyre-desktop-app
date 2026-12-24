@@ -47,11 +47,12 @@ type Options = Partial<Parameters<typeof createInterviewController>[0]>;
 const controllerWith = (api: Partial<InterviewApi>, options: Options = {}) =>
   createInterviewController({
     api: api as InterviewApi,
-    limits: { strikes: 3, disconnects: 3 },
+    limits: { strikes: 3 },
     durationMs: 600_000,
     practice: false,
     getRoleChoice: () => null,
     isReachable: async () => true,
+    internet: async () => "none",
     heartbeat: async () => ({ remainingMs: null }),
     modeOf: () => undefined,
     needsSignIn: () => false,
@@ -243,4 +244,95 @@ test("a submission taken after the candidate was let out is not kept to send aga
 
   expect(pending.saved).toBe(false);
   expect(onLateSubmit).toHaveBeenCalledTimes(1);
+});
+
+const outage = async (options: Options = {}, api: Partial<InterviewApi> = {}) => {
+  let up = true;
+  const controller = controllerWith(
+    { start: async () => started, ...api },
+    { heartbeat: async () => Promise.reject(offline()), isReachable: async () => up, ...options },
+  );
+  await controller.begin();
+  return { controller, setUp: (next: boolean) => (up = next) };
+};
+
+test("losing the internet pauses the clock, never ends the interview, and hands it back", async () => {
+  const { controller, setUp } = await outage();
+
+  for (let drop = 0; drop < 4; drop++) {
+    setUp(false);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(controller.isOffline()).toBe(true);
+    const { remainingMs } = controller.view();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(controller.view()).toMatchObject({
+      remainingMs,
+      clockRunning: false,
+      connection: { state: "offline", cause: "network" },
+    });
+    setUp(true);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(controller.view()).toMatchObject({ connection: { state: "back" }, remainingMs });
+    expect(controller.isOffline()).toBe(false);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(controller.view()).toMatchObject({
+      connection: { state: "online" },
+      clockRunning: true,
+      phase: "active",
+    });
+    await vi.advanceTimersByTimeAsync(10_000);
+  }
+  controller.dispose();
+});
+
+test("the pause runs out after five minutes in all, and time then ends the interview", async () => {
+  const autoSubmit = vi.fn().mockRejectedValue(offline());
+  const { controller, setUp } = await outage({}, { autoSubmit });
+  setUp(false);
+  await vi.advanceTimersByTimeAsync(15_000);
+  const { remainingMs } = controller.view();
+
+  await vi.advanceTimersByTimeAsync(5 * 60_000);
+  const after = controller.view();
+  expect(after).toMatchObject({ clockRunning: true, connection: { pauseLeftMs: 0 } });
+  expect(after.remainingMs).toBeLessThan(remainingMs);
+
+  await vi.advanceTimersByTimeAsync(remainingMs + 60_000);
+  expect(controller.view()).toMatchObject({
+    phase: "ended",
+    reason: "time_expired",
+    endReason: "pending",
+  });
+});
+
+test("an answer that fails as the internet drops is kept and can be sent again", async () => {
+  const answer = vi
+    .fn()
+    .mockImplementationOnce(
+      () => new Promise((_resolve, reject) => setTimeout(() => reject(offline()), 40_000)),
+    )
+    .mockResolvedValueOnce(reply);
+  const { controller, setUp } = await outage({}, { answer });
+  setUp(false);
+  const failed = expect(controller.answer({ kind: "text", answer: "typed" })).rejects.toThrow();
+  await vi.advanceTimersByTimeAsync(45_000);
+  await failed;
+  expect(controller.view()).toMatchObject({ phase: "active", draft: "typed", clockRunning: false });
+
+  setUp(true);
+  await vi.advanceTimersByTimeAsync(6000);
+  await controller.answer({ kind: "text", answer: "typed" });
+  expect(controller.view()).toMatchObject({ questionNumber: 2, clockRunning: true });
+  controller.dispose();
+});
+
+test("when only our server is out of reach, it says so and leaves the candidate's pause alone", async () => {
+  const { controller, setUp } = await outage({ internet: async () => "internet" });
+  setUp(false);
+  await vi.advanceTimersByTimeAsync(6 * 60_000);
+  expect(controller.view()).toMatchObject({
+    clockRunning: false,
+    connection: { state: "offline", cause: "server" },
+  });
+  controller.dispose();
 });

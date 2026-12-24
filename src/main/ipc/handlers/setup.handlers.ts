@@ -8,12 +8,14 @@ import type { RoleApi } from "@main/api/role.api";
 import type { RulesSource } from "@main/config/rules-source";
 import { isUpdateRequired } from "@main/update/version-gate";
 import { doorCheck, getGuard } from "@main/guard/flow-guard";
+import { isWifiListHidden } from "@main/interview/wifi-access";
 import type { IpcHandlers } from "@main/ipc/ipc-router";
 import { record } from "@main/journal/event-journal";
 import { getLanguage } from "@main/platform/locale";
 import { logger } from "@main/platform/logger";
 import { foundIcon, isThreatPid } from "@main/scanners/scanners";
 import { closeWithSentinel, keepClosed } from "@main/sentinel/sentinel-client";
+import { openExternal } from "@main/security/external-links";
 import { dispatchSession, getSession, onSessionChange } from "@main/session/session-store";
 import {
   openScreenSettings,
@@ -42,6 +44,8 @@ type SetupChannel =
   | "identity.progress"
   | "permissions.screen"
   | "permissions.openScreenSettings"
+  | "permissions.wifi"
+  | "permissions.openLocationSettings"
   | "role.lookup"
   | "role.choose"
   | "role.current"
@@ -200,6 +204,10 @@ export const createSetupHandlers = (
   "permissions.screen": async () => readScreenAccess(),
 
   "permissions.openScreenSettings": () => openScreenSettings(),
+
+  "permissions.wifi": async () => ({ hidden: await isWifiListHidden() }),
+
+  "permissions.openLocationSettings": () => openExternal("windowsLocationSettings"),
 
   "identity.progress": async () => {
     const { voiceSubmitted, faceMatched } = getEvidence();

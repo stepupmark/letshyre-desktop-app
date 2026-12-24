@@ -7,15 +7,25 @@ import {
 } from "@shared/sentinel/close-plan";
 import {
   foregroundResultSchema,
+  internetResultSchema,
   lockdownResultSchema,
   type ForegroundOwner,
   machineScanSchema,
   sentinelMessageSchema,
+  wifiLookSchema,
+  wifiOnSchema,
   type MachineScan,
   type MainMessage,
   type SentinelCommand,
   type SentinelOp,
 } from "@shared/sentinel/sentinel-protocol";
+import {
+  joinOutcomeSchema,
+  type InternetLevel,
+  type JoinOutcome,
+  type WifiJoin,
+  type WifiStatus,
+} from "@shared/wifi/wifi.schema";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { startUtility } from "@main/platform/utility-host";
@@ -28,6 +38,11 @@ const TIMEOUT_MS: Record<SentinelOp, number> = {
   lockdown: 5000,
   foreground: 1000,
   keepClosed: 1000,
+  internet: 1000,
+  wifiLook: 5000,
+  // Longer than the sentinel itself waits for a network to answer.
+  wifiJoin: 35_000,
+  wifiOn: 5000,
 };
 const PING_INTERVAL_MS = 2000;
 // Silence this long means the sentinel is hung; it is killed and restarted.
@@ -217,6 +232,18 @@ export const setLockdown = async (on: boolean): Promise<boolean> => {
 
 export const foregroundWithSentinel = async (): Promise<ForegroundOwner | null> =>
   validated(foregroundResultSchema, await ask({ op: "foreground" }));
+
+export const internetLevel = async (): Promise<InternetLevel> =>
+  validated(internetResultSchema, await ask({ op: "internet" })) ?? "unknown";
+
+export const lookForWifi = async (): Promise<Omit<WifiStatus, "internet"> | null> =>
+  validated(wifiLookSchema, await ask({ op: "wifiLook" }));
+
+export const joinWifi = async (input: WifiJoin): Promise<JoinOutcome | null> =>
+  validated(joinOutcomeSchema, await ask({ op: "wifiJoin", input }));
+
+export const turnWifiOn = async (): Promise<boolean> =>
+  validated(wifiOnSchema, await ask({ op: "wifiOn" })) ?? false;
 
 export const onInputReport = (
   listener: (injected: number, printScreen: number) => void,

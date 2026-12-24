@@ -57,7 +57,6 @@ const rulesSchema = z
   .pipe(
     z.looseObject({
       strikes: positive,
-      disconnects: positive,
       face_in_a_row: positive,
       face_total: positive,
       held_seconds: positive,

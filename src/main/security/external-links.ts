@@ -9,6 +9,8 @@ const TARGETS = {
     process.platform === "darwin"
       ? "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
       : undefined,
+  windowsLocationSettings: () =>
+    process.platform === "win32" ? "ms-settings:privacy-location" : undefined,
 } satisfies Record<string, () => string | undefined>;
 
 export type ExternalTarget = keyof typeof TARGETS;

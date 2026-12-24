@@ -62,7 +62,7 @@ export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) 
                       inARow: limits.faceInARow,
                       total: limits.faceTotal,
                     }),
-                    t("rules.limits.network", { max: limits.disconnects }),
+                    t("rules.limits.network"),
                   ]
                 : [t("rules.limitsLater")]
             }

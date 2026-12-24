@@ -30,6 +30,8 @@ type RecorderOptions = {
   onPartial: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
   remainingMs: number;
   maxTakeMs: number;
+  // Offline: a take in progress stops and is kept.
+  paused: boolean;
 };
 
 export function useAnswerRecorder({
@@ -38,10 +40,12 @@ export function useAnswerRecorder({
   onPartial,
   remainingMs,
   maxTakeMs,
+  paused,
 }: RecorderOptions) {
   const devices = useQuery(devicesQuery());
   const recorderRef = useRef<MediaRecorder | null>(null);
   const heardLittle = useRef(false);
+  const cutShort = useRef(false);
   const takeRef = useRef<AbortController | null>(null);
   const [status, setStatus] = useState<"idle" | "starting" | "recording" | "processing">("idle");
   const [nearLimit, setNearLimit] = useState(false);
@@ -49,6 +53,7 @@ export function useAnswerRecorder({
   // The microphone of each failed try on this question, "" for the system default.
   const [failedIds, setFailedIds] = useState<readonly string[]>([]);
   const [hitLimit, setHitLimit] = useState(false);
+  const [cutOff, setCutOff] = useState(false);
 
   useEffect(() => () => takeRef.current?.abort(), []);
 
@@ -61,6 +66,13 @@ export function useAnswerRecorder({
     );
     return () => clearTimeout(timer);
   }, [remainingMs]);
+
+  useEffect(() => {
+    if (!paused || status !== "recording" || recorderRef.current?.state !== "recording") return;
+    cutShort.current = true;
+    recorderRef.current.stop();
+    setCutOff(true);
+  }, [paused, status]);
 
   useEffect(
     () => () => {
@@ -82,6 +94,8 @@ export function useAnswerRecorder({
     setStatus("starting");
     setError(null);
     setHitLimit(false);
+    setCutOff(false);
+    cutShort.current = false;
     const microphoneId = devices.data?.microphoneId;
     let stream: MediaStream;
     try {
@@ -149,7 +163,7 @@ export function useAnswerRecorder({
           }
           const blob = new Blob(chunks, { type: MIME_TYPE });
           const quiet = speech !== null && !hasSpeech(speech);
-          if (blob.size === 0 || (quiet && !heardLittle.current)) {
+          if (blob.size === 0 || (quiet && !heardLittle.current && !cutShort.current)) {
             heardLittle.current = quiet;
             if (!recording) onPartial(null);
             fail("voice.errors.noSound");
@@ -192,6 +206,7 @@ export function useAnswerRecorder({
     error,
     failedIds,
     hitLimit,
+    cutOff,
     nearLimit,
     start,
     clearError: () => setError(null),

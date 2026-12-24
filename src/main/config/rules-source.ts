@@ -24,7 +24,6 @@ const isCode = (code: string): code is ViolationCode =>
 export const mergeRules = (server: ServerRules | null, isPackaged: boolean): EffectiveRules => {
   const rules: InterviewRules = {
     strikes: server?.strikes ?? DEFAULT_INTERVIEW_RULES.strikes,
-    disconnects: server?.disconnects ?? DEFAULT_INTERVIEW_RULES.disconnects,
     faceInARow: server?.face_in_a_row ?? DEFAULT_INTERVIEW_RULES.faceInARow,
     faceTotal: server?.face_total ?? DEFAULT_INTERVIEW_RULES.faceTotal,
     heldSeconds: server?.held_seconds ?? DEFAULT_INTERVIEW_RULES.heldSeconds,

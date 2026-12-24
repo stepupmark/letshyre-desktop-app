@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCameraVision } from "@/features/vision";
 import { useInterviewView } from "../hooks/use-interview-view";
+import { cn } from "@/lib/cn";
 import { CameraHint } from "./camera-hint";
+import { ConnectionScreen } from "./connection-screen";
 import { TimeAnnouncer, TimeWarning } from "./countdown";
 import { ExitDialog } from "./exit-dialog";
 import { InterviewError } from "./interview-error";
@@ -52,6 +54,7 @@ function Body({ leaving, onLeave }: { leaving: boolean; onLeave: () => void }) {
   }
 
   const isLast = view.totalQuestions !== null && view.questionNumber >= view.totalQuestions;
+  const isOnline = view.connection.state === "online";
   const clock = { remainingMs: view.remainingMs, receivedAt, running: view.clockRunning };
 
   return (
@@ -66,25 +69,35 @@ function Body({ leaving, onLeave }: { leaving: boolean; onLeave: () => void }) {
           onCameraFrame={view.practice ? () => setCameraChecked(true) : undefined}
         >
           <div className="flex flex-col gap-2">
-            <HealthProblems health={health.health} />
+            {/* The reconnect screen says it better. */}
+            <HealthProblems
+              health={{ ...health.health, online: health.health.online || !isOnline }}
+            />
             <TimeWarning {...clock} />
             <CameraHint suppressed={view.warning !== null} />
             <RestoredNotice />
           </div>
         </SidePanel>
         {/* The editor fills the window, so a coding question needs a height of its own. */}
-        <div className="flex min-w-0 flex-col md:not-cramped:has-data-[question=code]:h-dvh">
+        <div
+          className={cn(
+            "flex min-w-0 flex-col",
+            isOnline && "md:not-cramped:has-data-[question=code]:h-dvh",
+          )}
+        >
           <QuestionHeader view={view} clock={clock} />
+          <ConnectionScreen view={view} receivedAt={receivedAt} onLeave={onLeave} />
           {view.question ? (
             <QuestionPanel
               key={view.questionNumber}
+              paused={!isOnline}
               question={view.question}
               questionNumber={view.questionNumber}
               isLast={isLast}
               practice={view.practice}
               onPracticeVoice={() => setVoiceChecked(true)}
               isSending={view.phase === "answering"}
-              signInNeeded={view.signInNeeded && !view.warning && !leaving}
+              signInNeeded={view.signInNeeded && isOnline && !view.warning && !leaving}
               initialDraft={view.draft}
               remainingMs={view.remainingMs}
               status={<SavedNotice saved={health.saved} />}

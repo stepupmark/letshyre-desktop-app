@@ -95,6 +95,18 @@ time to upload a voice answer, and up to 3 minutes for a new sign-in. A candidat
 server gains that much at most, and `interview.longSend` shows it. The real fix is a deadline kept
 by the server.
 
+**Losing the internet (limited, recorded).** It never ends the interview (decision 0027). The clock waits up to
+5 minutes in all when the computer is offline, and up to 15 when only our server can't be reached, which a
+candidate can cause by blocking our address. `interview.outage`, `interview.offline` and
+`interview.pauseUsedUp` show it. The question is hidden meanwhile, but a candidate who remembers it can use
+the pause to think or to ask someone, and phones in view are only recorded then. Recording goes on.
+
+**Joining Wi-Fi (built on Windows).** Three channels (`wifi.status`, `wifi.join`, `wifi.turnOn`) work only in the
+interview window and only while main itself finds the interview offline. They reach nothing else in
+Windows. A network must be on the list main last read. Names are stripped of control and
+text-reordering characters and escaped before Windows gets them. The password is never logged,
+recorded, returned or shown. A browser that Windows opens for a network's login page is closed.
+
 **Camera checks (flagged when they stop).** The checks run on their own host, so a candidate can block
 it while answers still flow. That looks the same as our own outage, so it never counts (decision 0025):
 after 60 seconds the on-device checks take over for faces and phones, but not identity, and the outage

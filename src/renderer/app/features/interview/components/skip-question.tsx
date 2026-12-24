@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 
-type SkipQuestionProps = { isLast: boolean; onSkip: () => void };
+type SkipQuestionProps = { isLast: boolean; paused: boolean; onSkip: () => void };
 
-export function SkipQuestion({ isLast, onSkip }: SkipQuestionProps) {
+export function SkipQuestion({ isLast, paused, onSkip }: SkipQuestionProps) {
   const { t } = useTranslation("questions");
   const [confirming, setConfirming] = useState(false);
 
@@ -16,7 +16,7 @@ export function SkipQuestion({ isLast, onSkip }: SkipQuestionProps) {
         {t("voice.skip.action")}
       </Button>
       <ConfirmDialog
-        open={confirming}
+        open={confirming && !paused}
         title={t("voice.skip.title")}
         body={t(isLast ? "voice.skip.bodyLast" : "voice.skip.body")}
         cancelLabel={t("shell.goBack")}

@@ -30,6 +30,7 @@ export const createMissCounter = (now: () => number = () => performance.now()) =
       return { type: "reconnected", offlineMs: Math.round(backAt - downSince) };
     },
     isOnline: (): boolean => misses === 0,
+    isDown: (): boolean => misses >= MISSES_PER_DISCONNECT,
   };
 };
 

@@ -7,3 +7,9 @@ export const openScreenSettingsMutation = () =>
     mutationKey: permissionsKeys.openScreenSettings(),
     mutationFn: () => invoke("permissions.openScreenSettings"),
   });
+
+export const openLocationSettingsMutation = () =>
+  mutationOptions({
+    mutationKey: permissionsKeys.openLocationSettings(),
+    mutationFn: () => invoke("permissions.openLocationSettings"),
+  });

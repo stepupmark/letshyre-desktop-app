@@ -6,6 +6,7 @@ import {
   powerSaveBlocker,
   type BrowserWindow,
 } from "electron";
+import type { ViolationCode } from "@shared/interview/violation-policy";
 import type { CameraState } from "@shared/vision/camera-incidents";
 import type { InterviewApi } from "@main/api/interview.api";
 import type { VisionApi } from "@main/api/vision.api";
@@ -27,6 +28,7 @@ import { isVirtualAudio } from "@shared/sentinel/virtual-audio";
 import { FRAME_GAP_MS } from "@shared/vision/feed-watch";
 import {
   foregroundWithSentinel,
+  internetLevel,
   onInputReport,
   onSentinelExit,
   setLockdown,
@@ -47,6 +49,7 @@ import { createServerEvents } from "./server-events";
 import { createFaceMonitor, type FaceMonitor } from "./face-monitor";
 import { createInterviewController, type InterviewController } from "./interview-controller";
 import { practiceApi, PRACTICE_DURATION_MS } from "./practice";
+import { createWifiAccess, type WifiAccess } from "./wifi-access";
 
 const requestFrame = (delayMs: number) => broadcast("vision.frameRequested", { delayMs });
 
@@ -70,6 +73,16 @@ const INJECTED_WINDOW_MS = 60_000;
 const HEALTH_MS = 2000;
 // Frames come every few seconds; a gap this long shows "camera needed" well before it counts.
 const CAMERA_QUIET_MS = FRAME_GAP_MS / 2;
+
+// Fetching a router, a phone for its hotspot or someone who knows the password is what the
+// reconnect screen asks for, so none of it counts until the candidate has settled again.
+const RECONNECTING: ReadonlySet<ViolationCode> = new Set([
+  "no_face",
+  "multiple_faces",
+  "phone",
+  "device",
+]);
+const SETTLE_AFTER_OUTAGE_MS = 20_000;
 
 type FlowOptions = {
   api: InterviewApi;
@@ -110,6 +123,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
   let rules: EffectiveRules = options.rules.current();
   // Fixed when the window locks too: practice sends nothing anywhere.
   let practice = false;
+  let wifi: WifiAccess | null = null;
+  let reconnectingUntil = -Infinity;
   const nativeLockdown = app.isPackaged || import.meta.env.MODE !== "e2e";
   let lastFrameAt = 0;
   let health = "";
@@ -273,7 +288,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
     scannerReady = true;
     if (!practice)
       stopDetection ??= startDetection(
-        (found) => current.report(found.code, found.apps),
+        ({ code, apps }) =>
+          code === "blocked_app" && wifi?.isLoginPage(apps) ? null : current.report(code, apps),
         (ready) => {
           scannerReady = ready;
           pushHealth(current);
@@ -348,12 +364,13 @@ export const createInterviewFlow = (options: FlowOptions) => {
         .catch((error: unknown) => logger.warn("Interview review could not be queued", error));
     const current = createInterviewController({
       api: practice ? practiceApi : api,
-      limits: { strikes: rules.rules.strikes, disconnects: rules.rules.disconnects },
+      limits: { strikes: rules.rules.strikes },
       durationMs: practice ? PRACTICE_DURATION_MS : rules.durationMs,
       practice,
       isOwnerActive: owner ? options.candidateIsActive(owner) : () => false,
       getRoleChoice: () => getEvidence().roleChoice,
       isReachable: options.isReachable,
+      internet: internetLevel,
       heartbeat: practice ? async () => UNSUPPORTED : options.contract.heartbeat,
       modeOf: (code) => {
         if (
@@ -361,6 +378,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
           (code === "injected_input" && app.isAccessibilitySupportEnabled())
         )
           return "flag";
+        if (RECONNECTING.has(code) && performance.now() < reconnectingUntil) return "flag";
+        if (code === "focus_lost" && wifi?.expectsLoginPage()) return "flag";
         return rules.modes[code];
       },
       needsSignIn: options.needsSignIn,
@@ -381,9 +400,14 @@ export const createInterviewFlow = (options: FlowOptions) => {
         if (!practice && owner && interviewId && sessionId)
           queueReview({ interviewId, sessionId, userId: owner });
       },
+      onOutage: (offline) => {
+        reconnectingUntil = offline ? Infinity : performance.now() + SETTLE_AFTER_OUTAGE_MS;
+      },
       onLiveChange: (live) => (live ? startLive(current) : release()),
     });
     controller = current;
+    reconnectingUntil = -Infinity;
+    wifi = createWifiAccess(current.isOffline);
 
     const opened = createInterviewWindow(
       () =>
@@ -445,6 +469,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
     exitAck = null;
     const closingController = controller;
     closingController?.dispose();
+    wifi?.stop();
+    wifi = null;
     controller = null;
     openSetupWindow();
     const closing = window;
@@ -515,6 +541,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     shutdown,
     governor,
     controller: () => controller,
+    wifi: () => wifi,
   };
 };
 

@@ -8,8 +8,10 @@ import {
   reduceInterview,
   type InterviewEvent,
   type InterviewLimits,
+  type ConnectionView,
   type InterviewState,
   type InterviewView,
+  type OutageCause,
   type StartFailure,
 } from "@shared/interview/interview-machine";
 import {
@@ -22,6 +24,7 @@ import {
   type ViolationLedger,
 } from "@shared/interview/violation-policy";
 import type { TerminationReason } from "@shared/interview/termination";
+import type { InternetLevel } from "@shared/wifi/wifi.schema";
 import type { RoleChoice } from "@shared/setup/setup.schema";
 import { expectedUploadMs, type InterviewApi, type InterviewIds } from "@main/api/interview.api";
 import { httpStatus, isNoReply, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
@@ -33,9 +36,12 @@ import { UNSUPPORTED, type Heartbeat } from "@main/api/contract.api";
 import { createAnswerOutbox } from "./answer-outbox";
 import { createMissCounter, deadlineCorrectionMs } from "./check-in";
 import { createInterviewClock } from "./interview-clock";
+import { BACK_MS, createCauseWatch, createPauseBudget } from "./outage";
 import { clearPendingSubmission, savePendingSubmission } from "./pending-submission";
 
 const NETWORK_PROBE_MS = 5000;
+// While offline, so the question comes back soon after the connection does.
+const OFFLINE_PROBE_MS = 2000;
 const HEARTBEAT_MS = 10_000;
 const AUTO_SUBMIT_RETRY_MS = 10_000;
 // After this many failed sends, or this long, the submission is saved and the candidate let out.
@@ -64,6 +70,7 @@ type ControllerOptions = {
   isOwnerActive?: () => boolean;
   getRoleChoice: () => RoleChoice | null;
   isReachable: () => Promise<boolean>;
+  internet: () => Promise<InternetLevel>;
   // The server's heartbeat; until it exists, the probe above counts disconnects.
   heartbeat: (
     ids: InterviewIds,
@@ -76,6 +83,7 @@ type ControllerOptions = {
   onChange: (view: InterviewView) => void;
   // Live from the first question until the interview is submitted.
   onLiveChange: (live: boolean) => void;
+  onOutage?: (offline: boolean) => void;
   // The server took the submission after the candidate was already let out.
   onLateSubmit: () => void;
 };
@@ -137,7 +145,17 @@ export const createInterviewController = (options: ControllerOptions) => {
   let storage: Promise<void> = Promise.resolve();
   let submission: Promise<void> | null = null;
   let signInNeeded = false;
-  let sending = { question: 0, usedMs: 0 };
+  // `since` is null while nothing is being sent or the connection is down.
+  let sending: { question: number; usedMs: number; limitMs: number; since: number | null } = {
+    question: 0,
+    usedMs: 0,
+    limitMs: 0,
+    since: null,
+  };
+  const pauses = createPauseBudget();
+  let causeOf = createCauseWatch();
+  let link: "online" | "back" | { offline: OutageCause } = "online";
+  let backTimer: NodeJS.Timeout | null = null;
 
   const draftText = (): string => outbox.text(state.questionNumber);
 
@@ -148,6 +166,12 @@ export const createInterviewController = (options: ControllerOptions) => {
     state.warning?.kind === "strike"
       ? { ...state.warning, stillDetected: stillDetected(state.warning.code) }
       : state.warning;
+
+  const connectionView = (): ConnectionView => {
+    if (typeof link === "string") return { state: link };
+    const { offline: cause } = link;
+    return { state: "offline", cause, pauseLeftMs: clock.isRunning() ? 0 : pauses.leftMs(cause) };
+  };
 
   const view = (): InterviewView => ({
     phase: state.phase,
@@ -160,7 +184,7 @@ export const createInterviewController = (options: ControllerOptions) => {
     strikes: state.strikes,
     maxStrikes: limits.strikes,
     disconnects: state.disconnects,
-    maxDisconnects: limits.disconnects,
+    connection: connectionView(),
     warning: warningView(),
     reason: state.reason,
     endReason: state.endReason,
@@ -215,8 +239,9 @@ export const createInterviewController = (options: ControllerOptions) => {
 
   const stopTimers = () => {
     clock.pause();
-    for (const timer of [network, retry, draftTimer, presence]) if (timer) clearTimeout(timer);
-    network = retry = draftTimer = presence = null;
+    for (const timer of [network, retry, draftTimer, presence, backTimer])
+      if (timer) clearTimeout(timer);
+    network = retry = draftTimer = presence = backTimer = null;
   };
 
   const correctDeadline = (serverRemainingMs: number | null) => {
@@ -230,7 +255,8 @@ export const createInterviewController = (options: ControllerOptions) => {
   // A heartbeat when the server has one, else a probe. Either way, two misses in a row
   // count one disconnect.
   const checkIn = async (): Promise<boolean | null> => {
-    if (heartbeatSupported && ids) {
+    // One failed heartbeat is checked with the quicker probe.
+    if (heartbeatSupported && ids && misses.isOnline()) {
       if (Date.now() - lastBeatAt < HEARTBEAT_MS) return null;
       lastBeatAt = Date.now();
       const beat = {
@@ -254,25 +280,92 @@ export const createInterviewController = (options: ControllerOptions) => {
     return options.isReachable().catch(() => false);
   };
 
+  const tell = () => options.onChange(view());
+
+  // The one place that decides whether the clock runs while the interview is live.
+  const applyClock = () => {
+    pauses.stop();
+    if (typeof link === "object") {
+      const { offline: cause } = link;
+      const left = pauses.leftMs(cause);
+      if (left === 0) {
+        clock.run();
+        return;
+      }
+      pauses.start(cause);
+      clock.pauseFor(left, () => {
+        pauses.stop();
+        record({ type: "interview.pauseUsedUp", cause });
+        tell();
+      });
+    } else if (link === "back") {
+      if (!clock.isRunning()) clock.pauseFor(BACK_MS, tell);
+    } else if (state.phase === "answering") holdForSend();
+    else if (signInNeeded) clock.pauseFor(SIGN_IN_PAUSE_MS, tell);
+    else clock.run();
+  };
+
+  const stopSending = () => {
+    if (sending.since === null) return;
+    sending = {
+      ...sending,
+      usedMs: sending.usedMs + performance.now() - sending.since,
+      since: null,
+    };
+  };
+
+  const noteOffline = async () => {
+    const cause = causeOf(await options.internet().catch(() => "unknown" as const));
+    if (!isLive(state.phase) || !misses.isDown()) return;
+    const known = typeof link === "object" ? link.offline : null;
+    if (known === cause) return;
+    if (backTimer) clearTimeout(backTimer);
+    backTimer = null;
+    link = { offline: cause };
+    record({ type: "interview.outage", cause });
+    stopSending();
+    applyClock();
+    if (known === null) options.onOutage?.(true);
+    tell();
+  };
+
+  const noteBack = () => {
+    causeOf = createCauseWatch();
+    if (typeof link === "string") return;
+    link = "back";
+    options.onOutage?.(false);
+    if (!isLive(state.phase)) return;
+    applyClock();
+    tell();
+    backTimer = setTimeout(() => {
+      backTimer = null;
+      link = "online";
+      if (!isLive(state.phase)) return;
+      if (state.phase === "answering") sending = { ...sending, since: performance.now() };
+      applyClock();
+      tell();
+    }, BACK_MS);
+  };
+
   const probeNetwork = async () => {
     const reached = await checkIn();
     if (reached === null) return;
     const change = misses.observe(reached);
     if (change?.type === "disconnected" && change.counts) dispatch({ type: "disconnected" });
+    if (!reached && misses.isDown()) await noteOffline();
     if (change?.type !== "reconnected") return;
     record({ type: "interview.offline", offlineMs: change.offlineMs });
+    noteBack();
     if (state.phase === "autoSubmitFailed") dispatch({ type: "autoSubmitRetried" });
   };
 
   const startNetworkProbe = () => {
-    let probing = false;
-    network = setInterval(() => {
-      if (probing) return;
-      probing = true;
+    const wait = misses.isDown() ? OFFLINE_PROBE_MS : NETWORK_PROBE_MS;
+    network = setTimeout(() => {
       void probeNetwork().finally(() => {
-        probing = false;
+        if (network) startNetworkProbe();
       });
-    }, NETWORK_PROBE_MS);
+    }, wait);
   };
 
   const sendAutoSubmit = async () => {
@@ -312,24 +405,25 @@ export const createInterviewController = (options: ControllerOptions) => {
     }
   };
 
-  const holdForSend = (input: AnswerInput) => {
-    const question = state.questionNumber;
-    if (sending.question !== question) sending = { question, usedMs: 0 };
-    const left = FREE_SEND_MS + expectedUploadMs(input) - sending.usedMs;
-    if (left <= 0) return;
+  function holdForSend() {
+    const { question, usedMs, limitMs, since } = sending;
+    const left = limitMs - usedMs - (since === null ? 0 : performance.now() - since);
+    if (left <= 0) {
+      clock.run();
+      return;
+    }
     clock.pauseFor(left, () => {
       record({ type: "interview.longSend", question });
-      options.onChange(view());
+      tell();
     });
-  };
+  }
 
   const onEnter = (previous: InterviewState) => {
     if (previous.phase === state.phase) return;
     record({ type: "interview.phase", phase: state.phase, reason: state.reason });
     switch (state.phase) {
       case "active":
-        if (signInNeeded) clock.pauseFor(SIGN_IN_PAUSE_MS, () => options.onChange(view()));
-        else clock.run();
+        applyClock();
         if (previous.phase === "starting") {
           if (!options.practice) startNetworkProbe();
           // Pushes the warning again when its problem goes away or comes back.
@@ -413,7 +507,7 @@ export const createInterviewController = (options: ControllerOptions) => {
       countedCodes.add(code);
     }
     // A held-back report repeats every few seconds; one line per window is enough.
-    const held = admitted.decision === "cooldown";
+    const held = admitted.decision === "cooldown" || admitted.decision === "flag";
     if (!held || now - (heldLoggedAt.get(code) ?? -Infinity) >= VIOLATION_COOLDOWN_MS) {
       if (held) heldLoggedAt.set(code, now);
       record({ type: "interview.violation", code, decision: admitted.decision, apps });
@@ -471,8 +565,14 @@ export const createInterviewController = (options: ControllerOptions) => {
       if (!ids || state.phase !== "active") return;
       if (input.kind === "skip" && state.question?.kind !== "voice")
         throw new IpcError("WRONG_STATE");
-      holdForSend(input);
-      const sentAt = performance.now();
+      const question = state.questionNumber;
+      sending = {
+        question,
+        usedMs: sending.question === question ? sending.usedMs : 0,
+        limitMs: FREE_SEND_MS + expectedUploadMs(input),
+        since: link === "online" ? performance.now() : null,
+      };
+      if (link === "online") holdForSend();
       dispatch({ type: "answerSent" });
       if (input.kind === "text" && input.typing) {
         record({ type: "answer.typing", question: state.questionNumber, ...input.typing });
@@ -494,7 +594,7 @@ export const createInterviewController = (options: ControllerOptions) => {
         });
         endIfNoQuestion();
       } catch (error) {
-        sending.usedMs += performance.now() - sentAt;
+        stopSending();
         if (view().phase === "answering" && httpStatus(error) === 401 && options.needsSignIn()) {
           signInNeeded = true;
           record({ type: "interview.signInNeeded", question: state.questionNumber });
@@ -507,8 +607,8 @@ export const createInterviewController = (options: ControllerOptions) => {
     signedIn: (): void => {
       if (!signInNeeded) return;
       signInNeeded = false;
-      if (state.phase === "active") clock.run();
-      options.onChange(view());
+      if (state.phase === "active") applyClock();
+      tell();
     },
 
     saveDraft: (input: DraftInput): void => {
@@ -541,8 +641,15 @@ export const createInterviewController = (options: ControllerOptions) => {
     resume: (): void => {
       const since = suspendedAt;
       suspendedAt = null;
-      if (!since || !clock.isRunning()) return;
+      if (!since || !isLive(state.phase)) return;
       const missed = Date.now() - since.wall - (performance.now() - since.mono);
+      if (typeof link === "object" && !clock.isRunning()) {
+        // Otherwise a sleeping computer would stretch the pause.
+        pauses.spend(missed);
+        applyClock();
+        tell();
+      }
+      if (!clock.isRunning()) return;
       record({ type: "interview.resumed", missedMs: Math.round(missed) });
       if (missed > 1000) clock.charge(missed);
     },
@@ -567,6 +674,9 @@ export const createInterviewController = (options: ControllerOptions) => {
     endFor: (reason: TerminationReason): void => dispatch({ type: "terminate", reason }),
 
     isOnline: (): boolean => misses.isOnline(),
+
+    // The reconnect screen is showing, so Wi-Fi may be used.
+    isOffline: (): boolean => typeof link === "object" && isLive(state.phase),
 
     // Waits up to `limitMs` for a submission in flight, then for the saved copy to be written.
     settle: async (limitMs: number): Promise<void> => {

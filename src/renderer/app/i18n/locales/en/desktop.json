@@ -97,7 +97,10 @@
     "granted": "Allowed",
     "checking": "Checking",
     "grantedCount": "{count} of {total} allowed",
-    "allGranted": "All {total} allowed"
+    "allGranted": "All {total} allowed",
+    "wifiName": "Wi-Fi networks",
+    "wifiDesc": "Optional. Lets you switch network if your internet drops in the interview.",
+    "wifiNote": "Windows shows them only to apps that may use your location. Turn it on for LetsHyre; we don’t record where you are."
   },
   "preflight": {
     "sub": "Nothing else on this computer may see, share or help with your interview.",
@@ -198,7 +201,7 @@
       "strikes": "After {max} strikes the interview ends and your answers are submitted.",
       "held": "A device left in view, or a camera left off, costs another strike every {seconds} seconds.",
       "face": "If your face doesn’t match your photo {inARow} times in a row, or {total} times in all, the interview ends.",
-      "network": "If your internet drops {max} times, the interview is submitted. Drops within 2 minutes of each other count once. Drops are not strikes."
+      "network": "Losing your internet never ends the interview and is not a strike. The clock waits up to 5 minutes in all, and you can pick another Wi-Fi network without leaving."
     },
     "limitsLater": "The exact limits will be shown when the interview opens.",
     "retryLimits": "Load them now",
@@ -498,7 +501,8 @@
     "cameraStarting": "Starting your camera…",
     "cameraOff": "Camera off",
     "strikesOf": "{count} of {max}",
-    "left": "left"
+    "left": "left",
+    "paused": "paused"
   },
   "checkup": {
     "title": "This computer",
@@ -739,5 +743,94 @@
     "checking": "Checking your profile…",
     "stillIncomplete": "Your profile still isn’t complete. Finish it on app.letshyre.ai, then check again.",
     "refused": "Complete your profile on app.letshyre.ai before you take the real interview."
+  },
+  "reconnect": {
+    "offline": {
+      "title": "You’re not connected to the internet",
+      "body": "Your answer is saved. The question comes back as soon as you reconnect."
+    },
+    "checking": {
+      "title": "Checking your connection",
+      "body": "This takes a few seconds. Your answer is saved."
+    },
+    "noInternet": {
+      "title": "This Wi-Fi has no internet",
+      "body": "You’re connected to {name}, but it isn’t online. Try another network."
+    },
+    "login": {
+      "title": "This Wi-Fi needs a web login",
+      "body": "{name} asks you to sign in on a web page, which can’t open during the interview. Try another network."
+    },
+    "wifiOff": {
+      "title": "Wi-Fi is turned off",
+      "body": "Turn it on to see the networks near you. Your answer is saved.",
+      "turnOn": "Turn on Wi-Fi",
+      "failed": "We couldn’t turn it on. Try the steps below."
+    },
+    "server": {
+      "title": "We’re having trouble reaching our servers",
+      "body": "Your internet is working and your answer is saved. If this goes on, your network may be blocking us, so try another one.",
+      "switch": "Use another Wi-Fi"
+    },
+    "trying": "Trying again…",
+    "looking": "Looking for Wi-Fi networks…",
+    "networks": "Wi-Fi networks",
+    "refresh": "Refresh",
+    "tryAgain": "Try again",
+    "noNetworks": "No networks in range. We look again every few seconds.",
+    "phoneTip": "You can use your phone to turn on a hotspot. Put it away once you’re back online.",
+    "row": {
+      "secured": "Secured",
+      "open": "Open, anyone can join",
+      "saved": "Saved on this computer",
+      "connecting": "Connecting…",
+      "checking": "Connected, checking the internet…",
+      "noInternet": "Connected, no internet",
+      "login": "Connected, needs a web login",
+      "account": "Needs a username, so it can’t be joined here",
+      "unsupported": "Uses old security that can’t be joined here",
+      "weak": "Couldn’t connect. The signal is weak, so move closer to the router or try another network.",
+      "failed": "Couldn’t connect. Try again, or try another network."
+    },
+    "signal": {
+      "weak": "Weak signal",
+      "fair": "Fair signal",
+      "good": "Strong signal"
+    },
+    "password": {
+      "label": "Password",
+      "labelFor": "Password for {name}",
+      "hint": "Always hidden, because this screen is recorded.",
+      "cancel": "Cancel",
+      "connect": "Connect",
+      "tooShort": "Wi-Fi passwords have at least 8 characters.",
+      "wrong": "That password didn’t work. Check it and try again.",
+      "savedFailed": "The saved password didn’t work. Enter it again.",
+      "capsLock": "Caps Lock is on."
+    },
+    "tips": {
+      "title": "How to reconnect",
+      "offTitle": "If that doesn’t help",
+      "router": "Restart your router",
+      "routerBody": "Switch it off, wait 10 seconds, then switch it on. It can take 2 to 3 minutes.",
+      "saved": "Bring a saved network back in range",
+      "savedBody": "This computer joins networks it already knows, including your phone’s hotspot.",
+      "cable": "Plug in a network cable",
+      "cableBody": "We’ll notice it and continue on our own.",
+      "switch": "Check for a Wi-Fi switch or key",
+      "switchBody": "Some laptops have one, often with a plane or antenna symbol."
+    },
+    "clock": {
+      "pausedFor": "Clock paused for another",
+      "paused": "The clock is paused while we reconnect.",
+      "usedUp": "The 5-minute pause is used up, so the clock is running again. You can still reconnect and carry on.",
+      "running": "The clock is running again. You can still carry on once we’re back.",
+      "timeOut": "If time runs out, your saved answers are submitted."
+    },
+    "back": {
+      "title": "You’re back online",
+      "paused": "Your question opens in 3 seconds, and the clock starts again.",
+      "running": "Your question opens in 3 seconds."
+    }
   }
 }

@@ -55,7 +55,8 @@
     },
     "starting": "Starting…",
     "recording": "Recording",
-    "recorded": "Recorded"
+    "recorded": "Recorded",
+    "cutOff": "The recording stopped when the internet dropped. Listen back, or record it again."
   },
   "shell": {
     "submitting": "Submitting…",

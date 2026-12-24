@@ -26,7 +26,26 @@ export const START_FAILURES = ["network", "server", "unavailable"] as const;
 
 export type StartFailure = (typeof START_FAILURES)[number];
 
-export type InterviewLimits = { strikes: number; disconnects: number };
+export type InterviewLimits = { strikes: number };
+
+// "network": the computer is not online. "server": it is, but our server can't be reached.
+export const OUTAGE_CAUSES = ["network", "server"] as const;
+
+export type OutageCause = (typeof OUTAGE_CAUSES)[number];
+
+// "back" is the moment between reconnecting and the question opening again.
+const connectionSchema = z.discriminatedUnion("state", [
+  z.strictObject({ state: z.literal("online") }),
+  z.strictObject({
+    state: z.literal("offline"),
+    cause: z.enum(OUTAGE_CAUSES),
+    // How much longer the clock waits; 0 once it runs again.
+    pauseLeftMs: z.number().min(0),
+  }),
+  z.strictObject({ state: z.literal("back") }),
+]);
+
+export type ConnectionView = z.infer<typeof connectionSchema>;
 
 // A strike, or a counted identity mismatch, which ends the interview on its own limit.
 export type Warning =
@@ -157,14 +176,9 @@ export const reduceInterview = (
       return state.warning ? { ...state, warning: null } : state;
     case "terminate":
       return autoSubmit(state, event.reason);
-    case "disconnected": {
-      if (!isLive(state.phase)) return state;
-      const disconnects = state.disconnects + 1;
-      const counted = { ...state, disconnects };
-      return disconnects >= limits.disconnects
-        ? autoSubmit(counted, "network_disconnects")
-        : counted;
-    }
+    // Counted for a reviewer only: losing the internet never ends the interview.
+    case "disconnected":
+      return isLive(state.phase) ? { ...state, disconnects: state.disconnects + 1 } : state;
     case "timeUp":
       return autoSubmit(state, "time_expired");
     case "autoSubmitted":
@@ -205,7 +219,7 @@ export const interviewViewSchema = z.strictObject({
   strikes: z.number(),
   maxStrikes: z.number(),
   disconnects: z.number(),
-  maxDisconnects: z.number(),
+  connection: connectionSchema,
   warning: z
     .discriminatedUnion("kind", [
       z.strictObject({

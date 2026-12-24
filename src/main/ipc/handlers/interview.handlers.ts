@@ -20,6 +20,9 @@ type InterviewChannel =
   | "interview.exit"
   | "interview.exitShown"
   | "interview.finish"
+  | "wifi.status"
+  | "wifi.join"
+  | "wifi.turnOn"
   | "media.devices"
   | "media.opened"
   | "media.chooseMicrophone"
@@ -35,6 +38,12 @@ export const createInterviewHandlers = (
 ): Pick<IpcHandlers, InterviewChannel> => {
   const controller = () => {
     const current = flow.controller();
+    if (!current) throw new IpcError("WRONG_STATE");
+    return current;
+  };
+
+  const wifi = () => {
+    const current = flow.wifi();
     if (!current) throw new IpcError("WRONG_STATE");
     return current;
   };
@@ -70,6 +79,12 @@ export const createInterviewHandlers = (
     "interview.exit": async () => flow.exit(),
 
     "interview.exitShown": async () => flow.exitShown(),
+
+    "wifi.status": async () => wifi().status(),
+
+    "wifi.join": async (input) => wifi().join(input),
+
+    "wifi.turnOn": async () => wifi().turnOn(),
 
     "media.devices": async () => getChosenDevices(),
 

@@ -1,3 +1,4 @@
+import type { InternetLevel, JoinOutcome, WifiJoin, WifiStatus } from "@shared/wifi/wifi.schema";
 import type { DisplayDevice, ProcessInfo, VmHints, WindowInfo } from "@shared/sentinel/deep-rules";
 
 // What the sentinel needs from the OS. Every method throws when the OS call fails, so a
@@ -29,6 +30,14 @@ export type Platform = {
   selfCheck: (mainPid: number, installDir: string) => { debugged: boolean; foreign: string[] };
   // The process that owns the focused window, its image name lowercased, or null.
   foregroundProcess: () => { pid: number; name: string | null; fromWindows: boolean } | null;
+  // Whether the computer reaches the internet, by the OS's own reckoning. Null where it can't say.
+  internet: (() => InternetLevel) | null;
+  // Null where the app can't list or join networks itself.
+  wifi: {
+    look: () => Omit<WifiStatus, "internet">;
+    join: (input: WifiJoin) => Promise<JoinOutcome>;
+    turnOn: () => boolean;
+  } | null;
   driverStore: string;
   // Folders only an administrator can write to, lowercased: Windows and Program Files.
   systemDirs: string[];

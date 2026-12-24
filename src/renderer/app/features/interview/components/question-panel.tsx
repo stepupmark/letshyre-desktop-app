@@ -28,6 +28,8 @@ type QuestionPanelProps = {
   questionNumber: number;
   isLast: boolean;
   practice: boolean;
+  // Offline: hidden but kept, so the answer and a take in progress survive.
+  paused: boolean;
   onPracticeVoice: () => void;
   isSending: boolean;
   signInNeeded: boolean;
@@ -42,6 +44,7 @@ export function QuestionPanel({
   questionNumber,
   isLast,
   practice,
+  paused,
   onPracticeVoice,
   isSending,
   signInNeeded,
@@ -57,8 +60,8 @@ export function QuestionPanel({
   const missingId = useId();
   const [questionHidden, setQuestionHidden] = useState(false);
   useEffect(() => {
-    if (document.activeElement === document.body) headingRef.current?.focus();
-  }, []);
+    if (!paused && document.activeElement === document.body) headingRef.current?.focus();
+  }, [paused]);
   const draft = useAnswerDraft(questionNumber, initialDraft, remainingMs);
   const [recording, setRecording] = useState<Recording | null>(null);
   const [failedRecording, setFailedRecording] = useState<Recording | null>(null);
@@ -138,7 +141,7 @@ export function QuestionPanel({
         : "saving";
 
   return (
-    <div data-question={kind} className="flex min-h-0 flex-1 flex-col">
+    <div data-question={kind} className={cn("min-h-0 flex-1 flex-col", paused ? "hidden" : "flex")}>
       {showSkeleton && <QuestionSkeleton />}
       <section
         aria-busy={busy}
@@ -199,6 +202,7 @@ export function QuestionPanel({
             onPartial={onPartial}
             remainingMs={remainingMs}
             practice={practice}
+            paused={paused}
             isLast={isLast}
             onSkip={skip}
             errorId={errorId}
@@ -236,6 +240,7 @@ export function QuestionPanel({
 
       <QuestionFooter
         busy={busy}
+        paused={paused}
         isLast={isLast}
         draft={draftState}
         status={status}

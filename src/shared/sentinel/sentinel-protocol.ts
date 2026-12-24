@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { blockedImageSchema, closeOutcomeSchema, type CloseTarget } from "./close-plan";
+import { INTERNET_LEVELS, wifiStatusSchema, type WifiJoin } from "@shared/wifi/wifi.schema";
 import { deepResultSchema } from "./threat.schema";
 
 export const machineScanSchema = z.strictObject({
@@ -27,7 +28,15 @@ export type SentinelCommand =
   | { op: "close"; input: CloseTarget }
   | { op: "lockdown"; input: { on: boolean } }
   | { op: "foreground" }
-  | { op: "keepClosed"; input: KeepClosed };
+  | { op: "keepClosed"; input: KeepClosed }
+  | { op: "internet" }
+  | { op: "wifiLook" }
+  | { op: "wifiJoin"; input: WifiJoin }
+  | { op: "wifiOn" };
+
+export const internetResultSchema = z.enum(INTERNET_LEVELS);
+export const wifiLookSchema = wifiStatusSchema.omit({ internet: true });
+export const wifiOnSchema = z.boolean();
 
 export const foregroundResultSchema = z.strictObject({
   name: z.string().nullable(),

@@ -127,7 +127,6 @@ export const interviewRulesSchema = z.strictObject({
   strikes: z.number(),
   faceInARow: z.number(),
   faceTotal: z.number(),
-  disconnects: z.number(),
   heldSeconds: z.number(),
 });
 

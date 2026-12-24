@@ -79,11 +79,17 @@ const watchStarts = (platform: Platform, onStarts: (fresh: ProcessInfo[]) => voi
 };
 
 const reply = (id: number, work: () => Promise<unknown>): void => {
-  work().then(
-    (result) => send({ type: "result", id, data: result }),
-    (error: unknown) =>
-      send({ type: "failed", id, message: error instanceof Error ? error.message : String(error) }),
-  );
+  void Promise.resolve()
+    .then(work)
+    .then(
+      (result) => send({ type: "result", id, data: result }),
+      (error: unknown) =>
+        send({
+          type: "failed",
+          id,
+          message: error instanceof Error ? error.message : String(error),
+        }),
+    );
 };
 
 const start = (): void => {
@@ -182,6 +188,13 @@ const start = (): void => {
     if (command.op === "foreground") {
       const owner = platform?.foregroundProcess() ?? null;
       return Promise.resolve(owner ?? { name: null, pid: null, fromWindows: false });
+    }
+    if (command.op === "internet") return Promise.resolve(platform?.internet?.() ?? "unknown");
+    if (command.op === "wifiLook" || command.op === "wifiJoin" || command.op === "wifiOn") {
+      const wifi = platform?.wifi;
+      if (!wifi) return Promise.reject(new Error("no Wi-Fi access on this platform"));
+      if (command.op === "wifiJoin") return wifi.join(command.input);
+      return Promise.resolve(command.op === "wifiOn" ? wifi.turnOn() : wifi.look());
     }
     if (command.op === "close") {
       const target = command.input;

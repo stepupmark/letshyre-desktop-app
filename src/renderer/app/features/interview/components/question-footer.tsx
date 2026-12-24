@@ -9,6 +9,7 @@ export type DraftState = "none" | "saving" | "saved";
 
 type QuestionFooterProps = {
   busy: boolean;
+  paused: boolean;
   isLast: boolean;
   draft: DraftState;
   status: ReactNode;
@@ -19,6 +20,7 @@ type QuestionFooterProps = {
 
 export function QuestionFooter({
   busy,
+  paused,
   isLast,
   draft,
   status,
@@ -74,7 +76,7 @@ export function QuestionFooter({
       </div>
 
       <ConfirmDialog
-        open={isConfirming}
+        open={isConfirming && !paused}
         title={t("shell.finalConfirmTitle")}
         body={t("shell.finalConfirmBody")}
         cancelLabel={t("shell.goBack")}

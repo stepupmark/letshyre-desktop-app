@@ -6,7 +6,7 @@ import {
   type InterviewState,
 } from "./interview-machine";
 
-const limits = { strikes: 3, disconnects: 3 };
+const limits = { strikes: 3 };
 
 const run = (events: InterviewEvent[], from: InterviewState = initialInterview) =>
   events.reduce((state, event) => reduceInterview(state, event, limits), from);
@@ -30,23 +30,15 @@ test("the strike limit auto-submits once, and later triggers cannot change the r
   expect(ended).toMatchObject({ phase: "ended", endReason: "terminated" });
 });
 
-test("running out of time or network is not a termination", () => {
+test("running out of time is not a termination, and losing the internet never ends anything", () => {
   const expired = run(
     [{ type: "timeUp" }, { type: "autoSubmitted", scorecard: null, serverTerminated: false }],
     live,
   );
   expect(expired.endReason).toBe("expired");
 
-  const dropped = run(
-    [
-      { type: "disconnected" },
-      { type: "disconnected" },
-      { type: "disconnected" },
-      { type: "autoSubmitted", scorecard: null, serverTerminated: false },
-    ],
-    live,
-  );
-  expect(dropped).toMatchObject({ reason: "network_disconnects", endReason: "auto-submitted" });
+  const drops = Array.from({ length: 5 }, (): InterviewEvent => ({ type: "disconnected" }));
+  expect(run(drops, live)).toMatchObject({ phase: "active", reason: null, disconnects: 5 });
 });
 
 test("a failed auto-submit keeps the reason and can be retried", () => {

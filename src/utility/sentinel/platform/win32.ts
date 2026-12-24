@@ -8,6 +8,7 @@ import {
   type WindowInfo,
 } from "@shared/sentinel/deep-rules";
 import type { Platform } from "./platform";
+import { createInternetCheck, createWin32Wifi } from "./wifi-win32";
 
 // Predefined registry roots are sign-extended 32-bit values on 64-bit Windows.
 const HKEY_LOCAL_MACHINE = -2147483646;
@@ -61,6 +62,15 @@ const toNumbers = (value: unknown): number[] => (Array.isArray(value) ? value.ma
 
 const wide = (buffer: Buffer, chars: number): string =>
   buffer.toString("utf16le", 0, chars * 2).replace(/\0[\s\S]*$/, "");
+
+// A Windows without the Wi-Fi library, such as a server, still gets every other check.
+const orNull = <T>(create: () => T): T | null => {
+  try {
+    return create();
+  } catch {
+    return null;
+  }
+};
 
 export const createWin32Platform = (): Platform => {
   const kernel32 = load("kernel32.dll");
@@ -497,6 +507,8 @@ export const createWin32Platform = (): Platform => {
     processes,
     windows,
     foregroundProcess,
+    internet: orNull(createInternetCheck),
+    wifi: orNull(createWin32Wifi),
     remoteSession: () =>
       Boolean(api.GetSystemMetrics(SM_REMOTESESSION)) ||
       Boolean(api.GetSystemMetrics(SM_REMOTECONTROL)),

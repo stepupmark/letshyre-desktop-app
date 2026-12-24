@@ -27,7 +27,7 @@ export function VoiceRecorder({
 }: VoiceRecorderProps) {
   const { t } = useTranslation("questions");
   const { recording } = options;
-  const { status, error, failedIds, hitLimit, nearLimit, start, stop, clearError } =
+  const { status, error, failedIds, hitLimit, cutOff, nearLimit, start, stop, clearError } =
     useAnswerRecorder({ ...options, maxTakeMs });
 
   const isRecording = status === "recording";
@@ -45,7 +45,9 @@ export function VoiceRecorder({
     : isRecorded
       ? hitLimit
         ? t("voice.limitReached", { time: formatClock(maxTakeMs) })
-        : t(recording.quiet ? "voice.quietStatus" : "voice.recordedStatus")
+        : cutOff
+          ? t("voice.cutOff")
+          : t(recording.quiet ? "voice.quietStatus" : "voice.recordedStatus")
       : t("voice.readyStatus", { time: formatClock(maxTakeMs) });
 
   return (
@@ -80,7 +82,7 @@ export function VoiceRecorder({
       )}
       {error && (
         <MicrophoneFallback onChosen={clearError} failedIds={failedIds}>
-          {!recording && <SkipQuestion isLast={isLast} onSkip={onSkip} />}
+          {!recording && <SkipQuestion isLast={isLast} paused={options.paused} onSkip={onSkip} />}
         </MicrophoneFallback>
       )}
     </div>

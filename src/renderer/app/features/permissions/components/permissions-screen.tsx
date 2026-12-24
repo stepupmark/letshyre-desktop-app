@@ -8,6 +8,7 @@ import { screenAccessQuery } from "../queries/permissions.queries";
 import { useDeviceCheck } from "../hooks/use-device-check";
 import { DeviceRow } from "./device-row";
 import { ScreenAccessRow } from "./screen-access-row";
+import { WifiAccessRow } from "./wifi-access-row";
 
 export function PermissionsScreen() {
   const { t } = useTranslation();
@@ -98,6 +99,7 @@ export function PermissionsScreen() {
                     : "idle"
             }
           />
+          <WifiAccessRow />
         </ul>
       </Panel>
     </SetupStep>

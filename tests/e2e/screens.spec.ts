@@ -92,7 +92,7 @@ const live: InterviewView = {
   strikes: 1,
   maxStrikes: 3,
   disconnects: 0,
-  maxDisconnects: 3,
+  connection: { state: "online" },
   warning: null,
   reason: null,
   endReason: null,

@@ -19,6 +19,7 @@ type AnswerFieldProps = {
   onPartial: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
   remainingMs: number;
   practice: boolean;
+  paused: boolean;
   isLast: boolean;
   onSkip: () => void;
   // Beside the editor title: folds the question away.
@@ -37,6 +38,7 @@ export function AnswerField({
   onPartial,
   remainingMs,
   practice,
+  paused,
   isLast,
   onSkip,
   editorAction,
@@ -72,6 +74,7 @@ export function AnswerField({
           onPartial={onPartial}
           remainingMs={remainingMs}
           maxTakeMs={practice ? 30_000 : undefined}
+          paused={paused}
           isLast={isLast}
           onSkip={onSkip}
           errorId={errorId}

@@ -2,6 +2,7 @@
 export const TERMINATION_REASONS = [
   "violation_limit",
   "face_mismatch",
+  // No longer given; submissions saved by an older version may still carry it.
   "network_disconnects",
   "time_expired",
   "electron_security",

@@ -49,6 +49,7 @@ import {
 import { CAMERA_HINTS, CAMERA_STATES } from "@shared/vision/camera-incidents";
 import { updateStateSchema } from "@shared/update/update.schema";
 import { DEGRADE_REASONS, DEVICE_TIERS, tierSettingsSchema } from "@shared/vision/device-tier";
+import { joinOutcomeSchema, wifiJoinSchema, wifiStatusSchema } from "@shared/wifi/wifi.schema";
 import type { IpcChannel, IpcEvent } from "./channels";
 
 export const WINDOW_ROLES = ["setup", "interview", "recorder"] as const;
@@ -300,6 +301,20 @@ export const contract = {
     roles: SETUP,
     states: ["authenticated", "permissions"],
   },
+  // Whether Windows keeps the nearby Wi-Fi networks from the app. Asking is what brings up
+  // Windows' own location question.
+  "permissions.wifi": {
+    input: z.void(),
+    output: z.strictObject({ hidden: z.boolean() }),
+    roles: SETUP,
+    states: ["permissions"],
+  },
+  "permissions.openLocationSettings": {
+    input: z.void(),
+    output: z.void(),
+    roles: SETUP,
+    states: ["permissions"],
+  },
   "identity.progress": {
     input: z.void(),
     output: identityProgressSchema,
@@ -377,6 +392,25 @@ export const contract = {
   },
   "interview.exitShown": { input: z.void(), output: z.void(), roles: INTERVIEW, states: LOCKED },
   "interview.finish": { input: z.void(), output: z.void(), roles: INTERVIEW, states: ["done"] },
+  // Refused by main unless the interview is offline, so Wi-Fi can be used only to reconnect.
+  "wifi.status": {
+    input: z.void(),
+    output: wifiStatusSchema,
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
+  "wifi.join": {
+    input: wifiJoinSchema,
+    output: joinOutcomeSchema,
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
+  "wifi.turnOn": {
+    input: z.void(),
+    output: z.boolean(),
+    roles: INTERVIEW,
+    states: ["interviewing"],
+  },
   "vision.frame": {
     input: z.strictObject({
       jpeg: z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= 2 * 1024 * 1024),
