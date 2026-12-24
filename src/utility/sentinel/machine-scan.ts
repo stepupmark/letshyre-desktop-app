@@ -1,4 +1,5 @@
 import { dirname } from "node:path";
+import { ALL_BLOCKED } from "@shared/blocklist/blocklist";
 import {
   findAiTools,
   findAutomation,
@@ -20,6 +21,8 @@ import type { Platform } from "./platform/platform";
 const CAMERA_CACHE_MS = 60_000;
 const AUDIO_CACHE_MS = 180_000;
 const SLOW_FLAGS_MS = 60_000;
+
+const BLOCKED = new Set(ALL_BLOCKED);
 
 type Cached<T> = { at: number; value: T } | null;
 
@@ -159,7 +162,16 @@ export const createMachineScan = (
       if (devices) threats.push(...findDisplayThreats(devices));
     });
 
+    const threatPids = new Set(threats.map((threat) => threat.pid));
+    const paths: Record<string, string> = {};
+    for (const { name, pid, path } of procs) {
+      if (!path) continue;
+      if (BLOCKED.has(name.toLowerCase())) paths[name.toLowerCase()] ??= path;
+      if (threatPids.has(pid)) paths[pid] = path;
+    }
+
     return {
+      paths,
       processes: [...new Set(procs.map((proc) => proc.name.toLowerCase()))],
       monitors,
       windowed,

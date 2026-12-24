@@ -12,7 +12,7 @@ import type { IpcHandlers } from "@main/ipc/ipc-router";
 import { record } from "@main/journal/event-journal";
 import { getLanguage } from "@main/platform/locale";
 import { logger } from "@main/platform/logger";
-import { isThreatPid } from "@main/scanners/scanners";
+import { foundIcon, isThreatPid } from "@main/scanners/scanners";
 import { closeWithSentinel, keepClosed } from "@main/sentinel/sentinel-client";
 import { dispatchSession, getSession, onSessionChange } from "@main/session/session-store";
 import {
@@ -34,6 +34,7 @@ type SetupChannel =
   | "guard.get"
   | "guard.check"
   | "apps.close"
+  | "apps.icon"
   | "permissions.request"
   | "identity.submitVoice"
   | "identity.submitPhoto"
@@ -157,6 +158,8 @@ export const createSetupHandlers = (
     });
     return outcome;
   },
+
+  "apps.icon": (target) => foundIcon(target),
 
   "permissions.request": async () => {
     const candidate = getSession();

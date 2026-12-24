@@ -34,6 +34,7 @@ export const IPC_CHANNELS = [
   "guard.get",
   "guard.check",
   "apps.close",
+  "apps.icon",
   "permissions.request",
   "permissions.screen",
   "permissions.openScreenSettings",

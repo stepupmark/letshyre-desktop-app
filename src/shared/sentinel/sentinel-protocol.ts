@@ -10,6 +10,8 @@ export const machineScanSchema = z.strictObject({
   monitors: z.number().int().nonnegative().nullable(),
   // Lowercased image names that own a visible window. Null when windows could not be listed.
   windowed: z.array(z.string()).nullable(),
+  // Where each blocked image and each threat's PID runs from, for its icon. Stays in main.
+  paths: z.record(z.string(), z.string()),
   deep: deepResultSchema,
 });
 

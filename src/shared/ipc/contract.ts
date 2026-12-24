@@ -259,6 +259,12 @@ export const contract = {
     roles: SETUP,
     states: ["security", "permissions", "identity", "role", "rules"],
   },
+  "apps.icon": {
+    input: closeTargetSchema,
+    output: z.string().nullable(),
+    roles: SETUP,
+    states: ["security", "permissions", "identity", "role", "rules"],
+  },
   "permissions.request": {
     input: z.void(),
     output: mediaAccessSchema,

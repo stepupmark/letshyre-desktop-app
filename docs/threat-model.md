@@ -76,6 +76,10 @@ sentinel starts, and any mismatch is a `tampered:<file>` scan flag and an `app.i
 named target with a URL fixed at build time, so nothing the renderer sends can be opened. Lint
 blocks importing `shell` anywhere else.
 
+**App icons (built).** The security check shows each open app with its own icon. The renderer asks
+by the same targets it may close, main reads the icon only for a program its latest scan found, and
+only the picture leaves main, never the path.
+
 **Evidence (journal built; server decisions planned, needs backend work).** The journal is
 append-only, encrypted per line and authenticated, with the key in the OS keystore. The server,
 not the client, is to have the final word on strikes and termination (`archive/implementation-plan.md` section 12, item 9).

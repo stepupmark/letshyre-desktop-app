@@ -1,6 +1,7 @@
 import { app, screen } from "electron";
 import { ALL_BLOCKED } from "@shared/blocklist/blocklist";
 import type { DisplayScan, MachineCheck } from "@shared/policy/scan.schema";
+import type { CloseTarget } from "@shared/sentinel/close-plan";
 import type { MachineScan } from "@shared/sentinel/sentinel-protocol";
 import { getConfig } from "@main/config/app-config";
 import { nativeIntegrityFlags } from "@main/security/native-integrity";
@@ -27,6 +28,20 @@ let threatPids = new Set<number>();
 
 export const isThreatPid = (pid: number): boolean => threatPids.has(pid);
 
+let foundPaths: MachineScan["paths"] = {};
+
+// Only programs the latest scan found have an icon to give.
+export const foundIcon = async (target: CloseTarget): Promise<string | null> => {
+  const path = foundPaths[target.kind === "app" ? target.process : target.pid];
+  if (!path) return null;
+  try {
+    const icon = await app.getFileIcon(path, { size: "large" });
+    return icon.isEmpty() ? null : icon.toDataURL();
+  } catch {
+    return null;
+  }
+};
+
 // Windows' Duplicate mode shows one logical display for two panels, so the sentinel's
 // physical count is required there; elsewhere the logical count is all there is.
 const scanDisplays = (scan: MachineScan | null): DisplayScan => {
@@ -51,12 +66,14 @@ const scanDisplays = (scan: MachineScan | null): DisplayScan => {
 export const scanMachine = async (): Promise<MachineCheck> => {
   const mode = fakeScan();
   const fixture: MachineScan = {
+    paths: {},
     processes: [],
     monitors: 1,
     windowed: [],
     deep: { threats: [], notices: [], failed: [] },
   };
   const scan = mode ? fixture : await scanWithSentinel();
+  foundPaths = scan?.paths ?? {};
   const isDirty = mode === "dirty";
   const display: DisplayScan = isDirty
     ? { status: "violation", count: 2, extra: ["DELL U2720Q"], duplicate: false }
