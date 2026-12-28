@@ -1,5 +1,6 @@
 import type { AxiosInstance } from "axios";
 import { z } from "zod";
+import { httpStatus } from "./api-error";
 
 const BASE = "/user/v1/candidate_interview/video_upload";
 const CALL_TIMEOUT_MS = 20_000;
@@ -14,10 +15,12 @@ const startSchema = z
   .transform((body) => body.data?.upload_id ?? body.upload_id)
   .pipe(z.union([z.string(), z.number()]).transform(String));
 
+export type UploadOutcome = "joined" | "gone" | "unsure";
+
 const statusSchema = z
   .looseObject({
-    status: z.unknown(),
-    data: z.looseObject({ status: z.unknown() }).nullish(),
+    status: z.unknown().optional(),
+    data: z.looseObject({ status: z.unknown().optional() }).nullish(),
   })
   .transform((body) => body.data?.status ?? body.status)
   .pipe(z.string().nullish());
@@ -55,13 +58,19 @@ export const createRecordingApi = (backend: AxiosInstance) => ({
     await backend.post(`${BASE}/complete/`, { upload_id: uploadId }, { timeout: CALL_TIMEOUT_MS });
   },
 
-  // Whether the server is joining, or has joined, this upload.
-  wasCompleted: async (uploadId: string): Promise<boolean> => {
-    const response = await backend.get<unknown>(`${BASE}/status/${encodeURIComponent(uploadId)}/`, {
-      timeout: CALL_TIMEOUT_MS,
-    });
-    const status = statusSchema.parse(response.data);
-    return !!status && status !== "failed";
+  // Our copy is deleted on "joined", so a status we don't know is never read as that.
+  outcome: async (uploadId: string): Promise<UploadOutcome> => {
+    try {
+      const response = await backend.get<unknown>(
+        `${BASE}/status/${encodeURIComponent(uploadId)}/`,
+        { timeout: CALL_TIMEOUT_MS },
+      );
+      const status = statusSchema.parse(response.data)?.toLowerCase();
+      if (status === "completed") return "joined";
+      return status === "failed" ? "gone" : "unsure";
+    } catch (error) {
+      return httpStatus(error) === 404 ? "gone" : "unsure";
+    }
   },
 });
 

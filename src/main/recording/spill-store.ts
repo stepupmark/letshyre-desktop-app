@@ -23,6 +23,8 @@ export type Manifest = {
   // Chunks the server has taken; they stay on disk until the upload is complete.
   sent?: number[];
   finished: boolean;
+  // Kept over a restart: a 404 after this may mean the server already has it all.
+  completeSent?: boolean;
   incomplete?: boolean;
   // Nothing left to send; only the files still have to go.
   discarded?: boolean;

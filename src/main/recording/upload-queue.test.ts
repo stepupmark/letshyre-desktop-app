@@ -1,6 +1,6 @@
-import { AxiosError, AxiosHeaders } from "axios";
+import { AxiosError, AxiosHeaders, type AxiosInstance } from "axios";
 import { expect, test, vi } from "vitest";
-import type { RecordingApi } from "@main/api/recording.api";
+import { createRecordingApi, type RecordingApi, type UploadOutcome } from "@main/api/recording.api";
 import type { Manifest, SpillStore } from "./spill-store";
 import { createUploadQueue } from "./upload-queue";
 
@@ -20,7 +20,7 @@ const setup = (chunk: RecordingApi["chunk"], canSend = () => true) => {
     start: vi.fn(async () => "upload-1"),
     chunk: vi.fn(chunk),
     complete: vi.fn(async () => undefined),
-    wasCompleted: vi.fn(async () => true),
+    outcome: vi.fn(async (): Promise<UploadOutcome> => "joined"),
   };
   const store = {
     saveManifest: vi.fn(async () => undefined),
@@ -165,17 +165,34 @@ test("a lost reply to complete does not send the whole recording again", async (
   try {
     const { api, store, queue } = setup(async () => undefined);
     api.complete
-      .mockRejectedValueOnce(new AxiosError("lost", "ERR_NETWORK"))
+      .mockRejectedValueOnce(refused(504))
+      .mockRejectedValueOnce(refused(404))
       .mockRejectedValueOnce(refused(404));
+    api.outcome.mockResolvedValueOnce("unsure");
     await queue.add(new Uint8Array([1]));
     await queue.finish();
+    await vi.advanceTimersByTimeAsync(45_000);
+    expect(api.outcome).toHaveBeenCalledTimes(1);
+    expect(store.remove).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(api.complete).toHaveBeenCalledTimes(2);
     expect(api.chunk).toHaveBeenCalledTimes(1);
     expect(store.remove).toHaveBeenCalledTimes(1);
   } finally {
     vi.useRealTimers();
   }
+});
+
+const outcomeOf = (get: () => Promise<unknown>) =>
+  createRecordingApi({ get } as unknown as AxiosInstance).outcome("1");
+
+test("only a recording the server has joined counts as safe to delete", async () => {
+  const answering = (status: string) => outcomeOf(async () => ({ data: { data: { status } } }));
+  expect(await answering("completed")).toBe("joined");
+  expect(await outcomeOf(async () => ({ data: { status: "completed" } }))).toBe("joined");
+  expect(await answering("FAILED")).toBe("gone");
+  expect(await answering("uploading")).toBe("unsure");
+  expect(await outcomeOf(() => Promise.reject(refused(503)))).toBe("unsure");
+  expect(await outcomeOf(() => Promise.reject(refused(404)))).toBe("gone");
 });
 
 test("a chunk another program has open is read again, not dropped", async () => {

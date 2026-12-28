@@ -141,7 +141,8 @@ the end, nobody is told the video has a gap. It can look as if the candidate hid
 
 **An endpoint exists already.** 1.4.x polls `GET video_upload/status/<upload_id>/` after `complete/` and
 reads `status` (`completed` or `failed`) and `interview.video_url`. This app calls it only when the reply to
-`complete/` was lost and the next try gets a 404: any status but `failed` counts as taken. The video
+`complete/` was lost and the next try gets a 404: only `completed` deletes our copy, `failed`
+sends it again, and any other status is asked again later. The video
 address must not reach the renderer.
 
 **Ask the backend**

@@ -1,4 +1,4 @@
-import { httpStatus, isNoReply, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
+import { httpStatus, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
 import type { RecordingApi } from "@main/api/recording.api";
 import { record, type InterviewScope, type JournalEvent } from "@main/journal/event-journal";
 import { isBusy, retryWhileBusy } from "@main/platform/atomic-write";
@@ -20,6 +20,10 @@ const MAX_REFUSED_RUN = 3;
 const MAX_REFUSED_RESTS = 5;
 // A chunk another program still holds after this many rests (about 5 minutes) is given up.
 const MAX_BUSY_RESTS = 10;
+// How often a server that cannot say whether it has the recording is asked, about 45 minutes
+// in all, before it waits for the next launch.
+const MAX_UNSURE = 8;
+const UNSURE_CAP_MS = 10 * 60_000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -76,7 +80,7 @@ export const createUploadQueue = ({
   const refused = new Set<number>();
   let refusedRun = 0;
   let refusedRests = 0;
-  let completeUnanswered = false;
+  let unsure = 0;
   const scope = scopeOf(manifest);
   let lost = false;
   const recordLoss = (event: JournalEvent) => {
@@ -118,6 +122,8 @@ export const createUploadQueue = ({
     try {
       manifest.uploadId = null;
       manifest.sent = [];
+      manifest.completeSent = false;
+      unsure = 0;
       await store.saveManifest(manifest);
       queue.splice(0, queue.length, ...(await store.waiting(manifest.id)));
       refused.clear();
@@ -235,6 +241,13 @@ export const createUploadQueue = ({
     retryDelay = PARK_MS;
   };
 
+  const askAgainLater = async () => {
+    unsure += 1;
+    if (unsure >= MAX_UNSURE) return stop(404);
+    retryDelay = Math.max(retryDelay, Math.min(PARK_MS * 2 ** (unsure - 1), UNSURE_CAP_MS));
+    park();
+  };
+
   const complete = async () => {
     if (
       done ||
@@ -262,14 +275,21 @@ export const createUploadQueue = ({
       if (!canSend() || failed) return;
       for (const index of refused)
         recordLoss({ type: "recording.chunkLost", index, reason: "refused" });
+      const sentBefore = manifest.completeSent === true;
+      if (!sentBefore) {
+        manifest.completeSent = true;
+        await store.saveManifest(manifest);
+      }
       try {
         await api.complete(id);
       } catch (error) {
-        // The first try may have worked and only its reply been lost.
-        const gone = classifyUploadError(error) === "sessionLost";
-        const taken = gone && completeUnanswered && (await api.wasCompleted(id).catch(() => false));
-        completeUnanswered ||= isNoReply(error);
-        if (!taken) throw error;
+        if (!sentBefore || classifyUploadError(error) !== "sessionLost") throw error;
+        const outcome = await api.outcome(id);
+        if (outcome === "gone") throw error;
+        if (outcome === "unsure") {
+          await askAgainLater();
+          return;
+        }
       }
       done = true;
       await discard();
