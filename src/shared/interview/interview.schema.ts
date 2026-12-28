@@ -34,13 +34,31 @@ const strings = z
     Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [],
   );
 
+// The server also sends options as numbers, booleans or objects holding their text.
+const optionText = (option: unknown): string => {
+  if (typeof option === "string") return option;
+  if (typeof option === "number" || typeof option === "boolean") return String(option);
+  if (typeof option !== "object" || option === null) return "";
+  const fields = new Map<string, unknown>(Object.entries(option));
+  for (const key of ["text", "label", "option", "value"]) {
+    const field = fields.get(key);
+    if (typeof field !== "object" && field !== undefined) return optionText(field);
+  }
+  return "";
+};
+
+const optionTexts = z
+  .unknown()
+  .optional()
+  .transform((value) => (Array.isArray(value) ? value.map(optionText).filter(Boolean) : []));
+
 // What the API sends, tolerant of missing fields, normalised for the screens.
 export const apiQuestionSchema = z
   .looseObject({
     type: text,
     text,
     question: text,
-    options: strings,
+    options: optionTexts,
     code_snippet: text,
   })
   .transform((raw) => ({

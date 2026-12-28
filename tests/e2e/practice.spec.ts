@@ -36,6 +36,13 @@ test("a candidate rehearses with local voice playback", async () => {
     await button(interview, "Next question").click();
     await recordFor(interview, 4000);
     const playback = interview.locator("audio");
+    await button(interview, "Record again").click();
+    await button(interview, "Stop recording").waitFor();
+    await button(interview, "Submit interview").click();
+    await expect(interview.getByText("Finish your recording first, then continue.")).toBeVisible();
+    await expect(interview.getByRole("alertdialog")).toHaveCount(0);
+    await interview.waitForTimeout(4000);
+    await button(interview, "Stop recording").click();
     await expect(playback).toHaveAttribute("src", /^blob:/);
     await expectAccessible(interview, "interview");
     await app.evaluate(({ BrowserWindow }) => {

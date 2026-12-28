@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { apiQuestionSchema } from "@shared/interview/interview.schema";
 import { createHttp } from "./backend-client";
 import { createInterviewApi } from "./interview.api";
 
@@ -33,6 +34,11 @@ test("the immediate scorecard sends correct answers to the renderer only when au
   await expect(result()).resolves.toMatchObject({
     scorecard: { question_breakdown: [{ correct_answer: "Correct option" }] },
   });
+});
+
+test("options that are not text keep their place", () => {
+  const { options } = apiQuestionSchema.parse({ options: ["None", 0, { label: "Error" }, true] });
+  expect(options).toEqual(["None", "0", "Error", "true"]);
 });
 
 test("retrying an answer or finalization keeps the original idempotency key", async () => {

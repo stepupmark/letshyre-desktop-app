@@ -186,14 +186,20 @@ export const createCameraMonitor = (options: CameraMonitorOptions) => {
 
 export type CameraMonitor = ReturnType<typeof createCameraMonitor>;
 
+// A check this late means the computer slept, so the camera gets its full wait again.
+const LATE_CHECK_MS = 15_000;
+
 // Raises one `camera_lost` per silent gap; a frame resets it.
 export const createFrameWatchdog = (onLost: () => void, now: () => number = Date.now) => {
   let last = now();
+  let checkedAt = last;
   return {
     frame: () => {
       last = now();
     },
     check: () => {
+      if (now() - checkedAt > LATE_CHECK_MS) last = now();
+      checkedAt = now();
       if (now() - last < FRAME_GAP_MS) return;
       last = now();
       onLost();

@@ -183,7 +183,13 @@ export const startDetection = (options: DetectionOptions) => {
       }
       const apps = appsOf(check).filter(({ name }) => !isExpected(name));
       for (const { code, name } of apps) if (isFlagged(code)) report(code, [name]);
-      void closer.see(apps.filter(({ code }) => !isFlagged(code)));
+      if (check.deep.status === "done") {
+        const partial = check.deep.result.failed.length > 0;
+        void closer.see(
+          apps.filter(({ code }) => !isFlagged(code)),
+          partial,
+        );
+      }
 
       const findings = findingsOf(check);
       let again = false;

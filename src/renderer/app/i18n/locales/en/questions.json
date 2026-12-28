@@ -30,6 +30,7 @@
   "voice": {
     "badge": "Voice answer",
     "recordAnswer": "Record your answer to continue.",
+    "finishFirst": "Finish your recording first, then continue.",
     "startRecording": "Start recording",
     "reRecord": "Record again",
     "processing": "Preparing playback…",

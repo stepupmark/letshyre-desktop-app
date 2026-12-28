@@ -13,7 +13,12 @@ test("no frames for 20 s gives exactly one camera_lost, and a frame resets the w
   expect(onLost).toHaveBeenCalledTimes(1);
 
   watchdog.frame();
-  now += 19_000;
+  for (let i = 0; i < 3; i += 1) {
+    now += 5000;
+    watchdog.check();
+  }
+  // Asleep for two minutes.
+  now += 120_000;
   watchdog.check();
   expect(onLost).toHaveBeenCalledTimes(1);
 });

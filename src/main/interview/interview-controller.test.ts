@@ -1,6 +1,7 @@
 import { AxiosError, AxiosHeaders } from "axios";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { InterviewApi, StartedInterview } from "@main/api/interview.api";
+import { createInterviewClock } from "./interview-clock";
 import { createInterviewController } from "./interview-controller";
 
 vi.mock("@main/journal/event-journal", () => ({ record: () => undefined }));
@@ -214,6 +215,46 @@ test("sending an answer stops the clock for a normal send only, however often it
 
   expect(controller.view().remainingMs).toBe(600_000 - 30_000);
   controller.dispose();
+});
+
+test("a sleep and the lock screen after it are one strike, and the next sleep counts", async () => {
+  const controller = controllerWith({ start: async () => started });
+  await controller.begin();
+  const sleep = (ms: number) => {
+    controller.suspend();
+    vi.setSystemTime(Date.now() + ms);
+    controller.resume();
+  };
+  sleep(120_000);
+  controller.report("camera_lost", []);
+  vi.setSystemTime(Date.now() + 12_000);
+  controller.suspend();
+  controller.resume();
+  expect(controller.view().strikes).toBe(1);
+
+  vi.setSystemTime(Date.now() + 40_000);
+  sleep(1000);
+  expect(controller.view().strikes).toBe(2);
+});
+
+test("leaving full screen counts when it happens again within a minute", async () => {
+  const controller = controllerWith({ start: async () => started });
+  await controller.begin();
+  controller.report("window_minimize", []);
+  controller.report("fullscreen_exit", []);
+  expect(controller.view().strikes).toBe(0);
+  vi.setSystemTime(Date.now() + 20_000);
+  controller.report("fullscreen_exit", []);
+  expect(controller.view().strikes).toBe(1);
+});
+
+test("a deadline corrected while an answer is sent does not stop the clock for good", () => {
+  const clock = createInterviewClock(600_000, () => undefined);
+  clock.run();
+  clock.pauseFor(60_000, () => undefined);
+  clock.charge(5000);
+  vi.advanceTimersByTime(60_000);
+  expect(clock.isRunning()).toBe(true);
 });
 
 test("a server that answers with errors is not the candidate's lost connection", async () => {

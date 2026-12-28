@@ -46,7 +46,8 @@ export const createInterviewClock = (durationMs: number, onTimeUp: () => void) =
   // Takes time that has already gone; it never gives any back.
   const charge = (ms: number): void => {
     const running = runningSince !== null;
-    pause();
+    // Pausing again would drop the limit that ends the pause.
+    if (running) pause();
     usedMs += Math.max(0, ms);
     if (running) run();
   };

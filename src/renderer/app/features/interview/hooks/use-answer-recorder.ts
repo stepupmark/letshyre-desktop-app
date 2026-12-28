@@ -12,6 +12,8 @@ export type Recording = {
   quiet: boolean;
 };
 
+type Status = "idle" | "starting" | "recording" | "processing";
+
 type RecorderError =
   "voice.errors.micUnavailable" | "voice.errors.noSound" | "voice.errors.micLost";
 
@@ -28,6 +30,7 @@ type RecorderOptions = {
   onRecorded: (recording: Recording) => void;
   // The take so far while it is recorded, or null when it turned out empty.
   onPartial: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
+  onTaking: (taking: boolean) => void;
   remainingMs: number;
   maxTakeMs: number;
   // Offline: a take in progress stops and is kept.
@@ -38,6 +41,7 @@ export function useAnswerRecorder({
   recording,
   onRecorded,
   onPartial,
+  onTaking,
   remainingMs,
   maxTakeMs,
   paused,
@@ -47,7 +51,11 @@ export function useAnswerRecorder({
   const heardLittle = useRef(false);
   const cutShort = useRef(false);
   const takeRef = useRef<AbortController | null>(null);
-  const [status, setStatus] = useState<"idle" | "starting" | "recording" | "processing">("idle");
+  const [status, showStatus] = useState<Status>("idle");
+  const setStatus = (next: Status) => {
+    showStatus(next);
+    onTaking(next !== "idle");
+  };
   const [nearLimit, setNearLimit] = useState(false);
   const [error, setError] = useState<RecorderError | null>(null);
   // The microphone of each failed try on this question, "" for the system default.

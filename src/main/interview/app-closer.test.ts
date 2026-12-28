@@ -81,6 +81,17 @@ test("an app we may not close counts once, unless it lets someone else in", asyn
   expect(log).toEqual(["strike open AnyDesk", "strike open AnyDesk"]);
 });
 
+test("an app a partial scan cannot see is neither counted nor taken for closed", async () => {
+  const it = closer();
+  const helper = app("Helper", { targets: [{ kind: "pid", pid: 7 }] });
+  outcome = "accessDenied";
+  await it.see([helper]);
+  time += 60_000;
+  await it.see([], true);
+  await it.see([helper]);
+  expect(log).toEqual(["strike denied Helper"]);
+});
+
 test("our own failure to close an app never counts", async () => {
   const it = closer();
   outcome = null;

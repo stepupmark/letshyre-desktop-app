@@ -65,6 +65,7 @@ export function QuestionPanel({
   const draft = useAnswerDraft(questionNumber, initialDraft, remainingMs);
   const [recording, setRecording] = useState<Recording | null>(null);
   const [failedRecording, setFailedRecording] = useState<Recording | null>(null);
+  const [taking, setTaking] = useState(false);
   const recordingRevision = useRef(0);
   const [missing, setMissing] = useState(false);
   const send = useMutation(answerMutation());
@@ -98,7 +99,7 @@ export function QuestionPanel({
 
   const payload = (): AnswerInput | null => {
     if (kind === "voice") {
-      return recording
+      return recording && !taking
         ? {
             kind: "audio",
             audio: recording.audio,
@@ -200,6 +201,7 @@ export function QuestionPanel({
             recording={recording}
             onRecorded={onRecorded}
             onPartial={onPartial}
+            onTaking={setTaking}
             remainingMs={remainingMs}
             practice={practice}
             paused={paused}
@@ -226,7 +228,7 @@ export function QuestionPanel({
           >
             <QuestionAlerts
               missingId={missingId}
-              missing={showMissing && t(MISSING_ANSWER[kind])}
+              missing={showMissing && t(taking ? "voice.finishFirst" : MISSING_ANSWER[kind])}
               sendFailed={send.isError}
               draftFailed={Boolean(failedRecording) || draft.saveFailed}
               onResend={resend}

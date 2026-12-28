@@ -36,6 +36,8 @@ type Incident = {
   // A strike for an app that can't be closed is given once.
   excused: boolean;
   closing: boolean;
+  // The latest scan found it. One that could not look says nothing either way.
+  seen: boolean;
 };
 
 type Options = {
@@ -79,7 +81,7 @@ export const createAppCloser = ({
   };
 
   const reportStuck = () => {
-    const stuck = all().filter((incident) => incident.stuck && !incident.excused);
+    const stuck = all().filter((incident) => incident.stuck && incident.seen && !incident.excused);
     const first = stuck[0];
     if (!first) {
       stuckCode = null;
@@ -137,11 +139,14 @@ export const createAppCloser = ({
   };
 
   return {
-    // What the latest scan found. Safe to call while a close is still running.
-    see: (found: readonly FoundApp[]): Promise<void> => {
+    // What the latest scan found. Safe to call while a close is still running. After a partial
+    // scan, an app known only by its process ID may still be open.
+    see: (found: readonly FoundApp[], partial = false): Promise<void> => {
       const names = new Set(found.map(({ name }) => name));
       for (const [name, incident] of incidents) {
         if (names.has(name) || incident.closing || incident.openSince === null) continue;
+        incident.seen = false;
+        if (partial && incident.app.targets.some(({ kind }) => kind === "pid")) continue;
         // Gone without us. The candidate was told about it only if it had counted.
         const closedAt = incident.stuck ? now() : incident.closedAt;
         Object.assign(incident, { stuck: null, excused: false, openSince: null, closedAt });
@@ -157,8 +162,10 @@ export const createAppCloser = ({
           triedAt: -Infinity,
           excused: false,
           closing: false,
+          seen: true,
         };
         incidents.set(app.name, incident);
+        incident.seen = true;
         if (incident.closing) continue;
         incident.app = app;
         incident.openSince ??= now();

@@ -33,3 +33,4 @@ record that supersedes the old one; old records stay as written.
 | [0026](./0026-no-lost-answers.md)                | Refusals, expired sign-ins and dead headsets cost nothing          |
 | [0027](./0027-reconnect-inside-the-interview.md) | Losing the internet pauses, and Wi-Fi can be joined in the window  |
 | [0028](./0028-close-apps-in-the-interview.md)    | Apps found during the interview are closed, and count if they stay |
+| [0029](./0029-one-absence-one-strike.md)         | A sleep is one strike, and a window slip counts on its repeat      |

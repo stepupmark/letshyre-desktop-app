@@ -38,6 +38,7 @@ import { createAnswerOutbox } from "./answer-outbox";
 import { createMissCounter, deadlineCorrectionMs } from "./check-in";
 import { createInterviewClock } from "./interview-clock";
 import { BACK_MS, createCauseWatch, createPauseBudget } from "./outage";
+import { createExcuses } from "./excuses";
 import { clearPendingSubmission, savePendingSubmission } from "./pending-submission";
 
 const NETWORK_PROBE_MS = 5000;
@@ -154,6 +155,7 @@ export const createInterviewController = (options: ControllerOptions) => {
     since: null,
   };
   const pauses = createPauseBudget();
+  const excuses = createExcuses();
   let causeOf = createCauseWatch();
   let link: "online" | "back" | { offline: OutageCause } = "online";
   let backTimer: NodeJS.Timeout | null = null;
@@ -515,7 +517,8 @@ export const createInterviewController = (options: ControllerOptions) => {
     const now = Date.now();
     if (app === "reopened") seenAt.delete(code);
     else noteSeen(code);
-    const admitted = admitViolation(ledger, code, now, options.modeOf(code));
+    const mode = excuses.covers(code) ? "flag" : options.modeOf(code);
+    const admitted = admitViolation(ledger, code, now, mode);
     ledger = admitted.ledger;
     if (admitted.decision === "strike" || admitted.decision === "terminate") {
       lastCounted = { code, apps };
@@ -648,8 +651,9 @@ export const createInterviewController = (options: ControllerOptions) => {
     // Sleep or a locked screen is a strike. Whether the clock moved while the machine slept
     // differs by platform, so the wall-clock gap is charged on resume.
     suspend: (): void => {
-      if (!isLive(state.phase)) return;
-      suspendedAt ??= { wall: Date.now(), mono: performance.now() };
+      // A locked screen that then sleeps is one absence.
+      if (!isLive(state.phase) || suspendedAt) return;
+      suspendedAt = { wall: Date.now(), mono: performance.now() };
       report("system_suspend", []);
     },
 
@@ -657,6 +661,7 @@ export const createInterviewController = (options: ControllerOptions) => {
       const since = suspendedAt;
       suspendedAt = null;
       if (!since || !isLive(state.phase)) return;
+      excuses.woke();
       const missed = Date.now() - since.wall - (performance.now() - since.mono);
       if (typeof link === "object" && !clock.isRunning()) {
         // Otherwise a sleeping computer would stretch the pause.
