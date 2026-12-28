@@ -39,6 +39,22 @@ Checks run on this commit:
 | Format check                               | Fails only on `docs/ui-redesign-2-mockups.html`, which is not committed              |
 | End-to-end tests, packaged app, any device | Not run. Nothing here has been seen on a real laptop, on macOS or on an ARM computer |
 
+## Status
+
+Updated 2026-12-28, on branch `fix/edge-cases`. The findings below are kept as they were written.
+
+| Findings                     | State                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| 1–12, 15, 17, 19, 20, 22, 23 | Fixed in the app. The sleep and full-screen rules are in decision 0029                |
+| 14                           | Unfinished checks fixed; the menu bar list needs a Mac                                |
+| 16                           | The app asks `status/` after a lost reply; not tried against the real server          |
+| 21                           | Fixed, except the photo-try list, which stays: removing it would hand out fresh tries |
+| 13                           | Open: needs a laptop with the NVIDIA App, and one with AMD graphics                   |
+| 18                           | Open: needs the backend's answer on skipping a question                               |
+| 24                           | Waits for a second language                                                           |
+
+Phase 4 needs devices and has not started. The backend work of phase 5 is in `backend-follow-ups.md`.
+
 ## 2. High
 
 ### 1. Closing the lid once can end the interview
@@ -283,7 +299,7 @@ time left and heartbeat (after step 1.5), skipped voice question (8), unreadable
 
 ### Before the first real candidate
 
-- [ ] Phases 1 and 2 are merged, and the end-to-end tests pass.
+- [ ] `fix/edge-cases` is merged, and the end-to-end tests pass.
 - [ ] Phase 4, steps 1 and 2, are recorded in `lab-results.md`.
 - [ ] The Windows build is signed, and the update feed is in a company repository.
 - [ ] The server stores the event log, and a lost start no longer uses up an attempt.

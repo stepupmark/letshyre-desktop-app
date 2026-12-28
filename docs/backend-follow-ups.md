@@ -78,8 +78,9 @@ pictures are tried again later. Pictures and unsent uploads are deleted after 7 
 **Work in the app**
 
 - Send the finished journal to the agreed address in its format, with the retry `review-upload.ts` has.
-- Live events carry no time and no number: `record()` adds `at` and `seq` to the file only. Add both
-  before `events/` is used, so the server can order them and drop a batch that was sent twice.
+- Live events carry `at` and `seq`, so the server can order them and drop a batch that was sent twice.
+- A journal can arrive twice: it is sent again when recording pieces are lost after the interview. The
+  later one replaces the earlier.
 - Update the evidence section of [threat-model.md](./threat-model.md).
 
 **Done when** a test interview with a closed app and a strike shows both, with their times, to the hiring
@@ -139,7 +140,8 @@ the end, nobody is told the video has a gap. It can look as if the candidate hid
 - Code: `src/main/recording/upload-queue.ts` (`complete`, `skip`), `src/main/api/recording.api.ts`.
 
 **An endpoint exists already.** 1.4.x polls `GET video_upload/status/<upload_id>/` after `complete/` and
-reads `status` (`completed` or `failed`) and `interview.video_url`. This app does not call it. The video
+reads `status` (`completed` or `failed`) and `interview.video_url`. This app calls it only when the reply to
+`complete/` was lost and the next try gets a 404: any status but `failed` counts as taken. The video
 address must not reach the renderer.
 
 **Ask the backend**
@@ -153,7 +155,8 @@ address must not reach the renderer.
 
 3. Can the hiring team see "part of this recording is missing", with the reason?
 4. Is `status/` still supported, how long does joining take, and can pieces be sent again after `failed`?
-5. What are the size limits on `chunk/`, on the server and on any proxy before it?
+5. Does a repeated `complete/` get the same answer as the first?
+6. What are the size limits on `chunk/`, on the server and on any proxy before it?
 
 **Work in the app**
 

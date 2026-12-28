@@ -48,6 +48,8 @@ Machines, in the order to run them:
 | Brave, new Teams, Parsec on a Mac           | —   | —   | —    | ·   | —   | —     | ·     |
 | ChatGPT, Claude or Copilot desktop app      | ·   | ·   | ·    | ·   | ·   | ·     | —     |
 | RustDesk, Quick Assist, a VNC server        | ·   | —   | ·    | ·   | ·   | —     | —     |
+| NVIDIA App or AMD overlay running           | ·   | ·   | —    | —   | —   | —     | —     |
+| Everyday menu bar apps on a Mac             | —   | —   | —    | ·   | —   | —     | ·     |
 | Overlay renamed `widgets.exe`               | ·   | —   | ·    | —   | ·   | —     | —     |
 | Program run from a folder named `selenium`  | ·   | —   | —    | ·   | —   | —     | —     |
 | Document titled "Gemini notes"              | ·   | —   | —    | ·   | —   | ·     | —     |
