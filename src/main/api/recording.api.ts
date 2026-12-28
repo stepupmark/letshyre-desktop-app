@@ -14,6 +14,14 @@ const startSchema = z
   .transform((body) => body.data?.upload_id ?? body.upload_id)
   .pipe(z.union([z.string(), z.number()]).transform(String));
 
+const statusSchema = z
+  .looseObject({
+    status: z.unknown(),
+    data: z.looseObject({ status: z.unknown() }).nullish(),
+  })
+  .transform((body) => body.data?.status ?? body.status)
+  .pipe(z.string().nullish());
+
 // Start, chunks, complete, as v1 and the site do. The backend merges the chunks with ffmpeg
 // after complete.
 export const createRecordingApi = (backend: AxiosInstance) => ({
@@ -45,6 +53,15 @@ export const createRecordingApi = (backend: AxiosInstance) => ({
 
   complete: async (uploadId: string): Promise<void> => {
     await backend.post(`${BASE}/complete/`, { upload_id: uploadId }, { timeout: CALL_TIMEOUT_MS });
+  },
+
+  // Whether the server is joining, or has joined, this upload.
+  wasCompleted: async (uploadId: string): Promise<boolean> => {
+    const response = await backend.get<unknown>(`${BASE}/status/${encodeURIComponent(uploadId)}/`, {
+      timeout: CALL_TIMEOUT_MS,
+    });
+    const status = statusSchema.parse(response.data);
+    return !!status && status !== "failed";
   },
 });
 

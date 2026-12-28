@@ -143,7 +143,6 @@ const OVERLAY_ALLOWED = new Set([
   "shellexperiencehost.exe",
   "textinputhost.exe",
   "nvidia share.exe",
-  "nvidia overlay.exe",
   "gamebar.exe",
   "gamebarftserver.exe",
   "widgets.exe",

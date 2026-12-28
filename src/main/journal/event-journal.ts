@@ -113,11 +113,12 @@ export const markJournalUploaded = (scope: InterviewScope): Promise<void> =>
 export const record = (event: JournalEvent, scope?: InterviewScope): void => {
   if (!key) throw new Error("Journal written before openJournal()");
   const path = scope ? interviewPath(scope) : (activePath ?? filePath);
-  const line = encodeRecord(key, { seq: ++seq, at: Date.now(), ...event });
+  const entry = { seq: ++seq, at: Date.now(), ...event };
+  const line = encodeRecord(key, entry);
   writes = writes
     .then(() => appendFile(path, `${line}\n`))
     .catch((error: unknown) => logger.error("journal write failed", error));
-  for (const listener of listeners) listener(event);
+  for (const listener of listeners) listener(entry);
 };
 
 export const flushJournal = (): Promise<void> => writes;

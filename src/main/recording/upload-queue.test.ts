@@ -20,6 +20,7 @@ const setup = (chunk: RecordingApi["chunk"], canSend = () => true) => {
     start: vi.fn(async () => "upload-1"),
     chunk: vi.fn(chunk),
     complete: vi.fn(async () => undefined),
+    wasCompleted: vi.fn(async () => true),
   };
   const store = {
     saveManifest: vi.fn(async () => undefined),
@@ -154,6 +155,24 @@ test("a server that keeps losing the session is called a handful of times, not i
     await vi.advanceTimersByTimeAsync(60 * 60_000);
     expect(api.chunk).toHaveBeenCalledTimes(5);
     expect(queue.progress().failed).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a lost reply to complete does not send the whole recording again", async () => {
+  vi.useFakeTimers();
+  try {
+    const { api, store, queue } = setup(async () => undefined);
+    api.complete
+      .mockRejectedValueOnce(new AxiosError("lost", "ERR_NETWORK"))
+      .mockRejectedValueOnce(refused(404));
+    await queue.add(new Uint8Array([1]));
+    await queue.finish();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(api.complete).toHaveBeenCalledTimes(2);
+    expect(api.chunk).toHaveBeenCalledTimes(1);
+    expect(store.remove).toHaveBeenCalledTimes(1);
   } finally {
     vi.useRealTimers();
   }

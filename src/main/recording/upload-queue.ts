@@ -1,4 +1,4 @@
-import { httpStatus, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
+import { httpStatus, isNoReply, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
 import type { RecordingApi } from "@main/api/recording.api";
 import { record, type InterviewScope, type JournalEvent } from "@main/journal/event-journal";
 import { isBusy, retryWhileBusy } from "@main/platform/atomic-write";
@@ -76,6 +76,7 @@ export const createUploadQueue = ({
   const refused = new Set<number>();
   let refusedRun = 0;
   let refusedRests = 0;
+  let completeUnanswered = false;
   const scope = scopeOf(manifest);
   let lost = false;
   const recordLoss = (event: JournalEvent) => {
@@ -261,7 +262,15 @@ export const createUploadQueue = ({
       if (!canSend() || failed) return;
       for (const index of refused)
         recordLoss({ type: "recording.chunkLost", index, reason: "refused" });
-      await api.complete(id);
+      try {
+        await api.complete(id);
+      } catch (error) {
+        // The first try may have worked and only its reply been lost.
+        const gone = classifyUploadError(error) === "sessionLost";
+        const taken = gone && completeUnanswered && (await api.wasCompleted(id).catch(() => false));
+        completeUnanswered ||= isNoReply(error);
+        if (!taken) throw error;
+      }
       done = true;
       await discard();
       record({ type: "recording.uploaded", chunks: manifest.nextIndex }, scope);
