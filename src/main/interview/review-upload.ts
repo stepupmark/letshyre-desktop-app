@@ -10,6 +10,7 @@ import {
   markJournalUploaded,
   readJournal,
   record,
+  reopenJournal,
   type InterviewScope,
 } from "@main/journal/event-journal";
 import { protectedFile } from "@main/platform/protected-file";
@@ -31,6 +32,8 @@ export const createReviewUploads = (contract: ContractApi) => {
   const queued = new Map<string, { scope: InterviewScope; createdAt: number }>();
   const sending = new Set<string>();
   const retryAfter = new Map<string, number>();
+  // Written to since their upload began.
+  const reopened = new Set<string>();
 
   const prune = async (): Promise<void> => {
     const paths = [directory(), evidenceDirectory()];
@@ -67,6 +70,7 @@ export const createReviewUploads = (contract: ContractApi) => {
     )
       return;
     sending.add(key);
+    reopened.delete(key);
     try {
       const results = await Promise.allSettled([
         (async () => {
@@ -75,7 +79,7 @@ export const createReviewUploads = (contract: ContractApi) => {
           if (!lines) return true;
           if (!isActive()) return null;
           if ((await contract.uploadJournal(scope, lines)) === UNSUPPORTED) return false;
-          await markJournalUploaded(scope);
+          if (!reopened.has(key)) await markJournalUploaded(scope);
           return true;
         })(),
         (async () => {
@@ -94,6 +98,7 @@ export const createReviewUploads = (contract: ContractApi) => {
         if (result.status === "rejected")
           logger.warn("Review artifact upload failed", result.reason);
       }
+      if (reopened.has(key)) return;
       if (results.every((result) => result.status === "fulfilled" && result.value)) {
         await reviewFile(key).remove();
         queued.delete(key);
@@ -110,25 +115,36 @@ export const createReviewUploads = (contract: ContractApi) => {
     }
   };
 
+  const enqueue = async (
+    { userId, sessionId, interviewId }: InterviewScope,
+    isActive: () => boolean,
+  ): Promise<void> => {
+    const scope = { userId, sessionId, interviewId };
+    const key = interviewFileKey(scope);
+    queued.set(key, { scope, createdAt: Date.now() });
+    if (
+      !(await reviewFile(key)
+        .write(JSON.stringify(scope))
+        .catch((error: unknown) => {
+          logger.warn("Review job could not be saved", error);
+          return false;
+        }))
+    )
+      logger.warn("Review job will be retried while the app remains open");
+    await send(scope, isActive);
+  };
+
   return {
     prune,
-    enqueue: async (
-      { userId, sessionId, interviewId }: InterviewScope,
-      isActive: () => boolean,
-    ): Promise<void> => {
-      const scope = { userId, sessionId, interviewId };
+    enqueue,
+
+    // Sends an interview's journal again with what was added after it closed.
+    sendAgain: async (scope: InterviewScope, isActive: () => boolean): Promise<void> => {
       const key = interviewFileKey(scope);
-      queued.set(key, { scope, createdAt: Date.now() });
-      if (
-        !(await reviewFile(key)
-          .write(JSON.stringify(scope))
-          .catch((error: unknown) => {
-            logger.warn("Review job could not be saved", error);
-            return false;
-          }))
-      )
-        logger.warn("Review job will be retried while the app remains open");
-      await send(scope, isActive);
+      reopened.add(key);
+      retryAfter.delete(key);
+      await reopenJournal(scope);
+      await enqueue(scope, isActive);
     },
 
     resume: async (userId: string, isActive: () => boolean): Promise<void> => {

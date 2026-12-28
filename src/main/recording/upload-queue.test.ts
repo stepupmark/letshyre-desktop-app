@@ -33,20 +33,22 @@ const setup = (chunk: RecordingApi["chunk"], canSend = () => true) => {
   const manifest: Manifest = {
     id: "r1",
     interviewId: "i1",
+    sessionId: "s1",
     userId: "u1",
     uploadId: null,
     nextIndex: 0,
     finished: false,
     createdAt: 0,
   };
-  const queue = createUploadQueue({ api, store, manifest, canSend });
-  return { api, store, queue };
+  const onLateLoss = vi.fn();
+  const queue = createUploadQueue({ api, store, manifest, canSend, onLateLoss });
+  return { api, store, queue, onLateLoss };
 };
 
 test("a refused chunk is kept and offered once more, and the rest still completes", async () => {
   vi.useFakeTimers();
   try {
-    const { api, store, queue } = setup(async (_id, index) => {
+    const { api, store, queue, onLateLoss } = setup(async (_id, index) => {
       if (index === 0) throw refused(413);
     });
     await queue.add(new Uint8Array([1]));
@@ -57,6 +59,11 @@ test("a refused chunk is kept and offered once more, and the rest still complete
     await vi.advanceTimersByTimeAsync(60_000);
     expect(api.complete).toHaveBeenCalledExactlyOnceWith("upload-1");
     expect(api.chunk.mock.calls.filter(([, index]) => index === 0)).toHaveLength(2);
+    expect(onLateLoss).toHaveBeenCalledExactlyOnceWith({
+      userId: "u1",
+      sessionId: "s1",
+      interviewId: "i1",
+    });
     expect(store.drop).not.toHaveBeenCalled();
   } finally {
     vi.useRealTimers();

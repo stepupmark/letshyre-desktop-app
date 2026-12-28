@@ -6,6 +6,7 @@ import {
   pickMime,
   playing,
   release,
+  softwareMime,
   WIDTH,
 } from "./compositor-media";
 import { startSegment, type Segment } from "./webm-segment";
@@ -17,6 +18,7 @@ const CAMERA_TILE = { left: 960, width: 480 };
 const SCREEN_TILE = { left: 1440, width: 480 };
 const RECAPTURE_ATTEMPTS = 3;
 const RECAPTURE_GAP_MS = 2000;
+const ENCODER_RESTARTS = 3;
 
 type CompositorOptions = {
   fps: number;
@@ -101,14 +103,33 @@ export const startCompositor = async ({
   let recorded = new MediaStream([...videoTracks, ...(micStream?.getAudioTracks() ?? [])]);
   // Segments drain one after another so chunks reach main in recording order.
   let flushes = Promise.resolve();
-  const record = (videoBitsPerSecond: number) =>
-    startSegment(recorded, { mimeType, videoBitsPerSecond, onChunk, onError });
+  let encoderRestarts = 0;
+  // A graphics driver reset takes the hardware encoder with it, so the next segment avoids it.
+  const onEncoderFailed = () => {
+    if (stopped || encoderRestarts >= ENCODER_RESTARTS) return;
+    encoderRestarts += 1;
+    mimeType = softwareMime();
+    try {
+      nextSegment();
+    } catch {
+      onError("recorder could not restart");
+    }
+  };
+  const record = (videoBitsPerSecond: number): Segment =>
+    startSegment(recorded, {
+      mimeType,
+      videoBitsPerSecond,
+      onChunk,
+      onError,
+      onFailed: onEncoderFailed,
+    });
   const finish = (ending: Segment): Promise<void> => {
     ending.stop();
     flushes = flushes.then(ending.drain);
     return flushes;
   };
 
+  let stopped = false;
   let currentBitrate = bitsPerSecond;
   let segment: Segment;
   try {
@@ -118,7 +139,6 @@ export const startCompositor = async ({
     sources.forEach(release);
     throw error;
   }
-  let stopped = false;
 
   // The next segment starts before this one stops, so no frames fall between them.
   const nextSegment = () => {

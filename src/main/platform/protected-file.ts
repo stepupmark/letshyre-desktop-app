@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, rm } from "node:fs/promises";
 import { basename, dirname } from "node:path";
 import { safeStorage } from "electron";
-import { writeFileAtomic } from "./atomic-write";
+import { retryWhileBusy, writeFileAtomic } from "./atomic-write";
 import { logger } from "./logger";
 
 const KEYSTORE_ATTEMPTS = 5;
@@ -63,7 +63,9 @@ export const protectedFile = (path: string) => {
     remove: () => rm(path, { force: true }),
     // Takes a copy that was set aside too, for secrets that must not outlive their use.
     purge: async (): Promise<void> => {
-      await Promise.all([path, `${path}.corrupt`].map((each) => rm(each, { force: true })));
+      await Promise.all(
+        [path, `${path}.corrupt`].map((each) => retryWhileBusy(() => rm(each, { force: true }))),
+      );
     },
   };
 };

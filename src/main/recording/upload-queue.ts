@@ -1,9 +1,9 @@
 import { httpStatus, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
 import type { RecordingApi } from "@main/api/recording.api";
-import { record } from "@main/journal/event-journal";
+import { record, type InterviewScope, type JournalEvent } from "@main/journal/event-journal";
 import { isBusy, retryWhileBusy } from "@main/platform/atomic-write";
 import { logger } from "@main/platform/logger";
-import type { Manifest, SpillStore } from "./spill-store";
+import { scopeOf, type Manifest, type SpillStore } from "./spill-store";
 
 const PARALLEL = 2;
 const ATTEMPTS = 3;
@@ -42,6 +42,8 @@ type QueueOptions = {
   canSend: () => boolean;
   onBacklog?: (backlog: number) => void;
   onPark?: () => void;
+  // The upload ended with pieces missing after the interview's journal was sent.
+  onLateLoss?: (scope: InterviewScope) => void;
 };
 
 // Uploads one interview's chunks from disk, two at a time, and completes the upload once the
@@ -56,6 +58,7 @@ export const createUploadQueue = ({
   canSend,
   onBacklog,
   onPark,
+  onLateLoss,
 }: QueueOptions) => {
   const queue = [...waiting];
   let active = 0;
@@ -73,6 +76,15 @@ export const createUploadQueue = ({
   const refused = new Set<number>();
   let refusedRun = 0;
   let refusedRests = 0;
+  const scope = scopeOf(manifest);
+  let lost = false;
+  const recordLoss = (event: JournalEvent) => {
+    lost = true;
+    record(event, scope);
+  };
+  const reportLoss = () => {
+    if (scope && lost && manifest.finished) onLateLoss?.(scope);
+  };
 
   const uploadId = (): Promise<string> => {
     if (manifest.uploadId) return Promise.resolve(manifest.uploadId);
@@ -130,7 +142,7 @@ export const createUploadQueue = ({
 
   const skip = async (index: number, reason: string) => {
     manifest.incomplete = true;
-    record({ type: "recording.chunkLost", index, reason });
+    recordLoss({ type: "recording.chunkLost", index, reason });
     await store
       .drop(manifest.id, index)
       .catch((error: unknown) => logger.warn(`chunk ${index} could not be deleted`, error));
@@ -155,7 +167,8 @@ export const createUploadQueue = ({
     await store
       .saveManifest(manifest)
       .catch((error: unknown) => logger.warn("Recording status could not be saved", error));
-    record({ type: "recording.uploadIncomplete", status: status ?? null });
+    recordLoss({ type: "recording.uploadIncomplete", status: status ?? null });
+    reportLoss();
   };
 
   const send = async (index: number, generation: number): Promise<UploadFailure | null> => {
@@ -247,11 +260,12 @@ export const createUploadQueue = ({
       const id = await uploadId();
       if (!canSend() || failed) return;
       for (const index of refused)
-        record({ type: "recording.chunkLost", index, reason: "refused" });
+        recordLoss({ type: "recording.chunkLost", index, reason: "refused" });
       await api.complete(id);
       done = true;
       await discard();
-      record({ type: "recording.uploaded", chunks: manifest.nextIndex });
+      record({ type: "recording.uploaded", chunks: manifest.nextIndex }, scope);
+      reportLoss();
     } catch (error) {
       logger.warn("recording complete failed", error);
       const failure = classifyUploadError(error);

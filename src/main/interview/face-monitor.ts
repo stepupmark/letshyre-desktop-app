@@ -9,9 +9,10 @@ import type { VisionApi } from "@main/api/vision.api";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 
-// The service forgets registered faces when it restarts, so a lost session is registered
-// again a couple of times before it counts as the service failing.
-const MAX_REREGISTERS = 2;
+// The service forgets registered faces when it restarts, so the face is registered again. A
+// service that keeps forgetting is asked less often, and a reviewer is told.
+const QUICK_REREGISTERS = 2;
+const SLOW_REREGISTER_MS = 30_000;
 
 type FaceMonitorOptions = {
   api: VisionApi;
@@ -69,10 +70,15 @@ export const createFaceMonitor = (options: FaceMonitorOptions) => {
       try {
         const verdict = await options.api.verify(options.sessionId, jpeg);
         if (stopped) return;
-        if (verdict.kind === "notRegistered" && reregisters < MAX_REREGISTERS) {
+        if (verdict.kind === "notRegistered") {
           reregisters += 1;
           registered = false;
-          await register();
+          if (reregisters <= QUICK_REREGISTERS) {
+            await register();
+            return;
+          }
+          if (reregisters === QUICK_REREGISTERS + 1) record({ type: "face.checksInterrupted" });
+          retry = setTimeout(() => void register(), SLOW_REREGISTER_MS);
           return;
         }
         const result = applyFaceVerdict(run, verdict, options.limits);

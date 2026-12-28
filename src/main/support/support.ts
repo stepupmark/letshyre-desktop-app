@@ -5,6 +5,7 @@ import { app, clipboard, safeStorage } from "electron";
 import { recentHttpFailures } from "@main/api/backend-client";
 import { getConfig } from "@main/config/app-config";
 import { record } from "@main/journal/event-journal";
+import { protectedFile } from "@main/platform/protected-file";
 import { openExternal } from "@main/security/external-links";
 
 const count = async (dir: string, suffix: string) =>
@@ -42,7 +43,8 @@ export const removeLocalData = async (): Promise<{ keptUploads: number }> => {
   const reviews = await count(join(data, "review"), ".enc");
   const keepEvidence = hasSubmission || reviews > 0;
   if (!keepEvidence) await rm(join(data, "evidence"), { recursive: true, force: true });
-  await rm(join(data, "session.enc"), { force: true });
+  await protectedFile(join(data, "session.enc")).purge();
+  await rm(join(data, "pending-submission.enc.corrupt"), { force: true });
   const journals = join(data, "journal");
   const names = await readdir(journals).catch((): string[] => []);
   const newest = names

@@ -4,12 +4,12 @@ import { join } from "node:path";
 import { app, desktopCapturer, screen, session, type BrowserWindow } from "electron";
 import { createBitrateController } from "@shared/recording/bitrate";
 import type { RecordingApi } from "@main/api/recording.api";
-import { record } from "@main/journal/event-journal";
+import { record, type InterviewScope } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { protectedFile } from "@main/platform/protected-file";
 import { createRecorderWindow } from "@main/windows/recorder-window";
 import { broadcast, registerWindow, windowsWithRole } from "@main/windows/window-registry";
-import { createSpillStore, type SpillStore } from "./spill-store";
+import { createSpillStore, scopeOf, type SpillStore } from "./spill-store";
 import { createUploadQueue, type UploadQueue } from "./upload-queue";
 
 // The page gets this long to flush its last chunk before the window goes.
@@ -18,6 +18,9 @@ const STOP_GRACE_MS = 10_000;
 const MIN_FREE_BYTES = 500 * 1024 ** 2;
 // A failure or a stalled upload shows as trouble for this long.
 const TROUBLE_SHOWN_MS = 30_000;
+// A page that keeps crashing would only take the machine down with it.
+const MAX_CRASHES = 3;
+const CRASH_WINDOW_MS = 10 * 60_000;
 // Three missed 15-second chunks: the recorder page has stopped or never started.
 const SILENCE_MS = 45_000;
 
@@ -35,7 +38,11 @@ const loadKey = async (dir: string): Promise<Buffer> => {
 
 // Records the screen and the interview window side by side for the whole interview.
 // Recording trouble is logged and never blocks the interview.
-export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => string | null) => {
+export const createScreenRecorder = (
+  api: RecordingApi,
+  getCandidateId: () => string | null,
+  onLateLoss: (scope: InterviewScope) => void,
+) => {
   let store: Promise<SpillStore> | null = null;
   let window: BrowserWindow | null = null;
   let queue: UploadQueue | null = null;
@@ -103,12 +110,13 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
     const opened = createRecorderWindow();
     window = opened;
     registerWindow(opened, "recorder");
-    // One restart: a page that keeps crashing would only take the machine down with it.
-    let restarted = false;
+    let crashes: number[] = [];
     opened.webContents.on("render-process-gone", (_event, details) => {
-      record({ type: "recording.failed", reason: details.reason, restarting: !restarted });
-      if (restarted || opened.isDestroyed()) return;
-      restarted = true;
+      const now = Date.now();
+      crashes = [...crashes.filter((at) => now - at < CRASH_WINDOW_MS), now];
+      const restarting = crashes.length <= MAX_CRASHES;
+      record({ type: "recording.failed", reason: details.reason, restarting });
+      if (!restarting || opened.isDestroyed()) return;
       captures = ["screen", "interview"];
       opened.webContents.reload();
     });
@@ -133,7 +141,7 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
   return {
     prepare: open,
 
-    start: async (interviewId: string, userId: string): Promise<void> => {
+    start: async ({ interviewId, sessionId, userId }: InterviewScope): Promise<void> => {
       await stopping?.catch(() => undefined);
       const prepared = window;
       if (!prepared || queue || getCandidateId() !== userId) return;
@@ -141,6 +149,7 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
       const manifest = {
         id: `${interviewId}-${Date.now()}`,
         interviewId,
+        sessionId,
         userId,
         uploadId: null,
         nextIndex: 0,
@@ -158,6 +167,7 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
         manifest,
         canSend: () => getCandidateId() === userId,
         onPark: trouble,
+        onLateLoss,
         onBacklog: (backlog) => {
           const changed = bitrate.observe(backlog, performance.now());
           if (changed) {
@@ -261,7 +271,9 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
       const spill = await ready();
       const { found, expired } = await spill.leftovers(Date.now(), queued);
       for (const manifest of expired) {
-        record({ type: "recording.expired", interviewId: manifest.interviewId });
+        const scope = scopeOf(manifest);
+        record({ type: "recording.expired", interviewId: manifest.interviewId }, scope);
+        if (scope) onLateLoss(scope);
       }
       for (const manifest of found) {
         if (getCandidateId() !== userId) return;
@@ -279,6 +291,7 @@ export const createScreenRecorder = (api: RecordingApi, getCandidateId: () => st
           store: spill,
           manifest,
           waiting,
+          onLateLoss,
           // Waits while an interview is being recorded, so it takes none of its connection.
           canSend: () => !window && getCandidateId() === userId,
         });

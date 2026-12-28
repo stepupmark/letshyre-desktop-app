@@ -144,12 +144,16 @@ export const createAuthManager = (api: AuthApi) => {
 
     logout: async (): Promise<void> => {
       const refreshToken = current?.refreshToken;
-      await clear();
-      record({ type: "auth.loggedOut" });
-      if (refreshToken) {
-        await api
-          .logout(refreshToken)
-          .catch((error: unknown) => logger.warn("logout call failed", error));
+      try {
+        await clear();
+      } finally {
+        record({ type: "auth.loggedOut" });
+        // Also ends a saved sign-in that could not be deleted.
+        if (refreshToken) {
+          await api
+            .logout(refreshToken)
+            .catch((error: unknown) => logger.warn("logout call failed", error));
+        }
       }
     },
 

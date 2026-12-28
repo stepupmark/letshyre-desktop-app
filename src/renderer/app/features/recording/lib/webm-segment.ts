@@ -12,12 +12,14 @@ type SegmentOptions = {
   videoBitsPerSecond: number;
   onChunk: (chunk: Uint8Array) => void;
   onError: (message: string) => void;
+  // The recorder stopped by itself; this segment records nothing more.
+  onFailed: () => void;
 };
 
 // One MediaRecorder run, cut into standalone WebM chunks.
 export const startSegment = (
   stream: MediaStream,
-  { mimeType, videoBitsPerSecond, onChunk, onError }: SegmentOptions,
+  { mimeType, videoBitsPerSecond, onChunk, onError, onFailed }: SegmentOptions,
 ) => {
   const chunker = createWebmChunker({ targetMs: CHUNK_MS, onChunk });
   const recorder = new MediaRecorder(stream, {
@@ -33,7 +35,10 @@ export const startSegment = (
       .then(async () => chunker.push(new Uint8Array(await data.arrayBuffer())))
       .catch(() => onError("chunk push failed"));
   });
-  recorder.addEventListener("error", () => onError("MediaRecorder error"));
+  recorder.addEventListener("error", () => {
+    onError("MediaRecorder error");
+    onFailed();
+  });
   const stopped = new Promise<void>((resolve) =>
     recorder.addEventListener("stop", () => resolve(), { once: true }),
   );

@@ -116,9 +116,19 @@ const start = async (): Promise<void> => {
     const mediaOrigins = new Set([new URL(config.apiBaseUrl).origin, ...config.mediaOrigins]);
     const profile = createProfileApi(backend, fetch, !app.isPackaged, mediaOrigins);
     const interviewApi = createInterviewApi(backend);
+    const contract = createContractApi(backend);
+    const reviews = createReviewUploads(contract);
+    const candidateIsActive = (userId: string) => {
+      const id = auth.getSessionId();
+      return () => id === auth.getSessionId() && auth.getUser()?.id === userId;
+    };
     const recorder = createScreenRecorder(
       createRecordingApi(backend),
       () => auth.getUser()?.id ?? null,
+      (scope) =>
+        void reviews
+          .sendAgain(scope, candidateIsActive(scope.userId))
+          .catch((error: unknown) => logger.warn("Late recording loss was not sent", error)),
     );
     const hasUnsavedAnswers = (): boolean => {
       const userId = auth.getUser()?.id;
@@ -159,9 +169,7 @@ const start = async (): Promise<void> => {
       });
     };
     const updater = startAppUpdater((state) => broadcast("update.changed", state));
-    const contract = createContractApi(backend);
     const rules = createRulesSource(contract, app.isPackaged, auth.getSessionId);
-    const reviews = createReviewUploads(contract);
     const pruneRecoveryFiles = async () => {
       await prunePendingSubmissions();
       await reviews.prune();
@@ -170,10 +178,6 @@ const start = async (): Promise<void> => {
     setInterval(() => {
       void pruneRecoveryFiles().catch(() => logger.warn("Recovery file cleanup failed"));
     }, 60 * 60_000).unref();
-    const candidateIsActive = (userId: string) => {
-      const id = auth.getSessionId();
-      return () => id === auth.getSessionId() && auth.getUser()?.id === userId;
-    };
     let recovering = false;
     let recoveryReady = Promise.resolve();
     const recover = async () => {

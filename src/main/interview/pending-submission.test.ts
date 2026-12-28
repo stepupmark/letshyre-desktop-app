@@ -1,5 +1,5 @@
 import { AxiosError, AxiosHeaders } from "axios";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterAll, beforeEach, expect, test, vi } from "vitest";
 import type { InterviewApi, InterviewIds } from "@main/api/interview.api";
 import {
   prunePendingSubmissions,
@@ -49,7 +49,13 @@ const entry = (sessionId: string) => ({
   draft: "half an answer",
 });
 
+let now = Date.now();
+const later = () => vi.setSystemTime((now += 60 * 60_000));
+afterAll(() => vi.useRealTimers());
+
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  later();
   disk.text = null;
   disk.writable = true;
   await savePendingSubmission(entry("s1"));
@@ -94,6 +100,16 @@ test("timeout, rate limit and permanent refusal retain the pending record", asyn
   expect(disk.text).toContain('"sessionId":"refused"');
 });
 
+test("a server in trouble is asked again after a wait, not on every pass", async () => {
+  const autoSubmit = vi.fn(() => Promise.reject(refused(503)));
+  await sendPendingSubmission(apiWith(autoSubmit), "u1");
+  await sendPendingSubmission(apiWith(autoSubmit), "u1");
+  expect(autoSubmit).toHaveBeenCalledTimes(1);
+  later();
+  await sendPendingSubmission(apiWith(autoSubmit), "u1");
+  expect(autoSubmit).toHaveBeenCalledTimes(2);
+});
+
 test("a recovered voice take is acknowledged before finalization", async () => {
   await savePendingSubmission({
     ...entry("s2"),
@@ -109,6 +125,7 @@ test("a recovered voice take is acknowledged before finalization", async () => {
 
   await sendPendingSubmission(api, "u1");
   expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1"]);
+  later();
   await sendPendingSubmission(api, "u1");
 
   expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1", "s2"]);

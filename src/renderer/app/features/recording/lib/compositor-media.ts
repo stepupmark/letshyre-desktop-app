@@ -5,6 +5,9 @@ const FALLBACKS = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video
 
 type Tile = { left: number; width: number };
 
+export const softwareMime = (): string =>
+  FALLBACKS.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
+
 // Hardware H.264 when the device says it is power-efficient, otherwise VP8.
 export const pickMime = async (fps: number, bitrate: number): Promise<string> => {
   if (MediaRecorder.isTypeSupported(H264)) {
@@ -22,7 +25,7 @@ export const pickMime = async (fps: number, bitrate: number): Promise<string> =>
       .catch(() => null);
     if (info?.powerEfficient) return H264;
   }
-  return FALLBACKS.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
+  return softwareMime();
 };
 
 export const playing = async (stream: MediaStream): Promise<HTMLVideoElement> => {

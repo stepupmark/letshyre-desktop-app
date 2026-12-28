@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
+import type { InterviewScope } from "@main/journal/event-journal";
 import { writeFileAtomic } from "@main/platform/atomic-write";
 
 // Recording chunks on disk until the backend confirms them, so memory stays flat and an
@@ -13,6 +14,8 @@ import { writeFileAtomic } from "@main/platform/atomic-write";
 export type Manifest = {
   id: string;
   interviewId: string;
+  // Missing in recordings made by an older version.
+  sessionId?: string;
   // Whose recording it is; a leftover is only ever sent with that user's sign-in.
   userId: string | null;
   uploadId: string | null;
@@ -25,6 +28,13 @@ export type Manifest = {
   discarded?: boolean;
   createdAt: number;
 };
+
+export const scopeOf = ({
+  userId,
+  sessionId,
+  interviewId,
+}: Manifest): InterviewScope | undefined =>
+  userId && sessionId ? { userId, sessionId, interviewId } : undefined;
 
 const IV_BYTES = 12;
 const TAG_BYTES = 16;

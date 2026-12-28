@@ -50,6 +50,7 @@ const AUTO_SUBMIT_RETRY_MS = 10_000;
 const AUTO_SUBMIT_ATTEMPTS = 3;
 const AUTO_SUBMIT_GIVE_UP_MS = 120_000;
 const START_RETRY_DELAY_MS = 3000;
+const MAX_START_WAIT_MS = 10_000;
 const DRAFT_SAVE_MS = 2000;
 // How long ending the interview waits for an answer already being sent.
 const ANSWER_WAIT_MS = 15_000;
@@ -93,7 +94,8 @@ type ControllerOptions = {
 const startFailureOf = (error: unknown): StartFailure => {
   if (!isAxiosError(error)) return "unavailable";
   if (!error.response) return "network";
-  return error.response.status >= 500 ? "server" : "unavailable";
+  const { status } = error.response;
+  return status >= 500 || status === 429 ? "server" : "unavailable";
 };
 
 const isRetryable = (failure: StartFailure): boolean => failure !== "unavailable";
@@ -481,7 +483,9 @@ export const createInterviewController = (options: ControllerOptions) => {
       return await api.start(options.getRoleChoice(), startKey);
     } catch (error) {
       if (cancelled || !isOwnerActive() || !isRetryable(startFailureOf(error))) throw error;
-      await new Promise((resolve) => setTimeout(resolve, START_RETRY_DELAY_MS));
+      const asked = Math.min(retryAfterMs(error), MAX_START_WAIT_MS);
+      const wait = Math.max(asked, START_RETRY_DELAY_MS);
+      await new Promise((resolve) => setTimeout(resolve, wait));
       if (cancelled || !isOwnerActive()) throw new IpcError("WRONG_STATE");
       return api.start(options.getRoleChoice(), startKey);
     }

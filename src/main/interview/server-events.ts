@@ -31,6 +31,8 @@ const FORWARDED = new Set([
   "media.captureCard",
   "media.microphoneChanged",
   "face.registerOverdue",
+  "face.checksInterrupted",
+  "recording.chunkLost",
   "identity.headTurnSkipped",
   "detection.flag",
   "detection.scanHealth",

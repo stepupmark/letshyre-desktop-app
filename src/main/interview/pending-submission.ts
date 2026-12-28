@@ -4,7 +4,7 @@ import { app } from "electron";
 import { z } from "zod";
 import { TERMINATION_REASONS } from "@shared/interview/termination";
 import type { InterviewApi } from "@main/api/interview.api";
-import { httpStatus, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
+import { httpStatus, isNoReply, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
 import { VIOLATION_CODES } from "@shared/interview/violation-policy";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
@@ -121,6 +121,16 @@ export const prunePendingSubmissions = async (): Promise<void> => {
 
 const sending = new Set<string>();
 const retryAt = new Map<string, number>();
+const failures = new Map<string, number>();
+const RETRY_BASE_MS = 30_000;
+const RETRY_CAP_MS = 30 * 60_000;
+
+// Longer each time, and spread out so every waiting app does not come back at once.
+const backOff = (key: string): number => {
+  const failed = failures.get(key) ?? 0;
+  failures.set(key, failed + 1);
+  return Math.min(RETRY_BASE_MS * 2 ** failed, RETRY_CAP_MS) * (1 + Math.random() / 4);
+};
 
 export const sendPendingSubmission = async (
   api: InterviewApi,
@@ -178,6 +188,7 @@ export const sendPendingSubmission = async (
       record({ type: "interview.pendingSent", sessionId: pending.sessionId });
       await clearPendingSubmission(userId, pending.sessionId);
       retryAt.delete(key);
+      failures.delete(key);
       await onSent?.(pending);
     } catch (error) {
       const refused = isPermanentRefusal(error);
@@ -188,6 +199,8 @@ export const sendPendingSubmission = async (
         const retryAfter = Date.now() + delay;
         retryAt.set(key, retryAfter);
         await savePendingSubmission({ ...remaining, retryAfter });
+      } else if (!isNoReply(error)) {
+        retryAt.set(key, Date.now() + backOff(key));
       }
       record({ type: "interview.pendingFailed", status: httpStatus(error) ?? null, refused });
     } finally {

@@ -101,13 +101,18 @@ export const journalUploaded = (scope: InterviewScope): Promise<boolean> =>
     () => false,
   );
 
+// More was written after the upload, so it goes again.
+export const reopenJournal = (scope: InterviewScope): Promise<void> =>
+  rm(`${interviewPath(scope)}${UPLOADED}`, { force: true });
+
 export const markJournalUploaded = (scope: InterviewScope): Promise<void> =>
   writeFile(`${interviewPath(scope)}${UPLOADED}`, "");
 
 // Appends are serialised so records land in the order they were raised.
-export const record = (event: JournalEvent): void => {
+// `scope` is for what happens to an interview after its journal was closed.
+export const record = (event: JournalEvent, scope?: InterviewScope): void => {
   if (!key) throw new Error("Journal written before openJournal()");
-  const path = activePath ?? filePath;
+  const path = scope ? interviewPath(scope) : (activePath ?? filePath);
   const line = encodeRecord(key, { seq: ++seq, at: Date.now(), ...event });
   writes = writes
     .then(() => appendFile(path, `${line}\n`))

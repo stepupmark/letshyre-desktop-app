@@ -331,8 +331,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
     noteApiCertificate();
     const { headTurn } = getEvidence();
     if (headTurn !== "done") record({ type: "identity.headTurnSkipped", why: headTurn });
-    if (interviewId && userId) {
-      void recorder.start(interviewId, userId).catch((error: unknown) => {
+    if (interviewId && sessionId && userId) {
+      void recorder.start({ interviewId, sessionId, userId }).catch((error: unknown) => {
         recorder.failed("Recording could not start");
         logger.warn("Recording could not start", error);
       });
