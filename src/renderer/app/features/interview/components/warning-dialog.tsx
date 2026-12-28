@@ -14,7 +14,6 @@ type WarningDialogProps = {
   title: string;
   description: string;
   initialFocus: RefObject<HTMLButtonElement | null>;
-  // What went wrong with a button's action, if it did.
   error: string | null;
   actions: ReactNode;
   children?: ReactNode;

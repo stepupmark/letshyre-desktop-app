@@ -28,7 +28,6 @@ const watchSpeech = (stream: MediaStream, isStopping: () => boolean) => {
   void run().catch(() => undefined);
 };
 
-// Runs the recording for as long as main keeps the recorder window open.
 export function useRecorder() {
   useEffect(() => {
     let compositor: Awaited<ReturnType<typeof startCompositor>> | null = null;

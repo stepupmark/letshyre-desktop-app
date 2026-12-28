@@ -10,7 +10,6 @@ const show = (video: HTMLVideoElement, stream: MediaStream): void => {
   void video.play().catch(() => undefined);
 };
 
-// Owns one camera stream. Whatever starts it here also stops it here.
 export function useCamera(cameraId: string | null) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);

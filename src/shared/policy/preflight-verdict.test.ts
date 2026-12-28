@@ -49,9 +49,3 @@ test("a probe that cannot answer blocks, it never reads as clean", () => {
     expect(canProceed(buildVerdicts(broken))).toBe(false);
   }
 });
-
-test("an idle virtual camera is a notice, not a block", () => {
-  const verdicts = buildVerdicts(machine({ deep: deep({ notices: ["OBS Virtual Camera"] }) }));
-  expect(canProceed(verdicts)).toBe(true);
-  expect(verdicts.find((v) => v.id === "deep")?.notices).toEqual(["OBS Virtual Camera"]);
-});

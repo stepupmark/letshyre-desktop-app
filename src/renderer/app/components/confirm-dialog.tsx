@@ -21,7 +21,6 @@ type ConfirmDialogProps = {
   onConfirm: () => void;
 };
 
-// Opens with the safe choice focused.
 export function ConfirmDialog({
   open,
   title,

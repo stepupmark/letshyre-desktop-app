@@ -214,7 +214,6 @@ export const startDetection = (options: DetectionOptions) => {
   screen.on("display-added", nudge);
 
   return {
-    // The candidate's Close button.
     closeApps: closer.retry,
     // Something took focus that a scan should look at now.
     check: nudge,

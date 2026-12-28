@@ -16,7 +16,6 @@ type SetupStepProps = {
   status?: ReactNode;
   statusTone?: Tone;
   leading?: ReactNode;
-  // Beside the title: a quick action for the whole page.
   aside?: ReactNode;
   // Replaces the button to the previous setup step, for a step with stages of its own.
   back?: ReactNode;

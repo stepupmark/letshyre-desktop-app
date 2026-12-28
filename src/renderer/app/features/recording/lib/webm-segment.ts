@@ -16,7 +16,6 @@ type SegmentOptions = {
   onFailed: () => void;
 };
 
-// One MediaRecorder run, cut into standalone WebM chunks.
 export const startSegment = (
   stream: MediaStream,
   { mimeType, videoBitsPerSecond, onChunk, onError, onFailed }: SegmentOptions,

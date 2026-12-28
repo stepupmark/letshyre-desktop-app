@@ -48,7 +48,6 @@ export const CHECK_COPY = {
   },
 } as const satisfies Record<CheckId, Record<"title" | "why" | "clear", string>>;
 
-// The order the candidate reads them in.
 export const SHOWN_CHECKS: readonly { id: CheckId; icon: LucideIcon }[] = [
   { id: "hdmi", icon: Monitor },
   { id: "browser", icon: Globe },

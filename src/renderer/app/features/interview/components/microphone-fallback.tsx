@@ -13,11 +13,9 @@ const MIN_TRIES = 2;
 type MicrophoneFallbackProps = {
   onChosen: () => void;
   failedIds: readonly string[];
-  // What is left once every microphone has failed.
   children: ReactNode;
 };
 
-// Shown when the chosen microphone fails, with the others this computer has.
 export function MicrophoneFallback({ onChosen, failedIds, children }: MicrophoneFallbackProps) {
   const { t } = useTranslation("questions");
   const { t: tDesktop } = useTranslation();

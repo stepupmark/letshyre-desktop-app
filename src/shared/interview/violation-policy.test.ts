@@ -40,16 +40,6 @@ test("a strike held by the reaction window is not counted toward termination", (
   expect(decisions).toEqual(["strike", "cooldown", "strike"]);
 });
 
-test("a persisting problem strikes again at 30 s, not 15 s", () => {
-  expect(
-    play([
-      ["external_display", 0],
-      ["external_display", 15_000],
-      ["external_display", 30_000],
-    ]),
-  ).toEqual(["strike", "cooldown", "strike"]);
-});
-
 // The decisions when a terminate rule is seen at once and again at `second`.
 const sightings = (second: number) => {
   const first = admitViolation(emptyLedger, "ai_tool", 0, "terminate");

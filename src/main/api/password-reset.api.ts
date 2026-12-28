@@ -3,7 +3,6 @@ import { z } from "zod";
 import type { ResetError } from "@shared/auth/password-reset.schema";
 import { payload, record, str } from "./loose";
 
-// The same endpoints the website's reset flow uses.
 const PATHS = {
   sendCode: "/commonapp/v1/send_otp/",
   verifyCode: "/commonapp/v1/verify_otp/",

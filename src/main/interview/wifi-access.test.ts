@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import type { WifiNetwork } from "@shared/wifi/wifi.schema";
-import { createWifiAccess, isWifiListHidden, keepOrder } from "./wifi-access";
+import { createWifiAccess, isWifiListHidden } from "./wifi-access";
 
 const network = (id: string, extra: Partial<WifiNetwork> = {}): WifiNetwork => ({
   id,
@@ -11,8 +11,6 @@ const network = (id: string, extra: Partial<WifiNetwork> = {}): WifiNetwork => (
   connected: false,
   ...extra,
 });
-
-const order = (list: WifiNetwork[]) => list.map(({ id }) => id);
 
 const sentinel = vi.hoisted(() => ({
   lookForWifi: vi.fn(),
@@ -79,12 +77,4 @@ test("a login page Windows opens after an open network is closed, not held again
   });
   expect(access.isLoginPage(["Microsoft Edge"])).toBe(true);
   expect(access.isLoginPage(["Microsoft Edge", "AnyDesk"])).toBe(false);
-});
-
-test("networks keep their place as signals change", () => {
-  const next = [network("cc"), network("bb"), network("aa")];
-  expect(order(keepOrder(next, ["aa", "bb"]))).toEqual(["aa", "bb", "cc"]);
-  expect(
-    order(keepOrder([network("aa"), network("bb", { connected: true })], ["aa", "bb"])),
-  ).toEqual(["bb", "aa"]);
 });

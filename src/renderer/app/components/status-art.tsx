@@ -1,4 +1,3 @@
-// The setup path with one branch that leads off it to a screen that isn't there.
 export function OffPathArt() {
   return (
     <svg aria-hidden viewBox="0 0 320 136" fill="none" className="h-34 w-80 rtl:-scale-x-100">
@@ -35,7 +34,6 @@ export function OffPathArt() {
   );
 }
 
-// The same path, broken at the step the candidate is on.
 export function BrokenPathArt() {
   return (
     <svg aria-hidden viewBox="0 0 320 104" fill="none" className="h-26 w-80 rtl:-scale-x-100">

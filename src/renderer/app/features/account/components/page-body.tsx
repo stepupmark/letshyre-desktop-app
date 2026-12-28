@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-// The usual account page: one centred column on the grey canvas.
 export function PageBody({ className, ...props }: ComponentProps<"div">) {
   return (
     <div

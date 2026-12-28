@@ -14,7 +14,6 @@ type RecordButtonProps = {
   onStop: () => void;
 };
 
-// One round button for the whole take: record, stop, then listen back.
 export function RecordButton({
   state,
   url,

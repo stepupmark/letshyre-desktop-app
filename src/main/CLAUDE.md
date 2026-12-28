@@ -38,7 +38,7 @@ the codes in `api-error.ts`, and keep tokens inside `auth/auth-manager.ts`.
 ## Lockdown and the sentinel
 
 - The sentinel (`src/utility/sentinel`) is the only place that calls native APIs through koffi.
-  Main restarts it if it exits or goes quiet for 10 seconds and treats every check as unverified
+  Main restarts it if it exits or goes quiet for 10 seconds (30 while it starts) and treats every check as unverified
   meanwhile.
 - Every OS change made for the interview (taskbar, keys, displays) must be released on normal exit,
   on crash (the restore file is read at next launch) and when main stops answering.

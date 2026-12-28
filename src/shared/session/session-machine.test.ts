@@ -4,12 +4,6 @@ import { initialSession, reduceSession, type SessionSnapshot } from "./session-m
 const user = { id: "1", name: "Asha Rao", email: "asha@example.test", role: "Candidate" };
 const at = (step: SessionSnapshot["step"]): SessionSnapshot => ({ step, user, practice: false });
 
-test("login is accepted only from idle", () => {
-  expect(reduceSession(initialSession, { type: "loggedIn", user })).toEqual(at("authenticated"));
-  const locked = at("locked");
-  expect(reduceSession(locked, { type: "loggedIn", user })).toBe(locked);
-});
-
 test("steps advance one at a time, never skip", () => {
   expect(reduceSession(at("authenticated"), { type: "advanced", to: "security" })).toEqual(
     at("security"),

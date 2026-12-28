@@ -90,7 +90,6 @@ const createBuffer = () => {
       data.set(bytes, length);
       length += bytes.length;
     },
-    // Drops the first `count` bytes.
     shift: (count: number) => {
       data.copyWithin(0, count, length);
       length -= count;

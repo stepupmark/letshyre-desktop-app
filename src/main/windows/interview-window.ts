@@ -25,7 +25,6 @@ const isBlockedKey = (input: Electron.Input): boolean => {
   return mod && (key === "r" || key === "+" || key === "-" || key === "=" || key === "0");
 };
 
-// The display the candidate did setup on; the primary when there is none.
 const homeBounds = (): Electron.Rectangle => {
   const [setup] = windowsWithRole("setup");
   return (setup ? screen.getDisplayMatching(setup.getBounds()) : screen.getPrimaryDisplay()).bounds;
