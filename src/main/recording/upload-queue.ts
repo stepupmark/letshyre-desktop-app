@@ -1,6 +1,6 @@
 import { httpStatus, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
 import type { RecordingApi } from "@main/api/recording.api";
-import { record, type InterviewScope, type JournalEvent } from "@main/journal/event-journal";
+import { record, type InterviewScope } from "@main/journal/event-journal";
 import { isBusy, retryWhileBusy } from "@main/platform/atomic-write";
 import { logger } from "@main/platform/logger";
 import { scopeOf, type Manifest, type SpillStore } from "./spill-store";
@@ -82,13 +82,8 @@ export const createUploadQueue = ({
   let refusedRests = 0;
   let unsure = 0;
   const scope = scopeOf(manifest);
-  let lost = false;
-  const recordLoss = (event: JournalEvent) => {
-    lost = true;
-    record(event, scope);
-  };
   const reportLoss = () => {
-    if (scope && lost && manifest.finished) onLateLoss?.(scope);
+    if (scope && manifest.finished) onLateLoss?.(scope);
   };
 
   const uploadId = (): Promise<string> => {
@@ -98,7 +93,7 @@ export const createUploadQueue = ({
       .then(async (id) => {
         manifest.uploadId = id;
         await store.saveManifest(manifest);
-        record({ type: "recording.uploadStarted" });
+        record({ type: "recording.uploadStarted" }, scope);
         return id;
       })
       .finally(() => {
@@ -118,7 +113,7 @@ export const createUploadQueue = ({
     restarting = true;
     uploadGeneration += 1;
     lostSessions += 1;
-    record({ type: "recording.sessionLost" });
+    record({ type: "recording.sessionLost" }, scope);
     try {
       manifest.uploadId = null;
       manifest.sent = [];
@@ -149,7 +144,7 @@ export const createUploadQueue = ({
 
   const skip = async (index: number, reason: string) => {
     manifest.incomplete = true;
-    recordLoss({ type: "recording.chunkLost", index, reason });
+    record({ type: "recording.chunkLost", index, reason }, scope);
     await store
       .drop(manifest.id, index)
       .catch((error: unknown) => logger.warn(`chunk ${index} could not be deleted`, error));
@@ -174,7 +169,7 @@ export const createUploadQueue = ({
     await store
       .saveManifest(manifest)
       .catch((error: unknown) => logger.warn("Recording status could not be saved", error));
-    recordLoss({ type: "recording.uploadIncomplete", status: status ?? null });
+    record({ type: "recording.uploadIncomplete", status: status ?? null }, scope);
     reportLoss();
   };
 
@@ -211,7 +206,7 @@ export const createUploadQueue = ({
           const status = httpStatus(error);
           refused.add(index);
           refusedRun += 1;
-          record({ type: "recording.chunkRefused", index, status: status ?? null });
+          record({ type: "recording.chunkRefused", index, status: status ?? null }, scope);
           if (refusedRun >= MAX_REFUSED_RUN) await restAfterRefusals(status);
           return null;
         }
@@ -229,7 +224,7 @@ export const createUploadQueue = ({
 
   const park = () => {
     if (parked || done || failed) return;
-    record({ type: "recording.parked", backlog: queue.length, signedIn: canSend() });
+    record({ type: "recording.parked", backlog: queue.length, signedIn: canSend() }, scope);
     onPark?.();
     parked = setTimeout(
       () => {
@@ -274,7 +269,7 @@ export const createUploadQueue = ({
       const id = await uploadId();
       if (!canSend() || failed) return;
       for (const index of refused)
-        recordLoss({ type: "recording.chunkLost", index, reason: "refused" });
+        record({ type: "recording.chunkLost", index, reason: "refused" }, scope);
       const sentBefore = manifest.completeSent === true;
       if (!sentBefore) {
         manifest.completeSent = true;
@@ -293,8 +288,10 @@ export const createUploadQueue = ({
       }
       done = true;
       await discard();
-      record({ type: "recording.uploaded", chunks: manifest.nextIndex }, scope);
-      reportLoss();
+      // Counted from what was sent, so pieces lost before a restart are in it.
+      const missing = Math.max(0, manifest.nextIndex - manifest.sent.length);
+      record({ type: "recording.uploaded", chunks: manifest.nextIndex, missing }, scope);
+      if (missing > 0) reportLoss();
     } catch (error) {
       logger.warn("recording complete failed", error);
       const failure = classifyUploadError(error);

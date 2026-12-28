@@ -35,7 +35,8 @@ under `/user/v1/candidate/interview/ai/`:
 | `POST evidence/` | After the interview, per picture | Form: `session_id`, `frame`, the JPEG behind a strike              |
 
 A 404 is taken as "not built yet". Live events are then off for that interview, and the journal and
-pictures are tried again later. Pictures and unsent uploads are deleted after 7 days, journals after 30.
+pictures are tried again later. Pictures and unsent uploads are deleted after 7 days, journals after 30,
+or 8 days after they were sent.
 
 - Code: `src/main/interview/server-events.ts` (the list of events sent live),
   `src/main/interview/review-upload.ts`, `src/main/api/contract.api.ts`.
@@ -79,8 +80,9 @@ pictures are tried again later. Pictures and unsent uploads are deleted after 7 
 
 - Send the finished journal to the agreed address in its format, with the retry `review-upload.ts` has.
 - Live events carry `at` and `seq`, so the server can order them and drop a batch that was sent twice.
+  `seq` starts again when the app does, so a journal finished after a restart is ordered by `at`.
 - A journal can arrive twice: it is sent again when recording pieces are lost after the interview. The
-  later one replaces the earlier.
+  later one is complete, so it replaces the earlier.
 - Update the evidence section of [threat-model.md](./threat-model.md).
 
 **Done when** a test interview with a closed app and a strike shows both, with their times, to the hiring

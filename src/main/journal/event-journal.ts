@@ -22,21 +22,34 @@ let filePath = "";
 let activePath: string | null = null;
 let seq = 0;
 let writes = Promise.resolve();
-const listeners = new Set<(event: JournalEvent) => void>();
-// Uploaded runs are deleted at the next launch; any run is kept at most this long.
-const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+type Listener = (event: JournalEvent, scope?: InterviewScope) => void;
+const listeners = new Set<Listener>();
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_AGE_MS = 30 * DAY_MS;
+// Longer than a recording waits to be sent, so a late loss still finds the whole journal.
+const UPLOADED_AGE_MS = 8 * DAY_MS;
 const UPLOADED = ".uploaded";
+
+const exists = (path: string): Promise<boolean> =>
+  stat(path).then(
+    () => true,
+    () => false,
+  );
 
 const prune = async (dir: string) => {
   const names: string[] = await readdir(dir).catch(() => []);
   const now = Date.now();
   for (const name of names.filter((each) => each.endsWith(".journal"))) {
     const path = join(dir, name);
-    const uploaded = names.includes(`${name}${UPLOADED}`);
-    const old = await stat(path)
-      .then((info) => now - info.mtimeMs > MAX_AGE_MS)
-      .catch(() => false);
-    if (!uploaded && !old) continue;
+    const olderThan = (file: string, age: number) =>
+      stat(file).then(
+        (info) => now - info.mtimeMs > age,
+        () => false,
+      );
+    const expired =
+      (await olderThan(path, MAX_AGE_MS)) ||
+      (await olderThan(`${path}${UPLOADED}`, UPLOADED_AGE_MS));
+    if (!expired) continue;
     await rm(path, { force: true });
     await rm(`${path}${UPLOADED}`, { force: true });
   }
@@ -66,7 +79,7 @@ export const openJournal = async (): Promise<void> => {
   filePath = join(dir, `${new Date().toISOString().replaceAll(":", "-")}.journal`);
 };
 
-export const onRecord = (listener: (event: JournalEvent) => void): (() => void) => {
+export const onRecord = (listener: Listener): (() => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
@@ -96,10 +109,12 @@ export const readJournal = async (scope: InterviewScope): Promise<string> => {
 };
 
 export const journalUploaded = (scope: InterviewScope): Promise<boolean> =>
-  stat(`${interviewPath(scope)}${UPLOADED}`).then(
-    () => true,
-    () => false,
-  );
+  exists(`${interviewPath(scope)}${UPLOADED}`);
+
+export const hasJournal = async (scope: InterviewScope): Promise<boolean> => {
+  await writes;
+  return exists(interviewPath(scope));
+};
 
 // More was written after the upload, so it goes again.
 export const reopenJournal = (scope: InterviewScope): Promise<void> =>
@@ -113,12 +128,15 @@ export const markJournalUploaded = (scope: InterviewScope): Promise<void> =>
 export const record = (event: JournalEvent, scope?: InterviewScope): void => {
   if (!key) throw new Error("Journal written before openJournal()");
   const path = scope ? interviewPath(scope) : (activePath ?? filePath);
+  // A journal already deleted is not started again with only its end in it.
+  const target = async () =>
+    !scope || path === activePath || (await exists(path)) ? path : filePath;
   const entry = { seq: ++seq, at: Date.now(), ...event };
   const line = encodeRecord(key, entry);
   writes = writes
-    .then(() => appendFile(path, `${line}\n`))
+    .then(async () => appendFile(await target(), `${line}\n`))
     .catch((error: unknown) => logger.error("journal write failed", error));
-  for (const listener of listeners) listener(entry);
+  for (const listener of listeners) listener(entry, scope);
 };
 
 export const flushJournal = (): Promise<void> => writes;

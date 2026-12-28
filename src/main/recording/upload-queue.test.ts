@@ -15,7 +15,11 @@ const refused = (status: number) =>
     data: null,
   });
 
-const setup = (chunk: RecordingApi["chunk"], canSend = () => true) => {
+const setup = (
+  chunk: RecordingApi["chunk"],
+  canSend = () => true,
+  earlier: Partial<Manifest> = {},
+) => {
   const api = {
     start: vi.fn(async () => "upload-1"),
     chunk: vi.fn(chunk),
@@ -40,6 +44,7 @@ const setup = (chunk: RecordingApi["chunk"], canSend = () => true) => {
     nextIndex: 0,
     finished: false,
     createdAt: 0,
+    ...earlier,
   };
   const onLateLoss = vi.fn();
   const queue = createUploadQueue({ api, store, manifest, canSend, onLateLoss });
@@ -193,6 +198,16 @@ test("only a recording the server has joined counts as safe to delete", async ()
   expect(await answering("uploading")).toBe("unsure");
   expect(await outcomeOf(() => Promise.reject(refused(503)))).toBe("unsure");
   expect(await outcomeOf(() => Promise.reject(refused(404)))).toBe("gone");
+});
+
+test("a piece lost before a restart is reported when the upload finishes after it", async () => {
+  const { queue, onLateLoss } = setup(async () => undefined, undefined, {
+    nextIndex: 3,
+    sent: [0, 2],
+    finished: true,
+  });
+  queue.resume();
+  await vi.waitFor(() => expect(onLateLoss).toHaveBeenCalledTimes(1));
 });
 
 test("a chunk another program has open is read again, not dropped", async () => {

@@ -74,7 +74,9 @@ export const createServerEvents = (api: ContractApi) => {
           sending = false;
         }
       };
-      const off = onRecord((event) => {
+      const off = onRecord((event, scope) => {
+        // Another interview's recording can still be uploading.
+        if (scope && scope.sessionId !== ids.sessionId) return;
         if (supported && FORWARDED.has(event.type)) queue = [...queue, event].slice(-MAX_QUEUED);
       });
       const timer = setInterval(() => void flush(), FLUSH_MS);

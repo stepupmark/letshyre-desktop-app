@@ -5,6 +5,7 @@ import { z } from "zod";
 import { isPermanentRefusal } from "@main/api/api-error";
 import { UNSUPPORTED, type ContractApi } from "@main/api/contract.api";
 import {
+  hasJournal,
   interviewFileKey,
   journalUploaded,
   markJournalUploaded,
@@ -79,7 +80,8 @@ export const createReviewUploads = (contract: ContractApi) => {
           if (!lines) return true;
           if (!isActive()) return null;
           if ((await contract.uploadJournal(scope, lines)) === UNSUPPORTED) return false;
-          if (!reopened.has(key)) await markJournalUploaded(scope);
+          await markJournalUploaded(scope);
+          if (reopened.has(key)) await reopenJournal(scope);
           return true;
         })(),
         (async () => {
@@ -121,8 +123,12 @@ export const createReviewUploads = (contract: ContractApi) => {
   ): Promise<void> => {
     const scope = { userId, sessionId, interviewId };
     const key = interviewFileKey(scope);
-    queued.set(key, { scope, createdAt: Date.now() });
+    // A job already waiting keeps its age, and with it the date its pictures are deleted.
+    const waiting = await stat(join(directory(), `${key}.enc`)).catch(() => null);
+    const createdAt = queued.get(key)?.createdAt ?? waiting?.mtimeMs ?? Date.now();
+    queued.set(key, { scope, createdAt });
     if (
+      !waiting &&
       !(await reviewFile(key)
         .write(JSON.stringify(scope))
         .catch((error: unknown) => {
@@ -140,6 +146,7 @@ export const createReviewUploads = (contract: ContractApi) => {
 
     // Sends an interview's journal again with what was added after it closed.
     sendAgain: async (scope: InterviewScope, isActive: () => boolean): Promise<void> => {
+      if (!(await hasJournal(scope))) return;
       const key = interviewFileKey(scope);
       reopened.add(key);
       retryAfter.delete(key);
