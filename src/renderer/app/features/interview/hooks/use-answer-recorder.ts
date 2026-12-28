@@ -22,6 +22,8 @@ const MIME_TYPE = "audio/webm;codecs=opus";
 const PARTIAL_MS = 5000;
 // Leaves time to hand the take to main before the interview runs out.
 const DEADLINE_MARGIN_MS = 2000;
+// A microphone that has not opened by now is stuck; Next waits while one opens.
+const OPEN_LIMIT_MS = 10_000;
 // The candidate is told this long before a take reaches its limit.
 const NEAR_LIMIT_MS = 15_000;
 
@@ -105,12 +107,19 @@ export function useAnswerRecorder({
     setCutOff(false);
     cutShort.current = false;
     const microphoneId = devices.data?.microphoneId;
+    const opening = setTimeout(() => {
+      take.abort();
+      fail("voice.errors.micUnavailable");
+      setStatus("idle");
+    }, OPEN_LIMIT_MS);
+    signal.addEventListener("abort", () => clearTimeout(opening), { once: true });
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: microphoneId ? { deviceId: { exact: microphoneId } } : true,
       });
     } catch {
+      clearTimeout(opening);
       if (!signal.aborted) {
         fail("voice.errors.micUnavailable");
         setStatus("idle");
@@ -130,6 +139,7 @@ export function useAnswerRecorder({
       void finishSpeech();
       return;
     }
+    clearTimeout(opening);
 
     const chunks: Blob[] = [];
     let warn: ReturnType<typeof setTimeout> | undefined;

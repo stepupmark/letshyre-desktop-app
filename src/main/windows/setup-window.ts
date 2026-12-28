@@ -9,11 +9,12 @@ import { fitSetupWindow } from "./window-fit";
 // Past this many crashes a minute, reloading would only loop; a fresh start is offered instead.
 const CRASH_LIMIT = 3;
 const CRASH_WINDOW_MS = 60_000;
-// A page that has not shown by now is not going to.
+// Longer than a slow disk needs to show the first page.
 const SHOW_LIMIT_MS = 30_000;
 
-const offerRestart = async (window: BrowserWindow): Promise<void> => {
+const offerRestart = async (window: BrowserWindow, signal: AbortSignal): Promise<void> => {
   const message: Electron.MessageBoxOptions = {
+    signal,
     type: "error",
     buttons: ["Restart the app", "Close"],
     defaultId: 0,
@@ -26,6 +27,7 @@ const offerRestart = async (window: BrowserWindow): Promise<void> => {
   const { response } = await (window.isVisible()
     ? dialog.showMessageBox(window, message)
     : dialog.showMessageBox(message));
+  if (signal.aborted) return;
   if (response === 0) app.relaunch();
   app.quit();
 };
@@ -52,10 +54,12 @@ export const createSetupWindow = (): BrowserWindow => {
   });
   let crashes: number[] = [];
   let offered = false;
+  // A slow page that shows after all takes the message away with it.
+  let shown = new AbortController();
   const offer = () => {
     if (offered || window.isDestroyed()) return;
     offered = true;
-    void offerRestart(window);
+    void offerRestart(window, shown.signal);
   };
   window.webContents.on("render-process-gone", (_event, details) => {
     logger.error("setup renderer gone", details.reason);
@@ -71,6 +75,9 @@ export const createSetupWindow = (): BrowserWindow => {
   window.once("closed", () => clearTimeout(unseen));
   window.once("ready-to-show", () => {
     clearTimeout(unseen);
+    shown.abort();
+    shown = new AbortController();
+    offered = false;
     if (maximize) window.maximize();
     window.show();
   });

@@ -189,7 +189,7 @@ const VIRTUAL_CAMERA_KEYWORDS = [
 
 // HDMI capture cards are real hardware that can carry another machine's picture; they are
 // reported, not blocked.
-const CAPTURE_CARD_KEYWORDS = ["cam link", "hdmi capture", "capture card"];
+const CAPTURE_CARD_KEYWORDS = ["cam link", "hdmi capture", "video capture", "capture card"];
 // Cheap cards are named only this; "USB Video Device" is an ordinary webcam.
 const CAPTURE_CARD_NAME = "usb video";
 

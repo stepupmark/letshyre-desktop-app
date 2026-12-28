@@ -114,6 +114,7 @@ test("a virtual camera blocks only while something feeds it", () => {
 test("a plain webcam is not a capture card", () => {
   expect(isCaptureCard("USB Video Device (0c45:6366)")).toBe(false);
   expect(isCaptureCard("USB Video (534d:2109)")).toBe(true);
+  expect(isCaptureCard("USB Video Capture")).toBe(true);
 });
 
 test("automation is matched on the executable, not the folder it runs from", () => {

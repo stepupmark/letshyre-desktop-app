@@ -51,7 +51,7 @@ stays open.
 
 **The sentinel (built on Windows; macOS partial).** A separate utility process scans processes,
 windows, devices and displays through koffi (decision 0004). Main restarts it if it exits or
-goes quiet for 10 seconds, and treats every check as unverified meanwhile. Close accepts only
+goes quiet for 10 seconds (30 while it starts), and treats every check as unverified meanwhile. Close accepts only
 blocklisted names or PIDs from the latest scan, and never touches this app's own processes. An
 app the candidate closed is closed again whenever it starts until the session ends (decision
 0017); nothing on the machine is changed to stop it starting.
