@@ -128,9 +128,10 @@ answering for 10 seconds and takes the interview window out of always-on-top. If
 silent after 40 seconds in a packaged build, the sentinel ends it; the interview is already
 saved and goes at the next sign-in. Both sides restart their silence count when their own timer
 fires late, so sleep and resume or a stall on our side never reads as the other going quiet, and
-main pins its window again after any stall of its own. A sleep costs one strike: for 30 seconds after
-waking, the lock screen, lost focus and a silent camera are recorded, not counted. The first time the window leaves
-full screen or is minimised is recorded too, and it counts when it happens again within a minute (decision 0029). Killing main also kills the sentinel, so at lock main starts
+main pins its window again after any stall of its own. A sleep or lock costs one strike: until 30
+seconds after unlocking, lost focus and a silent camera are recorded, not counted. One lock right after a counted one
+is recorded too; the next counts. The window may leave full screen or be minimised twice in an interview, not twice
+in a minute, before it counts (decision 0029). Killing main also kills the sentinel, so at lock main starts
 a detached copy of the app (`--restore-guard`) that waits for main to exit and restores the
 taskbar from the restore file; the next launch does the same. The guard knows main by PID and
 start time and holds a handle to it, so a reused PID never keeps it waiting or sets it off. A page that leaves a click or

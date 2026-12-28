@@ -221,15 +221,15 @@ test("a sleep and the lock screen after it are one strike, and the next sleep co
   const controller = controllerWith({ start: async () => started });
   await controller.begin();
   const sleep = (ms: number) => {
-    controller.suspend();
+    controller.suspend("sleep");
     vi.setSystemTime(Date.now() + ms);
-    controller.resume();
+    controller.resume("sleep");
   };
   sleep(120_000);
   controller.report("camera_lost", []);
   vi.setSystemTime(Date.now() + 12_000);
-  controller.suspend();
-  controller.resume();
+  controller.suspend("lock");
+  controller.resume("lock");
   expect(controller.view().strikes).toBe(1);
 
   vi.setSystemTime(Date.now() + 40_000);
@@ -237,7 +237,34 @@ test("a sleep and the lock screen after it are one strike, and the next sleep co
   expect(controller.view().strikes).toBe(2);
 });
 
-test("leaving full screen counts when it happens again within a minute", async () => {
+test("locking again and again is not covered by the first strike", async () => {
+  const controller = controllerWith({ start: async () => started });
+  await controller.begin();
+  for (let i = 0; i < 5; i += 1) {
+    controller.suspend("lock");
+    vi.setSystemTime(Date.now() + 120_000);
+    controller.resume("lock");
+    vi.setSystemTime(Date.now() + 10_000);
+  }
+  expect(controller.view().strikes).toBe(3);
+});
+
+test("a camera that stops while the computer is locked is part of that absence", async () => {
+  const controller = controllerWith({ start: async () => started });
+  await controller.begin();
+  controller.suspend("lock");
+  controller.suspend("sleep");
+  controller.resume("sleep");
+  vi.setSystemTime(Date.now() + 60_000);
+  controller.report("camera_lost", []);
+  expect(controller.view().strikes).toBe(1);
+  controller.resume("lock");
+  vi.setSystemTime(Date.now() + 31_000);
+  controller.report("camera_lost", []);
+  expect(controller.view().strikes).toBe(2);
+});
+
+test("leaving full screen is free twice, unless it happens again within a minute", async () => {
   const controller = controllerWith({ start: async () => started });
   await controller.begin();
   controller.report("window_minimize", []);
@@ -246,6 +273,12 @@ test("leaving full screen counts when it happens again within a minute", async (
   vi.setSystemTime(Date.now() + 20_000);
   controller.report("fullscreen_exit", []);
   expect(controller.view().strikes).toBe(1);
+
+  for (const strikes of [1, 2]) {
+    vi.setSystemTime(Date.now() + 61_000);
+    controller.report("fullscreen_exit", []);
+    expect(controller.view().strikes).toBe(strikes);
+  }
 });
 
 test("a deadline corrected while an answer is sent does not stop the clock for good", () => {

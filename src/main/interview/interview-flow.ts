@@ -133,14 +133,16 @@ export const createInterviewFlow = (options: FlowOptions) => {
   let scope: InterviewScope | null = null;
   let evidenceWrites = new Set<Promise<void>>();
 
-  const onSuspend = () => controller?.suspend();
-  const onResume = () => controller?.resume();
+  const onSuspend = () => controller?.suspend("sleep");
+  const onLock = () => controller?.suspend("lock");
+  const onResume = () => controller?.resume("sleep");
+  const onUnlock = () => controller?.resume("lock");
   const watchPower = (on: boolean) => {
     const method = on ? "on" : "off";
     powerMonitor[method]("suspend", onSuspend);
-    powerMonitor[method]("lock-screen", onSuspend);
+    powerMonitor[method]("lock-screen", onLock);
     powerMonitor[method]("resume", onResume);
-    powerMonitor[method]("unlock-screen", onResume);
+    powerMonitor[method]("unlock-screen", onUnlock);
   };
 
   // The OS-level lockdown ends with the interview; the window stays locked until the

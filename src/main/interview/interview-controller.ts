@@ -91,6 +91,8 @@ type ControllerOptions = {
   onLateSubmit: () => void;
 };
 
+type Absence = "sleep" | "lock";
+
 const startFailureOf = (error: unknown): StartFailure => {
   if (!isAxiosError(error)) return "unavailable";
   if (!error.response) return "network";
@@ -123,6 +125,7 @@ export const createInterviewController = (options: ControllerOptions) => {
   const clock = createInterviewClock(durationMs, () => dispatch({ type: "timeUp" }));
   const { remainingMs } = clock;
   let suspendedAt: { wall: number; mono: number } | null = null;
+  const absence = new Set<Absence>();
   let network: NodeJS.Timeout | null = null;
   let retry: NodeJS.Timeout | null = null;
   let draftTimer: NodeJS.Timeout | null = null;
@@ -654,18 +657,25 @@ export const createInterviewController = (options: ControllerOptions) => {
 
     // Sleep or a locked screen is a strike. Whether the clock moved while the machine slept
     // differs by platform, so the wall-clock gap is charged on resume.
-    suspend: (): void => {
+    suspend: (kind: Absence): void => {
+      if (!isLive(state.phase)) return;
+      absence.add(kind);
       // A locked screen that then sleeps is one absence.
-      if (!isLive(state.phase) || suspendedAt) return;
+      if (suspendedAt) return;
       suspendedAt = { wall: Date.now(), mono: performance.now() };
-      report("system_suspend", []);
+      const decision = report("system_suspend", []);
+      excuses.left(decision === "strike" || decision === "terminate");
     },
 
-    resume: (): void => {
+    resume: (kind: Absence): void => {
+      // An unlocked computer is awake, but one that woke up may still be locked.
+      if (kind === "lock") absence.clear();
+      else absence.delete(kind);
+      if (absence.size > 0) return;
       const since = suspendedAt;
       suspendedAt = null;
       if (!since || !isLive(state.phase)) return;
-      excuses.woke();
+      excuses.cameBack();
       const missed = Date.now() - since.wall - (performance.now() - since.mono);
       if (typeof link === "object" && !clock.isRunning()) {
         // Otherwise a sleeping computer would stretch the pause.
