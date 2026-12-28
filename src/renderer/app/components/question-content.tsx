@@ -63,12 +63,14 @@ const parseBlocks = (source: string): Block[] => {
   return blocks;
 };
 
-// Stars between letters or digits on both sides are code, as in 2**3**2, not bold.
-const INLINE = /(`[^`]+`|(?<![\p{L}\p{N}])\*\*[^*]+\*\*|\*\*[^*]+\*\*(?![\p{L}\p{N}]))/gu;
+// Stars are also the power operator, so x ** 2 + y ** 2 and (x)**2 + y**2 are not bold.
+const INLINE = /(`[^`]+`|(?<![\p{L}\p{N})\]])\*\*(?!\s)[^*]+(?<!\s)\*\*(?![\p{L}\p{N}]))/gu;
 
 const inline = (text: string, key: string): ReactNode[] =>
   text.split(INLINE).map((part, index) => {
-    if (/^`[^`]+`$/.test(part)) {
+    // Splitting on a group puts every match at an odd index.
+    if (index % 2 === 0) return part;
+    if (part.startsWith("`")) {
       return (
         <code
           key={`${key}-${index}`}
@@ -78,14 +80,11 @@ const inline = (text: string, key: string): ReactNode[] =>
         </code>
       );
     }
-    if (/^\*\*[^*]+\*\*$/.test(part)) {
-      return (
-        <strong key={`${key}-${index}`} className="font-semibold">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return part;
+    return (
+      <strong key={`${key}-${index}`} className="font-semibold">
+        {part.slice(2, -2)}
+      </strong>
+    );
   });
 
 export function CodeBlock({ code }: { code: string }) {
