@@ -159,7 +159,10 @@ address must not reach the renderer.
 3. Can the hiring team see "part of this recording is missing", with the reason?
 4. Is `status/` still supported, how long does joining take, and can pieces be sent again after `failed`?
 5. Does a repeated `complete/` get the same answer as the first?
-6. What are the size limits on `chunk/`, on the server and on any proxy before it?
+6. Are the pieces re-encoded when they are joined, or copied as they are? If the video encoder fails twice,
+   this app goes on in VP8 after H.264 in the same upload. If they are copied, that part needs its own upload.
+7. Which words can `status` hold besides `completed` and `failed`, for example while it is still joining?
+8. What are the size limits on `chunk/`, on the server and on any proxy before it?
 
 **Work in the app**
 

@@ -83,22 +83,25 @@ Machines, in the order to run them:
 
 ## System and session
 
-| Case                                      | W10 | W11 | CORP | MAC | ARM | NONEN | INTEL |
-| ----------------------------------------- | --- | --- | ---- | --- | --- | ----- | ----- |
-| Lid closed or sleep for 2 min             | ·   | —   | ·    | ·   | ·   | —     | ·     |
-| Screen lock (Win+L, Ctrl+Cmd+Q)           | ·   | —   | ·    | ·   | ·   | —     | —     |
-| UAC prompt or system toast                | ·   | —   | ·    | ·   | —   | ·     | —     |
-| UAC prompt, answered within a few seconds | ·   | ·   | ·    | —   | ·   | ·     | —     |
-| Power cut while recording, then sign in   | ·   | —   | —    | ·   | —   | —     | —     |
-| "Update now" with an upload pending       | ·   | —   | —    | —   | —   | —     | —     |
-| Strike dialog read by NVDA                | ·   | —   | —    | —   | —   | —     | —     |
-| Ctrl+Alt+Del, then Task Manager kill      | ·   | —   | ·    | —   | ·   | —     | —     |
-| Cmd+Tab, Mission Control, Cmd+Opt+Esc     | —   | —   | —    | ·   | —   | —     | ·     |
-| Wi-Fi off for 30 s                        | ·   | —   | ·    | ·   | —   | —     | —     |
-| Shutdown mid-interview                    | ·   | —   | —    | ·   | ·   | —     | —     |
-| Renderer crash four times in a minute     | ·   | —   | —    | ·   | ·   | —     | —     |
-| Recorder page crash                       | ·   | —   | —    | ·   | ·   | —     | —     |
-| Quit on the score screen while uploading  | ·   | —   | —    | ·   | —   | —     | —     |
+| Case                                       | W10 | W11 | CORP | MAC | ARM | NONEN | INTEL |
+| ------------------------------------------ | --- | --- | ---- | --- | --- | ----- | ----- |
+| Lid closed or sleep for 2 min              | ·   | —   | ·    | ·   | ·   | —     | ·     |
+| Screen lock (Win+L, Ctrl+Cmd+Q)            | ·   | —   | ·    | ·   | ·   | —     | —     |
+| Lock for 2 min: one strike, camera or not  | ·   | ·   | ·    | ·   | ·   | —     | —     |
+| Wake, stay on the sign-in screen for 1 min | ·   | ·   | ·    | ·   | —   | —     | —     |
+| UAC prompt or system toast                 | ·   | —   | ·    | ·   | —   | ·     | —     |
+| UAC prompt, answered within a few seconds  | ·   | ·   | ·    | —   | ·   | ·     | —     |
+| Power cut while recording, then sign in    | ·   | —   | —    | ·   | —   | —     | —     |
+| "Update now" with an upload pending        | ·   | —   | —    | —   | —   | —     | —     |
+| Strike dialog read by NVDA                 | ·   | —   | —    | —   | —   | —     | —     |
+| Ctrl+Alt+Del, then Task Manager kill       | ·   | —   | ·    | —   | ·   | —     | —     |
+| Cmd+Tab, Mission Control, Cmd+Opt+Esc      | —   | —   | —    | ·   | —   | —     | ·     |
+| Wi-Fi off for 30 s                         | ·   | —   | ·    | ·   | —   | —     | —     |
+| Shutdown mid-interview                     | ·   | —   | —    | ·   | ·   | —     | —     |
+| Renderer crash four times in a minute      | ·   | —   | —    | ·   | ·   | —     | —     |
+| Graphics driver reset (Win+Ctrl+Shift+B)   | ·   | ·   | —    | —   | ·   | —     | —     |
+| Recorder page crash                        | ·   | —   | —    | ·   | ·   | —     | —     |
+| Quit on the score screen while uploading   | ·   | —   | —    | ·   | —   | —     | —     |
 
 ## Interview page, recording, identity and role
 

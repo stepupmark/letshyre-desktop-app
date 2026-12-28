@@ -43,15 +43,20 @@ Checks run on this commit:
 
 Updated 2026-12-28, on branch `fix/edge-cases`. The findings below are kept as they were written.
 
-| Findings                     | State                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------- |
-| 1–12, 15, 17, 19, 20, 22, 23 | Fixed in the app. The sleep and full-screen rules are in decision 0029                |
-| 14                           | Unfinished checks fixed; the menu bar list needs a Mac                                |
-| 16                           | The app asks `status/` after a lost reply; not tried against the real server          |
-| 21                           | Fixed, except the photo-try list, which stays: removing it would hand out fresh tries |
-| 13                           | Open: needs a laptop with the NVIDIA App, and one with AMD graphics                   |
-| 18                           | Open: needs the backend's answer on skipping a question                               |
-| 24                           | Waits for a second language                                                           |
+| Findings                          | State                                                                                               |
+| --------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 2–5, 7–12, 15, 17, 19, 20, 22, 23 | Fixed in the app                                                                                    |
+| 1                                 | Fixed; whether Windows stops the camera while locked needs a laptop. The rules are in decision 0029 |
+| 6                                 | Fixed: a late loss sends the whole journal again, also after a restart                              |
+| 14                                | Unfinished checks fixed; the menu bar list needs a Mac                                              |
+| 16                                | Our copy is deleted only when `status/` says `completed`; not tried against the real server         |
+| 21                                | Fixed, except the photo-try list, which stays: removing it would hand out fresh tries               |
+| 13                                | Open: needs a laptop with the NVIDIA App, and one with AMD graphics                                 |
+| 18                                | Open: needs the backend's answer on skipping a question                                             |
+| 24                                | Waits for a second language                                                                         |
+
+A review of these fixes on the same day found faults in 1, 5–8, 16 and 22. They are
+fixed on the same branch. Still open from it: whether the server can join H.264 and VP8 pieces (5).
 
 Phase 4 needs devices and has not started. The backend work of phase 5 is in `backend-follow-ups.md`.
 

@@ -104,11 +104,12 @@ export const startCompositor = async ({
   // Segments drain one after another so chunks reach main in recording order.
   let flushes = Promise.resolve();
   let encoderRestarts = 0;
-  // A graphics driver reset takes the hardware encoder with it, so the next segment avoids it.
+  // Tried once more as it was: the server may not be able to join pieces of two codecs. A
+  // hardware encoder that fails again is given up for VP8.
   const onEncoderFailed = () => {
     if (stopped || encoderRestarts >= ENCODER_RESTARTS) return;
     encoderRestarts += 1;
-    mimeType = softwareMime();
+    if (encoderRestarts > 1) mimeType = softwareMime();
     try {
       nextSegment();
     } catch {
