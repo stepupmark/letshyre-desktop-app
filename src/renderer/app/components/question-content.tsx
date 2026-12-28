@@ -63,8 +63,11 @@ const parseBlocks = (source: string): Block[] => {
   return blocks;
 };
 
+// Stars between letters or digits on both sides are code, as in 2**3**2, not bold.
+const INLINE = /(`[^`]+`|(?<![\p{L}\p{N}])\*\*[^*]+\*\*|\*\*[^*]+\*\*(?![\p{L}\p{N}]))/gu;
+
 const inline = (text: string, key: string): ReactNode[] =>
-  text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, index) => {
+  text.split(INLINE).map((part, index) => {
     if (/^`[^`]+`$/.test(part)) {
       return (
         <code

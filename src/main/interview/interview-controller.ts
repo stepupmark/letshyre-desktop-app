@@ -165,7 +165,7 @@ export const createInterviewController = (options: ControllerOptions) => {
   const draftText = (): string => outbox.text(state.questionNumber);
 
   const stillDetected = (code: ViolationCode): boolean =>
-    Date.now() - (seenAt.get(code) ?? -Infinity) < STILL_DETECTED_MS;
+    performance.now() - (seenAt.get(code) ?? -Infinity) < STILL_DETECTED_MS;
 
   const warningView = (): InterviewView["warning"] =>
     state.warning?.kind === "strike"
@@ -500,7 +500,7 @@ export const createInterviewController = (options: ControllerOptions) => {
   };
 
   const noteSeen = (code: ViolationCode) => {
-    seenAt.set(code, Date.now());
+    seenAt.set(code, performance.now());
   };
 
   // The Close button worked, so the warning says so without waiting for the next scan.
@@ -518,7 +518,7 @@ export const createInterviewController = (options: ControllerOptions) => {
     app: AppState | null = null,
   ): ViolationDecision | null => {
     if (!isLive(state.phase)) return null;
-    const now = Date.now();
+    const now = performance.now();
     if (app === "reopened") seenAt.delete(code);
     else noteSeen(code);
     const mode = excuses.covers(code) ? "flag" : options.modeOf(code);

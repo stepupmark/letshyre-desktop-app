@@ -9,9 +9,11 @@ import { fitSetupWindow } from "./window-fit";
 // Past this many crashes a minute, reloading would only loop; a fresh start is offered instead.
 const CRASH_LIMIT = 3;
 const CRASH_WINDOW_MS = 60_000;
+// A page that has not shown by now is not going to.
+const SHOW_LIMIT_MS = 30_000;
 
 const offerRestart = async (window: BrowserWindow): Promise<void> => {
-  const { response } = await dialog.showMessageBox(window, {
+  const message: Electron.MessageBoxOptions = {
     type: "error",
     buttons: ["Restart the app", "Close"],
     defaultId: 0,
@@ -19,7 +21,11 @@ const offerRestart = async (window: BrowserWindow): Promise<void> => {
     title: "The app stopped working",
     message: "The app stopped working",
     detail: "Restart it to carry on. Your sign-in and any saved interview are kept.",
-  });
+  };
+  // A dialog on a window that never showed would stay hidden with it.
+  const { response } = await (window.isVisible()
+    ? dialog.showMessageBox(window, message)
+    : dialog.showMessageBox(message));
   if (response === 0) app.relaunch();
   app.quit();
 };
@@ -46,19 +52,25 @@ export const createSetupWindow = (): BrowserWindow => {
   });
   let crashes: number[] = [];
   let offered = false;
+  const offer = () => {
+    if (offered || window.isDestroyed()) return;
+    offered = true;
+    void offerRestart(window);
+  };
   window.webContents.on("render-process-gone", (_event, details) => {
     logger.error("setup renderer gone", details.reason);
     if (window.isDestroyed()) return;
     const now = Date.now();
     crashes = [...crashes.filter((at) => now - at < CRASH_WINDOW_MS), now];
     if (crashes.length <= CRASH_LIMIT) void window.loadURL(`${rendererOrigin()}/`);
-    else if (!offered) {
-      offered = true;
-      void offerRestart(window);
-    }
+    else offer();
   });
   crashWhenHung(window, "setup");
+  // The dev server can take longer than this to build the first page.
+  const unseen = app.isPackaged ? setTimeout(offer, SHOW_LIMIT_MS) : undefined;
+  window.once("closed", () => clearTimeout(unseen));
   window.once("ready-to-show", () => {
+    clearTimeout(unseen);
     if (maximize) window.maximize();
     window.show();
   });

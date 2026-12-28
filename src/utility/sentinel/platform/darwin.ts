@@ -11,6 +11,7 @@ import type { Platform } from "./platform";
 
 const TIMEOUT_MS = 8000;
 const DEVICE_REFRESH_MS = 60_000;
+const DEVICE_RETRY_MS = 5000;
 const UTF8 = 0x0800_0100;
 const PROC_PIDTBSDINFO = 3;
 const BSDINFO_SIZE = 136;
@@ -44,31 +45,35 @@ const audioListSchema = z.object({
     .catch([]),
 });
 
-// system_profiler can take seconds, so it runs in the background and the scan reads the
-// last answer.
+// system_profiler can take seconds, so it runs in the background, from launch, and the scan
+// reads the last answer. No answer yet is an unverified check, never an empty list.
 const backgroundList = (dataType: string, parse: (json: unknown) => string[]) => {
-  let value: string[] = [];
-  let at = 0;
+  let value: string[] | null = null;
+  let at = -Infinity;
   let running = false;
+  const refresh = () => {
+    if (running || Date.now() - at <= (value ? DEVICE_REFRESH_MS : DEVICE_RETRY_MS)) return;
+    running = true;
+    execFile(
+      "system_profiler",
+      [dataType, "-json"],
+      { encoding: "utf8", timeout: TIMEOUT_MS * 4 },
+      (error, stdout) => {
+        running = false;
+        at = Date.now();
+        if (error) return;
+        try {
+          value = parse(JSON.parse(stdout || "{}"));
+        } catch {
+          value = null;
+        }
+      },
+    );
+  };
+  refresh();
   return (): string[] => {
-    if (!running && Date.now() - at > DEVICE_REFRESH_MS) {
-      running = true;
-      execFile(
-        "system_profiler",
-        [dataType, "-json"],
-        { encoding: "utf8", timeout: TIMEOUT_MS * 4 },
-        (error, stdout) => {
-          running = false;
-          at = Date.now();
-          if (error) return;
-          try {
-            value = parse(JSON.parse(stdout || "{}"));
-          } catch {
-            value = [];
-          }
-        },
-      );
-    }
+    refresh();
+    if (!value) throw new Error(`${dataType} has not answered yet`);
     return value;
   };
 };

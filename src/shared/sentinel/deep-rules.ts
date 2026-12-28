@@ -143,6 +143,7 @@ const OVERLAY_ALLOWED = new Set([
   "shellexperiencehost.exe",
   "textinputhost.exe",
   "nvidia share.exe",
+  "nvidia overlay.exe",
   "gamebar.exe",
   "gamebarftserver.exe",
   "widgets.exe",
@@ -189,7 +190,9 @@ const VIRTUAL_CAMERA_KEYWORDS = [
 
 // HDMI capture cards are real hardware that can carry another machine's picture; they are
 // reported, not blocked.
-const CAPTURE_CARD_KEYWORDS = ["cam link", "usb video", "hdmi capture", "capture card"];
+const CAPTURE_CARD_KEYWORDS = ["cam link", "hdmi capture", "capture card"];
+// Cheap cards are named only this; "USB Video Device" is an ordinary webcam.
+const CAPTURE_CARD_NAME = "usb video";
 
 // NVIDIA Broadcast filters the real webcam's own picture, so it is not a substitute feed.
 const VIRTUAL_CAMERA_ALLOWED = ["nvidia broadcast"];
@@ -422,8 +425,12 @@ export const hasVmGuestTools = (procs: readonly ProcessInfo[]): boolean =>
     (proc) => VM_GUEST_PROCESSES.has(lower(proc.name)) || lower(proc.name).startsWith("prl_tools"),
   );
 
-export const isCaptureCard = (label: string): boolean =>
-  includesAny(lower(label), CAPTURE_CARD_KEYWORDS);
+export const isCaptureCard = (label: string): boolean => {
+  const name = lower(label);
+  // Chromium adds the USB ids: "USB Video (534d:2109)".
+  const bare = name.replace(/\s*\([\da-f]{4}:[\da-f]{4}\)$/, "");
+  return bare === CAPTURE_CARD_NAME || includesAny(name, CAPTURE_CARD_KEYWORDS);
+};
 
 export const isVirtualCamera = (label: string): boolean => {
   const name = lower(label);

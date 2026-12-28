@@ -32,6 +32,8 @@ let stored: Promise<Tries> | null = null;
 // and one candidate's pause is never another's. They start over once the pause has passed.
 const usedBy = async (userId: string) => {
   const entry = (await (stored ??= read()))[userId];
+  // Left by a clock that was ahead: the pause starts now instead of lasting until then.
+  if (entry && entry.at > Date.now()) entry.at = Date.now();
   return entry && Date.now() - entry.at < PHOTO_COOLDOWN_MS ? entry : { used: 0, at: 0 };
 };
 

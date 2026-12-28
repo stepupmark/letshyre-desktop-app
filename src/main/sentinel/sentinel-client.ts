@@ -47,6 +47,8 @@ const TIMEOUT_MS: Record<SentinelOp, number> = {
 const PING_INTERVAL_MS = 2000;
 // Silence this long means the sentinel is hung; it is killed and restarted.
 const SILENCE_LIMIT_MS = 10_000;
+// Loading native code takes longer on a slow disk or with antivirus reading along.
+const START_LIMIT_MS = 30_000;
 // A beat this late means the machine slept or main stood still, not that the sentinel did.
 const BEAT_GAP_MS = 5000;
 const RESTART_DELAYS_MS = [1000, 2000, 5000, 10_000, 30_000];
@@ -157,7 +159,7 @@ export const startSentinel = (): void => {
     if (now - lastBeat > BEAT_GAP_MS) lastHeard = now;
     lastBeat = now;
     if (!child) return;
-    if (now - lastHeard > SILENCE_LIMIT_MS) {
+    if (now - lastHeard > (ready ? SILENCE_LIMIT_MS : START_LIMIT_MS)) {
       logger.warn("sentinel stopped answering; restarting it");
       child.kill();
       return;

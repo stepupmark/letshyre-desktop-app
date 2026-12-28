@@ -8,6 +8,7 @@ import {
   findVirtualAudio,
   findVirtualCameras,
   findWindowThreats,
+  isCaptureCard,
   keepPersistent,
   OVERLAY_MIN_VISIBLE_MS,
   type ProcessInfo,
@@ -108,6 +109,11 @@ test("a virtual camera blocks only while something feeds it", () => {
     { type: "virtualCamera", name: "OBS Virtual Camera" },
     { type: "virtualCamera", name: "ManyCam Virtual Webcam", pid: 40 },
   ]);
+});
+
+test("a plain webcam is not a capture card", () => {
+  expect(isCaptureCard("USB Video Device (0c45:6366)")).toBe(false);
+  expect(isCaptureCard("USB Video (534d:2109)")).toBe(true);
 });
 
 test("automation is matched on the executable, not the folder it runs from", () => {

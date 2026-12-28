@@ -1,3 +1,4 @@
+import { performance } from "node:perf_hooks";
 import type {
   AppState,
   ViolationCode,
@@ -60,7 +61,7 @@ export const createAppCloser = ({
   report,
   onClosed,
   onCleared,
-  now = Date.now,
+  now = () => performance.now(),
 }: Options) => {
   const incidents = new Map<string, Incident>();
   let stopped = false;

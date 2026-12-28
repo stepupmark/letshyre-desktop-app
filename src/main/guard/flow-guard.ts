@@ -53,11 +53,11 @@ const tick = async (door: boolean): Promise<GuardState["status"]> => {
 };
 
 let nudging = false;
-let doorPending = 0;
+let door: Promise<GuardState["status"]> | null = null;
 
 // A blocked app that just started is checked now rather than on the next tick.
 onProcessStarted((name) => {
-  if (!running || doorPending || nudging || !isSuspiciousStart(name)) return;
+  if (!running || door || nudging || !isSuspiciousStart(name)) return;
   nudging = true;
   void tick(false).finally(() => {
     nudging = false;
@@ -68,7 +68,7 @@ const loop = async (): Promise<void> => {
   if (!running) return;
   const run = generation;
   try {
-    if (!doorPending) await tick(false);
+    if (!door) await tick(false);
   } catch (error) {
     logger.warn("guard scan failed", error);
   } finally {
@@ -93,11 +93,10 @@ export const stopGuard = (): void => {
 };
 
 // A fresh check right before a step change. A scan that misses the deadline blocks.
-export const doorCheck = async (): Promise<GuardState["status"]> => {
-  doorPending += 1;
-  try {
-    return await tick(true);
-  } finally {
-    doorPending -= 1;
-  }
+export const doorCheck = (): Promise<GuardState["status"]> => {
+  // Two at once share one scan; the second would make the first look out of date.
+  door ??= tick(true).finally(() => {
+    door = null;
+  });
+  return door;
 };
