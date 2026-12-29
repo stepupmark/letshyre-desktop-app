@@ -22,9 +22,10 @@ export const launchDesktop = async (args: string[] = [], env: NodeJS.ProcessEnv 
   return app;
 };
 
-// The fake camera and a recorded voice stand in for the candidate.
-export const launchWithMedia = () =>
-  launchDesktop(
+// The fake camera and a recorded voice stand in for the candidate. Windows' own privacy setting
+// says nothing about them, and CI machines have it off.
+export const launchWithMedia = async () => {
+  const app = await launchDesktop(
     [
       "--use-fake-device-for-media-stream",
       "--use-fake-ui-for-media-stream",
@@ -32,6 +33,11 @@ export const launchWithMedia = () =>
     ],
     { PROCTOR_FAKE_VISION: "off" },
   );
+  await app.evaluate(({ systemPreferences }) => {
+    systemPreferences.getMediaAccessStatus = () => "granted";
+  });
+  return app;
+};
 
 // A locked window can refuse to close, so it is killed after a while.
 export const closeApp = async (app: ElectronApplication) => {

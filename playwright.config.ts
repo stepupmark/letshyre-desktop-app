@@ -8,6 +8,8 @@ export default defineConfig({
   reporter: "list",
   use: { trace: "retain-on-failure", screenshot: "only-on-failure", actionTimeout: 15_000 },
   outputDir: "test-results",
+  // CI machines draw text edges differently, so the pictures are compared only on a developer's PC.
+  ignoreSnapshots: Boolean(process.env["CI"]),
   webServer: {
     command: "node scripts/mock-backend.ts",
     url: "http://127.0.0.1:4010/mock/recordings",
