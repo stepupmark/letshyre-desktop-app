@@ -2,7 +2,6 @@ import { LoaderCircle } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { duration, easeOut } from "@/lib/motion";
 
-// The busy icon inside a button; the button's own gap spaces it from the label.
 export function Spinner({ show }: { show: boolean }) {
   return (
     <AnimatePresence initial={false}>

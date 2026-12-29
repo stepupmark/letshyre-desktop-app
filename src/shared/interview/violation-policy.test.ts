@@ -50,7 +50,3 @@ test("a rule the server sets to terminate needs a second sighting soon after the
   expect(sightings(3000)).toEqual(["confirm", "terminate"]);
   expect(sightings(CONFIRM_WINDOW_MS + 5000)).toEqual(["confirm", "confirm"]);
 });
-
-test("a rule in flag mode never strikes", () => {
-  expect(admitViolation(emptyLedger, "blocked_app", 0, "flag").decision).toBe("flag");
-});

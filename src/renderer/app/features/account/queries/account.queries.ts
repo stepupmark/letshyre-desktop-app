@@ -16,7 +16,6 @@ export const scorecardsQuery = () =>
     staleTime: 60_000,
   });
 
-// Loaded only when the candidate presses play; the bytes come through main.
 export const spokenAnswerQuery = (id: string, index: number) =>
   queryOptions({
     queryKey: accountKeys.spokenAnswer(id, index),

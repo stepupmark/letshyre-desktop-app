@@ -8,7 +8,6 @@ export const dashboardKeys = {
   practice: () => [...dashboardKeys.all, "practice"] as const,
 };
 
-// Whether this computer can keep the sign-in encrypted between launches.
 export const keystoreQuery = () =>
   queryOptions({
     queryKey: dashboardKeys.keystore(),

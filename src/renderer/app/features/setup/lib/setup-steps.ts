@@ -6,7 +6,6 @@ export const HAS_LANGUAGE_CHOICE = LANGUAGES.length > 1;
 
 export type IdentityStage = "voice" | "photo" | "result";
 
-// The steps in the bar. Taking the photo and seeing its result are one step.
 const STEPS = [
   { id: "language", label: "steps.language" },
   { id: "security", label: "steps.computer" },
@@ -31,7 +30,6 @@ export const stepsAt = (step: SessionStep, identityStage: IdentityStage | null) 
   return { steps: SHOWN, current: SHOWN.findIndex((item) => item.id === id) };
 };
 
-// Where each step's back button goes. The first step goes home by leaving setup.
 const BACK = {
   authenticated: { to: "authenticated", label: "account.nav.home" },
   security: { to: "authenticated", label: "account.nav.home" },

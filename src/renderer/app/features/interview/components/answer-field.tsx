@@ -23,7 +23,6 @@ type AnswerFieldProps = {
   paused: boolean;
   isLast: boolean;
   onSkip: () => void;
-  // Beside the editor title: folds the question away.
   editorAction: ReactNode;
   errorId: string | undefined;
 };

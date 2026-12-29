@@ -10,9 +10,7 @@ type CameraViewfinderProps = {
   failed: boolean;
   onPlaying: () => void;
   photo: CapturedPhoto | null;
-  // A photo taken just now flashes in; one kept from earlier does not.
   flash: boolean;
-  // Said on the picture, where the candidate is already looking.
   guidance: string | null;
   countdown: number | null;
 };

@@ -90,7 +90,6 @@ export const IDENTITY_COPY = {
   description: "violations.faceMismatch.description",
 } as const;
 
-// Detector labels to the words the candidate reads.
 export const OBJECT_NAMES = {
   "cell phone": "violations.objects.cellPhone",
   laptop: "violations.objects.laptop",

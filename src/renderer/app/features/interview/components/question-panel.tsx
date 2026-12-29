@@ -19,7 +19,6 @@ import { QuestionFooter, type DraftState } from "./question-footer";
 import { QuestionSkeleton } from "./question-skeleton";
 import { SignInAgain } from "./sign-in-again";
 
-// Longer questions read better a size smaller.
 const SHORT_QUESTION = 240;
 const SKELETON_AFTER_MS = 1000;
 

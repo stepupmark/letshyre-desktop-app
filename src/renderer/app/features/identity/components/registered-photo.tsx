@@ -5,7 +5,6 @@ import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-// Fills the box around it with the profile photo, or says why there is none.
 export function RegisteredPhoto() {
   const { t } = useTranslation();
   const profile = useQuery(profileQuery());

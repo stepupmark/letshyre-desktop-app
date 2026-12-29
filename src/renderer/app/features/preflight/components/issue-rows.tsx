@@ -18,7 +18,6 @@ type RowProps = {
   note?: string | null;
 };
 
-// A row that is dealt with fades and the rest close up.
 export function IssueRow({ icon, title, detail, action, note }: RowProps) {
   const leaving = useLeavingProps();
   return (

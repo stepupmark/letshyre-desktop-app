@@ -6,7 +6,6 @@ import { cn } from "@/lib/cn";
 
 type RecordButtonProps = {
   state: "ready" | "working" | "recording" | "recorded";
-  // The finished take, played by the same button.
   url: string | null;
   disabled?: boolean;
   describedBy?: string | undefined;

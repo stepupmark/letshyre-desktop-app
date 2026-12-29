@@ -19,7 +19,6 @@ type SetupStepProps = {
   aside?: ReactNode;
   // Replaces the button to the previous setup step, for a step with stages of its own.
   back?: ReactNode;
-  // Something is running that going back would cut off.
   busy?: boolean;
   actions: ReactNode;
   // A refusal of the footer's own action, shown beside it so it never lands below the fold.

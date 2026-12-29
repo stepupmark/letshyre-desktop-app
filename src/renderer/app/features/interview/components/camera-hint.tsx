@@ -16,7 +16,6 @@ const COPY = {
   checksUnavailable: "violations.checksUnavailable",
 } as const satisfies Record<Hint, string>;
 
-// A passing nudge from the camera checks. It never counts and never blocks.
 export function CameraHint({ suppressed }: { suppressed: boolean }) {
   const { t } = useTranslation("interview");
   const [hint, setHint] = useState<Hint | null>(null);

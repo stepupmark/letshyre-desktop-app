@@ -5,7 +5,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { motionQuery } from "../queries/display.queries";
 import { setMotionMutation } from "../mutations/display.mutations";
 
-// Keeps movement off in every window, even when Windows has animations on.
 export function MotionToggle() {
   const { t } = useTranslation();
   const id = useId();

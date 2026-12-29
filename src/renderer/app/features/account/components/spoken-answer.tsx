@@ -6,7 +6,6 @@ import { AudioPlayer } from "@/components/audio-player";
 import { Button } from "@/components/ui/button";
 import { spokenAnswerQuery } from "../queries/account.queries";
 
-// Loads only when asked for; the object URL is freed when it changes or unmounts.
 export function SpokenAnswer({ id, index }: { id: string; index: number }) {
   const { t } = useTranslation();
   const [wanted, setWanted] = useState(false);

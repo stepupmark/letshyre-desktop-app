@@ -34,7 +34,6 @@ export const strings = (value: unknown): string[] =>
 const nameOf = (item: unknown): string | null =>
   typeof item === "string" ? str(item) : (str(record(item)["name"]) ?? str(record(item)["title"]));
 
-// Plain strings or { name } objects, without repeats.
 export const names = (value: unknown): string[] => [
   ...new Set(
     list(value)

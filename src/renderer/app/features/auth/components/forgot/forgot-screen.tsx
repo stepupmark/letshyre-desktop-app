@@ -8,7 +8,6 @@ import { EmailStep } from "./email-step";
 import { Frame } from "./frame";
 import { PasswordStep } from "./password-step";
 
-// Email, code, new password. The code's session lives in main; losing it starts over.
 export function ForgotScreen() {
   const navigate = useNavigate();
   const [step, setStepState] = useState<ForgotStep>("email");

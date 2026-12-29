@@ -11,8 +11,6 @@ type FillProps = {
   fillClassName?: string;
 };
 
-// A bar that fills from its start: progress, attempts, strength. Only scales, so it stays
-// cheap at any size.
 export function Fill({ amount, play = true, delay = 0, className, fillClassName }: FillProps) {
   return (
     <span aria-hidden className={cn("relative block overflow-hidden", className)}>
