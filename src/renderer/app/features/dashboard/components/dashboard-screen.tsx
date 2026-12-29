@@ -46,7 +46,6 @@ export function DashboardScreen() {
       <UpdateBanner />
       <KeystoreWarning />
       <InterviewPanel
-        name={user.name}
         disabled={!canInterview || isStarting}
         starting={isStarting && start.variables === false}
         error={failure && t(failure)}

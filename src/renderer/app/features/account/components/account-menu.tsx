@@ -27,7 +27,6 @@ export function AccountMenu() {
         className="group flex items-center gap-2 rounded-full p-1.25 pe-2.5 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring data-popup-open:bg-muted"
       >
         <CandidateAvatar name={user.name} className="size-7.5" />
-        <span className="max-w-40 truncate max-sm:hidden">{user.name}</span>
         <ChevronDown
           aria-hidden
           className="size-4 text-muted-foreground transition-transform duration-(--duration-base) ease-out group-data-popup-open:rotate-180"

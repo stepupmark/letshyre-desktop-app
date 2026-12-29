@@ -7,18 +7,16 @@ import { Panel } from "@/components/panel";
 import { SectionTitle } from "@/components/section-title";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { CandidateAvatar } from "@/features/account";
 import { ProfileGateNote, profileQuery } from "@/features/profile";
 
 type InterviewPanelProps = {
-  name: string;
   disabled: boolean;
   starting: boolean;
   error: string | null;
   onStart: () => void;
 };
 
-export function InterviewPanel({ name, disabled, starting, error, onStart }: InterviewPanelProps) {
+export function InterviewPanel({ disabled, starting, error, onStart }: InterviewPanelProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const profile = useQuery(profileQuery());
@@ -35,7 +33,6 @@ export function InterviewPanel({ name, disabled, starting, error, onStart }: Int
   return (
     <Panel aria-labelledby={titleId} className="flex flex-col gap-5 p-7 short:gap-4 short:p-5">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-        <CandidateAvatar name={name} className="size-15 rounded-xl *:rounded-xl after:rounded-xl" />
         <div className="min-w-0 flex-1 basis-56">
           <SectionTitle id={titleId}>
             {profile.data?.role ?? t("dashboard.interviewTitle")}
