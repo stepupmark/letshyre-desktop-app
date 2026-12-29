@@ -17,7 +17,7 @@ const AUDIO_TYPES = /^(audio\/[\w.+-]+|video\/webm)$/;
 
 const scoreOf = (value: unknown): number | null => {
   const n = num(value);
-  return n === null ? null : Math.min(100, Math.max(0, Math.round(n)));
+  return n === null ? null : Math.min(100, Math.max(0, n));
 };
 
 const roleOf = (data: Record<string, unknown>): string | null =>
@@ -39,7 +39,6 @@ export const toScorecardItems = (body: unknown): ScorecardItem[] => {
       return {
         id: String(id),
         role: roleOf(item),
-        score: scoreOf(item["overall_score"]),
         takenAt: str(item["created_at"]),
         skills: names(item["candidate_skills"]),
       };
@@ -50,12 +49,21 @@ export const toScorecardItems = (body: unknown): ScorecardItem[] => {
 
 const KINDS: Record<string, Scorecard["questions"][number]["kind"]> = {
   MCQ: "mcq",
-  MCQ_PSEUDOCODE: "mcq",
-  PSEUDOCODE_MCQ: "mcq",
+  MCQ_PSEUDOCODE: "pseudocode",
+  PSEUDOCODE_MCQ: "pseudocode",
   CODING: "coding",
   TYPING: "typing",
   AUDIO: "audio",
 };
+
+type SectionKey = (typeof SECTION_KEYS)[number];
+type Question = Scorecard["questions"][number];
+
+// The API sends "0 correct" for coding, written and spoken answers nobody marked.
+const isMarked = (key: SectionKey, questions: Question[]): boolean =>
+  key === "mcq" ||
+  key === "pseudocode_mcq" ||
+  questions.some((q) => q.kind === key && q.isCorrect !== null);
 
 const isMetric = (key: string): key is (typeof METRIC_KEYS)[number] =>
   (METRIC_KEYS as readonly string[]).includes(key);
@@ -70,31 +78,13 @@ export const parseScorecard = (body: unknown): { report: Scorecard; audio: (stri
   for (const [key, value] of Object.entries(record(scores["comm_metrics"]))) {
     if (isMetric(key)) metrics[key] = scoreOf(value);
   }
-  const summary = record(scores["section_summary"]);
-  const sections = SECTION_KEYS.flatMap((key) => {
-    const section = record(summary[key]);
-    const count = num(section["count"]) ?? 0;
-    return count > 0
-      ? [
-          {
-            key,
-            count,
-            score: scoreOf(section["section_score"]) ?? 0,
-            correct: num(section["correct"]) ?? 0,
-          },
-        ]
-      : [];
-  });
-
-  // An interview that ended early stops at the first unanswered question, so it doesn't read
-  // as a row of zeros.
   const questions: Scorecard["questions"] = [];
   const audio: (string | null)[] = [];
+  let answered = 0;
   for (const raw of list(scores["question_breakdown"])) {
     const q = record(raw);
     const type = (str(q["type"]) ?? "").toUpperCase();
     const answer = typeof q["answer_provided"] === "string" ? q["answer_provided"] : "";
-    if (type === "AUDIO" ? q["is_dummy_audio"] === true : answer === "") break;
     const kind = KINDS[type] ?? "other";
     const recording = kind === "audio" ? str(q["candidate_audio_file_url"]) : null;
     audio.push(recording);
@@ -102,13 +92,28 @@ export const parseScorecard = (body: unknown): { report: Scorecard; audio: (stri
       kind,
       text: str(q["question_text"]) ?? "",
       answer,
-      options: kind === "mcq" ? strings(q["options"]) : [],
+      options: kind === "mcq" || kind === "pseudocode" ? strings(q["options"]) : [],
       isCorrect: typeof q["is_correct"] === "boolean" ? q["is_correct"] : null,
       correctAnswer: showCorrect ? str(q["correct_answer"]) : null,
       feedback: str(q["feedback"]),
       hasAudio: recording !== null,
     });
+    if (type === "AUDIO" ? q["is_dummy_audio"] !== true : answer !== "") {
+      answered = questions.length;
+    }
   }
+  // Questions never reached are dropped; one skipped on the way stays.
+  questions.length = answered;
+  audio.length = answered;
+
+  const summary = record(scores["section_summary"]);
+  const sections = SECTION_KEYS.flatMap((key) => {
+    const section = record(summary[key]);
+    const count = num(section["count"]) ?? 0;
+    if (count <= 0) return [];
+    const correct = isMarked(key, questions) ? num(section["correct"]) : null;
+    return [{ key, count, correct, score: scoreOf(section["section_score"]) }];
+  });
 
   const report: Scorecard = {
     role: roleOf(data),

@@ -57,12 +57,16 @@ test("the sign-in and signed-in screens have no axe violations", async () => {
     await applyTextSize("double");
     await scan(page, "dashboard");
 
-    await fromAccountMenu(page, "Score cards");
+    await fromAccountMenu(page, "Scorecards");
     await expect(page.getByText("Earlier interviews")).toBeVisible();
-    await scan(page, "score cards");
-    await page.getByRole("link", { name: "Open score card" }).click();
-    await page.getByText("Up 16 since Oct 28").first().waitFor();
-    await scan(page, "score card detail");
+    await scan(page, "scorecards");
+    await page.getByRole("link", { name: "Open scorecard" }).click();
+    await page.getByRole("button", { name: "Expand all" }).click();
+    await scan(page, "scorecard detail");
+    await page.getByRole("button", { name: "How is this scored?" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await scan(page, "how the score is made");
+    await page.keyboard.press("Escape");
 
     await fromAccountMenu(page, "Profile");
     await expect(page.getByRole("heading", { name: "Asha Rao" })).toBeVisible();

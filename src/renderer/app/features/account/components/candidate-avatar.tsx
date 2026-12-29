@@ -4,7 +4,9 @@ import { profilePhotoQuery, profileQuery } from "@/features/profile";
 import { cn } from "@/lib/cn";
 import { initialsOf } from "../lib/format";
 
-export function CandidateAvatar({ name, className }: { name: string; className?: string }) {
+type CandidateAvatarProps = { name: string; large?: boolean; className?: string };
+
+export function CandidateAvatar({ name, large, className }: CandidateAvatarProps) {
   const profile = useQuery(profileQuery());
   const photo = useQuery({ ...profilePhotoQuery(), enabled: Boolean(profile.data?.photoUrl) });
 
@@ -17,7 +19,9 @@ export function CandidateAvatar({ name, className }: { name: string; className?:
           className="animate-in duration-(--duration-slow) ease-out fade-in-0"
         />
       )}
-      <AvatarFallback className="bg-brand-muted font-medium text-brand-text">
+      <AvatarFallback
+        className={cn("bg-brand-muted font-medium text-brand-text", large && "text-heading")}
+      >
         {initialsOf(name)}
       </AvatarFallback>
     </Avatar>

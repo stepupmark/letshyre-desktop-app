@@ -1,60 +1,53 @@
-import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CodeBlock, QuestionContent } from "@/components/question-content";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import type { ReportQuestion } from "@/lib/score-report";
 import { AnswerBody } from "./answer-body";
-import { ResultMark } from "./result-mark";
+import { ResultBadge } from "./result-badge";
 
-// The row shows the question's first line as plain text; the open answer shows all of it.
-const headlineOf = (text: string) =>
+const firstLineOf = (text: string) =>
   (text.trim().split("\n")[0] ?? "").replace(/^#+\s*|`|\*\*/g, "");
 
 const LONG_QUESTION = 120;
 
-type AnswerRowProps = { q: ReportQuestion; audio: ReactNode; defaultOpen: boolean };
-
-export function AnswerRow({ q, audio, defaultOpen }: AnswerRowProps) {
+export function AnswerRow({ q, audio }: { q: ReportQuestion; audio: ReactNode }) {
   const { t } = useTranslation();
   const hasMore = q.text.trim().includes("\n") || q.text.length > LONG_QUESTION;
+  const number = t("scorecard.question", { number: q.number });
   return (
-    <Collapsible defaultOpen={defaultOpen} render={<li className="border-t first:border-t-0" />}>
-      <h3>
-        <CollapsibleTrigger className="group/answer flex w-full items-start gap-4 px-6 py-4 text-start transition-colors outline-none hover:bg-subtle focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset">
-          <span className="sr-only">{t("scorecard.question", { number: q.number })}</span>
+    <AccordionItem value={q.number}>
+      <AccordionTrigger className="items-center gap-4 rounded-none px-5 py-3.5 hover:bg-subtle hover:no-underline focus-visible:ring-inset">
+        <span className="flex min-w-0 flex-1 items-start gap-3">
           <span
             aria-hidden
-            className="grid size-6 shrink-0 place-items-center rounded-sm bg-muted font-figures text-xs font-medium"
+            className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-brand-muted font-figures text-xs font-semibold text-brand-text"
           >
             {q.number}
           </span>
-          <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 wrap-anywhere">{headlineOf(q.text)}</span>
-            <span className="mt-0.5 block text-sm text-muted-foreground">
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-note font-normal text-muted-foreground">
+              <span className="sr-only">{number} · </span>
               {t(`scorecard.kind.${q.kind}`)}
             </span>
+            <span className="line-clamp-2 wrap-anywhere">{firstLineOf(q.text) || number}</span>
           </span>
-          <ResultMark result={q.result} />
-          <ChevronDown
-            aria-hidden
-            className="mt-0.5 size-4.5 shrink-0 text-muted-foreground transition-transform duration-(--duration-base) group-data-panel-open/answer:rotate-180"
-          />
-        </CollapsibleTrigger>
-      </h3>
-      <CollapsibleContent className="animate-in duration-(--duration-base) fade-in-0">
-        <div className="flex flex-col gap-4 ps-16 pe-6 pb-6 max-sm:ps-6">
-          {hasMore && <QuestionContent source={q.text} className="max-w-prose wrap-anywhere" />}
-          {q.codeSnippet && <CodeBlock code={q.codeSnippet} />}
-          <AnswerBody q={q} audio={audio} />
-          {q.feedback && (
-            <p className="max-w-prose text-sm text-muted-foreground">
-              <strong className="font-medium text-foreground">{t("scorecard.assessment")}</strong>{" "}
+        </span>
+        <ResultBadge result={q.result} />
+      </AccordionTrigger>
+      <AccordionContent className="flex flex-col gap-4 ps-14 pe-5 pt-1 pb-5 [&_p:not(:last-child)]:mb-0">
+        {hasMore && <QuestionContent source={q.text} className="max-w-prose wrap-anywhere" />}
+        {q.codeSnippet && <CodeBlock code={q.codeSnippet} />}
+        <AnswerBody q={q} audio={audio} />
+        {q.feedback && (
+          <div className="flex flex-col gap-1 rounded-lg bg-subtle p-3">
+            <h4 className="text-note font-medium text-brand-text">{t("scorecard.assessment")}</h4>
+            <p dir="auto" className="max-w-prose">
               {q.feedback}
             </p>
-          )}
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
+          </div>
+        )}
+      </AccordionContent>
+    </AccordionItem>
   );
 }

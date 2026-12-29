@@ -110,7 +110,7 @@ const scorecard = (interview: Interview) => ({
   }),
 });
 
-// Earlier interviews for the score card pages, newest first. The reset code is always this.
+// Earlier interviews for the scorecard pages, newest first. The reset code is always this.
 const RESET_CODE = "123456";
 const resetSessions = new Map<string, string>();
 
@@ -469,7 +469,9 @@ const server = createServer((request, response) => {
               description: "A PWA that syncs notes once the connection is back.",
             },
           ],
-          certifications: [{ name: "AWS Cloud Practitioner" }],
+          certifications: [{ name: "AWS Cloud Practitioner", issuer: "Amazon Web Services" }],
+          resume: `http://127.0.0.1:${PORT}/media/resume.pdf`,
+          experience_letter: `http://127.0.0.1:${PORT}/media/experience.pdf`,
         },
       });
     }

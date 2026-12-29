@@ -1,13 +1,12 @@
 import { z } from "zod";
 
-// What main sends the score card pages, already cleaned up from the API's loose shapes.
+// What main sends the scorecard pages, already cleaned up from the API's loose shapes.
 
 const text = z.string().nullable();
 
 export const scorecardItemSchema = z.strictObject({
   id: z.string(),
   role: text,
-  score: z.number().nullable(),
   takenAt: text,
   skills: z.array(z.string()),
 });
@@ -24,7 +23,7 @@ export const METRIC_KEYS = [
   "key_concept_coverage",
 ] as const;
 
-export const QUESTION_KINDS = ["mcq", "coding", "typing", "audio", "other"] as const;
+export const QUESTION_KINDS = ["mcq", "pseudocode", "coding", "typing", "audio", "other"] as const;
 
 export const scorecardSchema = z.strictObject({
   role: text,
@@ -34,9 +33,10 @@ export const scorecardSchema = z.strictObject({
   sections: z.array(
     z.strictObject({
       key: z.enum(SECTION_KEYS),
-      score: z.number(),
+      score: z.number().nullable(),
       count: z.number(),
-      correct: z.number(),
+      // null when nobody marked these answers right or wrong
+      correct: z.number().nullable(),
     }),
   ),
   strengths: z.array(z.string()),

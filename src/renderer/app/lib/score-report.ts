@@ -34,8 +34,8 @@ export type ScoreReport = {
 
 const KINDS: Record<string, Kind> = {
   MCQ: "mcq",
-  MCQ_PSEUDOCODE: "mcq",
-  PSEUDOCODE_MCQ: "mcq",
+  MCQ_PSEUDOCODE: "pseudocode",
+  PSEUDOCODE_MCQ: "pseudocode",
   CODE: "coding",
   CODING: "coding",
   TYPING: "typing",
@@ -103,11 +103,3 @@ export const fromAccount = (report: AccountScorecard): ScoreReport => ({
     return { ...question, result: resultOf(question, raw.isCorrect) };
   }),
 });
-
-export const countResults = (
-  questions: readonly ReportQuestion[],
-): Record<AnswerResult, number> => {
-  const counts = { correct: 0, incorrect: 0, unmarked: 0, unanswered: 0 };
-  for (const question of questions) counts[question.result] += 1;
-  return counts;
-};

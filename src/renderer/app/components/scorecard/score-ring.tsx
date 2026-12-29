@@ -2,23 +2,21 @@ import { animate, m, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useFirstTime } from "@/components/motion";
-import { cn } from "@/lib/cn";
+import { formatScore } from "@/lib/format-score";
 import { duration, easeOut } from "@/lib/motion";
 
-type ScoreRingProps = {
-  score: number | null;
-  // Fills the first time this score is seen, then stays still.
-  animationId: string;
-  size?: "md" | "lg";
-};
+const TICKS = Array.from({ length: 10 }, (_, index) => index * 36);
 
-export function ScoreRing({ score: raw, animationId, size = "lg" }: ScoreRingProps) {
+// Fills the first time this score is seen, then stays still.
+type ScoreRingProps = { score: number | null; animationId: string };
+
+export function ScoreRing({ score, animationId }: ScoreRingProps) {
   const { t } = useTranslation();
   const digits = useRef<HTMLSpanElement>(null);
   const first = useFirstTime(`ring:${animationId}`);
   const reduced = useReducedMotion();
   const play = first && !reduced;
-  const score = raw === null ? null : Math.min(100, Math.max(0, Math.round(raw)));
+  const shown = score === null ? "–" : formatScore(score);
 
   // Before paint, or the final number shows for a frame first.
   useLayoutEffect(() => {
@@ -28,33 +26,46 @@ export function ScoreRing({ score: raw, animationId, size = "lg" }: ScoreRingPro
       duration: duration.moment,
       ease: easeOut,
       onUpdate: (value) => {
-        if (digits.current) digits.current.textContent = String(Math.round(value));
+        if (!digits.current) return;
+        digits.current.textContent = value === score ? shown : String(Math.round(value));
       },
     });
     return () => run.complete();
-  }, [play, score]);
+  }, [play, score, shown]);
 
   return (
     <div
       role="img"
-      aria-label={score === null ? t("scorecards.notScored") : t("scorecard.scaleLabel", { score })}
-      className={cn(
-        "relative grid shrink-0 place-content-center text-center",
-        size === "lg" ? "size-32 short:size-28" : "size-23",
-      )}
+      aria-label={
+        score === null ? t("scorecard.partNotScored") : t("scorecard.scaleLabel", { score: shown })
+      }
+      className="relative grid size-32 shrink-0 place-content-center text-center short:size-28"
     >
       <svg
         aria-hidden
-        viewBox="0 0 100 100"
+        viewBox="0 0 120 120"
         className="absolute inset-0 -rotate-90 fill-none"
-        strokeWidth={size === "lg" ? 7 : 8}
+        strokeWidth={8}
       >
-        <circle cx="50" cy="50" r="46" className="stroke-muted" />
+        <circle cx="60" cy="60" r="52" className="stroke-muted" />
+        {TICKS.map((angle) => (
+          <line
+            key={angle}
+            x1="100"
+            x2="103"
+            y1="60"
+            y2="60"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+            transform={`rotate(${angle} 60 60)`}
+            className="stroke-border"
+          />
+        ))}
         {score !== null && score > 0 && (
           <m.circle
-            cx="50"
-            cy="50"
-            r="46"
+            cx="60"
+            cy="60"
+            r="52"
             strokeLinecap="round"
             className="stroke-brand"
             initial={play ? { pathLength: 0 } : false}
@@ -63,18 +74,12 @@ export function ScoreRing({ score: raw, animationId, size = "lg" }: ScoreRingPro
           />
         )}
       </svg>
-      <span
-        ref={digits}
-        aria-hidden
-        className={cn("font-figures leading-none", size === "lg" ? "text-display" : "text-heading")}
-      >
-        {score ?? "–"}
+      <span ref={digits} aria-hidden className="font-figures text-display leading-none">
+        {shown}
       </span>
-      {size === "lg" && (
-        <span aria-hidden className="mt-1 text-xs text-muted-foreground">
-          {t("scorecard.outOf")}
-        </span>
-      )}
+      <span aria-hidden className="mt-1 text-xs text-muted-foreground">
+        {t("scorecard.outOf")}
+      </span>
     </div>
   );
 }

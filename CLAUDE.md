@@ -121,7 +121,8 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
   Page titles use `PageTitle` (`step` for a page or setup step, `heading` inside a panel, `notice`, and `page` on sign-in); every heading under it uses `SectionTitle` (`section`
   for a page section or panel, `label` for a card or group).
 - Content sits in `Panel` with a `PanelHeader`; buttons that act on the page are `h-10`, small ones in a panel `h-8.5`.
-  Say a thing once: no bar, dash or drawing repeats a number the text gives. Dialogs that ask first use `ConfirmDialog`.
+  Say a thing once: no bar, dash or drawing repeats a number the text gives, except on the profile and
+  scorecards, which follow the web app (decision 0030). Dialogs that ask first use `ConfirmDialog`.
 - Setup steps use `SetupStep`. Its footer stays at the bottom of the window; a refusal of the
   footer's action goes in its `error`, beside the buttons, and Continue is `SetupContinue`; other footer buttons are `SetupAction`. Changing status text sits in `role="status"`; other
   errors use `Alert`; warnings and confirmations use `Notice`; times use `formatClock`.
@@ -273,7 +274,7 @@ image names; `none` scans them again), and lets the interview window be screensh
 - inline query keys, or server data copied into a store
 - `motion.*` instead of `m.*`, or animating layout properties
 - editing anything in `components/ui` by hand
-- glassmorphism, gradients, pastel pill badges, `window.confirm` or `alert`
+- glassmorphism, gradients, pastel pill badges (except scorecard results), `window.confirm` or `alert`
 - literal strings in JSX
 - tests written for coverage numbers, or running the whole suite to check one change
 - comments that restate the code

@@ -8,14 +8,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ScoreReportView } from "@/components/scorecard";
 import type { Scorecard } from "@shared/scorecard/scorecard.schema";
 import { AppError } from "@/lib/ipc-client";
+import { useSessionStore } from "@/features/session";
 import { fromAccount } from "@/lib/score-report";
-import { scorecardQuery, scorecardsQuery } from "../queries/account.queries";
+import { scorecardQuery } from "../queries/account.queries";
 import { dateOf } from "../lib/format";
-import { changeSince } from "../lib/history";
+import { CandidateAvatar } from "./candidate-avatar";
 import { SpokenAnswer } from "./spoken-answer";
 import { PageBody } from "./page-body";
 import { LoadFailed, PageMessage } from "./page-state";
-import { ScoreChange } from "./score-change";
 import { PageTitle } from "@/components/page-title";
 
 const isMissing = (error: Error | null) =>
@@ -36,8 +36,8 @@ function Back() {
 function Report({ id, report }: { id: string; report: Scorecard }) {
   const { t } = useTranslation();
   const date = dateOf(report.takenAt);
-  const list = useQuery(scorecardsQuery()).data;
-  const change = list ? changeSince(list, id) : null;
+  const name = useSessionStore((state) => state.snapshot.user?.name ?? "");
+  const facts = [report.role, date && t("scorecard.taken", { date })].filter(Boolean);
 
   return (
     <ScoreReportView
@@ -45,15 +45,13 @@ function Report({ id, report }: { id: string; report: Scorecard }) {
       report={fromAccount(report)}
       animationId={id}
       back={<Back />}
+      avatar={<CandidateAvatar name={name} large className="size-20" />}
       header={
         <>
-          <PageTitle size="heading" className="first-letter:uppercase">
-            {report.role ?? t("scorecards.interview")}
-          </PageTitle>
-          {date && (
-            <p className="mt-0.5 text-sm text-muted-foreground">{t("scorecard.taken", { date })}</p>
-          )}
-          {change && <ScoreChange change={change} className="mt-1.5 text-sm" />}
+          <PageTitle className="text-brand-text">{t("scorecard.title")}</PageTitle>
+          <p className="mt-1 text-sm text-muted-foreground first-letter:uppercase">
+            {facts.join(" · ")}
+          </p>
         </>
       }
       renderAudio={(q) =>
@@ -84,9 +82,8 @@ export function ScorecardScreen({ id }: { id: string }) {
       ) : query.isError ? (
         <LoadFailed onRetry={() => void query.refetch()} retrying={query.isRefetching} />
       ) : (
-        <Loading label={t("scorecard.loading")} className="gap-4">
+        <Loading label={t("scorecard.loading")} className="gap-10">
           <Skeleton className="h-64 rounded-xl" />
-          <Skeleton className="h-24 rounded-xl" />
           <Skeleton className="h-48 rounded-xl" />
         </Loading>
       )}

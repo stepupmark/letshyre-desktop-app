@@ -34,3 +34,4 @@ record that supersedes the old one; old records stay as written.
 | [0027](./0027-reconnect-inside-the-interview.md) | Losing the internet pauses, and Wi-Fi can be joined in the window  |
 | [0028](./0028-close-apps-in-the-interview.md)    | Apps found during the interview are closed, and count if they stay |
 | [0029](./0029-one-absence-one-strike.md)         | A sleep is one strike, and a window slip counts on its repeat      |
+| [0030](./0030-web-design-for-account-pages.md)   | The web design for the profile and scorecards                      |

@@ -177,7 +177,7 @@ const SENT_STATES: { name: string; ready: string; view: Partial<InterviewView> }
   },
   {
     name: "score",
-    ready: "Your answers",
+    ready: "At a glance",
     view: {
       phase: "ended",
       question: null,
@@ -224,6 +224,8 @@ test("the signed-in pages keep their layout at each screen size", async () => {
     // Still frames: no entrances, counting or page changes to catch half way.
     await page.emulateMedia({ reducedMotion: "reduce" });
     const email = await signedOut(page);
+    // The latest interview says how long ago it was.
+    await page.clock.setFixedTime("2026-12-01T12:00:00Z");
 
     for (const size of SIZES) {
       await resize(page, size.width, size.height);
@@ -251,12 +253,12 @@ test("the signed-in pages keep their layout at each screen size", async () => {
       await expect(page.getByText("2 of 3 interviews left")).toBeVisible();
       await shot(page, `dashboard-${size.name}`);
 
-      await fromAccountMenu(page, "Score cards");
-      await expect(page.getByText("Up 16 since Oct 28")).toBeVisible();
+      await fromAccountMenu(page, "Scorecards");
+      await expect(page.getByText("Earlier interviews")).toBeVisible();
       if (size.pages === "all") await shot(page, `score-cards-${size.name}`);
 
-      await page.getByRole("link", { name: "Open score card" }).click();
-      await expect(page.getByRole("heading", { name: "Your answers" })).toBeVisible();
+      await page.getByRole("link", { name: "Open scorecard" }).click();
+      await expect(page.getByRole("heading", { name: "Answers", exact: true })).toBeVisible();
       await shot(page, `score-card-${size.name}`);
 
       if (size.pages === "all") {

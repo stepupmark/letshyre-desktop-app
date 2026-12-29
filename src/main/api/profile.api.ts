@@ -1,5 +1,6 @@
 import type { AxiosInstance } from "axios";
-import type { CandidateProfile } from "@shared/profile/profile.schema";
+import { monthsFromYears } from "@shared/profile/experience";
+import { DOCUMENT_KEYS, type CandidateProfile } from "@shared/profile/profile.schema";
 import type { FetchFn } from "./backend-client";
 import { fetchMedia } from "./media-fetch";
 import { list, names, num, payload, record, str } from "./loose";
@@ -12,7 +13,6 @@ const PHOTO_TYPES = /^image\/(png|jpeg|webp|gif)$/;
 const startsWith = (bytes: Uint8Array, signature: readonly number[], at = 0) =>
   signature.every((byte, index) => bytes[at + index] === byte);
 
-// The magic numbers of the image types the page may show.
 const imageType = (bytes: Uint8Array): string | null => {
   if (startsWith(bytes, [0xff, 0xd8, 0xff])) return "image/jpeg";
   if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return "image/png";
@@ -39,6 +39,16 @@ const attemptsOf = (data: Record<string, unknown>): CandidateProfile["attempts"]
   return { used, max, remaining };
 };
 
+const experienceOf = (raw: unknown): number | null =>
+  typeof raw === "number" || typeof raw === "string" ? monthsFromYears(raw) : null;
+
+const certificationsOf = (raw: unknown): CandidateProfile["certifications"] =>
+  list(raw).flatMap((item) => {
+    const award = record(item);
+    const title = str(item) ?? str(award["name"]) ?? str(award["title"]);
+    return title ? [{ title, issuer: str(award["issuer"]) }] : [];
+  });
+
 export const toProfile = (body: unknown, fallbackName: string): CandidateProfile => {
   const data = record(payload(body));
   const phone = str(
@@ -54,7 +64,7 @@ export const toProfile = (body: unknown, fallbackName: string): CandidateProfile
     address: addressOf(data["address"]),
     verified: data["is_verified"] === true,
     profileComplete: data["is_profile"] === true,
-    years: num(data["total_experience_years"]),
+    experienceMonths: experienceOf(data["total_experience_years"]),
     company: str(data["present_or_last_working_company"]),
     lastDay: str(data["last_day_of_working"]),
     pay: {
@@ -89,7 +99,8 @@ export const toProfile = (body: unknown, fallbackName: string): CandidateProfile
         description: str(project["description"]),
       };
     }),
-    certifications: names(data["certifications"]),
+    certifications: certificationsOf(data["certifications"]),
+    documents: DOCUMENT_KEYS.filter((key) => str(data[key]) !== null),
     attempts: attemptsOf(data),
   };
 };

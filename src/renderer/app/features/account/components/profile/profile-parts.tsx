@@ -1,49 +1,62 @@
-import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { IconTile } from "@/components/icon-tile";
+import { Panel } from "@/components/panel";
 import { SectionTitle } from "@/components/section-title";
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+type FactsProps = { title: string; icon: LucideIcon; children: ReactNode };
+
+export function Facts({ title, icon: Icon, children }: FactsProps) {
+  const titleId = useId();
   return (
-    <section className="border-t py-6 first:border-t-0 first:pt-0 last:pb-0">
-      <SectionTitle size="label" className="mb-3.5">
+    <Panel aria-labelledby={titleId} className="p-5">
+      <SectionTitle id={titleId} className="flex items-center gap-2 text-brand-text">
+        <Icon aria-hidden className="size-4 shrink-0" />
         {title}
       </SectionTitle>
-      {children}
-    </section>
+      <dl className="mt-5 flex flex-col gap-4">{children}</dl>
+    </Panel>
   );
 }
 
-// A fact that may be missing; a gap reads "Not given" rather than disappearing.
-export function Fact({ label, children }: { label: string; children: ReactNode }) {
+type FactProps = { icon: LucideIcon; label: string; children: ReactNode };
+
+export function Fact({ icon, label, children }: FactProps) {
   const { t } = useTranslation();
   const empty =
     children === null || children === undefined || children === "" || children === false;
   return (
-    <div className="min-w-0 text-sm">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className={empty ? "text-faint-foreground" : "wrap-anywhere"}>
+    <div className="relative min-w-0 ps-11 text-sm">
+      {/* Inside <dt>, because a row of a <dl> may only hold dt and dd. */}
+      <dt className="text-note text-muted-foreground">
+        <IconTile icon={icon} className="absolute start-0 top-0 size-8 rounded-lg [&_svg]:size-4" />
+        {label}
+      </dt>
+      <dd className={empty ? "text-faint-foreground" : "font-medium wrap-anywhere"}>
         {empty ? t("profilePage.notGiven") : children}
       </dd>
     </div>
   );
 }
 
-export function Facts({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Section title={title}>
-      <dl className="flex flex-col gap-3">{children}</dl>
-    </Section>
-  );
-}
+type PayCardProps = { icon: LucideIcon; label: string; value: string | null };
 
-export function Chips({ items }: { items: string[] }) {
+export function PayCard({ icon, label, value }: PayCardProps) {
+  const { t } = useTranslation();
   return (
-    <ul className="flex flex-wrap gap-2">
-      {items.map((item) => (
-        <li key={item} className="rounded-lg border px-3.5 py-1.5 text-sm">
-          {item}
-        </li>
-      ))}
-    </ul>
+    <Panel className="flex items-center gap-4 p-5 max-lg:gap-3 max-lg:p-4">
+      <IconTile icon={icon} tone="brand" className="size-12 rounded-xl max-lg:size-10" />
+      <dl className="min-w-0">
+        <dt className="text-sm text-muted-foreground">{label}</dt>
+        {value ? (
+          <dd dir="ltr" className="text-section">
+            {value}
+          </dd>
+        ) : (
+          <dd className="text-faint-foreground">{t("profilePage.notGiven")}</dd>
+        )}
+      </dl>
+    </Panel>
   );
 }

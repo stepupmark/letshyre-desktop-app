@@ -28,7 +28,7 @@ export function useSessionSync() {
       else if (snapshot.step === "authenticated" && isSetupStep(before)) {
         queryClient.removeQueries({ predicate: (query) => query.meta?.["setup"] === true });
       }
-      // An interview just ended: attempts left and score cards have changed.
+      // An interview just ended: attempts left and scorecards have changed.
       else if (isInterviewStep(before) && !isInterviewStep(snapshot.step)) {
         void queryClient.invalidateQueries();
       }

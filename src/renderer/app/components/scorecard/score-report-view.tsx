@@ -1,24 +1,19 @@
-import type { ReactNode } from "react";
+import { AudioLines, ChartColumn, ListChecks } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { METRIC_KEYS } from "@shared/scorecard/scorecard.schema";
 import { useFirstTime } from "@/components/motion";
-import { Panel } from "@/components/panel";
 import type { ReportQuestion, ScoreReport } from "@/lib/score-report";
+import { Chapter } from "./chapter";
 import { ScoreAnswers } from "./score-answers";
-import { ScoreBars } from "./score-bars";
 import { ScoreInsights } from "./score-insights";
-import { ScoreRing } from "./score-ring";
-
-// Spoken and written answers are scored, not marked right or wrong.
-const isMarked = (key: ScoreReport["sections"][number]["key"]) =>
-  key !== "audio" && key !== "typing";
-
-const rounded = (score: number | null | undefined) => (score == null ? null : Math.round(score));
+import { CommunicationMeters, SectionTiles } from "./score-meters";
+import { ScoreSummary } from "./score-summary";
 
 type ScoreReportViewProps = {
   report: ScoreReport;
   animationId: string;
-  // Beside the ring: the title, the date and what to do next.
+  avatar?: ReactNode;
   header: ReactNode;
   back?: ReactNode;
   notice?: ReactNode;
@@ -28,6 +23,7 @@ type ScoreReportViewProps = {
 export function ScoreReportView({
   report,
   animationId,
+  avatar,
   header,
   back,
   notice,
@@ -35,70 +31,69 @@ export function ScoreReportView({
 }: ScoreReportViewProps) {
   const { t } = useTranslation();
   const play = useFirstTime(`bars:${animationId}`);
-  const highlights = [
-    { label: t("scorecard.strength"), text: report.strengths[0] },
-    { label: t("scorecard.workOn"), text: report.improve[0] },
-  ].filter((item) => item.text);
+  const [onlyIncorrect, setOnlyIncorrect] = useState(false);
+  const hasIncorrect = report.questions.some((q) => q.result === "incorrect");
+  const hasInsights = [report.strengths, report.improve, report.recommendations].some(
+    (items) => items.length > 0,
+  );
+
+  const seeIncorrect = () => {
+    setOnlyIncorrect(true);
+    const heading = document.getElementById("answers");
+    heading?.scrollIntoView();
+    heading?.focus({ preventScroll: true });
+  };
 
   return (
-    <div className="mx-auto flex max-w-account flex-col gap-4 px-4 pt-9 pb-16 sm:px-8 short:gap-3 short:pt-4 short:pb-8">
-      {back}
-      <Panel className="flex flex-wrap items-center gap-x-10 gap-y-6 px-8 py-7.5 short:px-6 short:py-5">
-        <div className="flex min-w-0 flex-1 basis-96 items-center gap-7.5">
-          <ScoreRing score={report.score} animationId={animationId} />
-          <div className="min-w-0">
-            {header}
-            {report.score === null && (
-              <p className="mt-2 text-sm text-muted-foreground">{t("scorecard.notScored")}</p>
-            )}
-          </div>
-        </div>
-        {highlights.length > 0 && (
-          <dl className="flex min-w-0 flex-1 basis-88 divide-x text-sm">
-            {highlights.map(({ label, text }) => (
-              <div key={label} className="min-w-0 flex-1 px-5 last:pe-0 max-md:first:ps-0">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className="mt-1 font-medium wrap-anywhere">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </Panel>
-      {notice}
-      <div className="grid gap-4 empty:hidden md:grid-cols-2 short:gap-3">
+    <div className="mx-auto flex max-w-account flex-col gap-10 px-4 pt-9 pb-16 sm:px-8 short:gap-7 short:pt-4 short:pb-8">
+      <div className="flex flex-col gap-4 short:gap-3">
+        {back}
+        <ScoreSummary
+          report={report}
+          animationId={animationId}
+          avatar={avatar}
+          header={header}
+          onSeeIncorrect={hasIncorrect ? seeIncorrect : undefined}
+        />
+        {notice}
+      </div>
+      <div className="grid gap-x-8 gap-y-10 empty:hidden md:auto-cols-fr md:grid-flow-col">
         {METRIC_KEYS.some((key) => report.metrics[key] != null) && (
-          <ScoreBars
+          <Chapter
+            id="communication"
+            icon={AudioLines}
             title={t("scorecard.communication")}
-            play={play}
-            parts={METRIC_KEYS.map((key) => ({
-              key,
-              label: t(`scorecard.metrics.${key}`),
-              score: rounded(report.metrics[key]),
-            }))}
-          />
+            hint={t("scorecard.hint.communication")}
+          >
+            <CommunicationMeters metrics={report.metrics} play={play} />
+          </Chapter>
         )}
         {report.sections.length > 0 && (
-          <ScoreBars
+          <Chapter
+            id="types"
+            icon={ChartColumn}
             title={t("scorecard.types")}
-            play={play}
-            parts={report.sections.map((section) => ({
-              key: section.key,
-              label: t(`scorecard.section.${section.key}`),
-              score: rounded(section.score),
-              note: isMarked(section.key)
-                ? t("scorecard.correctOf", { correct: section.correct, count: section.count })
-                : null,
-            }))}
-          />
+            hint={t("scorecard.hint.types")}
+          >
+            <SectionTiles sections={report.sections} play={play} />
+          </Chapter>
         )}
       </div>
-      <ScoreAnswers questions={report.questions} renderAudio={renderAudio} />
-      <ScoreInsights
-        groups={[
-          { title: t("scorecard.strengths"), items: report.strengths.slice(1) },
-          { title: t("scorecard.improve"), items: report.improve.slice(1) },
-          { title: t("scorecard.recommendations"), items: report.recommendations },
-        ]}
+      {hasInsights && (
+        <Chapter
+          id="insights"
+          icon={ListChecks}
+          title={t("scorecard.insights")}
+          hint={t("scorecard.hint.insights")}
+        >
+          <ScoreInsights report={report} />
+        </Chapter>
+      )}
+      <ScoreAnswers
+        questions={report.questions}
+        onlyIncorrect={onlyIncorrect}
+        onFilter={setOnlyIncorrect}
+        renderAudio={renderAudio}
       />
     </div>
   );

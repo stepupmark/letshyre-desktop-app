@@ -1,76 +1,90 @@
+import { MessageSquareText } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Panel, PanelHeader } from "@/components/panel";
+import { Accordion } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { countResults, type AnswerResult, type ReportQuestion } from "@/lib/score-report";
+import type { ReportQuestion } from "@/lib/score-report";
 import { AnswerRow } from "./answer-row";
-
-type Filter = "all" | AnswerResult;
-
-const FILTERS: readonly Filter[] = ["all", "correct", "incorrect", "unmarked", "unanswered"];
+import { Chapter } from "./chapter";
 
 type ScoreAnswersProps = {
   questions: ReportQuestion[];
+  onlyIncorrect: boolean;
+  onFilter: (onlyIncorrect: boolean) => void;
   renderAudio: (q: ReportQuestion) => ReactNode;
 };
 
-export function ScoreAnswers({ questions, renderAudio }: ScoreAnswersProps) {
+export function ScoreAnswers({
+  questions,
+  onlyIncorrect,
+  onFilter,
+  renderAudio,
+}: ScoreAnswersProps) {
   const { t } = useTranslation();
-  const [filter, setFilter] = useState<Filter>("all");
-  const counts = countResults(questions);
-  const countOf = (value: Filter) => (value === "all" ? questions.length : counts[value]);
-  const shown = questions.filter((q) => filter === "all" || q.result === filter);
+  const [open, setOpen] = useState<number[]>([]);
+  const incorrect = questions.filter((q) => q.result === "incorrect");
+  const shown = onlyIncorrect ? incorrect : questions;
+  const allOpen = shown.every((q) => open.includes(q.number));
+  const filters = [
+    { value: "all", count: questions.length },
+    { value: "incorrect", count: incorrect.length },
+  ] as const;
 
   return (
-    <Panel aria-labelledby="answers">
-      <PanelHeader titleId="answers" title={t("scorecard.answers")}>
-        {questions.length > 0 && (
-          <ToggleGroup
-            aria-label={t("scorecard.filter.label")}
-            value={[filter]}
-            onValueChange={(value: string[]) => {
-              const next = FILTERS.find((item) => item === value[0]);
-              if (next) setFilter(next);
-            }}
-            className="flex-wrap gap-1 rounded-lg bg-muted p-1"
+    <Chapter
+      id="answers"
+      icon={MessageSquareText}
+      title={t("scorecard.answers")}
+      hint={t("scorecard.hint.answers")}
+      action={
+        shown.length > 0 && (
+          <Button
+            variant="ghost"
+            onClick={() => setOpen(allOpen ? [] : shown.map((q) => q.number))}
           >
-            {FILTERS.filter((value) => value === "all" || countOf(value) > 0).map((value) => (
-              <ToggleGroupItem
-                key={value}
-                value={value}
-                className="h-7 rounded-md border border-transparent px-3 text-note font-normal text-muted-foreground hover:text-foreground aria-pressed:border-border aria-pressed:bg-card aria-pressed:font-medium aria-pressed:text-foreground"
-              >
-                {t(`scorecard.filter.${value}`)}{" "}
-                <span className="font-figures">{countOf(value)}</span>
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        )}
-      </PanelHeader>
-
-      <p role="status" className="sr-only">
-        {t("scorecard.filter.showing", { shown: shown.length, total: questions.length })}
-      </p>
-
-      {questions.length === 0 ? (
-        <p className="p-6 text-sm text-muted-foreground">{t("scorecard.none")}</p>
-      ) : (
-        <ul>
-          {shown.map((q, index) => (
-            <AnswerRow
-              key={`${filter}-${q.number}`}
-              q={q}
-              audio={renderAudio(q)}
-              defaultOpen={index === 0}
-            />
+            {t(allOpen ? "scorecard.collapseAll" : "scorecard.expandAll")}
+          </Button>
+        )
+      }
+    >
+      {incorrect.length > 0 && (
+        <ToggleGroup
+          aria-label={t("scorecard.filter.label")}
+          value={[onlyIncorrect ? "incorrect" : "all"]}
+          onValueChange={([value]: string[]) => {
+            if (value) onFilter(value === "incorrect");
+          }}
+        >
+          {filters.map(({ value, count }) => (
+            <ToggleGroupItem
+              key={value}
+              value={value}
+              className="h-9 rounded-full border border-border bg-card px-3.5 font-normal text-muted-foreground hover:bg-card hover:text-foreground aria-pressed:border-brand/40 aria-pressed:bg-brand-muted aria-pressed:text-brand-text"
+            >
+              {t(`scorecard.filter.${value}`)} <span className="font-figures">{count}</span>
+            </ToggleGroupItem>
           ))}
-        </ul>
+        </ToggleGroup>
       )}
-      {counts.unmarked > 0 && (
-        <p className="border-t px-6 py-3.5 text-sm text-muted-foreground">
-          {t("scorecard.notMarked")}
-        </p>
+      <p role="status" className="sr-only">
+        {onlyIncorrect &&
+          t("scorecard.filter.showing", { shown: shown.length, total: questions.length })}
+      </p>
+      {questions.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("scorecard.none")}</p>
+      ) : (
+        <Accordion
+          multiple
+          value={open}
+          onValueChange={(value: number[]) => setOpen(value)}
+          className="overflow-hidden rounded-xl border bg-card"
+        >
+          {shown.map((q) => (
+            <AnswerRow key={q.number} q={q} audio={renderAudio(q)} />
+          ))}
+        </Accordion>
       )}
-    </Panel>
+    </Chapter>
   );
 }
