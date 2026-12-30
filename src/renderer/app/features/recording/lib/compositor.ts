@@ -29,7 +29,8 @@ type CompositorOptions = {
   nextCapture: (source: "screen" | "interview") => Promise<void>;
   onMicrophone: (stream: MediaStream) => void;
   onChunk: (chunk: Uint8Array) => void;
-  onError: (message: string) => void;
+  // `stopped`: nothing more is recorded until the page is loaded again.
+  onError: (message: string, stopped?: boolean) => void;
 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -106,12 +107,13 @@ export const startCompositor = async ({
   let flushes = Promise.resolve();
   let encoderRestarts = 0;
   const onEncoderFailed = () => {
-    if (stopped || encoderRestarts >= ENCODER_RESTARTS) return;
+    if (stopped) return;
+    if (encoderRestarts >= ENCODER_RESTARTS) return onError("encoder keeps failing", true);
     encoderRestarts += 1;
     try {
       nextSegment();
     } catch {
-      onError("recorder could not restart");
+      onError("recorder could not restart", true);
     }
   };
   const record = (videoBitsPerSecond: number): Segment =>

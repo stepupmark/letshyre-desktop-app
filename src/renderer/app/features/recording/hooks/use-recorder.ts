@@ -73,7 +73,7 @@ export function useRecorder() {
           if (label !== undefined) invokeQuietly("media.opened", { kind: "microphone", label });
           watchSpeech(stream, () => stopping);
         },
-        onError: (message) => report(message),
+        onError: report,
         onChunk: (bytes) => {
           sends = sends
             .then(() => invoke("recording.chunk", { bytes: new Uint8Array(bytes) }))

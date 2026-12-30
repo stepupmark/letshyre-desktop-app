@@ -58,6 +58,9 @@ export const createScreenRecorder = (
   let quietTicks = 0;
   // The page records nothing until its next chunk arrives.
   let down = false;
+  let gaveUp = false;
+  // An interview whose recording could not be set up on disk yet.
+  let unsaved: InterviewScope | null = null;
   let stopped: (() => void) | null = null;
   let stopping: Promise<void> | null = null;
   // Uploads with a queue in this run, so a leftover scan never starts a second one.
@@ -84,7 +87,8 @@ export const createScreenRecorder = (
   // The page names each capture before asking for it. The interview window is captured from its
   // own frame, because content protection turns it black in the screen capture.
   const answer = async (frame: Electron.WebFrameMain | null): Promise<Electron.Streams | null> => {
-    const next = window && frame === window.webContents.mainFrame ? nextCapture : null;
+    if (!window || frame !== window.webContents.mainFrame) return null;
+    const next = nextCapture;
     nextCapture = null;
     // The mock end-to-end suite records only its own interview content.
     if (
@@ -124,6 +128,7 @@ export const createScreenRecorder = (
     restarting = null;
     if (window && !window.isDestroyed()) window.destroy();
     window = null;
+    unsaved = null;
   };
 
   // Open from the lock, so the first seconds are not lost; chunks are kept from `start` on.
@@ -137,6 +142,7 @@ export const createScreenRecorder = (
     restarts = [];
     quietTicks = 0;
     down = false;
+    gaveUp = false;
     watch = setInterval(() => {
       quietTicks += 1;
       if (quietTicks >= MAX_QUIET_TICKS) restart("no chunks");
@@ -151,6 +157,8 @@ export const createScreenRecorder = (
     const now = Date.now();
     restarts = restarts.filter((at) => now - at < RESTART_WINDOW_MS);
     const allowed = restarts.length < MAX_RESTARTS;
+    if (!allowed && gaveUp) return;
+    gaveUp = !allowed;
     record({ type: "recording.failed", reason, restarting: allowed });
     logger.error(`recording: page stopped (${reason}), ${allowed ? "restarting" : "giving up"}`);
     if (!allowed) return;
@@ -180,50 +188,69 @@ export const createScreenRecorder = (
     await finished?.finish();
   };
 
+  const openQueue = async (scope: InterviewScope): Promise<void> => {
+    const { interviewId, sessionId, userId } = scope;
+    const prepared = window;
+    if (!prepared || queue || getCandidateId() !== userId) {
+      logger.error("recording: not started, the recorder or the candidate has changed");
+      return;
+    }
+    const spill = await ready();
+    const manifest = {
+      id: `${interviewId}-${Date.now()}`,
+      interviewId,
+      sessionId,
+      userId,
+      uploadId: null,
+      nextIndex: 0,
+      finished: false,
+      createdAt: Date.now(),
+    };
+    await spill.saveManifest(manifest);
+    if (window !== prepared || getCandidateId() !== userId) {
+      await spill.remove(manifest.id);
+      return;
+    }
+    queue = createUploadQueue({
+      api,
+      store: spill,
+      manifest,
+      canSend: () => getCandidateId() === userId,
+      onPark: trouble,
+      onLateLoss,
+      onBacklog: (backlog) => {
+        const changed = bitrate.observe(backlog, performance.now());
+        if (changed) {
+          record({ type: "recording.bitrate", bitsPerSecond: changed, backlog });
+          broadcast("recording.setBitrate", { bitsPerSecond: changed });
+        }
+      },
+    });
+    queued.add(manifest.id);
+    sending.set(queue, userId);
+    lastChunkAt = Date.now();
+    record({ type: "recording.started" });
+    logger.info(`recording: started for interview ${interviewId}`);
+    queue.open();
+  };
+
+  // Set only after a failure, so a chunk that arrives meanwhile cannot open a second queue.
+  const begin = async (scope: InterviewScope): Promise<void> => {
+    unsaved = null;
+    try {
+      await openQueue(scope);
+    } catch (error) {
+      if (window) unsaved = scope;
+      throw error;
+    }
+  };
+
   return {
     prepare: open,
 
-    start: async ({ interviewId, sessionId, userId }: InterviewScope): Promise<void> => {
+    start: async (scope: InterviewScope): Promise<void> => {
       await stopping?.catch(() => undefined);
-      const prepared = window;
-      if (!prepared || queue || getCandidateId() !== userId) return;
-      const spill = await ready();
-      const manifest = {
-        id: `${interviewId}-${Date.now()}`,
-        interviewId,
-        sessionId,
-        userId,
-        uploadId: null,
-        nextIndex: 0,
-        finished: false,
-        createdAt: Date.now(),
-      };
-      await spill.saveManifest(manifest);
-      if (window !== prepared || getCandidateId() !== userId) {
-        await spill.remove(manifest.id);
-        return;
-      }
-      queue = createUploadQueue({
-        api,
-        store: spill,
-        manifest,
-        canSend: () => getCandidateId() === userId,
-        onPark: trouble,
-        onLateLoss,
-        onBacklog: (backlog) => {
-          const changed = bitrate.observe(backlog, performance.now());
-          if (changed) {
-            record({ type: "recording.bitrate", bitsPerSecond: changed, backlog });
-            broadcast("recording.setBitrate", { bitsPerSecond: changed });
-          }
-        },
-      });
-      queued.add(manifest.id);
-      sending.set(queue, userId);
-      lastChunkAt = Date.now();
-      record({ type: "recording.started" });
-      logger.info(`recording: started for interview ${interviewId}`);
-      queue.open();
+      await begin(scope);
     },
 
     config: () => ({ bitsPerSecond: bitrate.current() }),
@@ -231,6 +258,10 @@ export const createScreenRecorder = (
     chunk: async (bytes: Uint8Array): Promise<void> => {
       quietTicks = 0;
       down = false;
+      if (!queue && unsaved)
+        await begin(unsaved).catch((error: unknown) =>
+          logger.error("recording: still cannot be saved", error),
+        );
       if (!queue) {
         // Before the interview is live there is nothing to keep; after it, it is lost.
         if (!window) record({ type: "recording.chunkDropped", bytes: bytes.byteLength });
@@ -259,7 +290,7 @@ export const createScreenRecorder = (
     },
 
     healthy: (): boolean => {
-      if (down) return false;
+      if (down || unsaved) return false;
       const now = Date.now();
       if (queue && now - lastChunkAt > SILENCE_MS) return false;
       return now - troubleAt > TROUBLE_SHOWN_MS;
@@ -273,12 +304,12 @@ export const createScreenRecorder = (
       for (const [each, owner] of sending) {
         const progress = each.progress();
         if (candidate !== owner) {
-          if (progress.pending === 0) sending.delete(each);
+          if (progress.settled) sending.delete(each);
           continue;
         }
         if (progress.failed) failed += 1;
-        else if (progress.pending === 0) sending.delete(each);
-        else {
+        else if (progress.settled) sending.delete(each);
+        else if (progress.pending > 0) {
           pending += progress.pending;
           total += progress.total;
         }

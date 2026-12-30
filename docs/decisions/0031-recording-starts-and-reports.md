@@ -17,7 +17,9 @@ Chromium's fake media flags answer `getDisplayMedia()` without asking main.
 - **Every step is in `main.log`**: start, upload, each chunk, the join, and the server's words for a refusal. Failed
   requests name their endpoint, with anything that could be an id replaced. Copied diagnostics still leave it out.
 - **The upload is opened when the recording starts**, so a refusal shows at once.
-- **Our copy is deleted only once `status/` says `completed`.** The candidate need not wait for that.
+- **A recording that cannot be written at the start** is tried again with each chunk.
+- **Our copy is deleted only once `status/` says `completed`.** The candidate need not wait for that. A server that
+  never answers is asked again at the next launch, without sending the chunks again.
 - **VP8 only.** The backend was said to accept H.264 only in MP4.
 
 ## Not yet

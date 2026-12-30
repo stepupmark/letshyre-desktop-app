@@ -84,6 +84,8 @@ export const createUploadQueue = ({
   let refusedRests = 0;
   let unsure = 0;
   let accepted = false;
+  // Accepted, but this run has stopped asking whether it was joined.
+  let resting = false;
   const scope = scopeOf(manifest);
   const reportLoss = () => {
     if (scope && manifest.finished) onLateLoss?.(scope);
@@ -258,15 +260,21 @@ export const createUploadQueue = ({
 
   const askAgainLater = async () => {
     unsure += 1;
-    if (unsure >= MAX_UNSURE) return stop(404);
+    if (unsure >= MAX_UNSURE) {
+      if (!accepted) return stop(404);
+      resting = true;
+      logger.warn("recording: the server never said it joined the upload; asking at next launch");
+      return;
+    }
     retryDelay = Math.max(retryDelay, Math.min(PARK_MS * 2 ** (unsure - 1), UNSURE_CAP_MS));
     park();
   };
 
-  const join = async (id: string): Promise<UploadOutcome> => {
+  const join = async (id: string): Promise<Exclude<UploadOutcome, "missing">> => {
+    let rejoined = false;
     if (!accepted) {
       const known = manifest.completeSent ? await api.outcome(id) : null;
-      if (known === "joined" || known === "missing") return known;
+      if (known === "joined") return known;
       if (known === null) {
         manifest.completeSent = true;
         await store.saveManifest(manifest);
@@ -281,10 +289,12 @@ export const createUploadQueue = ({
         throw error;
       }
       accepted = true;
+      rejoined = known === "failed";
       logger.info(`recording: upload ${id} complete, waiting for the server to join it`);
     }
     for (let check = 0; check < JOIN_CHECKS && canSend(); check++) {
-      if (check > 0) await sleep(JOIN_CHECK_MS);
+      // Right after a second request the status can still be the first one's.
+      if (check > 0 || rejoined) await sleep(JOIN_CHECK_MS);
       const outcome = await api.outcome(id);
       if (outcome === "joined" || outcome === "failed") return outcome;
     }
@@ -320,7 +330,6 @@ export const createUploadQueue = ({
         record({ type: "recording.chunkLost", index, reason: "refused" }, scope);
       const outcome = await join(id);
       logger.info(`recording: upload ${id} is ${outcome}`);
-      if (outcome === "missing") return await restart();
       if (outcome === "unsure") return await askAgainLater();
       // Kept on disk; the next launch asks for the join again.
       if (outcome === "failed") return await stop();
@@ -355,7 +364,7 @@ export const createUploadQueue = ({
   };
 
   function pump(): void {
-    if (done || failed || parked || restarting) return;
+    if (done || failed || resting || parked || restarting) return;
     // Every call would only try to refresh a session that is gone.
     if (!canSend()) {
       return;
@@ -417,6 +426,7 @@ export const createUploadQueue = ({
       pending: done || failed || accepted ? 0 : Math.max(queue.length + active, 1),
       total: manifest.nextIndex,
       failed,
+      settled: done || failed || resting,
     }),
   };
 };

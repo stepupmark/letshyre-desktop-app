@@ -145,6 +145,28 @@ test("our copy is deleted only once the server has joined the recording", async 
   }
 });
 
+test("a finished upload is not sent again when the server cannot tell its status", async () => {
+  vi.useFakeTimers();
+  try {
+    const { api, store, queue } = setup(async () => undefined, undefined, {
+      uploadId: "upload-1",
+      nextIndex: 1,
+      sent: [0],
+      finished: true,
+      completeSent: true,
+    });
+    api.outcome.mockResolvedValue("missing");
+    queue.resume();
+    await vi.advanceTimersByTimeAsync(2 * 60 * 60_000);
+    expect(api.complete).toHaveBeenCalledTimes(1);
+    expect(api.chunk).not.toHaveBeenCalled();
+    expect(store.remove).not.toHaveBeenCalled();
+    expect(queue.progress()).toMatchObject({ pending: 0, failed: false, settled: true });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 test("a recording with nothing in it is deleted and not written back", async () => {
   const { api, store, queue } = setup(async () => undefined);
   await queue.finish();
