@@ -138,14 +138,13 @@ the end, nobody is told the video has a gap. It can look as if the candidate hid
   each time, and after five rests it waits for the next launch.
 - Pieces that are still refused, or that cannot be read from disk, are left out and `complete/` is called
   without them. They are recorded as `recording.chunkLost`, which reaches nobody until 9 is done.
-- Once `complete/` is accepted, our copy is deleted. The app never asks whether the video was joined.
+- After `complete/` the app asks `status/` and deletes its copy only on `completed`. After `failed` it keeps
+  the files and asks for the join again at the next launch, for up to 7 days.
 - Code: `src/main/recording/upload-queue.ts` (`complete`, `skip`), `src/main/api/recording.api.ts`.
 
 **An endpoint exists already.** 1.4.x polls `GET video_upload/status/<upload_id>/` after `complete/` and
-reads `status` (`completed` or `failed`) and `interview.video_url`. This app calls it only when the reply to
-`complete/` was lost and the next try gets a 404: only `completed` deletes our copy, `failed`
-sends it again, and any other status is asked again later. The video
-address must not reach the renderer.
+reads `status` (`completed` or `failed`) and `interview.video_url`. This app polls it too, and asks again
+later on any other status. The video address must not reach the renderer.
 
 **Ask the backend**
 
@@ -159,16 +158,14 @@ address must not reach the renderer.
 3. Can the hiring team see "part of this recording is missing", with the reason?
 4. Is `status/` still supported, how long does joining take, and can pieces be sent again after `failed`?
 5. Does a repeated `complete/` get the same answer as the first?
-6. Are the pieces re-encoded when they are joined, or copied as they are? If the video encoder fails twice,
-   this app goes on in VP8 after H.264 in the same upload. If they are copied, that part needs its own upload.
+6. Are the pieces re-encoded when they are joined, or copied as they are? This app
+   sends only VP8 until H.264 in WebM is known to work.
 7. Which words can `status` hold besides `completed` and `failed`, for example while it is still joining?
 8. What are the size limits on `chunk/`, on the server and on any proxy before it?
 
 **Work in the app**
 
 - Send the total and the missing pieces with `complete/`.
-- Ask `status/` before deleting our copy. Keep it and try again later if joining failed, with an age limit
-  so recordings do not pile up on the candidate's computer.
 
 **Done when** an upload with one refused piece plays to the end and is marked as incomplete, and a failed
 join leaves the files on the computer.

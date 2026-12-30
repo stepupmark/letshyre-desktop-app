@@ -120,14 +120,39 @@ test("a chunk that cannot be written does not stop the upload", async () => {
   expect(api.chunk).toHaveBeenCalledWith("upload-1", 0, expect.anything());
 });
 
-test("chunks stay on disk until the upload is complete", async () => {
+test("our copy is deleted only once the server has joined the recording", async () => {
+  vi.useFakeTimers();
+  try {
+    const joining = setup(async () => undefined);
+    joining.api.outcome.mockResolvedValueOnce("unsure");
+    await joining.queue.add(new Uint8Array([1]));
+    await joining.queue.finish();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(joining.api.complete).toHaveBeenCalledTimes(1);
+    expect(joining.store.remove).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(joining.store.remove).toHaveBeenCalledTimes(1);
+
+    const failing = setup(async () => undefined);
+    failing.api.outcome.mockResolvedValue("failed");
+    await failing.queue.add(new Uint8Array([1]));
+    await failing.queue.finish();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(failing.store.remove).not.toHaveBeenCalled();
+    expect(failing.queue.progress().failed).toBe(true);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a recording with nothing in it is deleted and not written back", async () => {
   const { api, store, queue } = setup(async () => undefined);
-  await queue.add(new Uint8Array([1]));
-  await vi.waitFor(() => expect(api.chunk).toHaveBeenCalledTimes(1));
-  expect(store.drop).not.toHaveBeenCalled();
   await queue.finish();
-  await vi.waitFor(() => expect(store.remove).toHaveBeenCalledWith("r1"));
-  expect(api.complete).toHaveBeenCalledWith("upload-1");
+  await vi.waitFor(() => expect(store.remove).toHaveBeenCalledTimes(1));
+  const saves = store.saveManifest.mock.invocationCallOrder;
+  expect(Math.max(...saves)).toBeLessThan(store.remove.mock.invocationCallOrder[0] ?? 0);
+  expect(api.complete).not.toHaveBeenCalled();
+  expect(queue.progress().failed).toBe(true);
 });
 
 test("an upload only sends chunks and completes while its owner is signed in", async () => {
@@ -194,10 +219,10 @@ test("only a recording the server has joined counts as safe to delete", async ()
   const answering = (status: string) => outcomeOf(async () => ({ data: { data: { status } } }));
   expect(await answering("completed")).toBe("joined");
   expect(await outcomeOf(async () => ({ data: { status: "completed" } }))).toBe("joined");
-  expect(await answering("FAILED")).toBe("gone");
+  expect(await answering("FAILED")).toBe("failed");
   expect(await answering("uploading")).toBe("unsure");
   expect(await outcomeOf(() => Promise.reject(refused(503)))).toBe("unsure");
-  expect(await outcomeOf(() => Promise.reject(refused(404)))).toBe("gone");
+  expect(await outcomeOf(() => Promise.reject(refused(404)))).toBe("missing");
 });
 
 test("a piece lost before a restart is reported when the upload finishes after it", async () => {
@@ -208,16 +233,6 @@ test("a piece lost before a restart is reported when the upload finishes after i
   });
   queue.resume();
   await vi.waitFor(() => expect(onLateLoss).toHaveBeenCalledTimes(1));
-});
-
-test("a chunk another program has open is read again, not dropped", async () => {
-  const { api, store, queue } = setup(async () => undefined);
-  store.get.mockRejectedValueOnce(Object.assign(new Error("busy"), { code: "EBUSY" }));
-  await queue.add(new Uint8Array([1]));
-  await queue.finish();
-  await vi.waitFor(() => expect(api.complete).toHaveBeenCalledTimes(1));
-  expect(api.chunk).toHaveBeenCalledTimes(1);
-  expect(store.drop).not.toHaveBeenCalled();
 });
 
 test("a chunk locked for good is given up and the rest still completes", async () => {

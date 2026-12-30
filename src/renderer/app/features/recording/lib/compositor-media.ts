@@ -1,32 +1,12 @@
 export const WIDTH = 1920;
 export const HEIGHT = 540;
-const H264 = "video/webm;codecs=h264,opus";
-const FALLBACKS = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video/webm"];
+// No H.264: the server accepts it only in MP4, and these are WebM files.
+const TYPES = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video/webm"];
 
 type Tile = { left: number; width: number };
 
-export const softwareMime = (): string =>
-  FALLBACKS.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
-
-// Hardware H.264 when the device says it is power-efficient, otherwise VP8.
-export const pickMime = async (fps: number, bitrate: number): Promise<string> => {
-  if (MediaRecorder.isTypeSupported(H264)) {
-    const info = await navigator.mediaCapabilities
-      .encodingInfo({
-        type: "record",
-        video: {
-          contentType: 'video/webm;codecs="avc1.42E01E"',
-          width: WIDTH,
-          height: HEIGHT,
-          bitrate,
-          framerate: fps,
-        },
-      })
-      .catch(() => null);
-    if (info?.powerEfficient) return H264;
-  }
-  return softwareMime();
-};
+export const pickMime = (): string =>
+  TYPES.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
 
 export const playing = async (stream: MediaStream): Promise<HTMLVideoElement> => {
   const video = document.createElement("video");

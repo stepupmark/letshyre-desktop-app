@@ -335,7 +335,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     if (headTurn !== "done") record({ type: "identity.headTurnSkipped", why: headTurn });
     if (interviewId && sessionId && userId) {
       void recorder.start({ interviewId, sessionId, userId }).catch((error: unknown) => {
-        recorder.failed("Recording could not start");
+        recorder.failed("Recording could not start", false);
         logger.warn("Recording could not start", error);
       });
     }

@@ -34,6 +34,13 @@ export const describeFailure = (error: unknown): string | null => {
   return `${target} -> ${transportCode && /^(net::)?E[A-Z0-9_]+$/.test(transportCode) ? transportCode : "network failure"}`;
 };
 
+// Anything in the path that is not a plain word may identify someone.
+export const endpointOf = (error: unknown): string => {
+  if (!isAxiosError(error) || !error.config) return "";
+  const path = URL.parse(axios.getUri(error.config))?.pathname ?? "";
+  return path.replaceAll(/[^/]+/g, (part) => (/^([a-z_]+|v\d+)$/.test(part) ? part : ":id"));
+};
+
 export const createHttp = (baseURL: string, fetch: FetchFn): AxiosInstance => {
   const http = axios.create({
     baseURL,
@@ -57,7 +64,7 @@ export const createHttp = (baseURL: string, fetch: FetchFn): AxiosInstance => {
     if (failure) {
       recentFailures.push(`${new Date().toISOString()} ${failure}`);
       if (recentFailures.length > 30) recentFailures.shift();
-      logger.warn(`http ${failure}`);
+      logger.warn(`http ${failure} ${endpointOf(error)}`);
     }
     throw error;
   });

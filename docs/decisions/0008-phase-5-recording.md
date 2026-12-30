@@ -4,6 +4,8 @@ Date: 2026-11-15. The interview is recorded and uploaded with v1's backend proto
 on Windows with the built app and the mock backend, with real screen capture and with
 Chromium's fake devices; not against the real backend or its ffmpeg merge.
 
+[0031](./0031-recording-starts-and-reports.md) changes the capture order, codec, restarts and status checks.
+
 ## What it does
 
 - When the first question appears, main opens a hidden recorder window (its own renderer,

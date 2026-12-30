@@ -6,7 +6,6 @@ import {
   pickMime,
   playing,
   release,
-  softwareMime,
   WIDTH,
 } from "./compositor-media";
 import { startSegment, type Segment } from "./webm-segment";
@@ -26,9 +25,8 @@ type CompositorOptions = {
   // The microphone that passed the identity step; null opens the default.
   microphoneId: string | null;
   cameraId: string | null;
-  // Asks main to hand out a lost capture again before the page asks for it.
-  recapture: (source: "screen" | "interview") => Promise<void>;
-  // Each microphone stream recorded, the first and any reopened after an unplug.
+  // Tells main which capture the next request is for.
+  nextCapture: (source: "screen" | "interview") => Promise<void>;
   onMicrophone: (stream: MediaStream) => void;
   onChunk: (chunk: Uint8Array) => void;
   onError: (message: string) => void;
@@ -44,7 +42,7 @@ export const startCompositor = async ({
   bitsPerSecond,
   microphoneId: chosenMicrophoneId,
   cameraId,
-  recapture,
+  nextCapture,
   onMicrophone,
   onChunk,
   onError,
@@ -60,12 +58,16 @@ export const startCompositor = async ({
   let window: HTMLVideoElement;
   let camera: HTMLVideoElement | null;
   let context: CanvasRenderingContext2D;
-  let mimeType: string;
+  const mimeType = pickMime();
+  const capture = async (source: "screen" | "interview") => {
+    await nextCapture(source);
+    return navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+  };
   // A start that fails halfway must not leave the screen, camera or microphone captured.
   try {
-    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    screenStream = await capture("screen");
     sources.push(screenStream);
-    windowStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    windowStream = await capture("interview");
     sources.push(windowStream);
     // No microphone still records the screen; it is reported and picked up when it returns.
     micStream = await openMicrophone(microphoneId);
@@ -81,7 +83,6 @@ export const startCompositor = async ({
     const drawing = canvas.getContext("2d", { alpha: false });
     if (!drawing) throw new Error("no 2d context");
     context = drawing;
-    mimeType = await pickMime(fps, bitsPerSecond);
   } catch (error) {
     sources.forEach(release);
     throw error;
@@ -104,12 +105,9 @@ export const startCompositor = async ({
   // Segments drain one after another so chunks reach main in recording order.
   let flushes = Promise.resolve();
   let encoderRestarts = 0;
-  // Tried once more as it was: the server may not be able to join pieces of two codecs. A
-  // hardware encoder that fails again is given up for VP8.
   const onEncoderFailed = () => {
     if (stopped || encoderRestarts >= ENCODER_RESTARTS) return;
     encoderRestarts += 1;
-    if (encoderRestarts > 1) mimeType = softwareMime();
     try {
       nextSegment();
     } catch {
@@ -160,8 +158,7 @@ export const startCompositor = async ({
       if (stopped) return;
       let stream: MediaStream | null = null;
       try {
-        await recapture(source);
-        stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        stream = await capture(source);
         const video = await playing(stream);
         const previous = source === "screen" ? screen : window;
         previous.srcObject = null;
@@ -178,7 +175,7 @@ export const startCompositor = async ({
     onError(`${source} capture lost`);
   };
 
-  // One at a time: main hands out captures in request order, so parallel restores could swap tiles.
+  // One at a time: main remembers only the last capture named.
   let restores = Promise.resolve();
   function watchTile(stream: MediaStream, source: "screen" | "interview") {
     stream.getVideoTracks()[0]?.addEventListener("ended", () => {
@@ -250,7 +247,6 @@ export const startCompositor = async ({
   navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
 
   return {
-    mimeType,
     setMicrophone: (next: string) => {
       microphoneId = next;
       if (micStream) drop(micStream);

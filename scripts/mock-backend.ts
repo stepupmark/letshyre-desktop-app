@@ -629,6 +629,19 @@ const server = createServer((request, response) => {
       return send(response, 202, { success: true });
     }
 
+    if (
+      request.method === "GET" &&
+      path.startsWith("/user/v1/candidate_interview/video_upload/status/")
+    ) {
+      if (!accountFor(request)) return send(response, 401, { success: false });
+      const upload = uploads.get(path.split("/").at(-2) ?? "");
+      if (!upload) return send(response, 404, { success: false });
+      return send(response, 200, {
+        success: true,
+        data: { status: upload.completed ? "completed" : "uploading" },
+      });
+    }
+
     if (request.method === "GET" && path.startsWith("/mock/chunk-failures/")) {
       chunkFailures = Number(path.split("/").at(-1)) || 0;
       return send(response, 200, { chunkFailures });

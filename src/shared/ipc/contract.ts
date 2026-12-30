@@ -496,13 +496,13 @@ export const contract = {
     states: LOCKED,
   },
   "recording.failed": {
-    input: z.strictObject({ message: z.string().max(500) }),
+    input: z.strictObject({ message: z.string().max(500), stopped: z.boolean() }),
     output: z.void(),
     roles: RECORDER,
     states: LOCKED,
   },
   "recording.stopped": { input: z.void(), output: z.void(), roles: RECORDER, states: LOCKED },
-  "recording.recapture": {
+  "recording.nextCapture": {
     input: z.strictObject({ source: z.enum(["screen", "interview"]) }),
     output: z.void(),
     roles: RECORDER,

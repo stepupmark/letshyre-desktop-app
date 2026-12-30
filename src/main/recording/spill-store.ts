@@ -20,10 +20,10 @@ export type Manifest = {
   userId: string | null;
   uploadId: string | null;
   nextIndex: number;
-  // Chunks the server has taken; they stay on disk until the upload is complete.
+  // Chunks the server has taken; they stay on disk until it has joined them.
   sent?: number[];
   finished: boolean;
-  // Kept over a restart: a 404 after this may mean the server already has it all.
+  // The server may already have it all, so its status is asked first.
   completeSent?: boolean;
   incomplete?: boolean;
   // Nothing left to send; only the files still have to go.
@@ -119,7 +119,11 @@ export const createSpillStore = (root: string, key: Buffer) => {
         .toSorted((a, b) => a - b);
     },
 
-    remove: (id: string): Promise<void> => rm(dirOf(id), { recursive: true, force: true }),
+    // A save still running would write the folder back.
+    remove: async (id: string): Promise<void> => {
+      await saving.get(id);
+      await rm(dirOf(id), { recursive: true, force: true });
+    },
 
     // Uploads left by an earlier run, skipping the ones this run is still sending. Expired
     // ones are deleted and returned so the caller can log the loss. A folder whose manifest

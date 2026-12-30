@@ -78,7 +78,7 @@ export const IPC_CHANNELS = [
   "recording.failed",
   "recording.stopped",
   "recording.speech",
-  "recording.recapture",
+  "recording.nextCapture",
   "recording.diskSpace",
   "recording.progress",
 ] as const;

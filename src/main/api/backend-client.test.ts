@@ -1,5 +1,11 @@
 import { expect, test, vi } from "vitest";
-import { createBackendClient, createHttp, describeFailure, type FetchFn } from "./backend-client";
+import {
+  createBackendClient,
+  createHttp,
+  describeFailure,
+  endpointOf,
+  type FetchFn,
+} from "./backend-client";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -84,4 +90,5 @@ test("a request with no response keeps its id and transport cause for the log", 
   expect(describeFailure(error)).toMatch(
     /^POST http:\/\/api\.test \[[\w-]{36}\] -> net::ERR_CONNECTION_REFUSED$/,
   );
+  expect(endpointOf(error)).toBe("/v1/scorecard/:id/");
 });

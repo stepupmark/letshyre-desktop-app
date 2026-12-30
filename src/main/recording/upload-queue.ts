@@ -1,5 +1,5 @@
-import { httpStatus, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
-import type { RecordingApi } from "@main/api/recording.api";
+import { httpStatus, isPermanentRefusal, retryAfterMs, serverReason } from "@main/api/api-error";
+import type { RecordingApi, UploadOutcome } from "@main/api/recording.api";
 import { record, type InterviewScope } from "@main/journal/event-journal";
 import { isBusy, retryWhileBusy } from "@main/platform/atomic-write";
 import { logger } from "@main/platform/logger";
@@ -24,6 +24,9 @@ const MAX_BUSY_RESTS = 10;
 // in all, before it waits for the next launch.
 const MAX_UNSURE = 8;
 const UNSURE_CAP_MS = 10 * 60_000;
+// Joining usually takes a few seconds, so the first checks are close together.
+const JOIN_CHECKS = 5;
+const JOIN_CHECK_MS = 3000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -51,9 +54,8 @@ type QueueOptions = {
 };
 
 // Uploads one interview's chunks from disk, two at a time, and completes the upload once the
-// recording has finished. Chunks stay on disk until then, so a session the server loses can be
-// sent again in full. Each chunk plays on its own, so a lost one is skipped, not fatal. A
-// refused one is set aside and offered again before the upload completes without it.
+// recording has finished. Chunks stay on disk until the server has joined them. Each plays on
+// its own, so a lost one is skipped, and a refused one is offered again before completing.
 export const createUploadQueue = ({
   api,
   store,
@@ -81,6 +83,7 @@ export const createUploadQueue = ({
   let refusedRun = 0;
   let refusedRests = 0;
   let unsure = 0;
+  let accepted = false;
   const scope = scopeOf(manifest);
   const reportLoss = () => {
     if (scope && manifest.finished) onLateLoss?.(scope);
@@ -94,7 +97,12 @@ export const createUploadQueue = ({
         manifest.uploadId = id;
         await store.saveManifest(manifest);
         record({ type: "recording.uploadStarted" }, scope);
+        logger.info(`recording: upload ${id} opened`);
         return id;
+      })
+      .catch((error: unknown) => {
+        logger.error(`recording: upload could not be opened: ${serverReason(error)}`);
+        throw error;
       })
       .finally(() => {
         starting = null;
@@ -119,6 +127,7 @@ export const createUploadQueue = ({
       manifest.sent = [];
       manifest.completeSent = false;
       unsure = 0;
+      accepted = false;
       await store.saveManifest(manifest);
       queue.splice(0, queue.length, ...(await store.waiting(manifest.id)));
       refused.clear();
@@ -162,15 +171,20 @@ export const createUploadQueue = ({
     }
   };
 
-  const stop = async (status?: number) => {
+  const giveUp = (status?: number) => {
     failed = true;
     manifest.incomplete = true;
     onPark?.();
+    logger.error(`recording: upload stopped, status ${status ?? "none"}`);
+    record({ type: "recording.uploadIncomplete", status: status ?? null }, scope);
+    reportLoss();
+  };
+
+  const stop = async (status?: number) => {
+    giveUp(status);
     await store
       .saveManifest(manifest)
       .catch((error: unknown) => logger.warn("Recording status could not be saved", error));
-    record({ type: "recording.uploadIncomplete", status: status ?? null }, scope);
-    reportLoss();
   };
 
   const send = async (index: number, generation: number): Promise<UploadFailure | null> => {
@@ -194,14 +208,20 @@ export const createUploadQueue = ({
         const id = await uploadId();
         if (generation !== uploadGeneration) return null;
         if (!canSend() || failed) return "signedOut";
+        const sentAt = Date.now();
         await api.chunk(id, index, bytes);
+        logger.info(
+          `recording: chunk ${index} sent, ${bytes.byteLength} bytes in ${Date.now() - sentAt} ms`,
+        );
         refusedRun = 0;
         if (generation === uploadGeneration) await markSent(index);
         return null;
       } catch (error) {
         if (generation !== uploadGeneration) return null;
         failure = classifyUploadError(error);
-        logger.warn(`chunk ${index} upload failed (attempt ${attempt + 1}, ${failure})`, error);
+        logger.warn(
+          `recording: chunk ${index} failed, attempt ${attempt + 1} (${failure}): ${serverReason(error)}`,
+        );
         if (failure === "refused") {
           const status = httpStatus(error);
           refused.add(index);
@@ -243,6 +263,34 @@ export const createUploadQueue = ({
     park();
   };
 
+  const join = async (id: string): Promise<UploadOutcome> => {
+    if (!accepted) {
+      const known = manifest.completeSent ? await api.outcome(id) : null;
+      if (known === "joined" || known === "missing") return known;
+      if (known === null) {
+        manifest.completeSent = true;
+        await store.saveManifest(manifest);
+      }
+      try {
+        await api.complete(id);
+      } catch (error) {
+        const failure = classifyUploadError(error);
+        const answered = failure === "sessionLost" || failure === "refused";
+        // It may already be joining them after an earlier request.
+        if (known === "unsure" && answered) return known;
+        throw error;
+      }
+      accepted = true;
+      logger.info(`recording: upload ${id} complete, waiting for the server to join it`);
+    }
+    for (let check = 0; check < JOIN_CHECKS && canSend(); check++) {
+      if (check > 0) await sleep(JOIN_CHECK_MS);
+      const outcome = await api.outcome(id);
+      if (outcome === "joined" || outcome === "failed") return outcome;
+    }
+    return "unsure";
+  };
+
   const complete = async () => {
     if (
       done ||
@@ -261,8 +309,8 @@ export const createUploadQueue = ({
         return;
       }
       if (!manifest.sent?.length) {
+        giveUp();
         await discard();
-        await stop();
         return;
       }
       if (!canSend()) return;
@@ -270,22 +318,12 @@ export const createUploadQueue = ({
       if (!canSend() || failed) return;
       for (const index of refused)
         record({ type: "recording.chunkLost", index, reason: "refused" }, scope);
-      const sentBefore = manifest.completeSent === true;
-      if (!sentBefore) {
-        manifest.completeSent = true;
-        await store.saveManifest(manifest);
-      }
-      try {
-        await api.complete(id);
-      } catch (error) {
-        if (!sentBefore || classifyUploadError(error) !== "sessionLost") throw error;
-        const outcome = await api.outcome(id);
-        if (outcome === "gone") throw error;
-        if (outcome === "unsure") {
-          await askAgainLater();
-          return;
-        }
-      }
+      const outcome = await join(id);
+      logger.info(`recording: upload ${id} is ${outcome}`);
+      if (outcome === "missing") return await restart();
+      if (outcome === "unsure") return await askAgainLater();
+      // Kept on disk; the next launch asks for the join again.
+      if (outcome === "failed") return await stop();
       done = true;
       await discard();
       // Counted from what was sent, so pieces lost before a restart are in it.
@@ -293,7 +331,7 @@ export const createUploadQueue = ({
       record({ type: "recording.uploaded", chunks: manifest.nextIndex, missing }, scope);
       if (missing > 0) reportLoss();
     } catch (error) {
-      logger.warn("recording complete failed", error);
+      logger.warn(`recording: complete failed: ${serverReason(error)}`);
       const failure = classifyUploadError(error);
       if (failure === "sessionLost") await restart();
       else if (failure === "refused") await stop(httpStatus(error));
@@ -341,6 +379,11 @@ export const createUploadQueue = ({
   }
 
   return {
+    // Early, so a refusal shows at once; the first chunk tries again.
+    open: (): void => {
+      if (canSend()) void uploadId().catch(() => undefined);
+    },
+
     // Throws when the chunk could not be written; the index moves on only after a write.
     add: (bytes: Uint8Array): Promise<void> => {
       const write = chunkWrites.then(async () => {
@@ -369,10 +412,9 @@ export const createUploadQueue = ({
 
     resume: pump,
 
-    // Chunks still to send; never zero until the upload is complete, as a recording still
-    // running or the closing call are work left too.
+    // Never zero until the server has accepted the whole upload.
     progress: () => ({
-      pending: done || failed ? 0 : Math.max(queue.length + active, 1),
+      pending: done || failed || accepted ? 0 : Math.max(queue.length + active, 1),
       total: manifest.nextIndex,
       failed,
     }),

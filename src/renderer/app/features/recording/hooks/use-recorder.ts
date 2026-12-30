@@ -33,7 +33,8 @@ export function useRecorder() {
     let compositor: Awaited<ReturnType<typeof startCompositor>> | null = null;
     let stopping = false;
     let sends = Promise.resolve();
-    const report = (message: string) => invokeQuietly("recording.failed", { message });
+    const report = (message: string, stopped = false) =>
+      invokeQuietly("recording.failed", { message: message.slice(0, 500), stopped });
 
     const stop = async () => {
       if (stopping) return;
@@ -59,18 +60,20 @@ export function useRecorder() {
           invoke("vision.config"),
           invoke("media.devices"),
         ]);
+      // StrictMode runs this effect twice in development; only the second run may record.
+      if (stopping) return;
       compositor = await startCompositor({
         fps,
         bitsPerSecond,
         microphoneId,
         cameraId,
-        recapture: (source) => invoke("recording.recapture", { source }),
+        nextCapture: (source) => invoke("recording.nextCapture", { source }),
         onMicrophone: (stream) => {
           const label = stream.getAudioTracks()[0]?.label;
           if (label !== undefined) invokeQuietly("media.opened", { kind: "microphone", label });
           watchSpeech(stream, () => stopping);
         },
-        onError: report,
+        onError: (message) => report(message),
         onChunk: (bytes) => {
           sends = sends
             .then(() => invoke("recording.chunk", { bytes: new Uint8Array(bytes) }))
@@ -79,7 +82,7 @@ export function useRecorder() {
       });
       if (stopping) await compositor.stop();
     };
-    void begin().catch((error: unknown) => report(describe(error)));
+    void begin().catch((error: unknown) => report(describe(error), true));
 
     return () => {
       offStop();

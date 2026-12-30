@@ -18,11 +18,17 @@ const STOP_GRACE_MS = 10_000;
 const MIN_FREE_BYTES = 500 * 1024 ** 2;
 // A failure or a stalled upload shows as trouble for this long.
 const TROUBLE_SHOWN_MS = 30_000;
-// A page that keeps crashing would only take the machine down with it.
-const MAX_CRASHES = 3;
-const CRASH_WINDOW_MS = 10 * 60_000;
+// A page that keeps failing would only take the machine down with it.
+const MAX_RESTARTS = 3;
+const RESTART_WINDOW_MS = 10 * 60_000;
+const RESTART_DELAY_MS = 2000;
 // Three missed 15-second chunks: the recorder page has stopped or never started.
 const SILENCE_MS = 45_000;
+// Counted in ticks, so a sleeping computer does not look like a silent page.
+const QUIET_TICK_MS = 15_000;
+const MAX_QUIET_TICKS = 4;
+
+type CaptureSource = "screen" | "interview";
 
 const loadKey = async (dir: string): Promise<Buffer> => {
   const file = protectedFile(join(dir, "recording.key"));
@@ -36,7 +42,6 @@ const loadKey = async (dir: string): Promise<Buffer> => {
   return key;
 };
 
-// Records the screen and the interview window side by side for the whole interview.
 // Recording trouble is logged and never blocks the interview.
 export const createScreenRecorder = (
   api: RecordingApi,
@@ -46,7 +51,13 @@ export const createScreenRecorder = (
   let store: Promise<SpillStore> | null = null;
   let window: BrowserWindow | null = null;
   let queue: UploadQueue | null = null;
-  let captures: ("screen" | "interview")[] = [];
+  let nextCapture: CaptureSource | null = null;
+  let restarts: number[] = [];
+  let restarting: ReturnType<typeof setTimeout> | null = null;
+  let watch: ReturnType<typeof setInterval> | null = null;
+  let quietTicks = 0;
+  // The page records nothing until its next chunk arrives.
+  let down = false;
   let stopped: (() => void) | null = null;
   let stopping: Promise<void> | null = null;
   // Uploads with a queue in this run, so a leftover scan never starts a second one.
@@ -70,19 +81,20 @@ export const createScreenRecorder = (
     ));
   };
 
-  // The page asks twice: the screen first, then the interview window's own frame, which the
-  // screen capture shows black because of content protection.
-  const answer = async (frame: Electron.WebFrameMain | null): Promise<Electron.Streams> => {
-    const next = window && frame === window.webContents.mainFrame ? captures.shift() : undefined;
+  // The page names each capture before asking for it. The interview window is captured from its
+  // own frame, because content protection turns it black in the screen capture.
+  const answer = async (frame: Electron.WebFrameMain | null): Promise<Electron.Streams | null> => {
+    const next = window && frame === window.webContents.mainFrame ? nextCapture : null;
+    nextCapture = null;
     // The mock end-to-end suite records only its own interview content.
     if (
       next === "interview" ||
       (next === "screen" && !app.isPackaged && import.meta.env.MODE === "e2e")
     ) {
       const [interview] = windowsWithRole("interview");
-      return interview ? { video: interview.webContents.mainFrame } : {};
+      return interview ? { video: interview.webContents.mainFrame } : null;
     }
-    if (next !== "screen") return {};
+    if (next !== "screen") return null;
     // The display showing the interview, which is not always the primary one.
     const sources = await desktopCapturer.getSources({ types: ["screen"] });
     const [interview] = windowsWithRole("interview");
@@ -90,15 +102,26 @@ export const createScreenRecorder = (
       ? screen.getDisplayMatching(interview.getBounds())
       : screen.getPrimaryDisplay();
     const source = sources.find((each) => each.display_id === String(shown.id)) ?? sources[0];
-    return source ? { video: source } : {};
+    return source ? { video: source } : null;
   };
 
   session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
-    const reply = async () => callback(await answer(request.frame).catch(() => ({})));
+    const reply = async () => {
+      const streams = await answer(request.frame).catch((error: unknown) => {
+        logger.error("recording: capture source could not be read", error);
+        return null;
+      });
+      if (!streams) logger.error("recording: capture refused, no source for it");
+      callback(streams);
+    };
     void reply();
   });
 
   const closeWindow = () => {
+    if (watch) clearInterval(watch);
+    if (restarting) clearTimeout(restarting);
+    watch = null;
+    restarting = null;
     if (window && !window.isDestroyed()) window.destroy();
     window = null;
   };
@@ -106,20 +129,38 @@ export const createScreenRecorder = (
   // Open from the lock, so the first seconds are not lost; chunks are kept from `start` on.
   const open = () => {
     if (window) return;
-    captures = ["screen", "interview"];
     const opened = createRecorderWindow();
     window = opened;
     registerWindow(opened, "recorder");
-    let crashes: number[] = [];
-    opened.webContents.on("render-process-gone", (_event, details) => {
-      const now = Date.now();
-      crashes = [...crashes.filter((at) => now - at < CRASH_WINDOW_MS), now];
-      const restarting = crashes.length <= MAX_CRASHES;
-      record({ type: "recording.failed", reason: details.reason, restarting });
-      if (!restarting || opened.isDestroyed()) return;
-      captures = ["screen", "interview"];
-      opened.webContents.reload();
-    });
+    logger.info("recording: recorder page opened");
+    nextCapture = null;
+    restarts = [];
+    quietTicks = 0;
+    down = false;
+    watch = setInterval(() => {
+      quietTicks += 1;
+      if (quietTicks >= MAX_QUIET_TICKS) restart("no chunks");
+    }, QUIET_TICK_MS);
+    opened.webContents.on("render-process-gone", (_event, details) => restart(details.reason));
+  };
+
+  const restart = (reason: string) => {
+    down = true;
+    quietTicks = 0;
+    if (restarting || stopping) return;
+    const now = Date.now();
+    restarts = restarts.filter((at) => now - at < RESTART_WINDOW_MS);
+    const allowed = restarts.length < MAX_RESTARTS;
+    record({ type: "recording.failed", reason, restarting: allowed });
+    logger.error(`recording: page stopped (${reason}), ${allowed ? "restarting" : "giving up"}`);
+    if (!allowed) return;
+    restarts.push(now);
+    restarting = setTimeout(() => {
+      restarting = null;
+      if (!window || window.isDestroyed() || stopping) return;
+      nextCapture = null;
+      window.webContents.reload();
+    }, RESTART_DELAY_MS);
   };
 
   const stop = async (): Promise<void> => {
@@ -128,6 +169,7 @@ export const createScreenRecorder = (
       stopped = resolve;
       setTimeout(resolve, STOP_GRACE_MS);
     });
+    logger.info("recording: stopping");
     broadcast("recording.stop", {});
     await done;
     stopped = null;
@@ -179,13 +221,16 @@ export const createScreenRecorder = (
       queued.add(manifest.id);
       sending.set(queue, userId);
       lastChunkAt = Date.now();
-      open();
       record({ type: "recording.started" });
+      logger.info(`recording: started for interview ${interviewId}`);
+      queue.open();
     },
 
     config: () => ({ bitsPerSecond: bitrate.current() }),
 
     chunk: async (bytes: Uint8Array): Promise<void> => {
+      quietTicks = 0;
+      down = false;
       if (!queue) {
         // Before the interview is live there is nothing to keep; after it, it is lost.
         if (!window) record({ type: "recording.chunkDropped", bytes: bytes.byteLength });
@@ -201,18 +246,20 @@ export const createScreenRecorder = (
       }
     },
 
-    // A capture the page lost (a display change, a reload) is asked for again.
-    recapture: (source: "screen" | "interview"): void => {
-      captures.push(source);
-      record({ type: "recording.recapture", source });
+    nextCapture: (source: CaptureSource): void => {
+      nextCapture = source;
     },
 
-    failed: (message: string): void => {
+    // `pageStopped` means nothing is being recorded any more, not just a lost device.
+    failed: (message: string, pageStopped: boolean): void => {
       trouble();
+      if (pageStopped) return restart(message);
       record({ type: "recording.failed", reason: message });
+      logger.warn(`recording: ${message}`);
     },
 
     healthy: (): boolean => {
+      if (down) return false;
       const now = Date.now();
       if (queue && now - lastChunkAt > SILENCE_MS) return false;
       return now - troubleAt > TROUBLE_SHOWN_MS;

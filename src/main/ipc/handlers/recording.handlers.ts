@@ -7,7 +7,7 @@ type RecordingChannels =
   | "recording.failed"
   | "recording.stopped"
   | "recording.speech"
-  | "recording.recapture"
+  | "recording.nextCapture"
   | "recording.diskSpace"
   | "recording.progress";
 
@@ -17,10 +17,10 @@ export const createRecordingHandlers = (
 ): Pick<IpcHandlers, RecordingChannels> => ({
   "recording.config": async () => recorder.config(),
   "recording.chunk": async ({ bytes }) => recorder.chunk(bytes),
-  "recording.failed": async ({ message }) => recorder.failed(message),
+  "recording.failed": async ({ message, stopped }) => recorder.failed(message, stopped),
   "recording.stopped": async () => recorder.stopped(),
   "recording.speech": async ({ speechMs }) => onSpeech(speechMs),
-  "recording.recapture": async ({ source }) => recorder.recapture(source),
+  "recording.nextCapture": async ({ source }) => recorder.nextCapture(source),
   "recording.diskSpace": async () => ({ enough: await recorder.hasSpace() }),
   "recording.progress": async () => recorder.progress(),
 });

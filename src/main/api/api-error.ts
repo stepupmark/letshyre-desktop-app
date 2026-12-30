@@ -28,6 +28,16 @@ export const retryAfterMs = (error: unknown): number => {
   return Number.isFinite(delay) ? Math.max(0, delay) : 0;
 };
 
+// The server's own words, for main.log only. Links are cut because they can carry a signature.
+export const serverReason = (error: unknown): string => {
+  if (!isAxiosError<unknown>(error)) return error instanceof Error ? error.message : String(error);
+  const { response } = error;
+  if (!response) return error.message;
+  const body = typeof response.data === "string" ? response.data : JSON.stringify(response.data);
+  const text = (body ?? "").replaceAll(/https?:\/\/[^\s"]+/g, "[link]").replaceAll(/\s+/g, " ");
+  return `${response.status} ${text.slice(0, 300)}`.trim();
+};
+
 export const toIpcError = (error: unknown): IpcError => {
   if (error instanceof IpcError) return error;
   if (!isAxiosError(error)) return new IpcError("INTERNAL");
