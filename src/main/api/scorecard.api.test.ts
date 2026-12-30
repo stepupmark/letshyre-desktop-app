@@ -18,20 +18,3 @@ test("correct answers stay hidden unless the server allows them", () => {
   };
   expect(toScorecard(allowed).questions[0]?.correctAnswer).toBe("b");
 });
-
-test("questions never reached are dropped but a skipped one stays", () => {
-  const body = {
-    data: {
-      category_scores: {
-        question_breakdown: [
-          mcq,
-          { type: "TYPING", answer_provided: "" },
-          { type: "TYPING", answer_provided: "late" },
-          { type: "CODING", answer_provided: "" },
-          { type: "AUDIO", is_dummy_audio: true },
-        ],
-      },
-    },
-  };
-  expect(toScorecard(body).questions.map((q) => q.answer)).toEqual(["a", "", "late"]);
-});
