@@ -162,6 +162,9 @@ later on any other status. The video address must not reach the renderer.
    sends only VP8 until H.264 in WebM is known to work.
 7. Which words can `status` hold besides `completed` and `failed`, for example while it is still joining?
 8. What are the size limits on `chunk/`, on the server and on any proxy before it?
+9. Does joining cope with timestamps that start again from zero? They do after a bitrate change or a restart.
+10. Can the same piece be sent twice? It is when the answer to the first is lost.
+11. When one interview has two uploads, after an app crash, which one does the hiring team see?
 
 **Work in the app**
 
