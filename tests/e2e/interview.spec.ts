@@ -6,6 +6,7 @@ import {
   launchDesktop,
   launchWithMedia,
   mockState,
+  playRecording,
   recordFor,
   signIn,
   throughSetup,
@@ -109,6 +110,15 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
         { timeout: 60_000 },
       )
       .toEqual([true]);
+    const recording = (await mockState<MockRecording>("recordings")).find(
+      (each) => !earlierRecordings.has(each.id),
+    );
+    expect(await playRecording(app, recording?.id ?? "", 0)).toEqual({
+      width: 1600,
+      height: 900,
+      light: true,
+      sound: 1,
+    });
   } finally {
     await closeApp(app);
   }

@@ -23,12 +23,12 @@ export const launchDesktop = async (args: string[] = [], env: NodeJS.ProcessEnv 
 };
 
 // The fake camera and a recorded voice stand in for the candidate. Windows' own privacy setting
-// says nothing about them, and CI machines have it off.
+// says nothing about them, and CI machines have it off. Chromium's fake prompt stays off: it would
+// also answer the recorder's capture, and the app's own answer would go untested.
 export const launchWithMedia = async () => {
   const app = await launchDesktop(
     [
       "--use-fake-device-for-media-stream",
-      "--use-fake-ui-for-media-stream",
       `--use-file-for-fake-audio-capture=${join(root, "tests/fixtures/speech.wav")}`,
     ],
     { PROCTOR_FAKE_VISION: "off" },
@@ -193,3 +193,34 @@ export type MockInterview = {
 
 export const mockState = async <T>(what: "recordings" | "interviews"): Promise<T[]> =>
   (await fetch(`${MOCK}/${what}`)).json() as Promise<T[]>;
+
+// Plays an uploaded piece of a recording and says what a reviewer would get.
+export const playRecording = (app: ElectronApplication, id: string, chunk: number) =>
+  app.evaluate(
+    async ({ BrowserWindow }, { origin, path }) => {
+      const player = new BrowserWindow({ show: false });
+      try {
+        await player.loadURL(origin);
+        return (await player.webContents.executeJavaScript(`(async () => {
+          const video = document.createElement("video");
+          video.muted = true;
+          video.src = ${JSON.stringify(path)};
+          await video.play();
+          const picture = new OffscreenCanvas(video.videoWidth, video.videoHeight);
+          const context = picture.getContext("2d");
+          context.drawImage(video, 0, 0);
+          // Low on the side panel and low on the page, both light in the interview window.
+          const light = [0.05, 0.6].every((x) =>
+            [...context.getImageData(picture.width * x, picture.height * 0.9, 1, 1).data].every(
+              (channel) => channel > 200,
+            ),
+          );
+          const sound = video.captureStream().getAudioTracks().length;
+          return { width: picture.width, height: picture.height, light, sound };
+        })()`)) as { width: number; height: number; light: boolean; sound: number };
+      } finally {
+        player.destroy();
+      }
+    },
+    { origin: `${MOCK}/recordings`, path: `/mock/recordings/${id}/${chunk}` },
+  );
