@@ -8,7 +8,7 @@ import {
   type Scorecard,
   type VoiceTake,
 } from "@shared/interview/interview.schema";
-import { httpStatus } from "./api-error";
+import { httpStatus, isTimeout } from "./api-error";
 import type { RoleChoice } from "@shared/setup/setup.schema";
 
 const BASE = "/user/v1/candidate/interview/ai";
@@ -125,8 +125,8 @@ export type UnsentAnswer = string | VoiceTake;
 export type SubmitReply = {
   scorecard: Scorecard | null;
   terminated: boolean;
-  // The status the audio was refused with; the rest was submitted without it.
-  audioRefused?: number;
+  // Set when the audio was left out: the status it failed with, null when the server timed out.
+  audioRefused?: number | null;
 };
 
 // A repeated request with the same key gets the first one's answer from the server.
@@ -195,6 +195,8 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
     reason: string,
     unsent: UnsentAnswer,
     violation: ViolationDetail = null,
+    // Set once the server has failed on this submission before: its audio may be why.
+    doubtAudio = false,
   ): Promise<SubmitReply> => {
     const submit = async (body: object, key: string, timeout: number): Promise<SubmitReply> => {
       const response = await backend.post<unknown>(
@@ -226,8 +228,10 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
         VOICE_SUBMIT_TIMEOUT_MS + uploadMs(unsent),
       );
     } catch (error) {
-      const status = httpStatus(error);
-      if (status === undefined || !AUDIO_REFUSALS.includes(status)) throw error;
+      const status = httpStatus(error) ?? null;
+      const refused = status !== null && AUDIO_REFUSALS.includes(status);
+      const failed = isTimeout(error) || (status !== null && status >= 500);
+      if (!refused && !(doubtAudio && failed)) throw error;
       // Its own key, or the server could repeat the refusal it gave the first one.
       const reply = await submit({}, `${key}:no-audio`, ANSWER_TIMEOUT_MS);
       return { ...reply, audioRefused: status };

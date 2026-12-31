@@ -6,6 +6,9 @@ export const httpStatus = (error: unknown): number | undefined =>
 
 export const isNoReply = (error: unknown): boolean => isAxiosError(error) && !error.response;
 
+export const isTimeout = (error: unknown): boolean =>
+  isAxiosError(error) && (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT");
+
 export const isPermanentRefusal = (error: unknown): boolean => {
   const status = httpStatus(error);
   return (
@@ -45,7 +48,7 @@ export const serverReason = (error: unknown): string => {
 export const toIpcError = (error: unknown): IpcError => {
   if (error instanceof IpcError) return error;
   if (!isAxiosError(error)) return new IpcError("INTERNAL");
-  if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") return new IpcError("TIMEOUT");
+  if (isTimeout(error)) return new IpcError("TIMEOUT");
   const status = error.response?.status;
   if (!status) return new IpcError("NETWORK");
   if (status === 401) return new IpcError("UNAUTHENTICATED");

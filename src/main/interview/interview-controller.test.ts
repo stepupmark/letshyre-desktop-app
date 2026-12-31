@@ -141,7 +141,13 @@ test.each([
   await vi.advanceTimersByTimeAsync(0);
 
   expect(answer).toHaveBeenCalledTimes(1);
-  expect(autoSubmit).toHaveBeenCalledExactlyOnceWith(expect.anything(), "candidate_exit", "", null);
+  expect(autoSubmit).toHaveBeenCalledExactlyOnceWith(
+    expect.anything(),
+    "candidate_exit",
+    "",
+    null,
+    false,
+  );
   expect(controller.view().phase).toBe("ended");
 });
 
@@ -156,7 +162,13 @@ test("an answer that fails as the interview ends still goes with the submission"
   await vi.advanceTimersByTimeAsync(0);
   await failed;
 
-  expect(autoSubmit).toHaveBeenCalledWith(expect.anything(), "candidate_exit", "typed", null);
+  expect(autoSubmit).toHaveBeenCalledWith(
+    expect.anything(),
+    "candidate_exit",
+    "typed",
+    null,
+    false,
+  );
 });
 
 const takeOf = (byte: number) => ({ audio: new Uint8Array([byte]), mimeType: "audio/webm" });
@@ -180,8 +192,48 @@ test("a take cut off by the ending goes with the submission, not as an answer of
     "candidate_exit",
     expect.objectContaining(takeOf(2)),
     null,
+    false,
   );
   expect(controller.view().phase).toBe("ended");
+});
+
+test("a take the server accepted as the interview ended is not submitted again", async () => {
+  const sent = Promise.withResolvers<Awaited<ReturnType<InterviewApi["answer"]>>>();
+  const autoSubmit = vi.fn(async () => ({ scorecard: null, terminated: false }));
+  const controller = controllerWith({
+    start: async () => voiceQuestion,
+    answer: () => sent.promise,
+    autoSubmit,
+  });
+  await controller.begin();
+
+  void controller.answer({ kind: "audio", ...takeOf(1) });
+  controller.exit();
+  sent.resolve({ next: null, questionNumber: 2, completed: false, scorecard: null });
+  await vi.advanceTimersByTimeAsync(0);
+  controller.finishVoice({ questionNumber: 1, take: takeOf(1) });
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(autoSubmit).toHaveBeenCalledExactlyOnceWith(
+    expect.anything(),
+    "candidate_exit",
+    "",
+    null,
+    false,
+  );
+});
+
+test("a second try may leave out a take the server failed on", async () => {
+  const autoSubmit = vi.fn<InterviewApi["autoSubmit"]>().mockRejectedValue(answeredWith(500));
+  const controller = controllerWith({ start: async () => voiceQuestion, autoSubmit });
+  await controller.begin();
+  controller.saveVoice({ questionNumber: 1, take: takeOf(1) });
+
+  controller.exit();
+  controller.finishVoice({ questionNumber: 1, take: null });
+  await vi.advanceTimersByTimeAsync(30_000);
+
+  expect(autoSubmit.mock.calls.map((call) => call[4])).toEqual([false, true, true]);
 });
 
 test("a page that never hands over its take does not hold back the submission", async () => {
@@ -198,6 +250,7 @@ test("a page that never hands over its take does not hold back the submission", 
     "candidate_exit",
     expect.objectContaining(takeOf(1)),
     null,
+    false,
   );
 });
 

@@ -4,7 +4,13 @@ import { app } from "electron";
 import { z } from "zod";
 import { TERMINATION_REASONS } from "@shared/interview/termination";
 import type { InterviewApi } from "@main/api/interview.api";
-import { httpStatus, isNoReply, isPermanentRefusal, retryAfterMs } from "@main/api/api-error";
+import {
+  httpStatus,
+  isNoReply,
+  isPermanentRefusal,
+  isTimeout,
+  retryAfterMs,
+} from "@main/api/api-error";
 import { VIOLATION_CODES } from "@shared/interview/violation-policy";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
@@ -160,7 +166,13 @@ export const sendPendingSubmission = async (
       const unsent = voice
         ? { audio: new Uint8Array(Buffer.from(voice.audio, "base64")), mimeType: voice.mimeType }
         : pending.draft;
-      const reply = await api.autoSubmit(pending, pending.reason, unsent, pending.violation);
+      const reply = await api.autoSubmit(
+        pending,
+        pending.reason,
+        unsent,
+        pending.violation,
+        failures.has(key),
+      );
       if (voice) recordSubmittedTake(unsent, reply, voice.questionNumber);
       record({ type: "interview.pendingSent", sessionId: pending.sessionId });
       await clearPendingSubmission(userId, pending.sessionId);
@@ -176,7 +188,7 @@ export const sendPendingSubmission = async (
         const retryAfter = Date.now() + delay;
         retryAt.set(key, retryAfter);
         await savePendingSubmission({ ...pending, retryAfter });
-      } else if (!isNoReply(error)) {
+      } else if (!isNoReply(error) || isTimeout(error)) {
         retryAt.set(key, Date.now() + backOff(key));
       }
       record({ type: "interview.pendingFailed", status: httpStatus(error) ?? null, refused });

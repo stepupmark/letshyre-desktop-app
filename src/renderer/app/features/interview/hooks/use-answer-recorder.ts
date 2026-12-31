@@ -34,7 +34,7 @@ type RecorderOptions = {
   onRecorded: (recording: Recording) => void;
   // The take so far while it is recorded, or null when it turned out empty.
   onPartial: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
-  // The question closed: the take it cut off, or null when there is nothing newer to keep.
+  // The question closed: its finished take, else the one it cut off, else null.
   onClosed: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
   onTaking: (taking: boolean) => void;
   remainingMs: number;
@@ -75,7 +75,7 @@ export function useAnswerRecorder({
   const close = useEffectEvent(() => {
     const cutOffTake = unfinished.current;
     takeRef.current?.abort();
-    if (!cutOffTake) onClosed(null);
+    if (!cutOffTake) onClosed(recording);
   });
   useEffect(() => () => close(), []);
 
@@ -175,7 +175,7 @@ export function useAnswerRecorder({
       // A finished take outranks the start of the one that would have replaced it.
       const readCutOff = async () => {
         const audio = new Uint8Array(await new Blob(chunks).arrayBuffer());
-        onClosed(recording || audio.byteLength === 0 ? null : { audio, mimeType: MIME_TYPE });
+        onClosed(recording ?? (audio.byteLength > 0 ? { audio, mimeType: MIME_TYPE } : null));
       };
       const handOver = () => void readCutOff();
       const stop = () => {

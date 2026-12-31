@@ -94,8 +94,10 @@ export function QuestionPanel({
     if (!practice) void saveVoice({ questionNumber, take }).catch(() => undefined);
   };
 
-  const onClosed = (take: Pick<Recording, "audio" | "mimeType"> | null) => {
-    if (!practice) void finishVoice({ questionNumber, take }).catch(() => undefined);
+  const onClosed = (closed: Pick<Recording, "audio" | "mimeType"> | null) => {
+    if (practice) return;
+    const take = closed && { audio: closed.audio, mimeType: closed.mimeType };
+    void finishVoice({ questionNumber, take }).catch(() => undefined);
   };
 
   const tooLong = kind === "text" && wordsOver(draft.answer) > 0;

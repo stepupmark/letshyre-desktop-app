@@ -75,6 +75,7 @@ test("only the account that took the interview sends it, once", async () => {
     "system_shutdown",
     "half an answer",
     undefined,
+    false,
   );
 });
 
@@ -127,6 +128,21 @@ test("a recovered voice take goes with the submission", async () => {
     ["s2", { audio: new Uint8Array([1]), mimeType: "audio/webm" }],
   ]);
   expect(disk.text).toBeNull();
+});
+
+test("a server that failed on a take is asked to do without it", async () => {
+  await savePendingSubmission({
+    ...entry("s1"),
+    voice: { audio: "AQ==", mimeType: "audio/webm", questionNumber: 2 },
+  });
+  const autoSubmit = vi.fn<InterviewApi["autoSubmit"]>().mockRejectedValue(refused(500));
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await sendPendingSubmission(apiWith(autoSubmit), "u1");
+    later();
+  }
+
+  expect(autoSubmit.mock.calls.map((call) => call[4])).toEqual([false, true]);
 });
 
 test("a failed disk write is reported while the app keeps the draft in memory", async () => {

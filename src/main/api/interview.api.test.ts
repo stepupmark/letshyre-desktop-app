@@ -63,26 +63,32 @@ test("retrying an answer or finalization keeps the original idempotency key", as
   expect(keys).toEqual(["interview:2", "interview:2", "interview:submit", "interview:submit"]);
 });
 
-test("an unsent take the server refuses is submitted without it", async () => {
-  const sent: { key: string | null; body: unknown }[] = [];
-  const backend = createHttp("https://interviews.example.test", async (input, init) => {
-    const request = new Request(input, init);
-    const body: unknown = await request.json();
-    sent.push({ key: request.headers.get("Idempotency-Key"), body });
-    return sent.length === 1
-      ? Response.json({ success: false }, { status: 413 })
-      : Response.json({ success: true, data: { ai: { terminated: true } } });
-  });
-  const ids = { interviewId: "i1", sessionId: "s1" };
-  const take = { audio: new Uint8Array([1]), mimeType: "audio/webm" };
+test.each([
+  [413, false],
+  [500, true],
+])(
+  "an unsent take the server fails on with %i is submitted without it",
+  async (status, doubted) => {
+    const sent: { key: string | null; body: unknown }[] = [];
+    const backend = createHttp("https://interviews.example.test", async (input, init) => {
+      const request = new Request(input, init);
+      const body: unknown = await request.json();
+      sent.push({ key: request.headers.get("Idempotency-Key"), body });
+      return sent.length === 1
+        ? Response.json({ success: false }, { status })
+        : Response.json({ success: true, data: { ai: { terminated: true } } });
+    });
+    const ids = { interviewId: "i1", sessionId: "s1" };
+    const take = { audio: new Uint8Array([1]), mimeType: "audio/webm" };
 
-  await expect(
-    createInterviewApi(backend).autoSubmit(ids, "time_expired", take),
-  ).resolves.toMatchObject({ terminated: true, audioRefused: 413 });
+    await expect(
+      createInterviewApi(backend).autoSubmit(ids, "time_expired", take, null, doubted),
+    ).resolves.toMatchObject({ terminated: true, audioRefused: status });
 
-  const body = { interview_id: "i1", session_id: "s1", reason: "time_expired" };
-  expect(sent).toEqual([
-    { key: "i1:submit", body: { ...body, audio_file: "data:audio/webm;base64,AQ==" } },
-    { key: "i1:submit:no-audio", body },
-  ]);
-});
+    const body = { interview_id: "i1", session_id: "s1", reason: "time_expired" };
+    expect(sent).toEqual([
+      { key: "i1:submit", body: { ...body, audio_file: "data:audio/webm;base64,AQ==" } },
+      { key: "i1:submit:no-audio", body },
+    ]);
+  },
+);

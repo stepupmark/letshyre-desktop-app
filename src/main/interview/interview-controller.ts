@@ -403,7 +403,7 @@ export const createInterviewController = (options: ControllerOptions) => {
       const unsent = outbox.take(state.questionNumber) ?? draftText();
       const result = completed
         ? { scorecard: completed.scorecard, terminated: false }
-        : await api.autoSubmit(ids, state.reason, unsent, lastCounted);
+        : await api.autoSubmit(ids, state.reason, unsent, lastCounted, submitFailures > 0);
       if (!completed) recordSubmittedTake(unsent, result, state.questionNumber);
       dispatch({
         type: "autoSubmitted",
@@ -688,7 +688,8 @@ export const createInterviewController = (options: ControllerOptions) => {
     finishVoice: (input: VoiceDraftInput): void => {
       const ending = state.phase === "autoSubmitting" || state.phase === "autoSubmitFailed";
       if (!ending || input.questionNumber !== state.questionNumber) return;
-      if (input.take) {
+      // Sent again, an accepted take would land on the next question.
+      if (input.take && !outbox.isAccepted(input.questionNumber)) {
         outbox.saveVoice(input);
         if (state.reason) savePending(state.reason);
       }

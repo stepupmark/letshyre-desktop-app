@@ -21,6 +21,7 @@ export const createAnswerOutbox = (api: InterviewApi) => {
   let inFlight: Promise<unknown> | null = null;
   // The reply that finished the interview, when it arrived after something else had ended it.
   let completed: AnswerReply | null = null;
+  let acceptedQuestion: number | null = null;
 
   const take = (questionNumber: number) =>
     voice?.questionNumber === questionNumber ? voice : null;
@@ -40,6 +41,7 @@ export const createAnswerOutbox = (api: InterviewApi) => {
       const reply = await request;
       draft = null;
       voice = null;
+      acceptedQuestion = questionNumber;
       if (reply.completed) completed = reply;
       return reply;
     } finally {
@@ -59,6 +61,8 @@ export const createAnswerOutbox = (api: InterviewApi) => {
     saveVoice: ({ questionNumber, take: next }: VoiceDraftInput): void => {
       voice = next ? { ...next, questionNumber } : null;
     },
+
+    isAccepted: (questionNumber: number): boolean => acceptedQuestion === questionNumber,
 
     text: (questionNumber: number): string =>
       draft?.questionNumber === questionNumber ? draft.text : "",
