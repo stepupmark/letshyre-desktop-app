@@ -61,7 +61,7 @@ function Body({ leaving, onLeave }: { leaving: boolean; onLeave: () => void }) {
     <div data-interview>
       <h1 className="sr-only">{t("interviewWindow.title")}</h1>
       <TimeAnnouncer {...clock} />
-      <div className="grid min-h-dvh content-start md:not-cramped:grid-cols-[clamp(14.5rem,21%,17rem)_minmax(0,1fr)] md:not-cramped:content-stretch">
+      <div className="grid min-h-dvh content-start md:not-cramped:grid-cols-[clamp(17rem,27%,24rem)_minmax(0,1fr)] md:not-cramped:content-stretch">
         <SidePanel
           view={view}
           health={health.health}
@@ -81,7 +81,7 @@ function Body({ leaving, onLeave }: { leaving: boolean; onLeave: () => void }) {
         {/* The editor fills the window, so a coding question needs a height of its own. */}
         <div
           className={cn(
-            "flex min-w-0 flex-col",
+            "flex min-w-0 flex-col md:not-cramped:border-s",
             isOnline && "md:not-cramped:has-data-[question=code]:h-dvh",
           )}
         >

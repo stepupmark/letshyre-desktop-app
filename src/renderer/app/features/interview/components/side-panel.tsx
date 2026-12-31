@@ -29,7 +29,7 @@ export function SidePanel({ view, health, cameraRef, onCameraFrame, children }: 
   return (
     <aside
       aria-label={t("interviewWindow.railLabel")}
-      className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 border-b bg-surface-tint p-4 sm:px-6 md:not-cramped:sticky md:not-cramped:top-0 md:not-cramped:h-dvh md:not-cramped:flex-col md:not-cramped:flex-nowrap md:not-cramped:items-stretch md:not-cramped:gap-5 md:not-cramped:overflow-y-auto md:not-cramped:border-b-0 md:not-cramped:p-5 md:not-cramped:short:gap-4"
+      className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 border-b p-4 sm:px-6 md:not-cramped:sticky md:not-cramped:top-0 md:not-cramped:h-dvh md:not-cramped:flex-col md:not-cramped:flex-nowrap md:not-cramped:items-stretch md:not-cramped:gap-5 md:not-cramped:overflow-y-auto md:not-cramped:border-b-0 md:not-cramped:p-5 md:not-cramped:short:gap-4"
     >
       <div className="flex items-center justify-between gap-3">
         <img src="/logo.png" alt="LetsHyre" className="h-6 w-auto" />
@@ -80,7 +80,7 @@ function CameraView({ cameraRef, onFrame, working, recording }: CameraViewProps)
   return (
     <div
       style={{ aspectRatio: aspect }}
-      className="relative w-24 shrink-0 overflow-hidden rounded-lg bg-card md:not-cramped:max-h-[40dvh] md:not-cramped:w-full"
+      className="relative w-24 shrink-0 overflow-hidden rounded-lg bg-muted md:not-cramped:max-h-[40dvh] md:not-cramped:w-full"
     >
       <video
         ref={cameraRef}
@@ -97,7 +97,7 @@ function CameraView({ cameraRef, onFrame, working, recording }: CameraViewProps)
         className="size-full -scale-x-100 object-contain"
       />
       {(!working || !hasFrame) && (
-        <div className="absolute inset-0 grid place-content-center justify-items-center gap-2 bg-card text-sm text-muted-foreground">
+        <div className="absolute inset-0 grid place-content-center justify-items-center gap-2 bg-muted text-sm text-muted-foreground">
           {working ? (
             <LoaderCircle aria-hidden className="size-5 animate-spin motion-reduce:animate-none" />
           ) : (

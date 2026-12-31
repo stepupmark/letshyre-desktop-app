@@ -132,7 +132,7 @@ export function CodeEditor({
           {action}
         </div>
       </div>
-      <div className="min-h-0 flex-1 bg-code text-code-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-inset">
+      <div className="min-h-0 flex-1 bg-code text-code-foreground">
         <div className="mx-auto flex h-full w-full max-w-interview px-5 sm:px-8 lg:px-12">
           <div
             aria-hidden
@@ -144,7 +144,7 @@ export function CodeEditor({
               ))}
             </div>
           </div>
-          {/* oxlint-disable-next-line local/no-bare-controls -- it shares one frame, scroll and focus ring with the line numbers */}
+          {/* oxlint-disable-next-line local/no-bare-controls -- it shares one frame and scroll with the line numbers */}
           <textarea
             ref={textareaRef}
             value={value}
