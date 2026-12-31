@@ -16,7 +16,8 @@ export function useInterviewHealth(questionNumber: number): InterviewHealth {
   const [health, setHealth] = useState<Health>({
     online: true,
     camera: true,
-    recording: true,
+    recording: "starting",
+    sound: true,
     scanner: true,
   });
   const [seen, setSeen] = useState(questionNumber);
@@ -43,7 +44,8 @@ export function HealthProblems({ health }: { health: Health }) {
     [
       !health.online && "interviewWindow.statusOffline",
       !health.camera && "interviewWindow.statusCamera",
-      !health.recording && "interviewWindow.statusRecording",
+      health.recording === "trouble" && "interviewWindow.statusRecording",
+      !health.sound && "interviewWindow.statusSound",
       !health.scanner && "interviewWindow.statusScanner",
       lowBattery && "interviewWindow.statusBattery",
     ] as const

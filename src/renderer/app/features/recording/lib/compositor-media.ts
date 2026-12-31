@@ -1,5 +1,6 @@
-export const WIDTH = 1920;
-export const HEIGHT = 1080;
+// Above this size VP8 costs three times the CPU, and a busy computer loses whole seconds.
+export const WIDTH = 1600;
+export const HEIGHT = 900;
 // No H.264: the server accepts it only in MP4, and these are WebM files.
 const TYPES = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp8", "video/webm"];
 

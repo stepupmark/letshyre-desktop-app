@@ -4,6 +4,8 @@ import type { IpcHandlers } from "@main/ipc/ipc-router";
 type RecordingChannels =
   | "recording.config"
   | "recording.chunk"
+  | "recording.alive"
+  | "recording.sound"
   | "recording.failed"
   | "recording.stopped"
   | "recording.speech"
@@ -16,6 +18,8 @@ export const createRecordingHandlers = (
 ): Pick<IpcHandlers, RecordingChannels> => ({
   "recording.config": async () => recorder.config(),
   "recording.chunk": async ({ bytes }) => recorder.chunk(bytes),
+  "recording.alive": async () => recorder.alive(),
+  "recording.sound": async ({ working }) => recorder.sound(working),
   "recording.failed": async ({ message, stopped }) => recorder.failed(message, stopped),
   "recording.stopped": async () => recorder.stopped(),
   "recording.speech": async ({ speechMs }) => onSpeech(speechMs),

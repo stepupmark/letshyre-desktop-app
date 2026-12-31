@@ -483,7 +483,7 @@ export const contract = {
   },
   "recording.config": {
     input: z.void(),
-    output: z.strictObject({ bitsPerSecond: z.number() }),
+    output: z.strictObject({ bitsPerSecond: z.number(), live: z.boolean() }),
     roles: RECORDER,
     states: LOCKED,
   },
@@ -491,6 +491,13 @@ export const contract = {
     input: z.strictObject({
       bytes: z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= 32 * 1024 * 1024),
     }),
+    output: z.void(),
+    roles: RECORDER,
+    states: LOCKED,
+  },
+  "recording.alive": { input: z.void(), output: z.void(), roles: RECORDER, states: LOCKED },
+  "recording.sound": {
+    input: z.strictObject({ working: z.boolean() }),
     output: z.void(),
     roles: RECORDER,
     states: LOCKED,
@@ -537,13 +544,15 @@ export const events = {
   "interview.health": z.strictObject({
     online: z.boolean(),
     camera: z.boolean(),
-    recording: z.boolean(),
+    recording: z.enum(["starting", "on", "trouble"]),
+    sound: z.boolean(),
     scanner: z.boolean(),
   }),
   "update.changed": updateStateSchema,
   "motion.changed": z.strictObject({ preference: motionPreferenceSchema }),
   "media.microphoneChanged": z.strictObject({ microphoneId: z.string() }),
   "recording.setBitrate": z.strictObject({ bitsPerSecond: z.number().int().positive() }),
+  "recording.start": z.strictObject({}),
   "recording.stop": z.strictObject({}),
 } as const satisfies Record<IpcEvent, z.ZodType>;
 

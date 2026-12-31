@@ -75,6 +75,8 @@ export const IPC_CHANNELS = [
   "update.install",
   "recording.config",
   "recording.chunk",
+  "recording.alive",
+  "recording.sound",
   "recording.failed",
   "recording.stopped",
   "recording.speech",
@@ -97,6 +99,7 @@ export const IPC_EVENTS = [
   "motion.changed",
   "media.microphoneChanged",
   "recording.setBitrate",
+  "recording.start",
   "recording.stop",
 ] as const;
 

@@ -87,6 +87,8 @@ type ControllerOptions = {
   // Live from the first question until the interview is submitted.
   onLiveChange: (live: boolean) => void;
   onOutage?: (offline: boolean) => void;
+  // How far into the recording it is now, so a reviewer can find a strike in the video.
+  videoMs?: () => number | null;
   // The server took the submission after the candidate was already let out.
   onLateSubmit: () => void;
 };
@@ -535,7 +537,14 @@ export const createInterviewController = (options: ControllerOptions) => {
     const held = admitted.decision === "cooldown" || admitted.decision === "flag";
     if (!held || now - (heldLoggedAt.get(code) ?? -Infinity) >= VIOLATION_COOLDOWN_MS) {
       if (held) heldLoggedAt.set(code, now);
-      record({ type: "interview.violation", code, decision: admitted.decision, apps, app });
+      record({
+        type: "interview.violation",
+        code,
+        decision: admitted.decision,
+        apps,
+        app,
+        videoMs: options.videoMs?.() ?? null,
+      });
     }
     if (admitted.decision === "terminate")
       dispatch({ type: "terminate", reason: "electron_security" });

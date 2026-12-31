@@ -267,7 +267,8 @@ export const createInterviewFlow = (options: FlowOptions) => {
     const next = {
       online: current.isOnline(),
       camera: Date.now() - lastFrameAt < CAMERA_QUIET_MS,
-      recording: practice || recorder.healthy(),
+      recording: practice ? ("on" as const) : recorder.status(),
+      sound: practice || recorder.hasSound(),
       scanner: scannerReady,
     };
     const key = JSON.stringify(next);
@@ -338,7 +339,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
         recorder.failed("Recording could not start", false);
         logger.warn("Recording could not start", error);
       });
-    }
+    } else logger.error("recording: not started, the interview has no id or candidate");
     if (sessionId) {
       faces ??= createFaceMonitor({
         api: vision,
@@ -390,6 +391,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
       },
       needsSignIn: options.needsSignIn,
       onVisionToken: vision.setToken,
+      videoMs: recorder.videoMs,
       onChange: (view) => {
         if (controller !== current) return;
         broadcast("interview.changed", view);

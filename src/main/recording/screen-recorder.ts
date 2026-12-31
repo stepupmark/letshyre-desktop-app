@@ -22,6 +22,9 @@ const TROUBLE_SHOWN_MS = 30_000;
 const MAX_RESTARTS = 3;
 const RESTART_WINDOW_MS = 10 * 60_000;
 const RESTART_DELAY_MS = 2000;
+// The first data normally comes within a few seconds; each restart gets twice as long, for a slow
+// computer.
+const READY_MS = 10_000;
 // Three missed 15-second chunks: the recorder page has stopped or never started.
 const SILENCE_MS = 45_000;
 // Counted in ticks, so a sleeping computer does not look like a silent page.
@@ -53,6 +56,17 @@ export const createScreenRecorder = (
   let restarting: ReturnType<typeof setTimeout> | null = null;
   let watch: ReturnType<typeof setInterval> | null = null;
   let quietTicks = 0;
+  let readyTimer: ReturnType<typeof setTimeout> | null = null;
+  // The page has written something since it was last loaded.
+  let running = false;
+  let hasSound = true;
+  // Between `prepare` and `stop`, so a recorder that waits for the last one knows it is still wanted.
+  let wanted = false;
+  // The interview has started, so what the page records is kept.
+  let live = false;
+  let starting: Promise<void> | null = null;
+  let recordedMs = 0;
+  let runningSince: number | null = null;
   // The page records nothing until its next chunk arrives.
   let down = false;
   let gaveUp = false;
@@ -94,6 +108,11 @@ export const createScreenRecorder = (
   const closeWindow = () => {
     if (watch) clearInterval(watch);
     if (restarting) clearTimeout(restarting);
+    if (readyTimer) clearTimeout(readyTimer);
+    readyTimer = null;
+    live = false;
+    running = false;
+    runningSince = null;
     watch = null;
     restarting = null;
     if (window && !window.isDestroyed()) window.destroy();
@@ -101,7 +120,21 @@ export const createScreenRecorder = (
     unsaved = null;
   };
 
-  // Open from the lock, so the first seconds are not lost; chunks are kept from `start` on.
+  const awaitReady = () => {
+    if (readyTimer) clearTimeout(readyTimer);
+    readyTimer = setTimeout(() => restart("nothing recorded yet"), READY_MS * 2 ** restarts.length);
+  };
+
+  const onAlive = () => {
+    if (readyTimer) clearTimeout(readyTimer);
+    readyTimer = null;
+    running = true;
+    quietTicks = 0;
+    down = false;
+    if (live) runningSince ??= performance.now();
+  };
+
+  // Open from the lock, so it is already running when the interview starts.
   const open = () => {
     if (window) return;
     const opened = createRecorderWindow();
@@ -112,6 +145,9 @@ export const createScreenRecorder = (
     quietTicks = 0;
     down = false;
     gaveUp = false;
+    running = false;
+    hasSound = true;
+    awaitReady();
     watch = setInterval(() => {
       quietTicks += 1;
       if (quietTicks >= MAX_QUIET_TICKS) restart("no chunks");
@@ -121,7 +157,12 @@ export const createScreenRecorder = (
 
   const restart = (reason: string) => {
     down = true;
+    running = false;
     quietTicks = 0;
+    if (readyTimer) clearTimeout(readyTimer);
+    readyTimer = null;
+    if (runningSince !== null) recordedMs += performance.now() - runningSince;
+    runningSince = null;
     if (restarting || stopping) return;
     const now = Date.now();
     restarts = restarts.filter((at) => now - at < RESTART_WINDOW_MS);
@@ -136,11 +177,17 @@ export const createScreenRecorder = (
       restarting = null;
       if (!window || window.isDestroyed() || stopping) return;
       window.webContents.reload();
+      awaitReady();
     }, RESTART_DELAY_MS);
   };
 
   const stop = async (): Promise<void> => {
     if (!window) return;
+    if (!live) {
+      closeWindow();
+      for (const each of sending.keys()) each.resume();
+      return;
+    }
     const done = new Promise<void>((resolve) => {
       stopped = resolve;
       setTimeout(resolve, STOP_GRACE_MS);
@@ -159,8 +206,8 @@ export const createScreenRecorder = (
   const openQueue = async (scope: InterviewScope): Promise<void> => {
     const { interviewId, sessionId, userId } = scope;
     const prepared = window;
-    if (!prepared || queue || getCandidateId() !== userId) {
-      logger.error("recording: not started, the recorder or the candidate has changed");
+    if (!prepared || queue) {
+      logger.error("recording: not started, the recorder is closed or already recording");
       return;
     }
     const spill = await ready();
@@ -175,7 +222,7 @@ export const createScreenRecorder = (
       createdAt: Date.now(),
     };
     await spill.saveManifest(manifest);
-    if (window !== prepared || getCandidateId() !== userId) {
+    if (window !== prepared) {
       await spill.remove(manifest.id);
       return;
     }
@@ -202,48 +249,79 @@ export const createScreenRecorder = (
     queue.open();
   };
 
-  // Set only after a failure, so a chunk that arrives meanwhile cannot open a second queue.
-  const begin = async (scope: InterviewScope): Promise<void> => {
+  const begin = (scope: InterviewScope): Promise<void> => {
     unsaved = null;
-    try {
-      await openQueue(scope);
-    } catch (error) {
-      if (window) unsaved = scope;
-      throw error;
-    }
+    starting = openQueue(scope)
+      .catch((error: unknown) => {
+        if (window) unsaved = scope;
+        throw error;
+      })
+      .finally(() => {
+        starting = null;
+      });
+    return starting;
   };
 
   return {
-    prepare: open,
+    prepare: (): void => {
+      wanted = true;
+      if (!stopping) return open();
+      void stopping
+        .catch(() => undefined)
+        .then(() => {
+          if (wanted) open();
+          return undefined;
+        });
+    },
 
     start: async (scope: InterviewScope): Promise<void> => {
+      wanted = true;
       await stopping?.catch(() => undefined);
+      if (!wanted) {
+        logger.error("recording: not started, the interview has already ended");
+        return;
+      }
+      open();
+      live = true;
+      recordedMs = 0;
+      runningSince = running ? performance.now() : null;
+      broadcast("recording.start", {});
       await begin(scope);
     },
 
-    config: () => ({ bitsPerSecond: bitrate.current() }),
+    config: () => ({ bitsPerSecond: bitrate.current(), live }),
 
     chunk: async (bytes: Uint8Array): Promise<void> => {
-      quietTicks = 0;
-      down = false;
+      onAlive();
+      await starting?.catch(() => undefined);
       if (!queue && unsaved)
         await begin(unsaved).catch((error: unknown) =>
           logger.error("recording: still cannot be saved", error),
         );
       if (!queue) {
-        // Before the interview is live there is nothing to keep; after it, it is lost.
-        if (!window) record({ type: "recording.chunkDropped", bytes: bytes.byteLength });
+        record({ type: "recording.chunkDropped", bytes: bytes.byteLength });
+        logger.warn("recording: a chunk came with nowhere to save it");
         return;
       }
       lastChunkAt = Date.now();
-      try {
-        await queue.add(bytes);
-      } catch (error) {
-        logger.warn("recording chunk could not be written", error);
-        trouble();
-        record({ type: "recording.diskError", bytes: bytes.byteLength });
-      }
+      const kept = await queue.add(bytes);
+      if (kept === "disk") return;
+      record({ type: "recording.diskError", bytes: bytes.byteLength, kept });
+      if (kept === "lost") trouble();
     },
+
+    alive: onAlive,
+
+    sound: (working: boolean): void => {
+      hasSound = working;
+      record({ type: "recording.sound", working });
+      logger.info(`recording: microphone ${working ? "connected" : "not working"}`);
+    },
+    hasSound: (): boolean => hasSound,
+
+    // Close to the place in the joined video; seconds lost to a restart can shift it.
+    videoMs: (): number | null =>
+      runningSince === null ? null : Math.round(recordedMs + performance.now() - runningSince),
 
     // `pageStopped` means nothing is being recorded any more, not just a lost device.
     failed: (message: string, pageStopped: boolean): void => {
@@ -253,11 +331,11 @@ export const createScreenRecorder = (
       logger.warn(`recording: ${message}`);
     },
 
-    healthy: (): boolean => {
-      if (down || unsaved) return false;
+    status: (): "starting" | "on" | "trouble" => {
       const now = Date.now();
-      if (queue && now - lastChunkAt > SILENCE_MS) return false;
-      return now - troubleAt > TROUBLE_SHOWN_MS;
+      if (down || unsaved || (queue && now - lastChunkAt > SILENCE_MS)) return "trouble";
+      if (now - troubleAt <= TROUBLE_SHOWN_MS) return "trouble";
+      return running ? "on" : "starting";
     },
 
     progress: (): { pending: number; total: number; failed: number } => {
@@ -284,6 +362,7 @@ export const createScreenRecorder = (
     stopped: (): void => stopped?.(),
 
     stop: async (): Promise<void> => {
+      wanted = false;
       if (stopping) return stopping;
       const current = stop();
       stopping = current;

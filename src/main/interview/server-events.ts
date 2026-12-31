@@ -22,6 +22,7 @@ const FORWARDED = new Set([
   "interview.printScreen",
   "interview.startCancelledLate",
   "recording.failed",
+  "recording.sound",
   "recording.uploadIncomplete",
   "recording.sessionLost",
   "camera.visionOutage",

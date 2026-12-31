@@ -484,6 +484,7 @@
     "statusCamera": "Camera needed. Check that it is connected and nothing covers it.",
     "statusScanner": "A security check is temporarily unavailable. The app will retry while you continue.",
     "statusRecording": "The recording hit a problem and is retrying. Keep going.",
+    "statusSound": "We can’t hear your microphone. Check that it is plugged in; the interview goes on without it.",
     "statusBattery": "Battery low. Plug in your charger so the computer stays on.",
     "restored": "We restored your interview. Your answers are safe.",
     "twoMinutes": "2 minutes left. Finish your current answer.",

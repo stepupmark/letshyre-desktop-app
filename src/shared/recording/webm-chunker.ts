@@ -53,6 +53,21 @@ const videoTrackOf = (init: Uint8Array): number | null => {
   return null;
 };
 
+export const countVideoFrames = (chunk: Uint8Array): number => {
+  const track = videoTrackOf(chunk);
+  let frames = 0;
+  let at = 0;
+  while (at < chunk.length) {
+    const element = readElement(chunk, at);
+    if (!element) break;
+    const body = at + element.header;
+    if (element.id === SIMPLE_BLOCK && vintValue(chunk, body, vintLength(chunk, body)) === track)
+      frames += 1;
+    at = element.id === SEGMENT_ID || element.id === CLUSTER_ID ? body : body + element.size;
+  }
+  return frames;
+};
+
 // Whether the first video frame in the Cluster at `start` is a keyframe; null when the
 // Cluster has no complete video frame yet.
 const startsWithKeyframe = (bytes: Uint8Array, start: number, track: number): boolean | null => {

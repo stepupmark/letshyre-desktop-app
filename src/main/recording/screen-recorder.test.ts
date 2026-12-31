@@ -38,7 +38,11 @@ vi.mock("@main/windows/window-registry", () => ({
   windowsWithRole: () => [{ webContents: { mainFrame: electron.interviewFrame } }],
 }));
 vi.mock("@main/windows/recorder-window", () => ({
-  createRecorderWindow: () => ({ webContents: electron.page, isDestroyed: () => false }),
+  createRecorderWindow: () => ({
+    webContents: electron.page,
+    isDestroyed: () => false,
+    destroy: vi.fn(),
+  }),
 }));
 
 const requestCapture = (frame: unknown) =>
@@ -60,14 +64,14 @@ test("only the recorder page may capture the interview window, and a page that c
     recorder.failed("capture failed", true);
     await vi.advanceTimersByTimeAsync(2000);
     expect(electron.page.reload).toHaveBeenCalledTimes(1);
-    expect(recorder.healthy()).toBe(false);
+    expect(recorder.status()).toBe("trouble");
 
     await vi.advanceTimersByTimeAsync(9 * 60_000);
     expect(electron.page.reload).toHaveBeenCalledTimes(3);
-    expect(recorder.healthy()).toBe(false);
+    expect(recorder.status()).toBe("trouble");
 
     await recorder.chunk(new Uint8Array([1]));
-    expect(recorder.healthy()).toBe(true);
+    expect(recorder.status()).toBe("on");
   } finally {
     vi.useRealTimers();
   }
@@ -96,11 +100,44 @@ test("a recording that cannot be saved at first says so, and is saved from the n
     await expect(
       recorder.start({ interviewId: "i1", sessionId: "s1", userId: "u1" }),
     ).rejects.toThrow("disk error");
-    expect(recorder.healthy()).toBe(false);
+    expect(recorder.status()).toBe("trouble");
 
     await recorder.chunk(new Uint8Array([1]));
     await vi.waitFor(() => expect(api.chunk).toHaveBeenCalledWith("upload-1", 0, Buffer.from([1])));
-    expect(recorder.healthy()).toBe(true);
+    expect(recorder.status()).toBe("on");
+  } finally {
+    await rm(folder, { recursive: true, force: true, maxRetries: 5 });
+  }
+});
+
+test("an interview entered again at once, before its sign-in is back, is still recorded", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "letshyre-recorder-"));
+  try {
+    electron.getPath.mockReturnValue(folder);
+    let user: string | null = null;
+    const api = {
+      start: vi.fn(async () => "upload-1"),
+      chunk: vi.fn(async () => undefined),
+      complete: vi.fn(),
+      outcome: vi.fn(),
+    };
+    const recorder = createScreenRecorder(
+      api,
+      () => user,
+      () => undefined,
+    );
+    recorder.prepare();
+    void recorder.stop();
+    recorder.prepare();
+    expect(recorder.status()).toBe("starting");
+    const started = recorder.start({ interviewId: "i1", sessionId: "s1", userId: "u1" });
+    while (!recorder.config().live) await Promise.resolve();
+    // It comes while the recording is still being set up on disk.
+    const first = recorder.chunk(new Uint8Array([1]));
+    await Promise.all([started, first]);
+    user = "u1";
+    await recorder.chunk(new Uint8Array([2]));
+    await vi.waitFor(() => expect(api.chunk).toHaveBeenCalledTimes(2));
   } finally {
     await rm(folder, { recursive: true, force: true, maxRetries: 5 });
   }

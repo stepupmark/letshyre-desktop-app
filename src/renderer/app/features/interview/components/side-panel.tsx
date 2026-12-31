@@ -41,7 +41,7 @@ export function SidePanel({ view, health, cameraRef, onCameraFrame, children }: 
         cameraRef={cameraRef}
         onFrame={onCameraFrame}
         working={health.camera}
-        recording={!view.practice && health.recording}
+        recording={!view.practice && health.recording === "on"}
       />
       <p
         className={cn(
