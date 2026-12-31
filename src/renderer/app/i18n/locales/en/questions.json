@@ -7,10 +7,11 @@
     "provideAnswer": "Write an answer to continue.",
     "badge": "Written answer",
     "placeholder": "Type your answer here…",
-    "words": "{count} of {max} words",
+    "words": "{count} / {max} words",
     "answerLabel": "Your written answer",
-    "guide": "Keep it short. A few clear sentences are enough, up to {max} words.",
-    "wordsOver": "{count} of {max} words. Remove {over} to continue."
+    "guideTitle": "Keep it short and crisp",
+    "guide": "A few clear sentences are enough, about {max} words. You don’t need long paragraphs.",
+    "tooLong": "Try to keep it shorter."
   },
   "code": {
     "provideAnswer": "Write your code to continue.",

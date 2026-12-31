@@ -32,7 +32,10 @@ test("a candidate rehearses with local voice playback", async () => {
     });
     await interview.getByText("A. Green").click();
     await button(interview, "Next question").click();
-    await interview.getByRole("textbox").fill("A small app that helps my family plan meals.");
+    // Longer than the guide asks for: a hint appears, and the answer still goes through.
+    await interview.getByRole("textbox").fill("word ".repeat(101));
+    await expect(interview.getByText("101 / 100 words")).toBeVisible();
+    await expect(interview.getByText("Try to keep it shorter.")).toBeVisible();
     await button(interview, "Next question").click();
     await recordFor(interview, 4000);
     const playback = interview.locator("audio");

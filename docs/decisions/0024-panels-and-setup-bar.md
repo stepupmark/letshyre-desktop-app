@@ -24,7 +24,8 @@ the app look simpler than it is. Candidates also had no quick way out of setup.
   reported. The renderer never sees the path.
 - **Interview:** the side panel stays. The question header has the number, the type and the timer.
   Leave interview sits beside Next question and always asks. The coding question is stacked: the
-  question on top, and it can be hidden, with the editor below. A written answer stops at 100 words.
+  question on top, and it can be hidden, with the editor below. A written answer is
+  guided to about 100 words: a message and a count, and since 2026-12-31 nothing is cut or held back.
   Voice recordings show no timer until 15 seconds before the limit.
 - **Violations:** one dialog layout with an icon, the reason, and the strike count in words.
 - **Score card:** a ring for the overall score, a bar for each communication score and question type,

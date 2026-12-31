@@ -11,7 +11,6 @@ import { useAnswerDraft } from "../hooks/use-answer-draft";
 import type { Recording } from "../hooks/use-answer-recorder";
 import { useSlow } from "../hooks/use-slow";
 import { MISSING_ANSWER, QUESTION_TYPE, answerKindOf, questionTypeOf } from "../lib/answer-kind";
-import { WORD_LIMIT, wordsOver } from "../lib/word-limit";
 import { AnswerField } from "./answer-field";
 import { CodeBlock, QuestionContent } from "@/components/question-content";
 import { QuestionAlerts } from "./question-alerts";
@@ -100,8 +99,6 @@ export function QuestionPanel({
     void finishVoice({ questionNumber, take }).catch(() => undefined);
   };
 
-  const tooLong = kind === "text" && wordsOver(draft.answer) > 0;
-
   const payload = (): AnswerInput | null => {
     if (kind === "voice") {
       return recording && !taking
@@ -114,7 +111,7 @@ export function QuestionPanel({
         : null;
     }
     const { answer } = draft;
-    return answer.trim() && !tooLong ? { kind: "text", answer, typing: draft.stats() } : null;
+    return answer.trim() ? { kind: "text", answer, typing: draft.stats() } : null;
   };
 
   const requireAnswer = () => {
@@ -137,7 +134,7 @@ export function QuestionPanel({
 
   const busy = isSending || send.isPending;
   const showSkeleton = useSlow(busy && !isLast, SKELETON_AFTER_MS);
-  const showMissing = missing && !tooLong && payload() === null;
+  const showMissing = missing && payload() === null;
   const errorId = showMissing ? missingId : undefined;
   const draftState: DraftState =
     kind === "voice" || draft.saveFailed || !draft.answer.trim()
@@ -176,11 +173,6 @@ export function QuestionPanel({
                   : "text-reading",
             )}
           />
-          {kind === "text" && (
-            <p className="text-sm text-muted-foreground">
-              {t("typing.guide", { max: WORD_LIMIT })}
-            </p>
-          )}
           {question.codeSnippet && (
             <div className="mt-1">
               <CodeBlock code={question.codeSnippet} />
