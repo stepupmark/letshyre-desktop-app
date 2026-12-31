@@ -36,3 +36,4 @@ record that supersedes the old one; old records stay as written.
 | [0029](./0029-one-absence-one-strike.md)         | A sleep is one strike, and a window slip counts on its repeat        |
 | [0030](./0030-web-design-for-account-pages.md)   | The web design for the profile and scorecards                        |
 | [0031](./0031-recording-starts-and-reports.md)   | A recording that fails restarts, is logged, and is kept until joined |
+| [0032](./0032-unsent-take-in-auto-submit.md)     | An unsent voice answer goes inside the auto-submit                   |

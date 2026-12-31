@@ -214,3 +214,19 @@ unplug the microphone to avoid a hard question, so a skip should also be looked 
 
 **Done when** a skipped voice question leads to the next one, on the last question submits the interview,
 and is scored as agreed.
+
+## Voice answers in the auto-submit
+
+Added 2026-12-31. When an interview is cut short, `auto_submit/force/` now carries the unsent voice answer as
+`audio_file`, in the format `answer/` takes. See [0032](./decisions/0032-unsent-take-in-auto-submit.md).
+
+**Check on staging before release:** end an interview during a voice question. The scorecard should have
+`audio_file_provided: true`, play the audio, and list no question after that one.
+
+**Ask the backend**
+
+1. What is the largest request body, on the server and on any proxy before it?
+2. Is `Idempotency-Key` read here, and what does a second auto-submit get?
+3. If `answer/` is still being processed, can the auto-submit put the same answer on the next question? Can we
+   send a question number?
+4. Can a question that was created but never shown be left out of the score?

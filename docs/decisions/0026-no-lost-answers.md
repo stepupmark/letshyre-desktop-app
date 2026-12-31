@@ -11,7 +11,8 @@ tries. Sending an answer stopped the clock with no limit, which could be used to
 ## Decision
 
 - **Refused voice answer:** a take the server refuses for good is recorded and let go, and the rest of the
-  submission is sent. The same holds for a submission sent at the next sign-in.
+  submission is sent. The same holds for a submission sent at the next sign-in. How a take reaches the
+  server when the interview ends changed in [0032](./0032-unsent-take-in-auto-submit.md).
 - **Sign-in ended:** the interview window asks for the password of the same account and sends the answer
   again. The clock waits up to 3 minutes each time. The password is never shown in plain text, because
   that window is recorded.
