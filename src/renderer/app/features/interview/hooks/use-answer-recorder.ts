@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { hasSpeech } from "@shared/voice/speech";
 import { listenForSpeech } from "@/features/voice";
 import { devicesQuery } from "../queries/interview.queries";
@@ -18,8 +18,10 @@ type RecorderError =
   "voice.errors.micUnavailable" | "voice.errors.noSound" | "voice.errors.micLost";
 
 const MIME_TYPE = "audio/webm;codecs=opus";
-// An interview that ends mid-take loses at most this much of it.
+// A page that crashes mid-take loses at most this much of it.
 const PARTIAL_MS = 5000;
+// Clear speech, and small enough to send while the computer shuts down.
+const BITS_PER_SECOND = 32_000;
 // Leaves time to hand the take to main before the interview runs out.
 const DEADLINE_MARGIN_MS = 2000;
 // A microphone that has not opened by now is stuck; Next waits while one opens.
@@ -32,6 +34,8 @@ type RecorderOptions = {
   onRecorded: (recording: Recording) => void;
   // The take so far while it is recorded, or null when it turned out empty.
   onPartial: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
+  // The question closed: the take it cut off, or null when there is nothing newer to keep.
+  onClosed: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
   onTaking: (taking: boolean) => void;
   remainingMs: number;
   maxTakeMs: number;
@@ -43,6 +47,7 @@ export function useAnswerRecorder({
   recording,
   onRecorded,
   onPartial,
+  onClosed,
   onTaking,
   remainingMs,
   maxTakeMs,
@@ -52,6 +57,8 @@ export function useAnswerRecorder({
   const recorderRef = useRef<MediaRecorder | null>(null);
   const heardLittle = useRef(false);
   const cutShort = useRef(false);
+  // From the start of a take until it is kept or turned down.
+  const unfinished = useRef(false);
   const takeRef = useRef<AbortController | null>(null);
   const [status, showStatus] = useState<Status>("idle");
   const setStatus = (next: Status) => {
@@ -65,7 +72,12 @@ export function useAnswerRecorder({
   const [hitLimit, setHitLimit] = useState(false);
   const [cutOff, setCutOff] = useState(false);
 
-  useEffect(() => () => takeRef.current?.abort(), []);
+  const close = useEffectEvent(() => {
+    const cutOffTake = unfinished.current;
+    takeRef.current?.abort();
+    if (!cutOffTake) onClosed(null);
+  });
+  useEffect(() => () => close(), []);
 
   useEffect(() => {
     const timer = setTimeout(
@@ -146,7 +158,10 @@ export function useAnswerRecorder({
     let limit: ReturnType<typeof setTimeout> | undefined;
     let lost = false;
     try {
-      const recorder = new MediaRecorder(stream, { mimeType: MIME_TYPE });
+      const recorder = new MediaRecorder(stream, {
+        mimeType: MIME_TYPE,
+        audioBitsPerSecond: BITS_PER_SECOND,
+      });
       const savePartial = async () => {
         const audio = new Uint8Array(await new Blob(chunks).arrayBuffer());
         if (recorder.state === "recording" && !signal.aborted)
@@ -157,6 +172,12 @@ export function useAnswerRecorder({
         // A finished take is kept until this one replaces it.
         if (!recording) void savePartial();
       };
+      // A finished take outranks the start of the one that would have replaced it.
+      const readCutOff = async () => {
+        const audio = new Uint8Array(await new Blob(chunks).arrayBuffer());
+        onClosed(recording || audio.byteLength === 0 ? null : { audio, mimeType: MIME_TYPE });
+      };
+      const handOver = () => void readCutOff();
       const stop = () => {
         if (recorder.state === "recording") recorder.stop();
       };
@@ -171,7 +192,13 @@ export function useAnswerRecorder({
         clearTimeout(warn);
         clearTimeout(limit);
         release();
-        if (!signal.aborted) setStatus("processing");
+        if (signal.aborted) {
+          void finishSpeech();
+          handOver();
+          return;
+        }
+        signal.addEventListener("abort", handOver, { once: true });
+        setStatus("processing");
         try {
           const speech = await finishSpeech();
           if (signal.aborted) return;
@@ -198,11 +225,14 @@ export function useAnswerRecorder({
         } catch {
           if (!signal.aborted) fail("voice.errors.micLost");
         } finally {
+          unfinished.current = false;
+          signal.removeEventListener("abort", handOver);
           if (!signal.aborted) setStatus("idle");
         }
       };
       recorder.start(PARTIAL_MS);
       recorderRef.current = recorder;
+      unfinished.current = true;
     } catch {
       release();
       void finishSpeech();

@@ -34,7 +34,7 @@ import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { dispatchSession, getSession } from "@main/session/session-store";
 import { UNSUPPORTED, type Heartbeat } from "@main/api/contract.api";
-import { createAnswerOutbox } from "./answer-outbox";
+import { createAnswerOutbox, recordSubmittedTake } from "./answer-outbox";
 import { createMissCounter, deadlineCorrectionMs } from "./check-in";
 import { createInterviewClock } from "./interview-clock";
 import { BACK_MS, createCauseWatch, createPauseBudget } from "./outage";
@@ -55,6 +55,8 @@ const DRAFT_SAVE_MS = 2000;
 // How long ending the interview waits for an answer already being sent.
 const ANSWER_WAIT_MS = 15_000;
 const SHUTDOWN_ANSWER_WAIT_MS = 2000;
+// And how long it waits for the page to hand over a take it was still recording.
+const LAST_TAKE_WAIT_MS = 3000;
 // The server grades an answer before replying, so this much sending per question is free.
 // Past it the clock runs, or a blocked connection would buy time to think.
 const FREE_SEND_MS = 30_000;
@@ -153,6 +155,7 @@ export const createInterviewController = (options: ControllerOptions) => {
   // Saving and clearing the pending submission run in order, never interleaved.
   let storage: Promise<void> = Promise.resolve();
   let submission: Promise<void> | null = null;
+  let lastTake: PromiseWithResolvers<void> | null = null;
   let signInNeeded = false;
   // `since` is null while nothing is being sent or the connection is down.
   let sending: { question: number; usedMs: number; limitMs: number; since: number | null } = {
@@ -378,16 +381,30 @@ export const createInterviewController = (options: ControllerOptions) => {
     }, wait);
   };
 
+  // The page closes the question when the interview ends, and hands over what it was recording.
+  const waitForLastTake = async (waitMs: number) => {
+    if (!lastTake) return;
+    const timer = setTimeout(lastTake.resolve, waitMs);
+    await lastTake.promise;
+    clearTimeout(timer);
+    lastTake = null;
+  };
+
   const sendAutoSubmit = async () => {
     if (!ids || !state.reason || !isOwnerActive()) return;
     try {
       const wait = state.reason === "system_shutdown" ? SHUTDOWN_ANSWER_WAIT_MS : ANSWER_WAIT_MS;
-      const completed = await outbox.flush(ids, state.questionNumber, wait);
+      const [completed] = await Promise.all([
+        outbox.settle(wait),
+        waitForLastTake(Math.min(wait, LAST_TAKE_WAIT_MS)),
+      ]);
       if (!completed) savePending(state.reason);
       if (!isOwnerActive()) return;
+      const unsent = outbox.take(state.questionNumber) ?? draftText();
       const result = completed
         ? { scorecard: completed.scorecard, terminated: false }
-        : await api.autoSubmit(ids, state.reason, draftText(), lastCounted);
+        : await api.autoSubmit(ids, state.reason, unsent, lastCounted);
+      if (!completed) recordSubmittedTake(unsent, result, state.questionNumber);
       dispatch({
         type: "autoSubmitted",
         scorecard: result.scorecard,
@@ -456,6 +473,13 @@ export const createInterviewController = (options: ControllerOptions) => {
           advanceTo("submitting");
           options.onLiveChange(false);
           if (state.reason) savePending(state.reason);
+          // A crashed page has nothing left to hand over, and practice keeps no takes.
+          if (
+            state.question?.kind === "voice" &&
+            state.reason !== "renderer_crash" &&
+            !options.practice
+          )
+            lastTake = Promise.withResolvers();
         }
         submission = sendAutoSubmit();
         return;
@@ -658,6 +682,17 @@ export const createInterviewController = (options: ControllerOptions) => {
       if (!isLive(state.phase) || input.questionNumber !== state.questionNumber) return;
       outbox.saveVoice(input);
       savePending("system_shutdown");
+    },
+
+    // From a voice question that closed. A null take means nothing newer than what is held.
+    finishVoice: (input: VoiceDraftInput): void => {
+      const ending = state.phase === "autoSubmitting" || state.phase === "autoSubmitFailed";
+      if (!ending || input.questionNumber !== state.questionNumber) return;
+      if (input.take) {
+        outbox.saveVoice(input);
+        if (state.reason) savePending(state.reason);
+      }
+      lastTake?.resolve();
     },
 
     report,

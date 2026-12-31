@@ -16,6 +16,8 @@ export const saveDraft = (input: DraftInput) => invoke("interview.saveDraft", in
 
 export const saveVoice = (input: VoiceDraftInput) => invoke("interview.saveVoice", input);
 
+export const finishVoice = (input: VoiceDraftInput) => invoke("interview.finishVoice", input);
+
 export const dismissWarning = () => invoke("interview.dismissWarning");
 
 export const closeApps = () => invoke("interview.closeApps");

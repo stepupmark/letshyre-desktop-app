@@ -32,6 +32,11 @@ const started = {
   remainingMs: null,
 } as unknown as StartedInterview;
 
+const voiceQuestion = {
+  ...started,
+  question: { ...started.question, kind: "voice" },
+} as StartedInterview;
+
 const offline = () => new AxiosError("offline");
 
 const answeredWith = (status: number) =>
@@ -68,17 +73,13 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 test("only a voice question can be skipped, and the interview moves on", async () => {
-  const voice = {
-    ...started,
-    question: { ...started.question, kind: "voice" },
-  } as StartedInterview;
   const answer = vi.fn<InterviewApi["answer"]>().mockResolvedValue({
     next: { ...started.question, kind: "typing" } as StartedInterview["question"],
     questionNumber: 2,
     completed: false,
     scorecard: null,
   });
-  const controller = controllerWith({ start: async () => voice, answer });
+  const controller = controllerWith({ start: async () => voiceQuestion, answer });
   await controller.begin();
 
   await controller.answer({ kind: "skip" });
@@ -158,22 +159,46 @@ test("an answer that fails as the interview ends still goes with the submission"
   expect(autoSubmit).toHaveBeenCalledWith(expect.anything(), "candidate_exit", "typed", null);
 });
 
-test("a voice answer the server refuses for good does not hold back the submission", async () => {
-  const answer = vi.fn().mockRejectedValue(answeredWith(422));
+const takeOf = (byte: number) => ({ audio: new Uint8Array([byte]), mimeType: "audio/webm" });
+
+test("a take cut off by the ending goes with the submission, not as an answer of its own", async () => {
+  const answer = vi.fn();
   const autoSubmit = vi.fn(async () => ({ scorecard: null, terminated: false }));
-  const controller = controllerWith({ start: async () => started, answer, autoSubmit });
+  const controller = controllerWith({ start: async () => voiceQuestion, answer, autoSubmit });
   await controller.begin();
-  controller.saveVoice({
-    questionNumber: 1,
-    take: { audio: new Uint8Array([1]), mimeType: "audio/webm" },
-  });
+  controller.saveVoice({ questionNumber: 1, take: takeOf(1) });
 
   controller.exit();
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(autoSubmit).not.toHaveBeenCalled();
+  controller.finishVoice({ questionNumber: 1, take: takeOf(2) });
   await vi.advanceTimersByTimeAsync(0);
 
-  expect(answer).toHaveBeenCalledTimes(1);
-  expect(autoSubmit).toHaveBeenCalledTimes(1);
-  expect(controller.view()).toMatchObject({ phase: "ended", submissionRefused: false });
+  expect(answer).not.toHaveBeenCalled();
+  expect(autoSubmit).toHaveBeenCalledExactlyOnceWith(
+    expect.anything(),
+    "candidate_exit",
+    expect.objectContaining(takeOf(2)),
+    null,
+  );
+  expect(controller.view().phase).toBe("ended");
+});
+
+test("a page that never hands over its take does not hold back the submission", async () => {
+  const autoSubmit = vi.fn(async () => ({ scorecard: null, terminated: false }));
+  const controller = controllerWith({ start: async () => voiceQuestion, autoSubmit });
+  await controller.begin();
+  controller.saveVoice({ questionNumber: 1, take: takeOf(1) });
+
+  controller.exit();
+  await vi.advanceTimersByTimeAsync(3000);
+
+  expect(autoSubmit).toHaveBeenCalledExactlyOnceWith(
+    expect.anything(),
+    "candidate_exit",
+    expect.objectContaining(takeOf(1)),
+    null,
+  );
 });
 
 test("a sign-in that ended pauses the clock until the candidate signs in, within a limit", async () => {

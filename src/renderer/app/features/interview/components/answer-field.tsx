@@ -17,6 +17,7 @@ type AnswerFieldProps = {
   recording: Recording | null;
   onRecorded: (take: Recording) => void;
   onPartial: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
+  onClosed: (take: Pick<Recording, "audio" | "mimeType"> | null) => void;
   onTaking: (taking: boolean) => void;
   remainingMs: number;
   practice: boolean;
@@ -36,6 +37,7 @@ export function AnswerField({
   recording,
   onRecorded,
   onPartial,
+  onClosed,
   onTaking,
   remainingMs,
   practice,
@@ -73,6 +75,7 @@ export function AnswerField({
           recording={recording}
           onRecorded={onRecorded}
           onPartial={onPartial}
+          onClosed={onClosed}
           onTaking={onTaking}
           remainingMs={remainingMs}
           maxTakeMs={practice ? 30_000 : undefined}

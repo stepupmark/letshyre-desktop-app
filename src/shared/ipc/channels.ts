@@ -54,6 +54,7 @@ export const IPC_CHANNELS = [
   "interview.signIn",
   "interview.saveDraft",
   "interview.saveVoice",
+  "interview.finishVoice",
   "interview.dismissWarning",
   "interview.closeApps",
   "interview.retrySubmit",

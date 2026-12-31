@@ -372,6 +372,13 @@ export const contract = {
     roles: INTERVIEW,
     states: ["interviewing"],
   },
+  // Sent whenever a voice question closes; main uses it only when the interview is ending.
+  "interview.finishVoice": {
+    input: voiceDraftInputSchema,
+    output: z.void(),
+    roles: INTERVIEW,
+    states: ["interviewing", "submitting", "done"],
+  },
   "interview.dismissWarning": {
     input: z.void(),
     output: z.void(),

@@ -6,7 +6,9 @@ import {
   type AnswerInput,
   type Question,
   type Scorecard,
+  type VoiceTake,
 } from "@shared/interview/interview.schema";
+import { httpStatus } from "./api-error";
 import type { RoleChoice } from "@shared/setup/setup.schema";
 
 const BASE = "/user/v1/candidate/interview/ai";
@@ -16,18 +18,26 @@ const START_TIMEOUT_MS = 60_000;
 // assumed here at no less than 64 KB/s.
 const ANSWER_TIMEOUT_MS = 45_000;
 const UPLOAD_BYTES_PER_MS = 64;
+// Transcribing, grading and scoring all happen before the reply.
+const VOICE_SUBMIT_TIMEOUT_MS = 90_000;
+// Statuses that can mean the audio itself was the problem.
+const AUDIO_REFUSALS = [400, 413, 415, 422];
+
+const uploadMs = ({ audio }: VoiceTake) => Math.round(audio.byteLength / UPLOAD_BYTES_PER_MS);
 
 export const expectedUploadMs = (input: AnswerInput): number =>
-  input.kind === "audio" ? Math.round(input.audio.byteLength / UPLOAD_BYTES_PER_MS) : 0;
+  input.kind === "audio" ? uploadMs(input) : 0;
 
 // The server has no field for a skipped question, so the answer itself says why it is missing.
 const SKIPPED_ANSWER = "[No answer: the candidate's microphone did not work]";
 
+const audioFile = ({ audio, mimeType }: VoiceTake) =>
+  `data:${mimeType};base64,${Buffer.from(audio).toString("base64")}`;
+
 const answerBody = (input: AnswerInput) => {
   if (input.kind === "text") return { answer: input.answer };
   if (input.kind === "skip") return { answer: SKIPPED_ANSWER };
-  const audio = Buffer.from(input.audio).toString("base64");
-  return { audio_file: `data:${input.mimeType};base64,${audio}` };
+  return { audio_file: audioFile(input) };
 };
 
 const id = z.union([z.string(), z.number()]).transform(String);
@@ -109,6 +119,16 @@ export type StartedInterview = InterviewIds & {
 
 export type ViolationDetail = { code: string; apps: string[] } | null;
 
+// What the candidate had not sent when the interview ended: the text, or the recorded take.
+export type UnsentAnswer = string | VoiceTake;
+
+export type SubmitReply = {
+  scorecard: Scorecard | null;
+  terminated: boolean;
+  // The status the audio was refused with; the rest was submitted without it.
+  audioRefused?: number;
+};
+
 // A repeated request with the same key gets the first one's answer from the server.
 const idempotent = (key: string) => ({ headers: { "Idempotency-Key": key } });
 
@@ -168,30 +188,50 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
     };
   },
 
-  // `reason` says how it ended; `answer` is the unsent draft, so it is not lost.
+  // `reason` says how it ended. The unsent answer goes in the same request: sent to `answer/`
+  // first, it would make the server move on to a question nobody sees.
   autoSubmit: async (
     ids: InterviewIds,
     reason: string,
-    draft: string,
+    unsent: UnsentAnswer,
     violation: ViolationDetail = null,
-  ): Promise<{ scorecard: Scorecard | null; terminated: boolean }> => {
-    const response = await backend.post<unknown>(
-      `${BASE}/auto_submit/force/`,
-      {
-        interview_id: ids.interviewId,
-        session_id: ids.sessionId,
-        reason,
-        ...(draft.trim() ? { answer: draft } : {}),
-        ...(violation ? { violation_code: violation.code, violation_apps: violation.apps } : {}),
-      },
-      // Retries and a resend at the next sign-in get the first submission's answer.
-      { timeout: ANSWER_TIMEOUT_MS, ...idempotent(`${ids.interviewId}:submit`) },
-    );
-    const { data } = replySchema.parse(response.data);
-    return {
-      scorecard: data.ai.scorecard ?? data.scorecard,
-      terminated: data.ai.terminated === true,
+  ): Promise<SubmitReply> => {
+    const submit = async (body: object, key: string, timeout: number): Promise<SubmitReply> => {
+      const response = await backend.post<unknown>(
+        `${BASE}/auto_submit/force/`,
+        {
+          interview_id: ids.interviewId,
+          session_id: ids.sessionId,
+          reason,
+          ...body,
+          ...(violation ? { violation_code: violation.code, violation_apps: violation.apps } : {}),
+        },
+        { timeout, ...idempotent(key) },
+      );
+      const { data } = replySchema.parse(response.data);
+      return {
+        scorecard: data.ai.scorecard ?? data.scorecard,
+        terminated: data.ai.terminated === true,
+      };
     };
+
+    // Retries and a resend at the next sign-in get the first submission's answer.
+    const key = `${ids.interviewId}:submit`;
+    if (typeof unsent === "string")
+      return submit(unsent.trim() ? { answer: unsent } : {}, key, ANSWER_TIMEOUT_MS);
+    try {
+      return await submit(
+        { audio_file: audioFile(unsent) },
+        key,
+        VOICE_SUBMIT_TIMEOUT_MS + uploadMs(unsent),
+      );
+    } catch (error) {
+      const status = httpStatus(error);
+      if (status === undefined || !AUDIO_REFUSALS.includes(status)) throw error;
+      // Its own key, or the server could repeat the refusal it gave the first one.
+      const reply = await submit({}, `${key}:no-audio`, ANSWER_TIMEOUT_MS);
+      return { ...reply, audioRefused: status };
+    }
   },
 });
 

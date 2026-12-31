@@ -575,10 +575,14 @@ const server = createServer((request, response) => {
       if (!accountFor(request)) return send(response, 401, { success: false });
       const body = await readJson(request);
       const interview = interviews.get(String(body["session_id"]));
+      const audio = typeof body["audio_file"] === "string";
+      const answer = body["answer"];
       console.log(
-        `  auto-submit: reason=${String(body["reason"])} draft=${JSON.stringify(body["answer"] ?? null)}`,
+        `  auto-submit: reason=${String(body["reason"])} ${audio ? `audio ${String(body["audio_file"]).length} chars` : `draft=${JSON.stringify(answer ?? null)}`}`,
       );
       if (!interview) return send(response, 404, { success: false });
+      if (audio || typeof answer === "string")
+        interview.answers.push({ answer: typeof answer === "string" ? answer : "", audio });
       return send(response, 200, {
         success: true,
         data: { ai: { terminated: false, scorecard: scorecard(interview) } },

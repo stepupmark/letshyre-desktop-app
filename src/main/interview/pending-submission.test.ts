@@ -110,44 +110,22 @@ test("a server in trouble is asked again after a wait, not on every pass", async
   expect(autoSubmit).toHaveBeenCalledTimes(2);
 });
 
-test("a recovered voice take is acknowledged before finalization", async () => {
+test("a recovered voice take goes with the submission", async () => {
   await savePendingSubmission({
     ...entry("s2"),
     draft: "",
     voice: { audio: "AQ==", mimeType: "audio/webm", questionNumber: 2 },
   });
-  const answer = vi
-    .fn<InterviewApi["answer"]>()
-    .mockRejectedValueOnce(refused(408))
-    .mockResolvedValue({ next: null, questionNumber: 3, completed: false, scorecard: null });
-  const autoSubmit = vi.fn(async (_ids: InterviewIds) => ({ scorecard: null, terminated: false }));
-  const api = { ...apiWith(autoSubmit), answer };
+  const autoSubmit = vi
+    .fn<InterviewApi["autoSubmit"]>()
+    .mockResolvedValue({ scorecard: null, terminated: false });
 
-  await sendPendingSubmission(api, "u1");
-  expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1"]);
-  later();
-  await sendPendingSubmission(api, "u1");
+  await sendPendingSubmission(apiWith(autoSubmit), "u1");
 
-  expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1", "s2"]);
-  expect(answer).toHaveBeenLastCalledWith(
-    expect.objectContaining({ sessionId: "s2" }),
-    { kind: "audio", audio: new Uint8Array([1]), mimeType: "audio/webm" },
-    2,
-  );
-  expect(disk.text).toBeNull();
-});
-
-test("a recovered voice take the server refuses for good does not block the submission", async () => {
-  await savePendingSubmission({
-    ...entry("s2"),
-    voice: { audio: "AQ==", mimeType: "audio/webm", questionNumber: 2 },
-  });
-  const autoSubmit = vi.fn(async (_ids: InterviewIds) => ({ scorecard: null, terminated: false }));
-  const answer = vi.fn<InterviewApi["answer"]>().mockRejectedValue(refused(422));
-
-  await sendPendingSubmission({ ...apiWith(autoSubmit), answer }, "u1");
-
-  expect(autoSubmit.mock.calls.map(([ids]) => ids.sessionId)).toEqual(["s1", "s2"]);
+  expect(autoSubmit.mock.calls.map(([ids, , unsent]) => [ids.sessionId, unsent])).toEqual([
+    ["s1", expect.any(String)],
+    ["s2", { audio: new Uint8Array([1]), mimeType: "audio/webm" }],
+  ]);
   expect(disk.text).toBeNull();
 });
 

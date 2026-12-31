@@ -9,6 +9,7 @@ import { VIOLATION_CODES } from "@shared/interview/violation-policy";
 import { record } from "@main/journal/event-journal";
 import { logger } from "@main/platform/logger";
 import { protectedFile } from "@main/platform/protected-file";
+import { recordSubmittedTake } from "./answer-outbox";
 
 const pendingSchema = z.strictObject({
   userId: z.string(),
@@ -154,37 +155,13 @@ export const sendPendingSubmission = async (
     )
       continue;
     sending.add(key);
-    let remaining = pending;
     try {
-      let completed = false;
-      if (pending.voice) {
-        const { audio, mimeType, questionNumber } = pending.voice;
-        const take = {
-          kind: "audio" as const,
-          audio: new Uint8Array(Buffer.from(audio, "base64")),
-          mimeType,
-        };
-        const result = await api.answer(pending, take, questionNumber).catch((error: unknown) => {
-          // One refused take must not hold back the rest of the submission.
-          if (!isPermanentRefusal(error)) throw error;
-          record({
-            type: "interview.answerRefused",
-            question: questionNumber,
-            status: httpStatus(error) ?? null,
-          });
-          return null;
-        });
-        completed = result?.completed ?? false;
-        if (!completed) {
-          const { voice: _acknowledged, ...unfinalized } = pending;
-          remaining = unfinalized;
-          await savePendingSubmission(remaining);
-        }
-      }
-      if (!completed) {
-        if (!isActive()) return;
-        await api.autoSubmit(pending, pending.reason, pending.draft, pending.violation);
-      }
+      const { voice } = pending;
+      const unsent = voice
+        ? { audio: new Uint8Array(Buffer.from(voice.audio, "base64")), mimeType: voice.mimeType }
+        : pending.draft;
+      const reply = await api.autoSubmit(pending, pending.reason, unsent, pending.violation);
+      if (voice) recordSubmittedTake(unsent, reply, voice.questionNumber);
       record({ type: "interview.pendingSent", sessionId: pending.sessionId });
       await clearPendingSubmission(userId, pending.sessionId);
       retryAt.delete(key);
@@ -194,11 +171,11 @@ export const sendPendingSubmission = async (
       const refused = isPermanentRefusal(error);
       const delay = retryAfterMs(error);
       if (refused) {
-        await savePendingSubmission({ ...remaining, refused: true });
+        await savePendingSubmission({ ...pending, refused: true });
       } else if (delay > 0) {
         const retryAfter = Date.now() + delay;
         retryAt.set(key, retryAfter);
-        await savePendingSubmission({ ...remaining, retryAfter });
+        await savePendingSubmission({ ...pending, retryAfter });
       } else if (!isNoReply(error)) {
         retryAt.set(key, Date.now() + backOff(key));
       }

@@ -180,3 +180,37 @@ test("an interview page that keeps crashing lets the candidate out", async () =>
     await closeApp(app);
   }
 });
+
+test("a take cut off by leaving still reaches the server", async () => {
+  const earlier = new Set((await mockState<MockInterview>("interviews")).map((i) => i.sessionId));
+  const app = await launchWithMedia();
+  try {
+    const interview = await throughSetup(app, false);
+    await interview.getByText("B. useEffect").click();
+    await button(interview, "Next question").click();
+    for (const answer of ["let can be reassigned.", "return 1;"]) {
+      await interview.getByRole("textbox").fill(answer);
+      await button(interview, "Next question").click();
+    }
+
+    // Shorter than the time between two saves, so only the hand-over at the end can carry it.
+    await button(interview, /^Start recording$/i).click();
+    await expect(button(interview, /^Stop recording$/i)).toBeVisible();
+    await interview.waitForTimeout(2000);
+    await button(interview, "Leave interview").click();
+    await interview
+      .getByRole("alertdialog")
+      .getByRole("button", { name: /submit|leave/i })
+      .click();
+    await expect(button(interview, "Back to dashboard")).toBeVisible({ timeout: 30_000 });
+
+    const taken = (await mockState<MockInterview>("interviews")).filter(
+      (each) => !earlier.has(each.sessionId),
+    );
+    expect(taken.map((each) => each.answers.map((answer) => answer.audio))).toEqual([
+      [false, false, false, true],
+    ]);
+  } finally {
+    await closeApp(app);
+  }
+});

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { AnswerInput, Question } from "@shared/interview/interview.schema";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { saveVoice } from "../services/interview.service";
+import { finishVoice, saveVoice } from "../services/interview.service";
 import { answerMutation } from "../mutations/interview.mutations";
 import { useAnswerDraft } from "../hooks/use-answer-draft";
 import type { Recording } from "../hooks/use-answer-recorder";
@@ -92,6 +92,10 @@ export function QuestionPanel({
 
   const onPartial = (take: Pick<Recording, "audio" | "mimeType"> | null) => {
     if (!practice) void saveVoice({ questionNumber, take }).catch(() => undefined);
+  };
+
+  const onClosed = (take: Pick<Recording, "audio" | "mimeType"> | null) => {
+    if (!practice) void finishVoice({ questionNumber, take }).catch(() => undefined);
   };
 
   const tooLong = kind === "text" && wordsOver(draft.answer) > 0;
@@ -200,6 +204,7 @@ export function QuestionPanel({
             recording={recording}
             onRecorded={onRecorded}
             onPartial={onPartial}
+            onClosed={onClosed}
             onTaking={setTaking}
             remainingMs={remainingMs}
             practice={practice}

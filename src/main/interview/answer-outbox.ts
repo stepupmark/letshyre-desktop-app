@@ -4,9 +4,14 @@ import type {
   VoiceDraftInput,
   VoiceTake,
 } from "@shared/interview/interview.schema";
-import { httpStatus, isPermanentRefusal } from "@main/api/api-error";
 import { record } from "@main/journal/event-journal";
-import type { AnswerReply, InterviewApi, InterviewIds } from "@main/api/interview.api";
+import type {
+  AnswerReply,
+  InterviewApi,
+  InterviewIds,
+  SubmitReply,
+  UnsentAnswer,
+} from "@main/api/interview.api";
 
 // Holds the answer the server has not taken yet, and drops it the moment the server does, so
 // ending the interview never sends it again.
@@ -58,14 +63,9 @@ export const createAnswerOutbox = (api: InterviewApi) => {
     text: (questionNumber: number): string =>
       draft?.questionNumber === questionNumber ? draft.text : "",
 
-    // Waits for an answer being sent, then sends a recorded take that never was. Resolves to the
-    // reply that finished the interview, if one did. A take the server refuses for good is let
-    // go, so it cannot hold back the rest of the submission.
-    flush: async (
-      ids: InterviewIds,
-      questionNumber: number,
-      waitMs: number,
-    ): Promise<AnswerReply | null> => {
+    // Waits for an answer already being sent. Resolves to the reply that finished the interview,
+    // if one did.
+    settle: async (waitMs: number): Promise<AnswerReply | null> => {
       if (inFlight) {
         const sent = inFlight.catch(() => undefined);
         let timer: NodeJS.Timeout | undefined;
@@ -73,23 +73,21 @@ export const createAnswerOutbox = (api: InterviewApi) => {
         await Promise.race([sent, limit]);
         clearTimeout(timer);
       }
-      const unsent = take(questionNumber);
-      if (unsent && !completed) {
-        const { audio, mimeType } = unsent;
-        try {
-          await send(ids, { kind: "audio", audio, mimeType }, questionNumber);
-          record({ type: "interview.voiceSentOnSubmit" });
-        } catch (error) {
-          if (!isPermanentRefusal(error)) throw error;
-          voice = null;
-          record({
-            type: "interview.answerRefused",
-            question: questionNumber,
-            status: httpStatus(error) ?? null,
-          });
-        }
-      }
       return completed;
     },
   };
+};
+
+// Tells a reviewer what became of a take that was still unsent when the interview ended.
+export const recordSubmittedTake = (
+  unsent: UnsentAnswer,
+  { audioRefused }: SubmitReply,
+  question: number,
+): void => {
+  if (typeof unsent === "string") return;
+  record(
+    audioRefused === undefined
+      ? { type: "interview.voiceSentOnSubmit", question, bytes: unsent.audio.byteLength }
+      : { type: "interview.answerRefused", question, status: audioRefused },
+  );
 };
