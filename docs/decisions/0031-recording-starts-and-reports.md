@@ -18,11 +18,15 @@ Chromium's fake media flags answer `getDisplayMedia()` without asking main.
 - **1600×900, not full HD.** At 1920×1080 VP8 took three times the CPU, and with the computer busy a third to a half of
   the frames were lost. At 1600×900 none were. A chunk with under half its frames is logged and journalled.
 - **One sound track throughout**, silent while no microphone works, so every chunk has the same tracks. The chosen
-  microphone is tried again every 5 seconds, then the default one. The candidate is told until sound is back.
+  microphone is tried again every 5 seconds, then the default one unless it is virtual: that would be a strike for a
+  device the candidate did not choose. The candidate is told until sound is back.
+- **The sound track needs no speakers.** If it stops anyway the page restarts, because the file holds the video back
+  while it waits for sound.
 - **The video starts with the interview.** The page records from the lock but keeps nothing until then. Strikes in the
-  journal carry `videoMs`, their place in the video; a restart can shift it by a few seconds.
-- **"Recording" shows only once video is being written.** A page that writes nothing within 10 seconds is reloaded, and
-  given twice as long each time.
+  journal carry `videoMs`, their place in the video; a restart counts up to the last chunk saved.
+- **"Recording" shows only once video is being written and there is somewhere to save it.** A page that
+  writes nothing within 10 seconds is reloaded, and given twice as long each time. One that writes just before its
+  reload is left alone.
 - **Main gives only the recorder page a capture**, and only of that window.
 - **A page that records nothing is reloaded**, up to three times in ten minutes: after a failed start, a crash, or a
   minute without a chunk. It sends its last seconds first when it still can. The candidate sees the warning until

@@ -60,6 +60,10 @@ test("a candidate signs in, completes setup and an interview, and gets a score",
       await app.evaluate(() => (globalThis as { resizes?: { count: number } }).resizes?.count),
     ).toBe(0);
 
+    await expect(interview.getByText("Recording", { exact: true })).toBeVisible();
+    await interview.reload();
+    await expect(interview.getByText("Recording", { exact: true })).toBeVisible();
+
     await interview.getByText("B. useEffect").click();
     await button(interview, "Next question").click();
     await interview.getByRole("textbox").fill("let can be reassigned; const cannot.");
