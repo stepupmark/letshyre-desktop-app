@@ -502,12 +502,6 @@ export const contract = {
     states: LOCKED,
   },
   "recording.stopped": { input: z.void(), output: z.void(), roles: RECORDER, states: LOCKED },
-  "recording.nextCapture": {
-    input: z.strictObject({ source: z.enum(["screen", "interview"]) }),
-    output: z.void(),
-    roles: RECORDER,
-    states: LOCKED,
-  },
   "recording.diskSpace": {
     input: z.void(),
     output: z.strictObject({ enough: z.boolean() }),

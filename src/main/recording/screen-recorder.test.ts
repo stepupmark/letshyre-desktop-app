@@ -11,13 +11,12 @@ type CaptureHandler = (request: { frame: unknown }, reply: Reply) => void;
 const electron = vi.hoisted(() => ({
   capture: undefined as CaptureHandler | undefined,
   getPath: vi.fn(),
+  interviewFrame: {},
   page: { mainFrame: {}, reload: vi.fn(), on: vi.fn() },
 }));
 
 vi.mock("electron", () => ({
   app: { isPackaged: true, getPath: electron.getPath },
-  desktopCapturer: { getSources: async () => [{ id: "screen:0", display_id: "1" }] },
-  screen: { getPrimaryDisplay: () => ({ id: 1 }) },
   session: {
     defaultSession: {
       setDisplayMediaRequestHandler: (handler: CaptureHandler) => {
@@ -36,18 +35,16 @@ vi.mock("@main/platform/protected-file", () => ({
 vi.mock("@main/windows/window-registry", () => ({
   broadcast: vi.fn(),
   registerWindow: vi.fn(),
-  windowsWithRole: () => [],
+  windowsWithRole: () => [{ webContents: { mainFrame: electron.interviewFrame } }],
 }));
 vi.mock("@main/windows/recorder-window", () => ({
   createRecorderWindow: () => ({ webContents: electron.page, isDestroyed: () => false }),
 }));
 
-const requestCapture = () =>
-  new Promise<Electron.Streams | null>((resolve) =>
-    electron.capture?.({ frame: electron.page.mainFrame }, resolve),
-  );
+const requestCapture = (frame: unknown) =>
+  new Promise<Electron.Streams | null>((resolve) => electron.capture?.({ frame }, resolve));
 
-test("a capture is given only when named, and a page that cannot record is restarted, not forever", async () => {
+test("only the recorder page may capture the interview window, and a page that cannot record is restarted, not forever", async () => {
   vi.useFakeTimers();
   try {
     const recorder = createScreenRecorder(
@@ -56,9 +53,9 @@ test("a capture is given only when named, and a page that cannot record is resta
       () => undefined,
     );
     recorder.prepare();
-    recorder.nextCapture("screen");
-    expect(await requestCapture()).toMatchObject({ video: { id: "screen:0" } });
-    expect(await requestCapture()).toBeNull();
+    const granted = await requestCapture(electron.page.mainFrame);
+    expect(granted?.video).toBe(electron.interviewFrame);
+    expect(await requestCapture({})).toBeNull();
 
     recorder.failed("capture failed", true);
     await vi.advanceTimersByTimeAsync(2000);

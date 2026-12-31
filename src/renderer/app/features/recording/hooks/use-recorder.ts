@@ -54,20 +54,17 @@ export function useRecorder() {
     );
 
     const begin = async () => {
-      const [{ bitsPerSecond }, { recordingFps: fps }, { microphoneId, cameraId }] =
-        await Promise.all([
-          invoke("recording.config"),
-          invoke("vision.config"),
-          invoke("media.devices"),
-        ]);
+      const [{ bitsPerSecond }, { recordingFps: fps }, { microphoneId }] = await Promise.all([
+        invoke("recording.config"),
+        invoke("vision.config"),
+        invoke("media.devices"),
+      ]);
       // StrictMode runs this effect twice in development; only the second run may record.
       if (stopping) return;
       compositor = await startCompositor({
         fps,
         bitsPerSecond,
         microphoneId,
-        cameraId,
-        nextCapture: (source) => invoke("recording.nextCapture", { source }),
         onMicrophone: (stream) => {
           const label = stream.getAudioTracks()[0]?.label;
           if (label !== undefined) invokeQuietly("media.opened", { kind: "microphone", label });

@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { statfs } from "node:fs/promises";
 import { join } from "node:path";
-import { app, desktopCapturer, screen, session, type BrowserWindow } from "electron";
+import { app, session, type BrowserWindow } from "electron";
 import { createBitrateController } from "@shared/recording/bitrate";
 import type { RecordingApi } from "@main/api/recording.api";
 import { record, type InterviewScope } from "@main/journal/event-journal";
@@ -28,8 +28,6 @@ const SILENCE_MS = 45_000;
 const QUIET_TICK_MS = 15_000;
 const MAX_QUIET_TICKS = 4;
 
-type CaptureSource = "screen" | "interview";
-
 const loadKey = async (dir: string): Promise<Buffer> => {
   const file = protectedFile(join(dir, "recording.key"));
   const stored = await file.read(true);
@@ -51,7 +49,6 @@ export const createScreenRecorder = (
   let store: Promise<SpillStore> | null = null;
   let window: BrowserWindow | null = null;
   let queue: UploadQueue | null = null;
-  let nextCapture: CaptureSource | null = null;
   let restarts: number[] = [];
   let restarting: ReturnType<typeof setTimeout> | null = null;
   let watch: ReturnType<typeof setInterval> | null = null;
@@ -84,41 +81,14 @@ export const createScreenRecorder = (
     ));
   };
 
-  // The page names each capture before asking for it. The interview window is captured from its
-  // own frame, because content protection turns it black in the screen capture.
-  const answer = async (frame: Electron.WebFrameMain | null): Promise<Electron.Streams | null> => {
-    if (!window || frame !== window.webContents.mainFrame) return null;
-    const next = nextCapture;
-    nextCapture = null;
-    // The mock end-to-end suite records only its own interview content.
-    if (
-      next === "interview" ||
-      (next === "screen" && !app.isPackaged && import.meta.env.MODE === "e2e")
-    ) {
-      const [interview] = windowsWithRole("interview");
-      return interview ? { video: interview.webContents.mainFrame } : null;
-    }
-    if (next !== "screen") return null;
-    // The display showing the interview, which is not always the primary one.
-    const sources = await desktopCapturer.getSources({ types: ["screen"] });
-    const [interview] = windowsWithRole("interview");
-    const shown = interview
-      ? screen.getDisplayMatching(interview.getBounds())
-      : screen.getPrimaryDisplay();
-    const source = sources.find((each) => each.display_id === String(shown.id)) ?? sources[0];
-    return source ? { video: source } : null;
-  };
-
+  // Only the recorder page gets a capture, and only of the interview window's own frame:
+  // content protection hides that window from a capture of the screen.
   session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
-    const reply = async () => {
-      const streams = await answer(request.frame).catch((error: unknown) => {
-        logger.error("recording: capture source could not be read", error);
-        return null;
-      });
-      if (!streams) logger.error("recording: capture refused, no source for it");
-      callback(streams);
-    };
-    void reply();
+    const [interview] = windowsWithRole("interview");
+    if (window && request.frame === window.webContents.mainFrame && interview)
+      return callback({ video: interview.webContents.mainFrame });
+    logger.error("recording: capture refused, no source for it");
+    callback(null);
   });
 
   const closeWindow = () => {
@@ -138,7 +108,6 @@ export const createScreenRecorder = (
     window = opened;
     registerWindow(opened, "recorder");
     logger.info("recording: recorder page opened");
-    nextCapture = null;
     restarts = [];
     quietTicks = 0;
     down = false;
@@ -166,7 +135,6 @@ export const createScreenRecorder = (
     restarting = setTimeout(() => {
       restarting = null;
       if (!window || window.isDestroyed() || stopping) return;
-      nextCapture = null;
       window.webContents.reload();
     }, RESTART_DELAY_MS);
   };
@@ -275,10 +243,6 @@ export const createScreenRecorder = (
         trouble();
         record({ type: "recording.diskError", bytes: bytes.byteLength });
       }
-    },
-
-    nextCapture: (source: CaptureSource): void => {
-      nextCapture = source;
     },
 
     // `pageStopped` means nothing is being recorded any more, not just a lost device.

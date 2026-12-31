@@ -11,7 +11,11 @@ Chromium's fake media flags answer `getDisplayMedia()` without asking main.
 
 ## Decision
 
-- **The page names each capture** (`recording.nextCapture`) before asking for it. Main refuses any other request.
+- **One picture: the interview window**, fitted into 1920×1080. It already shows the camera beside the question. The
+  whole screen and a second camera used to be drawn next to it, which repeated both and left the questions at a quarter
+  of the size. A capture of the screen alone would miss the window, because content protection hides it there. The cost:
+  an app shown over the window is not in the video, and the camera is smaller and absent while no question is open.
+- **Main gives only the recorder page a capture**, and only of that window.
 - **A page that records nothing is reloaded**, up to three times in ten minutes: after a failed start, a crash, or a
   minute without a chunk. The candidate sees the warning until a chunk arrives.
 - **Every step is in `main.log`**: start, upload, each chunk, the join, and the server's words for a refusal. Failed
@@ -24,4 +28,4 @@ Chromium's fake media flags answer `getDisplayMedia()` without asking main.
 
 ## Not yet
 
-- An interview recorded against the real backend, and the packaged app.
+- This layout against the real backend (the earlier one was joined there), and the packaged app.

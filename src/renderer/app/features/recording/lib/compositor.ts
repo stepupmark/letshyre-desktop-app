@@ -1,7 +1,6 @@
 import {
-  drawInto,
+  drawFitted,
   HEIGHT,
-  openCamera,
   openMicrophone,
   pickMime,
   playing,
@@ -10,11 +9,6 @@ import {
 } from "./compositor-media";
 import { startSegment, type Segment } from "./webm-segment";
 
-// The interview window and the camera get the space; in kiosk mode the screen capture is
-// mostly the protected window shown black, so it is a strip.
-const WINDOW_TILE = { left: 0, width: 960 };
-const CAMERA_TILE = { left: 960, width: 480 };
-const SCREEN_TILE = { left: 1440, width: 480 };
 const RECAPTURE_ATTEMPTS = 3;
 const RECAPTURE_GAP_MS = 2000;
 const ENCODER_RESTARTS = 3;
@@ -24,9 +18,6 @@ type CompositorOptions = {
   bitsPerSecond: number;
   // The microphone that passed the identity step; null opens the default.
   microphoneId: string | null;
-  cameraId: string | null;
-  // Tells main which capture the next request is for.
-  nextCapture: (source: "screen" | "interview") => Promise<void>;
   onMicrophone: (stream: MediaStream) => void;
   onChunk: (chunk: Uint8Array) => void;
   // `stopped`: nothing more is recorded until the page is loaded again.
@@ -35,15 +26,16 @@ type CompositorOptions = {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// The screen and the interview window side by side on one canvas, with the microphone,
-// recorded as standalone WebM chunks. A bitrate change starts a new MediaRecorder, since
-// one cannot be retuned while running.
+// Main always answers with the interview window, which already shows the camera.
+const captureWindow = () => navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+
+// The interview window on a canvas of fixed size, with the microphone, recorded as standalone
+// WebM chunks. A bitrate change starts a new MediaRecorder, since one cannot be retuned while
+// running.
 export const startCompositor = async ({
   fps,
   bitsPerSecond,
   microphoneId: chosenMicrophoneId,
-  cameraId,
-  nextCapture,
   onMicrophone,
   onChunk,
   onError,
@@ -51,39 +43,23 @@ export const startCompositor = async ({
   let microphoneId = chosenMicrophoneId;
   const sources: (MediaStream | null)[] = [];
   const canvas = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
-  let screenStream: MediaStream;
   let windowStream: MediaStream;
   let micStream: MediaStream | null;
-  let cameraStream: MediaStream | null;
-  let screen: HTMLVideoElement;
   let window: HTMLVideoElement;
-  let camera: HTMLVideoElement | null;
   let context: CanvasRenderingContext2D;
   const mimeType = pickMime();
-  const capture = async (source: "screen" | "interview") => {
-    await nextCapture(source);
-    return navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-  };
-  // A start that fails halfway must not leave the screen, camera or microphone captured.
+  // A start that fails halfway must not leave the window or microphone captured.
   try {
-    screenStream = await capture("screen");
-    sources.push(screenStream);
-    windowStream = await capture("interview");
+    windowStream = await captureWindow();
     sources.push(windowStream);
-    // No microphone still records the screen; it is reported and picked up when it returns.
+    // No microphone still records the window; it is reported and picked up when it returns.
     micStream = await openMicrophone(microphoneId);
     sources.push(micStream);
-    // No camera still records the rest; main's watchdog reports a camera that is gone.
-    cameraStream = await openCamera(cameraId);
-    sources.push(cameraStream);
-    [screen, window, camera] = await Promise.all([
-      playing(screenStream),
-      playing(windowStream),
-      cameraStream ? playing(cameraStream) : null,
-    ]);
+    window = await playing(windowStream);
     const drawing = canvas.getContext("2d", { alpha: false });
     if (!drawing) throw new Error("no 2d context");
     context = drawing;
+    context.imageSmoothingQuality = "high";
   } catch (error) {
     sources.forEach(release);
     throw error;
@@ -94,9 +70,7 @@ export const startCompositor = async ({
   const draw = () => {
     context.fillStyle = "#000";
     context.fillRect(0, 0, WIDTH, HEIGHT);
-    drawInto(context, window, WINDOW_TILE);
-    drawInto(context, camera, CAMERA_TILE);
-    drawInto(context, screen, SCREEN_TILE);
+    drawFitted(context, window);
   };
   draw();
   const timer = setInterval(draw, 1000 / fps);
@@ -154,41 +128,36 @@ export const startCompositor = async ({
     if (index !== -1) sources.splice(index, 1);
   };
 
-  // A display change or a page reload ends a capture; it is asked for again a few times.
-  const restore = async (source: "screen" | "interview") => {
+  // A page reload ends the capture; it is asked for again a few times.
+  const restore = async () => {
     for (let attempt = 0; attempt < RECAPTURE_ATTEMPTS; attempt++) {
       if (stopped) return;
       let stream: MediaStream | null = null;
       try {
-        stream = await capture(source);
+        stream = await captureWindow();
         const video = await playing(stream);
-        const previous = source === "screen" ? screen : window;
-        previous.srcObject = null;
-        if (source === "screen") screen = video;
-        else window = video;
+        window.srcObject = null;
+        window = video;
         sources.push(stream);
-        watchTile(stream, source);
+        watchWindow(stream);
         return;
       } catch {
         if (stream) drop(stream);
         await sleep(RECAPTURE_GAP_MS);
       }
     }
-    onError(`${source} capture lost`);
+    onError("interview capture lost", true);
   };
 
-  // One at a time: main remembers only the last capture named.
-  let restores = Promise.resolve();
-  function watchTile(stream: MediaStream, source: "screen" | "interview") {
+  function watchWindow(stream: MediaStream) {
     stream.getVideoTracks()[0]?.addEventListener("ended", () => {
       if (stopped) return;
       drop(stream);
-      onError(`${source} capture ended`);
-      restores = restores.then(() => restore(source));
+      onError("interview capture ended");
+      void restore();
     });
   }
-  watchTile(screenStream, "screen");
-  watchTile(windowStream, "interview");
+  watchWindow(windowStream);
 
   // A microphone that is missing or unplugged comes back when a device appears.
   const watchMicrophone = () => {
@@ -215,37 +184,11 @@ export const startCompositor = async ({
     nextSegment();
   };
 
-  // A camera that ends would leave its last frame in the recording.
-  const watchCamera = (stream: MediaStream) => {
-    stream.getVideoTracks()[0]?.addEventListener("ended", () => {
-      if (stopped) return;
-      drop(stream);
-      camera = null;
-      onError("camera ended");
-      onDeviceChange();
-    });
-  };
-  const reopenCamera = async () => {
-    if (stopped || camera) return;
-    const reopened = await openCamera(cameraId);
-    if (!reopened) return;
-    const video = await playing(reopened).catch(() => null);
-    if (!video || stopped) return release(reopened);
-    camera = video;
-    sources.push(reopened);
-    watchCamera(reopened);
-    onError("camera restored");
-  };
-
-  // Queued, so a burst of device events opens each device once.
+  // Queued, so a burst of device events opens the microphone once.
   let reopening = Promise.resolve();
   function onDeviceChange() {
-    reopening = reopening
-      .then(reopenMicrophone)
-      .then(reopenCamera)
-      .catch(() => onError("device reopen failed"));
+    reopening = reopening.then(reopenMicrophone).catch(() => onError("device reopen failed"));
   }
-  if (cameraStream) watchCamera(cameraStream);
   navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
 
   return {

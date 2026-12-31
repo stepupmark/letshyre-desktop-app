@@ -7,7 +7,6 @@ type RecordingChannels =
   | "recording.failed"
   | "recording.stopped"
   | "recording.speech"
-  | "recording.nextCapture"
   | "recording.diskSpace"
   | "recording.progress";
 
@@ -20,7 +19,6 @@ export const createRecordingHandlers = (
   "recording.failed": async ({ message, stopped }) => recorder.failed(message, stopped),
   "recording.stopped": async () => recorder.stopped(),
   "recording.speech": async ({ speechMs }) => onSpeech(speechMs),
-  "recording.nextCapture": async ({ source }) => recorder.nextCapture(source),
   "recording.diskSpace": async () => ({ enough: await recorder.hasSpace() }),
   "recording.progress": async () => recorder.progress(),
 });
