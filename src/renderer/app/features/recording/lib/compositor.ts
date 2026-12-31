@@ -62,19 +62,26 @@ export const startCompositor = async ({
   };
   draw();
   const timer = setInterval(draw, 1000 / fps);
-  const sound = createSound({ microphoneId, onMicrophone, onWorking: onSound });
+  const sound = createSound({
+    microphoneId,
+    onMicrophone,
+    onWorking: onSound,
+    onStopped: () => {
+      if (!stopped) onError("sound stopped", true);
+    },
+  });
   const releaseAll = () => {
     clearInterval(timer);
     sound.close();
     release(source);
   };
 
+  let stopped = false;
   const recorded = new MediaStream([
     ...canvas.captureStream(fps).getVideoTracks(),
     ...sound.tracks,
   ]);
   let live = startsLive;
-  let stopped = false;
   let currentBitrate = bitsPerSecond;
   // Segments drain one after another so chunks reach main in recording order.
   let flushes = Promise.resolve();
@@ -157,7 +164,11 @@ export const startCompositor = async ({
     goLive: () => {
       if (live || stopped) return;
       live = true;
-      nextSegment();
+      try {
+        nextSegment();
+      } catch {
+        onError("recorder could not start", true);
+      }
     },
     setMicrophone: sound.setMicrophone,
     setBitrate: (next: number) => {
