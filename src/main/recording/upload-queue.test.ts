@@ -110,14 +110,19 @@ test("a recording refused in full stays on disk, and goes once the refusals stop
   }
 });
 
-test("a chunk that cannot be written does not stop the upload", async () => {
+test("a chunk the disk refuses is sent from memory", async () => {
   const { api, store, queue } = setup(async () => undefined);
   store.put.mockRejectedValueOnce(new Error("disk full"));
-  await expect(queue.add(new Uint8Array([1]))).rejects.toThrow();
+  store.saveManifest.mockRejectedValue(new Error("disk full"));
+  expect(await queue.add(new Uint8Array([7]))).toBe("memory");
   await queue.add(new Uint8Array([2]));
   await queue.finish();
   await vi.waitFor(() => expect(api.complete).toHaveBeenCalledTimes(1));
-  expect(api.chunk).toHaveBeenCalledWith("upload-1", 0, expect.anything());
+  expect(api.start).toHaveBeenCalledTimes(1);
+  expect(api.chunk.mock.calls).toEqual([
+    ["upload-1", 0, new Uint8Array([7])],
+    ["upload-1", 1, Buffer.from([1])],
+  ]);
 });
 
 test("our copy is deleted only once the server has joined the recording", async () => {
@@ -138,6 +143,9 @@ test("our copy is deleted only once the server has joined the recording", async 
     await failing.queue.add(new Uint8Array([1]));
     await failing.queue.finish();
     await vi.advanceTimersByTimeAsync(60_000);
+    expect(failing.queue.progress().failed).toBe(false);
+    await vi.advanceTimersByTimeAsync(2 * 60_000);
+    expect(failing.api.complete).toHaveBeenCalledTimes(3);
     expect(failing.store.remove).not.toHaveBeenCalled();
     expect(failing.queue.progress().failed).toBe(true);
   } finally {

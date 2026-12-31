@@ -5,6 +5,8 @@ import { httpStatus } from "./api-error";
 const BASE = "/user/v1/candidate_interview/video_upload";
 const CALL_TIMEOUT_MS = 20_000;
 const CHUNK_TIMEOUT_MS = 60_000;
+// On top of that, time for a link of only 64 kbit/s, so a slow one still finishes.
+const SLOWEST_BYTES_PER_MS = 8;
 
 // The backend has answered both { data: { upload_id } } and { upload_id }.
 const startSchema = z
@@ -49,7 +51,9 @@ export const createRecordingApi = (backend: AxiosInstance) => ({
       new Blob([new Uint8Array(bytes)], { type: "video/webm" }),
       `chunk_${index}.webm`,
     );
-    await backend.postForm(`${BASE}/chunk/`, form, { timeout: CHUNK_TIMEOUT_MS });
+    await backend.postForm(`${BASE}/chunk/`, form, {
+      timeout: CHUNK_TIMEOUT_MS + Math.round(bytes.byteLength / SLOWEST_BYTES_PER_MS),
+    });
   },
 
   complete: async (uploadId: string): Promise<void> => {

@@ -6,6 +6,10 @@ import { logger } from "@main/platform/logger";
 import { scopeOf, type Manifest, type SpillStore } from "./spill-store";
 
 const PARALLEL = 2;
+// Slower than the 15 seconds a chunk records: the link is falling behind, so one goes at a time.
+const SLOW_SEND_MS = 15_000;
+// Chunks the disk refused wait in memory, about 1 MB each.
+const MAX_HELD = 8;
 const ATTEMPTS = 3;
 const BACKOFF_BASE_MS = 1000;
 const BACKOFF_CAP_MS = 8000;
@@ -27,6 +31,8 @@ const UNSURE_CAP_MS = 10 * 60_000;
 // Joining usually takes a few seconds, so the first checks are close together.
 const JOIN_CHECKS = 5;
 const JOIN_CHECK_MS = 3000;
+// Joins the server may fail before the candidate is told; the next launch asks again.
+const MAX_JOIN_FAILURES = 3;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -67,7 +73,9 @@ export const createUploadQueue = ({
   onLateLoss,
 }: QueueOptions) => {
   const queue = [...waiting];
+  const held = new Map<number, Uint8Array>();
   let active = 0;
+  let lanes = PARALLEL;
   let parked: ReturnType<typeof setTimeout> | null = null;
   let starting: Promise<string> | null = null;
   let completing = false;
@@ -84,6 +92,7 @@ export const createUploadQueue = ({
   let refusedRests = 0;
   let unsure = 0;
   let accepted = false;
+  let joinFailures = 0;
   // Accepted, but this run has stopped asking whether it was joined.
   let resting = false;
   const scope = scopeOf(manifest);
@@ -91,13 +100,19 @@ export const createUploadQueue = ({
     if (scope && manifest.finished) onLateLoss?.(scope);
   };
 
+  // The upload goes on when the disk is full; only what a restart would know is lost.
+  const persist = (): Promise<void> =>
+    store
+      .saveManifest(manifest)
+      .catch((error: unknown) => logger.warn("Recording status could not be saved", error));
+
   const uploadId = (): Promise<string> => {
     if (manifest.uploadId) return Promise.resolve(manifest.uploadId);
     starting ??= api
       .start(manifest.interviewId, manifest.id)
       .then(async (id) => {
         manifest.uploadId = id;
-        await store.saveManifest(manifest);
+        await persist();
         record({ type: "recording.uploadStarted" }, scope);
         logger.info(`recording: upload ${id} opened`);
         return id;
@@ -114,7 +129,8 @@ export const createUploadQueue = ({
 
   const markSent = async (index: number) => {
     manifest.sent = [...new Set([...(manifest.sent ?? []), index])];
-    await store.saveManifest(manifest);
+    held.delete(index);
+    await persist();
   };
 
   // The server no longer knows the upload: rest, then start again with every chunk on disk.
@@ -130,8 +146,9 @@ export const createUploadQueue = ({
       manifest.completeSent = false;
       unsure = 0;
       accepted = false;
-      await store.saveManifest(manifest);
-      queue.splice(0, queue.length, ...(await store.waiting(manifest.id)));
+      await persist();
+      const waitingNow = new Set([...(await store.waiting(manifest.id)), ...held.keys()]);
+      queue.splice(0, queue.length, ...[...waitingNow].toSorted((a, b) => a - b));
       refused.clear();
       if (lostSessions >= MAX_LOST_SESSIONS) await stop(404);
       else {
@@ -159,7 +176,7 @@ export const createUploadQueue = ({
     await store
       .drop(manifest.id, index)
       .catch((error: unknown) => logger.warn(`chunk ${index} could not be deleted`, error));
-    await store.saveManifest(manifest);
+    await persist();
   };
 
   // A file still held open cannot be deleted; the mark stops the next launch sending it again.
@@ -169,7 +186,7 @@ export const createUploadQueue = ({
     } catch (error) {
       logger.warn("Recording files could not be deleted yet", error);
       manifest.discarded = true;
-      await store.saveManifest(manifest);
+      await persist();
     }
   };
 
@@ -184,15 +201,13 @@ export const createUploadQueue = ({
 
   const stop = async (status?: number) => {
     giveUp(status);
-    await store
-      .saveManifest(manifest)
-      .catch((error: unknown) => logger.warn("Recording status could not be saved", error));
+    await persist();
   };
 
   const send = async (index: number, generation: number): Promise<UploadFailure | null> => {
-    let bytes: Buffer;
+    let bytes: Uint8Array;
     try {
-      bytes = await retryWhileBusy(() => store.get(manifest.id, index));
+      bytes = held.get(index) ?? (await retryWhileBusy(() => store.get(manifest.id, index)));
     } catch (error) {
       const rests = busyRests.get(index) ?? 0;
       if (isBusy(error) && rests < MAX_BUSY_RESTS) {
@@ -212,9 +227,9 @@ export const createUploadQueue = ({
         if (!canSend() || failed) return "signedOut";
         const sentAt = Date.now();
         await api.chunk(id, index, bytes);
-        logger.info(
-          `recording: chunk ${index} sent, ${bytes.byteLength} bytes in ${Date.now() - sentAt} ms`,
-        );
+        const took = Date.now() - sentAt;
+        lanes = took > SLOW_SEND_MS ? 1 : PARALLEL;
+        logger.info(`recording: chunk ${index} sent, ${bytes.byteLength} bytes in ${took} ms`);
         refusedRun = 0;
         if (generation === uploadGeneration) await markSent(index);
         return null;
@@ -233,6 +248,7 @@ export const createUploadQueue = ({
           return null;
         }
         if (failure !== "retry") return failure;
+        lanes = 1;
         const delay = retryAfterMs(error);
         if (delay > 0) {
           retryDelay = Math.max(retryDelay, delay);
@@ -277,7 +293,7 @@ export const createUploadQueue = ({
       if (known === "joined") return known;
       if (known === null) {
         manifest.completeSent = true;
-        await store.saveManifest(manifest);
+        await persist();
       }
       try {
         await api.complete(id);
@@ -331,8 +347,14 @@ export const createUploadQueue = ({
       const outcome = await join(id);
       logger.info(`recording: upload ${id} is ${outcome}`);
       if (outcome === "unsure") return await askAgainLater();
-      // Kept on disk; the next launch asks for the join again.
-      if (outcome === "failed") return await stop();
+      if (outcome === "failed") {
+        joinFailures += 1;
+        // Kept on disk; the next launch asks for the join again.
+        if (joinFailures >= MAX_JOIN_FAILURES) return await stop();
+        accepted = false;
+        retryDelay = Math.max(retryDelay, PARK_MS * 2 ** (joinFailures - 1));
+        return park();
+      }
       done = true;
       await discard();
       // Counted from what was sent, so pieces lost before a restart are in it.
@@ -369,7 +391,7 @@ export const createUploadQueue = ({
     if (!canSend()) {
       return;
     }
-    while (active < PARALLEL && queue.length > 0) {
+    while (active < lanes && queue.length > 0) {
       const index = queue.shift();
       if (index === undefined) break;
       active += 1;
@@ -393,30 +415,37 @@ export const createUploadQueue = ({
       if (canSend()) void uploadId().catch(() => undefined);
     },
 
-    // Throws when the chunk could not be written; the index moves on only after a write.
-    add: (bytes: Uint8Array): Promise<void> => {
+    // Where the chunk was kept until it is sent.
+    add: (bytes: Uint8Array): Promise<"disk" | "memory" | "lost"> => {
       const write = chunkWrites.then(async () => {
         const index = manifest.nextIndex;
-        await store.put(manifest.id, index, bytes);
+        try {
+          await store.put(manifest.id, index, bytes);
+        } catch (error) {
+          logger.warn(`recording: chunk ${index} could not be written`, error);
+          if (held.size >= MAX_HELD) {
+            manifest.incomplete = true;
+            return "lost" as const;
+          }
+          held.set(index, bytes);
+        }
         manifest.nextIndex += 1;
         queue.push(index);
         onBacklog?.(queue.length + active);
+        const kept = held.has(index) ? ("memory" as const) : ("disk" as const);
         pump();
-        await store.saveManifest(manifest);
-        return undefined;
+        await persist();
+        return kept;
       });
-      chunkWrites = write.catch(() => undefined);
+      chunkWrites = write.then(() => undefined);
       return write;
     },
 
     finish: async (): Promise<void> => {
       await chunkWrites;
       manifest.finished = true;
-      try {
-        await store.saveManifest(manifest);
-      } finally {
-        pump();
-      }
+      await persist();
+      pump();
     },
 
     resume: pump,
