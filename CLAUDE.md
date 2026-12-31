@@ -175,7 +175,8 @@ Motion explains a change; it doesn't decorate.
 - Something seen many times plays once or not at all. Nothing loops unless it shows a live state.
 - An element on its way out takes `useLeavingProps()`.
 - Windows' animation setting and the candidate's "Reduce motion" both apply. Fades stay; movement
-  goes. In the interview window only a violation or time running out may draw the eye.
+  goes. In the interview window only a violation or time running out may draw the eye, and the line
+  that shows an answer being sent (decision 0033).
 
 ## i18n
 

@@ -67,7 +67,7 @@ export function RecordButton({
         aria-describedby={describedBy}
         aria-disabled={state === "working" || disabled || undefined}
         className={cn(
-          "relative size-13 press rounded-full aria-disabled:opacity-60",
+          "relative size-13 press rounded-full in-data-sent:bg-brand-muted in-data-sent:text-brand-text aria-disabled:opacity-60",
           state === "recording" && "bg-destructive hover:bg-destructive-hover",
         )}
         onClick={() => !disabled && press()}

@@ -58,13 +58,15 @@
     "starting": "Starting…",
     "recording": "Recording",
     "recorded": "Recorded",
-    "cutOff": "The recording stopped when the internet dropped. Listen back, or record it again."
+    "cutOff": "The recording stopped when the internet dropped. Listen back, or record it again.",
+    "length": "{time} long"
   },
   "shell": {
     "submitting": "Submitting…",
     "submitInterview": "Submit interview",
     "nextQuestion": "Next question",
-    "submitFailed": "Couldn’t submit your answer.",
+    "submitFailed": "We couldn’t send your answer. It is still here, so you can send it again.",
+    "sendAgain": "Send again",
     "retry": "Retry",
     "answersFinal": "Answers can’t be changed after you move on.",
     "finalConfirmTitle": "Submit your interview?",
@@ -75,7 +77,11 @@
     "draftFailed": "Your answer is still here, but we couldn’t save a copy.",
     "answerSubmitted": "Answer to question {number} submitted"
   },
-  "loader": {
-    "preparing": "Preparing your next question…"
+  "wait": {
+    "next": "Getting question {number}",
+    "score": "Working out your score",
+    "recording": "Sending your recording",
+    "long": "Taking longer than usual. Your answer is saved.",
+    "clockRunning": "Taking longer than usual, so your timer is running again. Your answer is saved."
   }
 }

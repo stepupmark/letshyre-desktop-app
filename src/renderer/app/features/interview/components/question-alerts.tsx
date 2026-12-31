@@ -8,7 +8,6 @@ type QuestionAlertsProps = {
   missing: ReactNode;
   sendFailed: boolean;
   draftFailed: boolean;
-  onResend: () => void;
   onResave: () => void;
 };
 
@@ -17,7 +16,6 @@ export function QuestionAlerts({
   missing,
   sendFailed,
   draftFailed,
-  onResend,
   onResave,
 }: QuestionAlertsProps) {
   const { t } = useTranslation("questions");
@@ -32,13 +30,11 @@ export function QuestionAlerts({
         <Alert variant="destructive">
           <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {t(sendFailed ? "shell.submitFailed" : "shell.draftFailed")}
-            <Button
-              variant="outline"
-              className="h-8.5 px-3.5"
-              onClick={sendFailed ? onResend : onResave}
-            >
-              {t("shell.retry")}
-            </Button>
+            {!sendFailed && (
+              <Button variant="outline" className="h-8.5 px-3.5" onClick={onResave}>
+                {t("shell.retry")}
+              </Button>
+            )}
           </AlertDescription>
         </Alert>
       )}

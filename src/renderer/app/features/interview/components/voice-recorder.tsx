@@ -13,6 +13,7 @@ type VoiceRecorderProps = Omit<Parameters<typeof useAnswerRecorder>[0], "maxTake
   maxTakeMs?: number | undefined;
   errorId?: string | undefined;
   isLast: boolean;
+  sent: boolean;
   onSkip: () => void;
 };
 
@@ -22,6 +23,7 @@ export function VoiceRecorder({
   errorId,
   maxTakeMs = MAX_TAKE_MS,
   isLast,
+  sent,
   onSkip,
   ...options
 }: VoiceRecorderProps) {
@@ -43,16 +45,18 @@ export function VoiceRecorder({
   const note = isRecording
     ? t(nearLimit ? "voice.nearLimit" : "voice.recordingStatus")
     : isRecorded
-      ? hitLimit
-        ? t("voice.limitReached", { time: formatClock(maxTakeMs) })
-        : cutOff
-          ? t("voice.cutOff")
-          : t(recording.quiet ? "voice.quietStatus" : "voice.recordedStatus")
+      ? sent
+        ? t("voice.length", { time: formatClock(recording.durationMs, { round: Math.floor }) })
+        : hitLimit
+          ? t("voice.limitReached", { time: formatClock(maxTakeMs) })
+          : cutOff
+            ? t("voice.cutOff")
+            : t(recording.quiet ? "voice.quietStatus" : "voice.recordedStatus")
       : t("voice.readyStatus", { time: formatClock(maxTakeMs) });
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border px-6 py-5 short:py-4.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border px-6 py-5 transition-colors duration-(--duration-base) in-data-sent:bg-subtle short:py-4.5">
         <RecordButton
           state={
             isWorking ? "working" : isRecording ? "recording" : isRecorded ? "recorded" : "ready"
@@ -67,7 +71,11 @@ export function VoiceRecorder({
           <p className="text-sm text-muted-foreground">{note}</p>
         </div>
         {isRecorded && (
-          <Button variant="outline" className="h-10 px-4" onClick={() => void start()}>
+          <Button
+            variant="outline"
+            className="h-10 px-4 in-data-sent:invisible"
+            onClick={() => void start()}
+          >
             <RotateCcw aria-hidden className="text-muted-foreground" />
             {t("voice.reRecord")}
           </Button>

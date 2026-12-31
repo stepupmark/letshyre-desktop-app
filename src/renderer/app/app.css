@@ -204,6 +204,10 @@
   --animate-shutter: shutter 220ms var(--ease-out) both;
   /* runs only while a take is recording */
   --animate-breath: breath 1.8s var(--ease-out) infinite;
+  /* runs only while an answer is being sent */
+  --animate-sending: sending 1.7s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
+  --animate-sent: sent 420ms var(--ease-out);
+  --animate-arrive: arrive var(--duration-slow) var(--ease-out) backwards;
 
   @keyframes pill-open {
     from {
@@ -233,6 +237,33 @@
     }
     to {
       opacity: 0;
+    }
+  }
+  @keyframes sending {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(400%);
+    }
+  }
+  @keyframes sent {
+    from {
+      opacity: 1;
+      transform: scaleX(0.4);
+    }
+    60% {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
     }
   }
   @keyframes breath {

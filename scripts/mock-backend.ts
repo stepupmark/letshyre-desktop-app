@@ -6,6 +6,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 
 const PORT = Number(process.env["MOCK_BACKEND_PORT"] ?? 4010);
 const ACCESS_TTL_MS = 20_000;
+// Real answers are graded before the reply; this shows what the candidate sees meanwhile.
+const ANSWER_DELAY_MS = Number(process.env["MOCK_ANSWER_DELAY_MS"] ?? 0);
 
 const ACCOUNTS = [
   {
@@ -547,6 +549,7 @@ const server = createServer((request, response) => {
       console.log(
         `  answer ${interview.answers.length + 1}: ${audio ? `audio ${String(body["audio_file"]).length} chars` : JSON.stringify(body["answer"])}`,
       );
+      await new Promise((resolve) => setTimeout(resolve, ANSWER_DELAY_MS));
       const answer = body["answer"];
       interview.answers.push({ answer: typeof answer === "string" ? answer : "", audio });
       const next = interview.answers.length;

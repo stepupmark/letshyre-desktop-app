@@ -48,7 +48,8 @@ export function OptionList({ options, selected, onSelect, label, errorId }: Opti
         return (
           <Label
             key={letter}
-            className="group/option relative min-h-16.5 cursor-pointer items-center gap-4 rounded-xl border bg-card px-4 py-3 text-base leading-normal font-normal transition-[background-color,border-color,box-shadow] duration-(--duration-fast) hover:border-input has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-checked:border-primary has-data-checked:bg-brand-muted/50 has-data-checked:not-has-focus-visible:ring-1 has-data-checked:not-has-focus-visible:ring-primary short:min-h-14 short:py-2.5"
+            style={{ animationDelay: `${Math.min(index + 1, 5) * 30}ms` }}
+            className="group/option relative min-h-16.5 cursor-pointer items-center gap-4 rounded-xl border bg-card px-4 py-3 text-base leading-normal font-normal transition-[background-color,border-color,box-shadow,opacity] duration-(--duration-fast) hover:border-input in-data-arrived:animate-arrive in-data-sent:not-has-data-checked:opacity-40 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-checked:border-primary has-data-checked:bg-brand-muted/50 has-data-checked:not-has-focus-visible:ring-1 has-data-checked:not-has-focus-visible:ring-primary short:min-h-14 short:py-2.5"
           >
             <RadioGroupItem value={String(index)} className="absolute opacity-0" />
             <span

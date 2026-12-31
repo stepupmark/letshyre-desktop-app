@@ -9,17 +9,15 @@ import { finishVoice, saveVoice } from "../services/interview.service";
 import { answerMutation } from "../mutations/interview.mutations";
 import { useAnswerDraft } from "../hooks/use-answer-draft";
 import type { Recording } from "../hooks/use-answer-recorder";
-import { useSlow } from "../hooks/use-slow";
+import { useSendProgress } from "../hooks/use-send-progress";
 import { MISSING_ANSWER, QUESTION_TYPE, answerKindOf, questionTypeOf } from "../lib/answer-kind";
 import { AnswerField } from "./answer-field";
 import { CodeBlock, QuestionContent } from "@/components/question-content";
 import { QuestionAlerts } from "./question-alerts";
 import { QuestionFooter, type DraftState } from "./question-footer";
-import { QuestionSkeleton } from "./question-skeleton";
 import { SignInAgain } from "./sign-in-again";
 
 const SHORT_QUESTION = 240;
-const SKELETON_AFTER_MS = 1000;
 
 type QuestionPanelProps = {
   question: Question;
@@ -30,6 +28,9 @@ type QuestionPanelProps = {
   paused: boolean;
   onPracticeVoice: () => void;
   isSending: boolean;
+  // This question took the place of another one, rather than opening the interview.
+  arrived: boolean;
+  clockRunning: boolean;
   signInNeeded: boolean;
   initialDraft: string;
   remainingMs: number;
@@ -45,6 +46,8 @@ export function QuestionPanel({
   paused,
   onPracticeVoice,
   isSending,
+  arrived,
+  clockRunning,
   signInNeeded,
   initialDraft,
   remainingMs,
@@ -67,6 +70,7 @@ export function QuestionPanel({
   const recordingRevision = useRef(0);
   const [missing, setMissing] = useState(false);
   const send = useMutation(answerMutation());
+  const progress = useSendProgress(questionNumber);
   const kind = answerKindOf(question);
 
   const keepRecording = async (take: Recording) => {
@@ -133,7 +137,6 @@ export function QuestionPanel({
   const resend = () => (send.variables?.kind === "skip" && !recording ? skip() : submit());
 
   const busy = isSending || send.isPending;
-  const showSkeleton = useSlow(busy && !isLast, SKELETON_AFTER_MS);
   const showMissing = missing && payload() === null;
   const errorId = showMissing ? missingId : undefined;
   const draftState: DraftState =
@@ -145,16 +148,16 @@ export function QuestionPanel({
 
   return (
     <div data-question={kind} className={cn("min-h-0 flex-1 flex-col", paused ? "hidden" : "flex")}>
-      {showSkeleton && <QuestionSkeleton />}
       <section
         aria-busy={busy}
         inert={busy}
-        hidden={showSkeleton}
+        data-sent={busy || undefined}
+        data-arrived={arrived || undefined}
         className="flex min-h-0 w-full flex-1 flex-col gap-8 pb-8 in-data-[question=code]:gap-0 in-data-[question=code]:pb-0 short:gap-6 short:pb-6"
       >
         <div
           className={cn(
-            "mx-auto flex w-full max-w-interview flex-col gap-3 px-5 pt-1.5 sm:px-8 lg:px-12",
+            "mx-auto flex w-full max-w-interview flex-col gap-3 px-5 pt-1.5 transition-colors duration-(--duration-base) in-data-arrived:animate-arrive in-data-sent:text-muted-foreground sm:px-8 lg:px-12",
             kind === "code" && "pb-5 md:not-cramped:max-h-[45%] md:not-cramped:overflow-y-auto",
           )}
           hidden={questionHidden}
@@ -184,6 +187,8 @@ export function QuestionPanel({
           ref={answerRef}
           className={cn(
             "flex min-w-0 flex-col gap-4",
+            // Options arrive one by one instead.
+            kind !== "options" && "[animation-delay:40ms] in-data-arrived:animate-arrive",
             kind === "code"
               ? "min-h-0 flex-1"
               : "mx-auto w-full max-w-interview px-5 sm:px-8 lg:px-12",
@@ -204,6 +209,7 @@ export function QuestionPanel({
             practice={practice}
             paused={paused}
             isLast={isLast}
+            sent={busy}
             onSkip={skip}
             errorId={errorId}
             editorAction={
@@ -228,8 +234,7 @@ export function QuestionPanel({
               missingId={missingId}
               missing={showMissing && t(taking ? "voice.finishFirst" : MISSING_ANSWER[kind])}
               sendFailed={send.isError}
-              draftFailed={Boolean(failedRecording) || draft.saveFailed}
-              onResend={resend}
+              draftFailed={!busy && (Boolean(failedRecording) || draft.saveFailed)}
               onResave={() =>
                 failedRecording ? void keepRecording(failedRecording) : draft.flushDraft()
               }
@@ -239,7 +244,13 @@ export function QuestionPanel({
       </section>
 
       <QuestionFooter
+        questionNumber={questionNumber}
         busy={busy}
+        arrived={arrived}
+        progress={progress}
+        clockRunning={clockRunning}
+        practice={practice}
+        onResend={send.isError ? resend : null}
         paused={paused}
         isLast={isLast}
         draft={draftState}

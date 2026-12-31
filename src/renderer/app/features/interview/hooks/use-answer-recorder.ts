@@ -8,6 +8,7 @@ export type Recording = {
   url: string;
   audio: Uint8Array<ArrayBuffer>;
   mimeType: string;
+  durationMs: number;
   // Taken with hardly any speech heard in it, after a first try like it was turned down.
   quiet: boolean;
 };
@@ -189,6 +190,7 @@ export function useAnswerRecorder({
       recorder.addEventListener("error", onLost);
       for (const track of stream.getAudioTracks()) track.addEventListener("ended", onLost);
       recorder.onstop = async () => {
+        const durationMs = performance.now() - startedAt;
         clearTimeout(warn);
         clearTimeout(limit);
         release();
@@ -219,6 +221,7 @@ export function useAnswerRecorder({
             onRecorded({
               audio,
               mimeType: MIME_TYPE,
+              durationMs,
               url: URL.createObjectURL(blob),
               quiet,
             });
@@ -230,6 +233,7 @@ export function useAnswerRecorder({
           if (!signal.aborted) setStatus("idle");
         }
       };
+      const startedAt = performance.now();
       recorder.start(PARTIAL_MS);
       recorderRef.current = recorder;
       unfinished.current = true;

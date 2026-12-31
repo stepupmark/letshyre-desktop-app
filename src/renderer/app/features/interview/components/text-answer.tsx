@@ -22,7 +22,13 @@ export function TextAnswer({ value, onChange, onBlur, errorId }: TextAnswerProps
   const words = countWords(value);
   return (
     <div className="flex flex-col gap-2.5">
-      <Notice id={guideId} tone="info" icon={PenLine} title={t("typing.guideTitle")}>
+      <Notice
+        id={guideId}
+        tone="info"
+        icon={PenLine}
+        title={t("typing.guideTitle")}
+        className="transition-opacity duration-(--duration-base) in-data-sent:opacity-50"
+      >
         {t("typing.guide", { max: WORD_GUIDE })}
       </Notice>
       <label htmlFor={inputId} className="sr-only">
@@ -42,9 +48,9 @@ export function TextAnswer({ value, onChange, onBlur, errorId }: TextAnswerProps
           setPasteBlocked(true);
         }}
         placeholder={t("typing.placeholder")}
-        className="max-h-[45dvh] min-h-43 resize-none rounded-xl bg-card px-5 py-4 text-base leading-7 placeholder:text-faint-foreground md:text-base"
+        className="max-h-[45dvh] min-h-43 resize-none rounded-xl bg-card px-5 py-4 text-base leading-7 placeholder:text-faint-foreground in-data-sent:border-border in-data-sent:bg-subtle md:text-base"
       />
-      <p className="flex flex-wrap gap-x-1.5 text-sm text-muted-foreground">
+      <p className="flex flex-wrap gap-x-1.5 text-sm text-muted-foreground transition-opacity duration-(--duration-base) in-data-sent:opacity-50">
         <span className="font-figures">{t("typing.words", { count: words, max: WORD_GUIDE })}</span>
         <span role="status" className="font-medium text-warning">
           {words > WORD_GUIDE && t("typing.tooLong")}

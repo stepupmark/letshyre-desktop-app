@@ -118,7 +118,7 @@ export function CodeEditor({
   return (
     <div className="flex min-h-72 flex-1 flex-col md:not-cramped:min-h-0">
       <div className="border-y">
-        <div className="mx-auto flex min-h-11 w-full max-w-interview flex-wrap items-center gap-x-1 px-5 py-1 text-sm sm:px-8 lg:px-12">
+        <div className="mx-auto flex min-h-11 w-full max-w-interview flex-wrap items-center gap-x-1 px-5 py-1 text-sm transition-opacity duration-(--duration-base) in-data-sent:opacity-50 sm:px-8 lg:px-12">
           <span className="me-auto font-semibold">{t("code.yourCode")}</span>
           <Button
             type="button"
@@ -132,7 +132,7 @@ export function CodeEditor({
           {action}
         </div>
       </div>
-      <div className="min-h-0 flex-1 bg-code text-code-foreground">
+      <div className="min-h-0 flex-1 bg-code text-code-foreground transition-colors duration-(--duration-base) in-data-sent:bg-subtle">
         <div className="mx-auto flex h-full w-full max-w-interview px-5 sm:px-8 lg:px-12">
           <div
             aria-hidden
@@ -180,7 +180,7 @@ export function CodeEditor({
       <div className="border-t text-sm text-muted-foreground">
         <p
           id={statusId}
-          className="mx-auto flex min-h-10 w-full max-w-interview flex-wrap items-center justify-between gap-x-4 px-5 py-1.5 sm:px-8 lg:px-12"
+          className="mx-auto flex min-h-10 w-full max-w-interview flex-wrap items-center justify-between gap-x-4 px-5 py-1.5 transition-opacity duration-(--duration-base) in-data-sent:opacity-50 sm:px-8 lg:px-12"
         >
           {pasteBlocked ? (
             <span role="status" className="font-medium text-foreground">

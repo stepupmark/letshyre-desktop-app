@@ -23,6 +23,7 @@ type AnswerFieldProps = {
   practice: boolean;
   paused: boolean;
   isLast: boolean;
+  sent: boolean;
   onSkip: () => void;
   editorAction: ReactNode;
   errorId: string | undefined;
@@ -43,6 +44,7 @@ export function AnswerField({
   practice,
   paused,
   isLast,
+  sent,
   onSkip,
   editorAction,
   errorId,
@@ -81,6 +83,7 @@ export function AnswerField({
           maxTakeMs={practice ? 30_000 : undefined}
           paused={paused}
           isLast={isLast}
+          sent={sent}
           onSkip={onSkip}
           errorId={errorId}
         />

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCameraVision } from "@/features/vision";
 import { useInterviewView } from "../hooks/use-interview-view";
+import { useSlow } from "../hooks/use-slow";
 import { cn } from "@/lib/cn";
 import { CameraHint } from "./camera-hint";
 import { ConnectionScreen } from "./connection-screen";
@@ -11,6 +12,7 @@ import { InterviewError } from "./interview-error";
 import { HealthProblems, SavedNotice, useInterviewHealth } from "./interview-health";
 import { LeaveButton } from "./leave-button";
 import { Preparing, PreStartScreen } from "./pre-start-screen";
+import { WAIT_SHOWN_AFTER_MS } from "./question-footer";
 import { QuestionPanel } from "./question-panel";
 import { QuestionHeader } from "./question-header";
 import { RestoredNotice } from "./restored-notice";
@@ -26,6 +28,7 @@ function Body({ leaving, onLeave }: { leaving: boolean; onLeave: () => void }) {
   const [voiceChecked, setVoiceChecked] = useState(false);
   const cameraRef = useCameraVision(view?.phase === "active" || view?.phase === "answering");
   const health = useInterviewHealth(view?.questionNumber ?? 0);
+  const waiting = useSlow(view?.phase === "answering", WAIT_SHOWN_AFTER_MS);
   if (isError) return <InterviewError />;
   if (!view) return <Preparing />;
 
@@ -85,7 +88,12 @@ function Body({ leaving, onLeave }: { leaving: boolean; onLeave: () => void }) {
             isOnline && "md:not-cramped:has-data-[question=code]:h-dvh",
           )}
         >
-          <QuestionHeader view={view} clock={clock} />
+          <QuestionHeader
+            view={view}
+            clock={clock}
+            waiting={waiting}
+            arrived={health.saved !== null}
+          />
           <ConnectionScreen view={view} receivedAt={receivedAt} onLeave={onLeave} />
           {view.question ? (
             <QuestionPanel
@@ -97,6 +105,8 @@ function Body({ leaving, onLeave }: { leaving: boolean; onLeave: () => void }) {
               practice={view.practice}
               onPracticeVoice={() => setVoiceChecked(true)}
               isSending={view.phase === "answering"}
+              arrived={health.saved !== null}
+              clockRunning={view.clockRunning}
               signInNeeded={view.signInNeeded && isOnline && !view.warning && !leaving}
               initialDraft={view.draft}
               remainingMs={view.remainingMs}

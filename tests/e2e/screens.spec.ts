@@ -152,6 +152,24 @@ const SENT_STATES: { name: string; ready: string; view: Partial<InterviewView> }
       draft: "",
     },
   },
+  {
+    name: "sending",
+    // Shown at the same moment as the moving line.
+    ready: "paused",
+    view: {
+      questionNumber: 4,
+      phase: "answering",
+      clockRunning: false,
+      question: {
+        kind: "mcq",
+        type: "MCQ",
+        text: "Which hook runs after the browser has painted?",
+        options: ["useLayoutEffect", "useEffect", "useInsertionEffect", "useMemo"],
+        codeSnippet: null,
+      },
+      draft: "useEffect",
+    },
+  },
   { name: "strike", ready: "Slack", view: { warning: strike(1) } },
   { name: "last-strike", ready: "Slack", view: { strikes: 2, warning: strike(2) } },
   { name: "app-closed", ready: "Slack", view: { warning: { kind: "appClosed", apps: ["Slack"] } } },
