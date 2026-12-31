@@ -92,6 +92,8 @@ export const createUploadQueue = ({
   let refusedRests = 0;
   let unsure = 0;
   let accepted = false;
+  // Stays set while a failed join is asked for again: the candidate need not wait for that.
+  let delivered = false;
   let joinFailures = 0;
   // Accepted, but this run has stopped asking whether it was joined.
   let resting = false;
@@ -146,6 +148,7 @@ export const createUploadQueue = ({
       manifest.completeSent = false;
       unsure = 0;
       accepted = false;
+      delivered = false;
       await persist();
       const waitingNow = new Set([...(await store.waiting(manifest.id)), ...held.keys()]);
       queue.splice(0, queue.length, ...[...waitingNow].toSorted((a, b) => a - b));
@@ -305,6 +308,7 @@ export const createUploadQueue = ({
         throw error;
       }
       accepted = true;
+      delivered = true;
       rejoined = known === "failed";
       logger.info(`recording: upload ${id} complete, waiting for the server to join it`);
     }
@@ -452,7 +456,7 @@ export const createUploadQueue = ({
 
     // Never zero until the server has accepted the whole upload.
     progress: () => ({
-      pending: done || failed || accepted ? 0 : Math.max(queue.length + active, 1),
+      pending: done || failed || delivered ? 0 : Math.max(queue.length + active, 1),
       total: manifest.nextIndex,
       failed,
       settled: done || failed || resting,

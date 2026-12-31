@@ -277,6 +277,11 @@ export const createInterviewFlow = (options: FlowOptions) => {
     broadcast("interview.health", next);
   };
 
+  // A page that was loaded again knows nothing until it is told once more.
+  const pageLoaded = () => {
+    health = "";
+  };
+
   const startLive = (current: InterviewController) => {
     const sessionId = current.sessionId();
     const interviewId = current.interviewId();
@@ -334,12 +339,12 @@ export const createInterviewFlow = (options: FlowOptions) => {
     noteApiCertificate();
     const { headTurn } = getEvidence();
     if (headTurn !== "done") record({ type: "identity.headTurnSkipped", why: headTurn });
-    if (interviewId && sessionId && userId) {
-      void recorder.start({ interviewId, sessionId, userId }).catch((error: unknown) => {
-        recorder.failed("Recording could not start", false);
-        logger.warn("Recording could not start", error);
-      });
-    } else logger.error("recording: not started, the interview has no id or candidate");
+    const recording =
+      interviewId && sessionId && userId ? { interviewId, sessionId, userId } : null;
+    void recorder.start(recording).catch((error: unknown) => {
+      recorder.failed("Recording could not start", false);
+      logger.warn("Recording could not start", error);
+    });
     if (sessionId) {
       faces ??= createFaceMonitor({
         api: vision,
@@ -548,6 +553,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
     leave,
     exit,
     exitShown,
+    pageLoaded,
     frame,
     cameraState,
     local,

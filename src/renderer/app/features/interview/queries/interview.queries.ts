@@ -48,5 +48,6 @@ export const uploadProgressQuery = () =>
   queryOptions({
     queryKey: interviewKeys.uploadProgress(),
     queryFn: () => invoke("recording.progress"),
-    refetchInterval: (query) => (query.state.data?.pending === 0 ? false : 2000),
+    // Nothing pending can still fail while the server joins the recording.
+    refetchInterval: (query) => (query.state.data?.settled ? false : 2000),
   });

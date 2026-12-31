@@ -521,6 +521,7 @@ export const contract = {
       pending: z.number().int().nonnegative(),
       total: z.number().int().nonnegative(),
       failed: z.number().int().nonnegative(),
+      settled: z.boolean(),
     }),
     roles: ["setup", "interview"],
     states: SESSION_STEPS,

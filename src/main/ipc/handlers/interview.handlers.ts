@@ -50,7 +50,10 @@ export const createInterviewHandlers = (
   };
 
   return {
-    "interview.get": async () => controller().view(),
+    "interview.get": async () => {
+      flow.pageLoaded();
+      return controller().view();
+    },
 
     "interview.begin": () => controller().begin(),
 

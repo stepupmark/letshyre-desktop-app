@@ -71,7 +71,7 @@ test("only the recorder page may capture the interview window, and a page that c
     expect(recorder.status()).toBe("trouble");
 
     await recorder.chunk(new Uint8Array([1]));
-    expect(recorder.status()).toBe("on");
+    expect(recorder.status()).toBe("starting");
   } finally {
     vi.useRealTimers();
   }
@@ -140,5 +140,42 @@ test("an interview entered again at once, before its sign-in is back, is still r
     await vi.waitFor(() => expect(api.chunk).toHaveBeenCalledTimes(2));
   } finally {
     await rm(folder, { recursive: true, force: true, maxRetries: 5 });
+  }
+});
+
+test("a slow page that writes just before its reload is left alone, and strikes keep their place", async () => {
+  vi.useFakeTimers();
+  electron.page.reload.mockClear();
+  electron.getPath.mockImplementation(() => {
+    throw new Error("disk error");
+  });
+  try {
+    const recorder = createScreenRecorder(
+      {} as RecordingApi,
+      () => "u1",
+      () => undefined,
+    );
+    recorder.prepare();
+    await vi.advanceTimersByTimeAsync(11_000);
+    recorder.alive();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(electron.page.reload).not.toHaveBeenCalled();
+
+    const scope = { interviewId: "i1", sessionId: "s1", userId: "u1" };
+    await recorder.start(scope).catch(() => undefined);
+    await vi.advanceTimersByTimeAsync(15_000);
+    await recorder.chunk(new Uint8Array([1]));
+    // Alive without chunks: nothing is being kept, so the page is loaded again.
+    for (let i = 0; i < 4; i += 1) {
+      await vi.advanceTimersByTimeAsync(15_000);
+      recorder.alive();
+    }
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(electron.page.reload).toHaveBeenCalledTimes(1);
+    recorder.alive();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(recorder.videoMs()).toBe(16_000);
+  } finally {
+    vi.useRealTimers();
   }
 });
