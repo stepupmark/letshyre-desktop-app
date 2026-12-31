@@ -5,7 +5,9 @@ import { createInterviewClock } from "./interview-clock";
 import { createInterviewController } from "./interview-controller";
 
 vi.mock("@main/journal/event-journal", () => ({ record: () => undefined }));
-vi.mock("@main/platform/logger", () => ({ logger: { warn: () => undefined } }));
+vi.mock("@main/platform/logger", () => ({
+  logger: { warn: () => undefined, info: () => undefined },
+}));
 vi.mock("@main/session/session-store", () => ({
   getSession: () => ({ step: "locked", user: { id: "u1" } }),
   dispatchSession: () => false,
@@ -64,6 +66,7 @@ const controllerWith = (api: Partial<InterviewApi>, options: Options = {}) =>
     needsSignIn: () => false,
     onVisionToken: () => undefined,
     onChange: () => undefined,
+    onSent: () => undefined,
     onLiveChange: () => undefined,
     onLateSubmit,
     ...options,

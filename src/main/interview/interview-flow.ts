@@ -407,6 +407,7 @@ export const createInterviewFlow = (options: FlowOptions) => {
           if (view.endReason !== "pending") queueReview(completedScope);
         }
       },
+      onSent: (questionNumber, sent) => broadcast("interview.sending", { questionNumber, sent }),
       onLateSubmit: () => {
         const interviewId = current.interviewId();
         const sessionId = current.sessionId();

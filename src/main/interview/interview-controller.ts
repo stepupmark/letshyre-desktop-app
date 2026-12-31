@@ -86,6 +86,7 @@ type ControllerOptions = {
   needsSignIn: () => boolean;
   onVisionToken: (token: string | null) => void;
   onChange: (view: InterviewView) => void;
+  onSent: (questionNumber: number, fraction: number) => void;
   // Live from the first question until the interview is submitted.
   onLiveChange: (live: boolean) => void;
   onOutage?: (offline: boolean) => void;
@@ -641,8 +642,14 @@ export const createInterviewController = (options: ControllerOptions) => {
       if (input.kind === "skip") {
         record({ type: "answer.skipped", question: state.questionNumber });
       }
+      const sentAt = performance.now();
       try {
-        const reply = await outbox.send(ids, input, state.questionNumber);
+        const reply = await outbox.send(ids, input, question, (fraction) =>
+          options.onSent(question, fraction),
+        );
+        const ms = Math.round(performance.now() - sentAt);
+        record({ type: "interview.answerReplied", question, kind: input.kind, ms });
+        logger.info(`answer ${question} (${input.kind}) replied in ${ms} ms`);
         dispatch({
           type: "answerAccepted",
           next: reply.next,

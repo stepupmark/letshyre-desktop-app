@@ -9,6 +9,7 @@ import {
   type VoiceTake,
 } from "@shared/interview/interview.schema";
 import { httpStatus, isTimeout } from "./api-error";
+import type { UploadFetch } from "./upload-fetch";
 import type { RoleChoice } from "@shared/setup/setup.schema";
 
 const BASE = "/user/v1/candidate/interview/ai";
@@ -148,7 +149,7 @@ const startPayload = (choice: RoleChoice | null) => {
   };
 };
 
-export const createInterviewApi = (backend: AxiosInstance) => ({
+export const createInterviewApi = (backend: AxiosInstance, uploadFetch?: UploadFetch) => ({
   start: async (choice: RoleChoice | null, key: string): Promise<StartedInterview> => {
     const response = await backend.post<unknown>(`${BASE}/start/`, startPayload(choice), {
       timeout: START_TIMEOUT_MS,
@@ -170,13 +171,17 @@ export const createInterviewApi = (backend: AxiosInstance) => ({
     ids: InterviewIds,
     input: AnswerInput,
     questionNumber: number,
+    // How much of a voice answer has left, from 0 to 1.
+    onSent?: (fraction: number) => void,
   ): Promise<AnswerReply> => {
+    const watched = input.kind === "audio" && onSent && uploadFetch;
     const response = await backend.post<unknown>(
       `${BASE}/answer/`,
       { interview_id: ids.interviewId, session_id: ids.sessionId, ...answerBody(input) },
       {
         timeout: ANSWER_TIMEOUT_MS + expectedUploadMs(input),
         ...idempotent(`${ids.interviewId}:${questionNumber}`),
+        ...(watched && { env: { fetch: uploadFetch(onSent) } }),
       },
     );
     const { data } = replySchema.parse(response.data);

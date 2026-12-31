@@ -12,6 +12,7 @@ import {
 } from "./api/backend-client";
 import { createIdentityApi } from "./api/identity.api";
 import { createInterviewApi } from "./api/interview.api";
+import { uploadFetch } from "./api/upload-fetch";
 import { createVisionApi } from "./api/vision.api";
 import { createProfileApi } from "./api/profile.api";
 import { createRecordingApi } from "./api/recording.api";
@@ -115,7 +116,7 @@ const start = async (): Promise<void> => {
     });
     const mediaOrigins = new Set([new URL(config.apiBaseUrl).origin, ...config.mediaOrigins]);
     const profile = createProfileApi(backend, fetch, !app.isPackaged, mediaOrigins);
-    const interviewApi = createInterviewApi(backend);
+    const interviewApi = createInterviewApi(backend, uploadFetch);
     const contract = createContractApi(backend);
     const reviews = createReviewUploads(contract);
     const candidateIsActive = (userId: string) => {

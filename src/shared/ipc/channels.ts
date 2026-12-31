@@ -91,6 +91,7 @@ export const IPC_EVENTS = [
   "session.changed",
   "guard.changed",
   "interview.changed",
+  "interview.sending",
   "interview.exitRequested",
   "vision.frameRequested",
   "vision.fallback",

@@ -545,6 +545,10 @@ export const events = {
   "session.changed": sessionSnapshotSchema,
   "guard.changed": guardStateSchema,
   "interview.changed": interviewViewSchema,
+  "interview.sending": z.strictObject({
+    questionNumber: z.number().int(),
+    sent: z.number().min(0).max(1),
+  }),
   "interview.exitRequested": z.strictObject({}),
   "vision.frameRequested": z.strictObject({ delayMs: z.number().int().min(0).max(10_000) }),
   "vision.fallback": z.strictObject({ on: z.boolean() }),
