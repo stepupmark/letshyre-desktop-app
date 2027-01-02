@@ -76,9 +76,9 @@
 /* page widths: the interview reads in one column, code questions get the workspace */
 @theme {
   --container-interview: 67rem;
-  /* 1040px and 960px of content inside 32px gutters */
+  /* 1040px and 768px of content inside 32px gutters */
   --container-account: 69rem;
-  --container-setup: 64rem;
+  --container-setup: 52rem;
   /* about 73 characters of this font, for running text */
   --max-width-prose: 60ch;
   /* shorter lines for notes under a heading */

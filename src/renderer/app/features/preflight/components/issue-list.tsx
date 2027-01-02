@@ -1,7 +1,6 @@
-import { CircleHelp, MonitorX } from "lucide-react";
+import { CircleHelp, MonitorX, type LucideIcon } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { IconTile } from "@/components/icon-tile";
 import type { Verdict } from "@shared/policy/scan.schema";
 import type { AppIssue, ManualIssue } from "../lib/build-issues";
 import { CHECK_COPY, SHOWN_CHECKS } from "../lib/check-copy";
@@ -16,6 +15,10 @@ const iconOf = (issue: ManualIssue) =>
     : issue.kind === "threat"
       ? THREAT_ICONS[issue.threat.type]
       : (SHOWN_CHECKS.find(({ id }) => id === issue.verdict.id)?.icon ?? CircleHelp);
+
+function ManualIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return <Icon aria-hidden strokeWidth={1.75} />;
+}
 
 type IssueListProps = {
   apps?: readonly AppIssue[];
@@ -50,14 +53,14 @@ export function IssueList({
         {manual.map((issue) => (
           <IssueRow
             key={issue.key}
-            icon={<IconTile icon={iconOf(issue)} />}
+            icon={<ManualIcon icon={iconOf(issue)} />}
             {...manualText(t, issue)}
           />
         ))}
         {unverified.map((verdict) => (
           <IssueRow
             key={`unverified:${verdict.id}`}
-            icon={<IconTile icon={CircleHelp} tone="warning" />}
+            icon={<CircleHelp aria-hidden strokeWidth={1.75} className="text-warning" />}
             title={t(CHECK_COPY[verdict.id].title)}
             detail={unverifiedText(t, verdict)}
           />

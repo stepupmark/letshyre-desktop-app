@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { openScreenSettingsMutation } from "../mutations/permissions.mutations";
-import { GrantedMark, PermissionRow, type PermissionTone } from "./permission-row";
+import { GrantedMark, PermissionRow } from "./permission-row";
+
+type ScreenTone = "idle" | "checking" | "granted" | "blocked";
 
 type ScreenAccess = { required: boolean; granted: boolean };
 
@@ -15,7 +17,7 @@ export function ScreenAccessRow({
   tone,
 }: {
   access: UseQueryResult<ScreenAccess>;
-  tone: PermissionTone;
+  tone: ScreenTone;
 }) {
   const { t } = useTranslation();
   const open = useMutation(openScreenSettingsMutation());
@@ -25,7 +27,6 @@ export function ScreenAccessRow({
       icon={Monitor}
       name={t("perm.screenName")}
       desc={t("perm.screenDesc")}
-      tone={tone}
       action={
         tone === "granted" ? (
           <GrantedMark />

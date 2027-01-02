@@ -130,7 +130,6 @@ export const recordFor = async (page: Page, ms: number) => {
   await button(page, /^Stop recording$/i).click();
 };
 
-// Sign-in and setup up to the photo being checked.
 export const toPhotoCheck = async (setup: Page, practice: boolean) => {
   await signIn(setup);
   await button(setup, practice ? "Start practice" : "Take interview").click();
@@ -140,7 +139,7 @@ export const toPhotoCheck = async (setup: Page, practice: boolean) => {
 
   // Devices already granted in an earlier run show as allowed.
   const granted = setup.getByText("All 3 allowed");
-  const allow = button(setup, "Allow all");
+  const allow = button(setup, "Allow camera and microphone");
   await expect(allow.or(granted)).toBeVisible();
   if (await allow.isVisible()) await allow.click();
   await expect(granted).toBeVisible();
@@ -152,7 +151,6 @@ export const toPhotoCheck = async (setup: Page, practice: boolean) => {
   await button(setup, "Continue").click();
 };
 
-// Sign-in and every setup step, up to the interview window opening.
 export const throughSetup = async (
   app: ElectronApplication,
   practice: boolean,
@@ -181,7 +179,6 @@ export const throughSetup = async (
 
 const MOCK = "http://127.0.0.1:4010/mock";
 
-// Decides the mock's next photo check.
 export const setFacesMatch = (match: boolean) => fetch(`${MOCK}/face-match/${match}`);
 
 export type MockRecording = { id: string; completed: boolean; chunks: number[] };

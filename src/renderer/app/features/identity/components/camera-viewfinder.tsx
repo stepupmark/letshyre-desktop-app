@@ -30,7 +30,7 @@ export function CameraViewfinder({
 }: CameraViewfinderProps) {
   const { t } = useTranslation();
   return (
-    <Panel className="flex h-[min(calc(100dvh-18rem),36rem)] min-h-80 flex-col short:h-[calc(100dvh-14.5rem)]">
+    <Panel className="flex h-[min(calc(91dvh-15rem),36rem)] min-h-80 flex-col short:h-[calc(100dvh-14.5rem)]">
       {header}
       {/* The picture is a mirror, so left stays left in every language. */}
       <div dir="ltr" className="relative min-h-0 flex-1 overflow-hidden bg-muted">

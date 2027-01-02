@@ -18,7 +18,6 @@ import { RoleCard } from "./role-card";
 export function RoleScreen() {
   const { t } = useTranslation();
   const inputId = useId();
-  const formId = useId();
   const profile = useQuery(profileQuery());
   const assignedRole = profile.data?.role ?? null;
   const held = useQuery(currentRoleQuery());
@@ -56,7 +55,7 @@ export function RoleScreen() {
   const { current, isBusy, kept } = flow;
   const chosen =
     current.name === "clarify" ? flow.options : current.name === "skills" ? current : null;
-  const custom = <CustomRole flow={flow} formId={formId} inputId={inputId} />;
+  const custom = <CustomRole flow={flow} inputId={inputId} />;
 
   return (
     <SetupStep
@@ -66,23 +65,18 @@ export function RoleScreen() {
       error={flow.errorKey && t(flow.errorKey)}
       busy={isBusy}
       actions={
-        current.name === "input" ? (
-          <SetupContinue type="submit" form={formId} pending={isBusy} arrow={false}>
-            {t("role.findRole")}
-          </SetupContinue>
-        ) : (
-          <SetupContinue
-            pending={isBusy}
-            disabled={
-              current.name !== "confirm" &&
-              (!chosen || (chosen.skills.length > 0 && kept.length === 0))
-            }
-            onClick={() => {
-              if (current.name === "confirm") flow.choose({ custom: false });
-              else if (chosen) flow.choose({ custom: true, role: chosen.role, skills: kept });
-            }}
-          />
-        )
+        <SetupContinue
+          pending={isBusy && !flow.isLookingUp}
+          disabled={
+            flow.isLookingUp ||
+            (current.name !== "confirm" &&
+              (!chosen || (chosen.skills.length > 0 && kept.length === 0)))
+          }
+          onClick={() => {
+            if (current.name === "confirm") flow.choose({ custom: false });
+            else if (chosen) flow.choose({ custom: true, role: chosen.role, skills: kept });
+          }}
+        />
       }
     >
       {assignedRole ? (

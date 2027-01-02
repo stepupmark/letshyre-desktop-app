@@ -23,7 +23,12 @@ export function SetupContinue({
     <SetupAction
       disabled={disabled || pending}
       aria-busy={pending || undefined}
-      className={cn("group/continue", className)}
+      className={cn(
+        "group/continue",
+        !pending &&
+          "disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 aria-disabled:bg-muted aria-disabled:text-muted-foreground",
+        className,
+      )}
       {...props}
     >
       <Spinner show={pending} />

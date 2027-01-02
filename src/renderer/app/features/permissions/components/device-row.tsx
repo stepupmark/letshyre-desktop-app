@@ -1,4 +1,4 @@
-import { Camera, Mic } from "lucide-react";
+import { Camera, CircleDashed, Mic } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/motion";
 import { Button } from "@/components/ui/button";
@@ -9,13 +9,6 @@ import { GrantedMark, PermissionRow } from "./permission-row";
 const COPY = {
   camera: { icon: Camera, name: "perm.cameraName", desc: "perm.cameraDesc" },
   microphone: { icon: Mic, name: "perm.micName", desc: "perm.micDesc" },
-} as const;
-
-const TONE = {
-  idle: "idle",
-  requesting: "checking",
-  allowed: "granted",
-  denied: "blocked",
 } as const;
 
 type DeviceRowProps = {
@@ -29,7 +22,6 @@ export function DeviceRow({ kind, state, onRequest }: DeviceRowProps) {
   const copy = COPY[kind];
   const label = t(copy.name);
   const allowed = state.status === "allowed";
-  const requesting = state.status === "requesting";
   // Another camera or microphone may work where this one did not; blocked access hides them all.
   const broken = state.status === "denied" && state.errorKey !== "perm.errorBlocked";
 
@@ -37,7 +29,6 @@ export function DeviceRow({ kind, state, onRequest }: DeviceRowProps) {
     <PermissionRow
       icon={copy.icon}
       name={label}
-      tone={TONE[state.status]}
       desc={t(copy.desc)}
       picker={
         (allowed && <DevicePicker kind={kind} />) ||
@@ -46,21 +37,25 @@ export function DeviceRow({ kind, state, onRequest }: DeviceRowProps) {
       action={
         allowed ? (
           <GrantedMark />
-        ) : (
+        ) : state.status === "denied" ? (
           <Button
             variant="outline"
             className="h-8.5 px-3.5"
-            aria-label={t("perm.allowDevice", { label })}
-            disabled={requesting}
+            aria-label={t("perm.tryDevice", { label })}
             onClick={() => onRequest()}
           >
-            <Spinner show={requesting} />
-            {requesting
-              ? t("perm.checking")
-              : state.status === "denied"
-                ? t("perm.tryAgain")
-                : t("perm.allowShort")}
+            {t("perm.tryAgain")}
           </Button>
+        ) : state.status === "requesting" ? (
+          <span
+            role="status"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground"
+          >
+            <Spinner show />
+            {t("perm.checking")}
+          </span>
+        ) : (
+          <CircleDashed aria-hidden strokeWidth={1.75} className="size-5 text-input" />
         )
       }
       note={

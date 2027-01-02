@@ -2,6 +2,7 @@ import { LoaderCircle } from "lucide-react";
 import { m } from "motion/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { FactRow } from "@/components/fact-row";
 import { Button } from "@/components/ui/button";
 import { CheckDraw, useLeavingProps } from "@/components/motion";
 import { duration, spring } from "@/lib/motion";
@@ -26,21 +27,16 @@ export function IssueRow({ icon, title, detail, action, note }: RowProps) {
       exit={{ opacity: 0, transition: { duration: duration.base } }}
       transition={spring}
       {...leaving}
-      className="flex min-h-18 items-center gap-4 border-t px-6 py-3 first:border-t-0"
+      className="border-t first:border-t-0"
     >
-      {icon}
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium" title={title}>
-          {title}
-        </p>
-        <p className="text-sm text-muted-foreground">{detail}</p>
+      <FactRow icon={icon} label={title} end={action}>
+        {detail}
         {note && (
-          <p role="status" className="mt-1 text-sm text-warning">
+          <p role="status" className="mt-1 text-warning">
             {note}
           </p>
         )}
-      </div>
-      {action}
+      </FactRow>
     </m.li>
   );
 }

@@ -51,7 +51,7 @@ export function SetupStep({
   return (
     <div className="flex flex-1 flex-col">
       <m.div
-        className="mx-auto w-full max-w-setup flex-1 px-4 pt-11 pb-6 sm:px-8 short:pt-5 short:pb-4 cramped:pt-3"
+        className="mx-auto w-full max-w-setup flex-1 px-4 pt-[clamp(2.75rem,9dvh,7rem)] pb-6 sm:px-8 short:pt-5 short:pb-4 cramped:pt-3"
         initial={enter ? { opacity: 0, x: enter * 12 } : false}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: duration.slow, ease: easeOut }}

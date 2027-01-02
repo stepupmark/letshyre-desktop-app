@@ -138,7 +138,7 @@ test("a candidate can choose a custom role before starting the interview", async
       await button(setup, "Find role").click();
       await setup.getByRole("radio", { name: "Backend Developer" }).click();
       await expect(button(setup, "Continue")).toBeEnabled();
-      await expect(setup.getByRole("region", { name: "Skills" })).toBeVisible();
+      await expect(setup.getByRole("region", { name: "You’ll be asked about" })).toBeVisible();
       await button(setup, "Continue").click();
     });
     await expect(interview.getByText("B. useEffect")).toBeVisible();

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useMediaDevices } from "../hooks/use-media-devices";
+import { DEVICE_ALIASES } from "../lib/device-alias";
 import { useDevicesStore } from "../stores/devices.store";
 import type { DeviceKind } from "../hooks/use-device-check";
 
@@ -28,7 +29,7 @@ export function DevicePicker({
   if (devices.length === 0) return null;
   if (devices.length === 1) {
     if (!showSingle) return null;
-    return <p className="truncate text-sm text-muted-foreground">{devices[0]?.label}</p>;
+    return <p className="truncate text-sm">{devices[0]?.label}</p>;
   }
   const known = devices.some((device) => device.deviceId === chosen);
   return (
@@ -42,7 +43,7 @@ export function DevicePicker({
     >
       {!known && (
         <NativeSelectOption value="" disabled>
-          {label}
+          {chosen && DEVICE_ALIASES.has(chosen) ? t("perm.systemDefault") : label}
         </NativeSelectOption>
       )}
       {devices.map((device, index) => (

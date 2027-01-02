@@ -19,7 +19,6 @@ export function WifiAccessRow() {
       icon={Wifi}
       name={t("perm.wifiName")}
       desc={t("perm.wifiDesc")}
-      tone="idle"
       action={
         <Button
           variant="outline"

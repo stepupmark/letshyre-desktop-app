@@ -1,9 +1,8 @@
-import { Camera, Glasses, Mic, Pause, Play, ScanFace, SunDim, type LucideIcon } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { Camera, Glasses, Pause, Play, RotateCcw, ScanFace, SunDim } from "lucide-react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
 import { SetupBackButton, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
-import { IconTile } from "@/components/icon-tile";
 import { useFirstTime } from "@/components/motion";
 import { Panel } from "@/components/panel";
 import { Button } from "@/components/ui/button";
@@ -18,27 +17,6 @@ const TIPS = [
   { key: "uncovered", note: "uncoveredNote", icon: Glasses },
   { key: "centred", note: "centredNote", icon: ScanFace },
 ] as const;
-
-type RowProps = {
-  icon: LucideIcon;
-  tone: "brand" | "success";
-  title: string;
-  note: string;
-  children?: ReactNode;
-};
-
-function Row({ icon, tone, title, note, children }: RowProps) {
-  return (
-    <li className="flex flex-1 items-center gap-3.5 border-t px-6 py-4 first:border-t-0">
-      <IconTile icon={icon} tone={tone} />
-      <div className="min-w-0 flex-1">
-        <p className="font-medium">{title}</p>
-        <p className="text-sm text-muted-foreground">{note}</p>
-      </div>
-      {children}
-    </li>
-  );
-}
 
 function ListenButton({ url }: { url: string }) {
   const { t } = useTranslation();
@@ -55,10 +33,10 @@ function ListenButton({ url }: { url: string }) {
       />
       <Button
         variant="outline"
-        className="h-8.5 px-3.5"
+        className="h-10 px-4"
         onClick={() => (playing ? audio.current?.pause() : void audio.current?.play())}
       >
-        <Icon aria-hidden />
+        <Icon aria-hidden className="text-muted-foreground" />
         {t(playing ? "identity.pause" : "identity.listen")}
       </Button>
     </>
@@ -125,49 +103,44 @@ export function ResultStep({
       }
       actions={<SetupContinue pending={isPending} disabled={!match} onClick={() => advance()} />}
     >
-      <Panel className="grid md:grid-cols-[auto_minmax(0,1fr)]">
-        <PhotoComparison photo={photo} match={match} play={play} />
-        <div className="flex flex-col max-md:border-t md:border-s">
-          <ul className="flex flex-1 flex-col">
-            {match ? (
-              <>
-                <Row
-                  icon={ScanFace}
-                  tone="success"
-                  title={t("identity.photoRow")}
-                  note={t("identity.photoMatched")}
-                >
-                  <Button
-                    variant="outline"
-                    className="h-8.5 px-3.5"
-                    disabled={isPending}
-                    onClick={() => setAskRetake(true)}
-                  >
-                    {t("identity.retake")}
-                  </Button>
-                </Row>
-                <Row
-                  icon={Mic}
-                  tone="success"
-                  title={t("identity.voiceRow")}
-                  note={t("identity.voiceSaved")}
-                >
-                  {voice && <ListenButton url={voice.url} />}
-                </Row>
-              </>
-            ) : (
-              TIPS.map(({ key, note, icon }) => (
-                <Row
+      {match ? (
+        <Panel>
+          <PhotoComparison photo={photo} match play={play} />
+          <div className="flex flex-wrap justify-center gap-3 border-t px-6 py-4">
+            <Button
+              variant="outline"
+              className="h-10 px-4"
+              disabled={isPending}
+              onClick={() => setAskRetake(true)}
+            >
+              <RotateCcw aria-hidden className="text-muted-foreground" />
+              {t("identity.retakePhoto")}
+            </Button>
+            {voice && <ListenButton url={voice.url} />}
+          </div>
+        </Panel>
+      ) : (
+        <Panel className="grid md:grid-cols-[auto_minmax(0,1fr)]">
+          <PhotoComparison photo={photo} match={false} play={play} />
+          <div className="flex flex-col max-md:border-t md:border-s">
+            <ul className="flex flex-1 flex-col">
+              {TIPS.map(({ key, note, icon: Icon }) => (
+                <li
                   key={key}
-                  icon={icon}
-                  tone="brand"
-                  title={t(`identity.tips.${key}`)}
-                  note={t(`identity.tips.${note}`)}
-                />
-              ))
-            )}
-          </ul>
-          {!match && (
+                  className="flex flex-1 items-center gap-4 border-t px-6 py-3 first:border-t-0"
+                >
+                  <Icon
+                    aria-hidden
+                    strokeWidth={1.75}
+                    className="size-5 shrink-0 text-muted-foreground"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-medium">{t(`identity.tips.${key}`)}</p>
+                    <p className="text-sm text-muted-foreground">{t(`identity.tips.${note}`)}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
             <div className="border-t px-6 py-4">
               <Button
                 disabled={wait > 0}
@@ -178,9 +151,9 @@ export function ResultStep({
                 {t("identity.retakePhoto")}
               </Button>
             </div>
-          )}
-        </div>
-      </Panel>
+          </div>
+        </Panel>
+      )}
       <RetakeVerifiedDialog
         open={askRetake}
         onKeep={() => setAskRetake(false)}

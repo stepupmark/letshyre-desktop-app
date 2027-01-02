@@ -179,7 +179,7 @@ export function PhotoStep({
           </AlertDescription>
         </Alert>
       )}
-      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_19.75rem] lg:grid-cols-[minmax(0,1fr)_23.25rem] short:gap-4">
+      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_19.75rem] short:gap-4">
         <CameraViewfinder
           videoRef={videoRef}
           hasFrame={hasFrame}
@@ -199,7 +199,7 @@ export function PhotoStep({
             />
           }
         />
-        <Panel className="flex flex-col">
+        <Panel className="flex flex-col overflow-hidden">
           <header className="flex min-h-14 shrink-0 items-center border-b px-6 short:min-h-12">
             <SectionTitle size="label" className="font-medium">
               {t("identity.profilePhoto")}

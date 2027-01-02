@@ -33,7 +33,7 @@ export function RulesDialog({ limits }: { limits: InterviewRules | undefined }) 
   const { t } = useTranslation();
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="link" className="h-auto p-0" />}>
+      <DialogTrigger render={<Button variant="outline" className="h-10 bg-card px-4" />}>
         {t("rules.fullRules")}
       </DialogTrigger>
       <DialogContent className="gap-0 p-8 text-base sm:max-w-lg short:p-6">

@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { CircleCheck, LoaderCircle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import { Spinner } from "@/components/motion";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SetupAction, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
@@ -8,7 +9,7 @@ import { runPreflightMutation } from "../mutations/preflight.mutations";
 import { useCloseApps } from "../hooks/use-close-apps";
 import { buildIssues } from "../lib/build-issues";
 import { AdvicePanel } from "./advice-panel";
-import { CheckSummary, ClearChecks, WaitingChecks } from "./check-list";
+import { AlreadyClear, CheckList } from "./check-list";
 import { IssuePanels } from "./issue-panels";
 
 // Coming back to the window usually means they quit something, so check again.
@@ -61,20 +62,16 @@ export function SecurityScreen() {
   const busyText = closer.isClosing
     ? t("preflightResults.closingApps")
     : t(result ? "preflightResults.checkingAgain" : "preflight.runningDiagnostics");
-  const status = isBusy ? (
-    <>
-      <LoaderCircle aria-hidden className="size-4 animate-spin text-primary" />
-      {busyText}
-    </>
-  ) : scan.isError ? (
-    t("preflightResults.unknownError")
-  ) : result?.canProceed ? (
-    <>
-      <CircleCheck aria-hidden className="size-4.5" />
-      {t("preflight.allClear", { total: result.verdicts.length })}
-    </>
+  // The page shows both already, so these are only read out.
+  const spoken = isBusy
+    ? busyText
+    : result?.canProceed
+      ? t("preflight.allClear", { total: result.verdicts.length })
+      : null;
+  const status = spoken ? (
+    <span className="sr-only">{spoken}</span>
   ) : (
-    t("preflightIssues.focusHint")
+    t(scan.isError ? "preflightResults.unknownError" : "preflightIssues.focusHint")
   );
 
   return (
@@ -84,16 +81,17 @@ export function SecurityScreen() {
       busy={isBusy || isAdvancing}
       error={refusalKey && t(refusalKey)}
       aside={
-        (result || scan.isError) && (
-          <SetupAction variant="outline" disabled={isBusy} onClick={() => rescan()}>
-            <RefreshCw aria-hidden className="text-muted-foreground" />
-            {t("preflight.rescan")}
-          </SetupAction>
-        )
+        <SetupAction
+          variant="outline"
+          disabled={isBusy}
+          className="disabled:opacity-100"
+          onClick={() => rescan()}
+        >
+          {isBusy ? <Spinner show /> : <RefreshCw aria-hidden className="text-muted-foreground" />}
+          {isBusy ? busyText : t("preflight.rescan")}
+        </SetupAction>
       }
-      statusTone={
-        isBusy ? "muted" : scan.isError ? "error" : result?.canProceed ? "success" : "muted"
-      }
+      statusTone={scan.isError && !isBusy ? "error" : "muted"}
       status={status}
       actions={
         <SetupContinue
@@ -107,23 +105,23 @@ export function SecurityScreen() {
         <div className={cn("transition-opacity", scan.isPending && "opacity-60")}>
           {result.canProceed ? (
             <div className="flex flex-col gap-4">
-              <ClearChecks />
+              <CheckList clear />
               <AdvicePanel virtualCameras={issues.notices} />
             </div>
           ) : (
-            <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_14.5rem] lg:grid-cols-[minmax(0,1fr)_16.5rem] cramped:grid-cols-1">
+            <div>
               <IssuePanels
                 issues={issues}
                 rows={closer.rows}
                 disabled={isBusy}
                 onClose={closer.close}
               />
-              <CheckSummary verdicts={result.verdicts} />
+              <AlreadyClear verdicts={result.verdicts} />
             </div>
           )}
         </div>
       ) : (
-        !scan.isError && <WaitingChecks />
+        !scan.isError && <CheckList clear={false} />
       )}
     </SetupStep>
   );

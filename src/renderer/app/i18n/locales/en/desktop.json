@@ -79,7 +79,7 @@
     "micName": "Microphone",
     "micDesc": "Records your spoken answers.",
     "screenName": "Screen",
-    "screenDesc": "Records the interview window.",
+    "screenDesc": "Only the interview window is recorded.",
     "tryAgain": "Try again",
     "errorBlocked": "{label} access is blocked. Enable it in your system Settings › Privacy, then click Try again.",
     "errorNoDevice": "No {label} device was found. Connect one and click Try again.",
@@ -88,20 +88,21 @@
     "screenOpenSettings": "Open settings",
     "screenCheckAgain": "Check again",
     "screenRestart": "Turn LetsHyre on in the Screen Recording list, then quit and reopen the app.",
-    "allowAll": "Allow all",
-    "allowShort": "Allow",
-    "allowDevice": "Allow {label}",
+    "tryDevice": "Try again: {label}",
     "chooseCamera": "Camera to use",
     "chooseMic": "Microphone to use",
     "unnamedDevice": "Device {number}",
     "startUnavailable": "Unable to continue — please restart the app.",
     "granted": "Allowed",
     "checking": "Checking",
-    "grantedCount": "{count} of {total} allowed",
     "allGranted": "All {total} allowed",
     "wifiName": "Wi-Fi networks",
     "wifiDesc": "Optional. Lets you switch network if your internet drops in the interview.",
-    "wifiNote": "Windows shows them only to apps that may use your location. Turn it on for LetsHyre; we don’t record where you are."
+    "wifiNote": "Windows shows them only to apps that may use your location. Turn it on for LetsHyre; we don’t record where you are.",
+    "allowBoth": "Allow camera and microphone",
+    "allowNote": "Your camera light comes on for a moment while we check it.",
+    "subPractice": "The interview records all three. Practice stays on this computer.",
+    "systemDefault": "System default"
   },
   "preflight": {
     "sub": "Nothing else on this computer may see, share or help with your interview.",
@@ -120,7 +121,7 @@
     "aiWhy": "These apps can suggest answers during an interview.",
     "agentWhy": "Hidden windows and tools the other checks can miss.",
     "rescan": "Check again",
-    "runningDiagnostics": "Checking your computer…",
+    "runningDiagnostics": "Checking…",
     "titleChecking": "Checking your computer",
     "titleClear": "Your computer is ready",
     "titleClose": "{count, plural, one {Close # app to continue} other {Close # apps to continue}}",
@@ -130,14 +131,12 @@
     "leadClear": "Nothing to close. Keep it this way until you finish the interview.",
     "leadUnverified": "{count, plural, one {One check} other {Some checks}} stopped early. Check again to finish {count, plural, one {it} other {them}}.",
     "agentTitle": "Hidden tools",
-    "openNow": "Open now",
     "fixYourself": "{count, plural, one {Fix this yourself} other {Fix these yourself}}",
     "notFinished": "Not finished",
-    "checks": "Checks",
-    "clearCount": "{clear} of {total} clear",
     "allClear": "All {total} checks clear",
-    "needsFix": "Needs attention",
-    "didntFinish": "Didn’t finish"
+    "alreadyClear": "Already clear: {names}",
+    "closeThese": "{count, plural, one {Close this app} other {Close these apps}}",
+    "closeCount": "{count, plural, one {Close app} other {Close # apps}}"
   },
   "preflightIssues": {
     "manualHint": "Quit it yourself, then we’ll check again.",
@@ -167,7 +166,6 @@
     "retry": "Try again",
     "invalidRole": "We don’t recognise that as a job role. Check the spelling or try a more common title.",
     "skillsEditable": "You can remove any you don’t want, keeping at least {min}.",
-    "skillsAllIncluded": "All listed skills are included in your interview.",
     "resetSkills": "Restore all skills",
     "assignedOnly": "Your account has no assigned role to confirm. Enter your role instead.",
     "tooManyRequests": "Too many tries. Wait a minute and try again.",
@@ -186,12 +184,6 @@
     "title": "Interview rules",
     "intro": "Your camera and screen are monitored during the interview.",
     "strikesTitle": "These add a strike",
-    "strikes": {
-      "window": "Switch windows or leave full screen",
-      "devices": "Use a phone or any other device",
-      "people": "Let anyone else into view",
-      "apps": "Open other apps or connect another screen"
-    },
     "warningsTitle": "These only give you a warning",
     "warnings": {
       "faceFrame": "Your face briefly leaving the frame",
@@ -212,22 +204,10 @@
     "timerNote": "The timer starts when your first question appears.",
     "start": "Start interview",
     "startUnavailable": "Unable to start the interview. Please restart the app.",
-    "consent": "Your camera, microphone and screen are recorded for the hiring team.",
-    "privacyLink": "How we use and keep this data",
-    "doTitle": "Do",
-    "dos": {
-      "light": "Sit alone in a quiet, well-lit room",
-      "face": "Keep your face in view",
-      "camera": "Keep your camera and microphone on",
-      "window": "Stay in the interview window"
-    },
-    "fullRules": "Full proctoring rules",
+    "fullRules": "Full rules",
     "fullRulesTitle": "Proctoring rules",
     "tickFirst": "Tick the box to start.",
-    "dontTitle": "Don’t",
     "close": "Done",
-    "strikeLimit": "Breaking a rule adds a strike, and {max} strikes end the interview.",
-    "blockedApps": "If an app that isn’t allowed opens, we close it, and unsaved work in it is lost.",
     "strikeList": {
       "window": "Leaving this window or full screen",
       "people": "Someone else in view, or nobody in view",
@@ -236,7 +216,34 @@
       "screens": "Screen sharing or an extra display",
       "camera": "A camera that is covered, completely dark or frozen for {dark} seconds, or off for {off} seconds"
     },
-    "limitsTitle": "Limits"
+    "limitsTitle": "Limits",
+    "table": {
+      "ends": "Ends the interview",
+      "strike": "Adds a strike",
+      "never": "Never a strike",
+      "recorded": "Recorded",
+      "stuck": "If you get stuck",
+      "endStrikes": "{max} strikes. Your answers so far are submitted.",
+      "endFace": "A face that doesn’t match your photo {inARow} times in a row, or {total} times in all.",
+      "strikes": {
+        "window": "Leaving this window or full screen",
+        "people": "Someone else in view, or nobody",
+        "devices": "A phone or another device in view",
+        "screens": "Screen sharing or an extra display",
+        "camera": "A covered or switched-off camera",
+        "apps": "Blocked apps left open or reopened"
+      },
+      "closing": "If a blocked app opens, we close it. Unsaved work in it is lost.",
+      "nevers": {
+        "face": "Your face leaving the picture for a moment",
+        "light": "A dim room, while we can still see your face",
+        "network": "Losing your internet. The clock waits up to 5 minutes."
+      },
+      "recordedText": "Camera, microphone and screen, for the hiring team.",
+      "leave": "Press {keys} to leave the interview.",
+      "data": "How we use this",
+      "recordedPractice": "Nothing in practice. It all stays on this computer."
+    }
   },
   "identity": {
     "stepVoice": "Voice",
@@ -321,7 +328,6 @@
     "retakeVerifiedKeep": "Keep this photo",
     "retakeVerifiedConfirm": "Take a new photo",
     "voiceTitle": "Read this sentence aloud",
-    "retake": "Retake",
     "photoTitle": "Take a live photo",
     "capturePhoto": "Capture photo",
     "cancelCountdown": "Cancel",
@@ -341,11 +347,7 @@
     "recordedTitle": "Recorded",
     "recordingTitle": "Recording",
     "photoHint": "Sit facing a light, with nobody behind you.",
-    "photoRow": "Photo",
-    "photoMatched": "Matched",
-    "voiceRow": "Voice",
-    "voiceSaved": "Saved",
-    "listen": "Listen"
+    "listen": "Play your voice sample"
   },
   "preflightResults": {
     "hdmiClear": "Only this screen is in use.",
@@ -363,7 +365,6 @@
     "bouncedStale": "Your last check expired, so we’re checking again.",
     "close": "Close",
     "closeApp": "Close {name}",
-    "closeAll": "Close all",
     "closing": "Closing…",
     "closed": "Closed",
     "closeErrorManual": "We couldn’t close {name}. Close it from its own window, then click {rescan}.",

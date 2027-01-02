@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { MIN_SKILLS } from "@shared/setup/setup.schema";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
+import { SkillNames } from "./skill-names";
 
 type SkillPickerProps = {
   skills: string[];
@@ -17,6 +18,17 @@ export function SkillPicker({ skills, kept, isBusy, onChange }: SkillPickerProps
   const floor = Math.min(MIN_SKILLS, skills.length);
   const floorId = useId();
   const titleId = useId();
+
+  if (skills.length > 0 && skills.length === floor) {
+    return (
+      <section aria-labelledby={titleId} className="border-t pt-4.5 text-sm">
+        <h3 id={titleId} className="mb-1 text-muted-foreground">
+          {t("role.askedAbout")}
+        </h3>
+        <SkillNames skills={skills} />
+      </section>
+    );
+  }
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-3 border-t pt-4.5 text-sm">
@@ -70,7 +82,6 @@ export function SkillPicker({ skills, kept, isBusy, onChange }: SkillPickerProps
       <p id={floorId} className="text-note text-muted-foreground">
         {skills.length === 0 && t("role.noSkillsListed")}
         {skills.length > floor && t("role.skillsEditable", { min: floor })}
-        {skills.length > 0 && skills.length === floor && t("role.skillsAllIncluded")}
       </p>
     </section>
   );

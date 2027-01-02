@@ -334,7 +334,7 @@ test("setup and the practice interview keep their layout", async () => {
     await button(setup, "Continue").click();
 
     const granted = setup.getByText("All 3 allowed");
-    const allow = button(setup, "Allow all");
+    const allow = button(setup, "Allow camera and microphone");
     await expect(allow.or(granted)).toBeVisible();
     if (await allow.isVisible()) await allow.click();
     await expect(granted).toBeVisible();
@@ -363,7 +363,7 @@ test("setup and the practice interview keep their layout", async () => {
     await setup.getByRole("radio", { name: /^A different role/ }).click();
     await setup.getByRole("searchbox", { name: "Job title" }).fill("Developer");
     await button(setup, "Find role").click();
-    await expect(setup.getByRole("region", { name: "Skills" })).toBeVisible();
+    await expect(setup.getByRole("region", { name: "You’ll be asked about" })).toBeVisible();
     await shotFlow(setup, "setup-role-search");
     await setup.getByRole("radio", { name: /^Frontend Engineer/ }).click();
     await button(setup, "Continue").click();

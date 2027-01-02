@@ -4,6 +4,7 @@ import { Loading } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { assignedSkillsQuery } from "../queries/role.queries";
+import { SkillNames } from "./skill-names";
 
 export function AssignedSkills({ role, isBusy }: { role: string; isBusy: boolean }) {
   const { t } = useTranslation();
@@ -14,14 +15,8 @@ export function AssignedSkills({ role, isBusy }: { role: string; isBusy: boolean
     <div className="mt-4.5 border-t pt-4.5 text-sm short:mt-3 short:pt-3">
       {skills.length > 0 ? (
         <>
-          <p className="font-medium">{t("role.askedAbout")}</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {skills.map((skill) => (
-              <li key={skill} className="rounded-lg border px-3.5 py-1.5 wrap-anywhere">
-                {skill}
-              </li>
-            ))}
-          </ul>
+          <p className="mb-1 text-muted-foreground">{t("role.askedAbout")}</p>
+          <SkillNames skills={skills} />
         </>
       ) : lookup.isFetching ? (
         <Loading label={t("role.assignedSkillsLoading")} className="flex gap-2">

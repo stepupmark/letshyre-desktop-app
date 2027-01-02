@@ -7,7 +7,7 @@ import { RoleMatches } from "./role-matches";
 import { RoleSearch } from "./role-search";
 import { SkillPicker } from "./skill-picker";
 
-type CustomRoleProps = { flow: ReturnType<typeof useRoleFlow>; formId: string; inputId: string };
+type CustomRoleProps = { flow: ReturnType<typeof useRoleFlow>; inputId: string };
 
 function LoadingChips({ label }: { label: string }) {
   return (
@@ -19,7 +19,7 @@ function LoadingChips({ label }: { label: string }) {
   );
 }
 
-export function CustomRole({ flow, formId, inputId }: CustomRoleProps) {
+export function CustomRole({ flow, inputId }: CustomRoleProps) {
   const { t } = useTranslation();
   const clarifyId = useId();
   const { current, isBusy } = flow;
@@ -28,12 +28,12 @@ export function CustomRole({ flow, formId, inputId }: CustomRoleProps) {
   return (
     <div className="flex flex-col gap-4.5 pt-3">
       <RoleSearch
-        formId={formId}
         inputId={inputId}
         draft={flow.draft}
         error={flow.inputError}
         isBusy={isBusy}
         isLookingUp={flow.isLookingUp}
+        isFound={current.name !== "input"}
         onDraft={flow.setDraft}
         onExample={flow.lookUpExample}
         onSubmit={(event) => {
