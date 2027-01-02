@@ -1,41 +1,21 @@
 import { useMutation } from "@tanstack/react-query";
-import { RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { SetupAction, SetupBack, SetupContinue, SetupStep } from "@/features/setup";
+import { SetupBack, SetupContinue, SetupStep } from "@/features/setup";
 import { useDevicesStore } from "@/features/permissions";
 import { Panel } from "@/components/panel";
-import { RecordButton } from "@/components/record-button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { submitVoice } from "../services/identity.service";
 import { identityKeys } from "../queries/identity.queries";
-import {
-  MIN_RECORDING_MS,
-  useVoiceRecorder,
-  type VoiceRecorder,
-} from "../hooks/use-voice-recorder";
+import { useVoiceRecorder } from "../hooks/use-voice-recorder";
 import type { Recording } from "../stores/identity-takes.store";
 import { submitErrorKey } from "../lib/identity-errors";
-import { DeviceRecovery } from "./device-recovery";
+import { VoiceControls } from "./voice-controls";
+import { VoiceStatus } from "./voice-status";
 
 type VoiceStepProps = {
   // The take main already accepted, when the candidate stepped back to it.
   kept: Recording | null;
   enter: -1 | 0 | 1;
   onSubmitted: (recording: Recording) => void;
-};
-
-const captionOf = ({ state, recording, canStop }: VoiceRecorder) => {
-  if (state === "starting") return ["identity.starting", "identity.voiceHint"] as const;
-  if (state === "processing") return ["identity.processing", null] as const;
-  if (state === "recording") {
-    return [
-      "identity.recordingTitle",
-      canStop ? "identity.stopWhenDone" : "identity.minRecording",
-    ] as const;
-  }
-  return recording
-    ? (["identity.recordedTitle", "identity.playbackHint"] as const)
-    : (["identity.startRecording", "identity.voiceHint"] as const);
 };
 
 export function VoiceStep({ kept, enter, onSubmitted }: VoiceStepProps) {
@@ -54,8 +34,13 @@ export function VoiceStep({ kept, enter, onSubmitted }: VoiceStepProps) {
     ? submitErrorKey(submit.error, "identity.voiceSubmitFailed")
     : null;
   const working = state === "starting" || state === "processing";
+  const isRecording = state === "recording";
   const hasTake = state === "recorded" && recording !== null;
-  const [title, note] = captionOf(recorder);
+
+  const record = () => {
+    submit.reset();
+    void recorder.start();
+  };
 
   const submitTake = () => {
     if (!recording) return;
@@ -71,61 +56,20 @@ export function VoiceStep({ kept, enter, onSubmitted }: VoiceStepProps) {
       enter={enter}
       error={submitError && t(submitError)}
       // Going back mid-take would drop it without a word.
-      back={<SetupBack disabled={submit.isPending || working || state === "recording"} />}
+      back={<SetupBack disabled={submit.isPending || working || isRecording} />}
       actions={
-        <>
-          {hasTake && (
-            <SetupAction
-              variant="outline"
-              disabled={submit.isPending}
-              onClick={() => void recorder.start()}
-            >
-              <RotateCcw aria-hidden className="text-muted-foreground" />
-              {t("identity.recordAgain")}
-            </SetupAction>
-          )}
-          <SetupContinue pending={submit.isPending} disabled={!hasTake} onClick={submitTake} />
-        </>
+        <SetupContinue pending={submit.isPending} disabled={!hasTake} onClick={submitTake} />
       }
     >
-      <Panel className="flex flex-col items-center px-8 py-14 text-center short:py-9 cramped:py-5">
-        <blockquote className="max-w-200 text-section font-medium text-balance before:content-['\201C'] after:content-['\201D']">
-          {statement}
-        </blockquote>
-        <div className="mt-9 mb-4 short:mt-7 cramped:mt-4">
-          <RecordButton
-            state={
-              working
-                ? "working"
-                : state === "recording"
-                  ? "recording"
-                  : hasTake
-                    ? "recorded"
-                    : "ready"
-            }
-            url={recording?.url ?? null}
-            disabled={submit.isPending || (state === "recording" && !recorder.canStop)}
-            onStart={() => void recorder.start()}
-            onStop={recorder.stop}
-          />
-        </div>
-        <div role="status" className="min-h-11">
-          <p className="font-medium">{t(title)}</p>
-          {note && (
-            <p className="text-sm text-muted-foreground">
-              {t(note, { seconds: MIN_RECORDING_MS / 1000 })}
-            </p>
-          )}
+      <Panel>
+        <VoiceStatus recorder={recorder} />
+        <div className="flex flex-col items-center gap-9 px-8 pt-13 pb-11 short:gap-7 short:pt-9 short:pb-7 cramped:gap-4 cramped:py-4">
+          <blockquote className="max-w-prose text-center text-step font-medium text-balance before:content-['\201C'] after:content-['\201D']">
+            {statement}
+          </blockquote>
+          <VoiceControls recorder={recorder} sending={submit.isPending} onRecord={record} />
         </div>
       </Panel>
-      {recorder.error && (
-        <Alert variant="destructive" className="mt-4">
-          <AlertDescription>{t(recorder.error)}</AlertDescription>
-        </Alert>
-      )}
-      <div className="mt-4 empty:hidden">
-        <DeviceRecovery errorKey={recorder.error ?? submitError} />
-      </div>
     </SetupStep>
   );
 }

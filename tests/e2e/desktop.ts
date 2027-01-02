@@ -77,11 +77,11 @@ export const fromAccountMenu = async (page: Page, name: string, timeout = 0) => 
 // The 3-2-1 before the photo, which a capture before the camera has a frame never starts.
 export const capturePhoto = async (page: Page) => {
   const capture = button(page, "Capture photo");
-  const verify = button(page, "Verify photo");
-  await expect(capture.or(verify)).toBeVisible();
+  const retake = button(page, "Retake photo");
+  await expect(capture.or(retake)).toBeVisible();
   await expect(async () => {
     if (await capture.isVisible()) await capture.click({ timeout: 1000 });
-    await expect(verify).toBeVisible({ timeout: 5000 });
+    await expect(retake).toBeVisible({ timeout: 5000 });
   }).toPass({ timeout: 30_000 });
 };
 
@@ -149,7 +149,7 @@ export const toPhotoCheck = async (setup: Page, practice: boolean) => {
   await recordFor(setup, 4000);
   await button(setup, "Continue").click();
   await capturePhoto(setup);
-  await button(setup, "Verify photo").click();
+  await button(setup, "Continue").click();
 };
 
 // Sign-in and every setup step, up to the interview window opening.

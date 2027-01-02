@@ -352,7 +352,7 @@ test("setup and the practice interview keep their layout", async () => {
     await shotFlow(setup, "setup-photo");
     await fitsDoubleText(app, setup);
     await capturePhoto(setup);
-    await button(setup, "Verify photo").click();
+    await button(setup, "Continue").click();
     await button(setup, "Continue").click();
 
     await expect(setup.getByText("Accessibility", { exact: true })).toBeVisible({

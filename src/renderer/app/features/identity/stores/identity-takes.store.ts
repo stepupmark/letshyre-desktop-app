@@ -3,7 +3,7 @@ import type { HeadTurn } from "@shared/setup/setup.schema";
 import { isSetupStep } from "@shared/session/session-machine";
 import { useSessionStore } from "@/features/session";
 
-export type Recording = { blob: Blob; url: string };
+export type Recording = { blob: Blob; url: string; durationMs: number };
 export type CapturedPhoto = { blob: Blob; url: string; headTurn: HeadTurn };
 
 type IdentityTakesStore = {

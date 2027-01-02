@@ -9,6 +9,8 @@ export const MAX_RECORDING_MS = 30_000;
 
 const PREFERRED_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
 const TICK_MS = 100;
+// Peak level: above a quiet room, below a soft voice at arm's length.
+const HEARD_LEVEL = 0.04;
 
 // "processing": stopped, and the speech check is still deciding.
 type RecorderState = "idle" | "starting" | "recording" | "processing" | "recorded";
@@ -19,6 +21,8 @@ export type VoiceRecorder = ReturnType<typeof useVoiceRecorder>;
 // `kept` is a take main already accepted; the recorder opens on it, ready to play.
 export function useVoiceRecorder(microphoneId: string | null, kept: Recording | null) {
   const [state, setState] = useState<RecorderState>(kept ? "recorded" : "idle");
+  // null while the listener is unavailable, so a working microphone is never called silent.
+  const [heard, setHeard] = useState<boolean | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [recording, setRecording] = useState<Recording | null>(kept);
   const [error, setError] = useState<RecorderError | null>(null);
@@ -79,7 +83,9 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
     }
     let lost = false;
 
-    const listener = await listenForSpeech(stream).catch(() => null);
+    const listener = await listenForSpeech(stream, (level) => {
+      if (!stale() && level >= HEARD_LEVEL) setHeard(true);
+    }).catch(() => null);
     if (stale()) {
       stream.getTracks().forEach((track) => track.stop());
       void listener?.finish();
@@ -108,7 +114,8 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
     });
     recorder.onstop = async () => {
       stream.getTracks().forEach((track) => track.stop());
-      setState("processing");
+      // A take dropped by starting over must not touch the one that replaced it.
+      if (!stale()) setState("processing");
       const speech = (await listener?.finish().catch(() => null)) ?? null;
       if (stale()) return;
       if (lost) {
@@ -124,11 +131,12 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
         setState("idle");
         return;
       }
-      setRecording({ blob, url: URL.createObjectURL(blob) });
+      setRecording({ blob, url: URL.createObjectURL(blob), durationMs: elapsed });
       setState("recorded");
     };
 
     recorderRef.current = recorder;
+    setHeard(listener ? false : null);
     setState("recording");
     setElapsedMs(0);
     timerRef.current = window.setInterval(() => {
@@ -138,12 +146,10 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
     }, TICK_MS);
   }, [microphoneId, stop]);
 
-  const reset = useCallback(() => {
+  const restart = useCallback(() => {
     release();
-    setRecording(null);
-    setElapsedMs(0);
-    setState("idle");
-  }, [release]);
+    return start();
+  }, [release, start]);
 
   return {
     state,
@@ -151,7 +157,8 @@ export function useVoiceRecorder(microphoneId: string | null, kept: Recording | 
     error,
     start,
     stop,
-    reset,
+    restart,
+    heard,
     canStop: elapsedMs >= MIN_RECORDING_MS,
   };
 }

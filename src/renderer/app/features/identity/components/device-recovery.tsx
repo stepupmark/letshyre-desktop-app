@@ -19,7 +19,6 @@ export function DeviceRecovery({ errorKey }: { errorKey: string | null }) {
     <Button
       variant="outline"
       disabled={back.isPending}
-      className="self-start"
       onClick={() =>
         back.mutate("identity", {
           onSuccess: ({ ok }) => {

@@ -63,7 +63,7 @@ export function IdentityScreen() {
   if (!stage && progress.isPending) {
     return (
       <SetupStep title={t("identity.voiceTitle")} status={t("identity.loading")} actions={null}>
-        <Skeleton className="h-80 rounded-xl" />
+        <Skeleton className="h-84 rounded-xl" />
       </SetupStep>
     );
   }

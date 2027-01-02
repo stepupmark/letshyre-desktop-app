@@ -11,8 +11,8 @@ export function HeadTurnHelp({ onDecline }: { onDecline: () => void }) {
   return (
     <>
       <Button
-        variant="outline"
-        className="mt-5 h-8.5 w-full short:mt-3"
+        variant="ghost"
+        className="mx-3 mb-3 h-8.5 text-muted-foreground short:mx-2 short:mb-2"
         onClick={() => setAsking(true)}
       >
         {t("identity.headTurn.action")}

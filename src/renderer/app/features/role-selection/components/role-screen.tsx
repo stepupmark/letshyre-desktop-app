@@ -2,10 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { profileQuery } from "@/features/profile";
-import { SetupAction, SetupContinue, SetupStep } from "@/features/setup";
+import { SetupContinue, SetupStep } from "@/features/setup";
 import { Spinner } from "@/components/motion";
 import { Panel } from "@/components/panel";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoleFlow } from "../hooks/use-role-flow";
@@ -34,17 +35,19 @@ export function RoleScreen() {
   // search must not stand in for it.
   if (profile.isError) {
     return (
-      <SetupStep
-        title={t("role.title")}
-        actions={
-          <SetupAction disabled={profile.isFetching} onClick={() => void profile.refetch()}>
-            <Spinner show={profile.isFetching} />
-            {t("role.retry")}
-          </SetupAction>
-        }
-      >
+      <SetupStep title={t("role.title")} actions={<SetupContinue disabled />}>
         <Alert variant="destructive">
-          <AlertDescription>{t("role.profileFailed")}</AlertDescription>
+          <AlertDescription className="flex flex-col items-start gap-3">
+            {t("role.profileFailed")}
+            <Button
+              variant="outline"
+              disabled={profile.isFetching}
+              onClick={() => void profile.refetch()}
+            >
+              <Spinner show={profile.isFetching} />
+              {t("role.retry")}
+            </Button>
+          </AlertDescription>
         </Alert>
       </SetupStep>
     );

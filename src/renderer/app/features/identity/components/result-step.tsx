@@ -2,13 +2,7 @@ import { Camera, Glasses, Mic, Pause, Play, ScanFace, SunDim, type LucideIcon } 
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PhotoResult } from "@shared/setup/setup.schema";
-import {
-  SetupAction,
-  SetupBackButton,
-  SetupContinue,
-  SetupStep,
-  useAdvance,
-} from "@/features/setup";
+import { SetupBackButton, SetupContinue, SetupStep, useAdvance } from "@/features/setup";
 import { IconTile } from "@/components/icon-tile";
 import { useFirstTime } from "@/components/motion";
 import { Panel } from "@/components/panel";
@@ -129,58 +123,63 @@ export function ResultStep({
               ? t("identity.attemptsLeft", { count: attemptsLeft })
               : t("identity.retryReady")
       }
-      actions={
-        match ? (
-          <SetupContinue pending={isPending} onClick={() => advance()} />
-        ) : (
-          <SetupAction disabled={wait > 0} onClick={onRetry}>
-            <Camera aria-hidden />
-            {t("identity.retakePhoto")}
-          </SetupAction>
-        )
-      }
+      actions={<SetupContinue pending={isPending} disabled={!match} onClick={() => advance()} />}
     >
       <Panel className="grid md:grid-cols-[auto_minmax(0,1fr)]">
         <PhotoComparison photo={photo} match={match} play={play} />
-        <ul className="flex flex-col max-md:border-t md:border-s">
-          {match ? (
-            <>
-              <Row
-                icon={ScanFace}
-                tone="success"
-                title={t("identity.photoRow")}
-                note={t("identity.photoMatched")}
-              >
-                <Button
-                  variant="outline"
-                  className="h-8.5 px-3.5"
-                  disabled={isPending}
-                  onClick={() => setAskRetake(true)}
+        <div className="flex flex-col max-md:border-t md:border-s">
+          <ul className="flex flex-1 flex-col">
+            {match ? (
+              <>
+                <Row
+                  icon={ScanFace}
+                  tone="success"
+                  title={t("identity.photoRow")}
+                  note={t("identity.photoMatched")}
                 >
-                  {t("identity.retake")}
-                </Button>
-              </Row>
-              <Row
-                icon={Mic}
-                tone="success"
-                title={t("identity.voiceRow")}
-                note={t("identity.voiceSaved")}
+                  <Button
+                    variant="outline"
+                    className="h-8.5 px-3.5"
+                    disabled={isPending}
+                    onClick={() => setAskRetake(true)}
+                  >
+                    {t("identity.retake")}
+                  </Button>
+                </Row>
+                <Row
+                  icon={Mic}
+                  tone="success"
+                  title={t("identity.voiceRow")}
+                  note={t("identity.voiceSaved")}
+                >
+                  {voice && <ListenButton url={voice.url} />}
+                </Row>
+              </>
+            ) : (
+              TIPS.map(({ key, note, icon }) => (
+                <Row
+                  key={key}
+                  icon={icon}
+                  tone="brand"
+                  title={t(`identity.tips.${key}`)}
+                  note={t(`identity.tips.${note}`)}
+                />
+              ))
+            )}
+          </ul>
+          {!match && (
+            <div className="border-t px-6 py-4">
+              <Button
+                disabled={wait > 0}
+                className="h-12 w-full press gap-2.5 text-base [&_svg]:size-5"
+                onClick={onRetry}
               >
-                {voice && <ListenButton url={voice.url} />}
-              </Row>
-            </>
-          ) : (
-            TIPS.map(({ key, note, icon }) => (
-              <Row
-                key={key}
-                icon={icon}
-                tone="brand"
-                title={t(`identity.tips.${key}`)}
-                note={t(`identity.tips.${note}`)}
-              />
-            ))
+                <Camera aria-hidden />
+                {t("identity.retakePhoto")}
+              </Button>
+            </div>
           )}
-        </ul>
+        </div>
       </Panel>
       <RetakeVerifiedDialog
         open={askRetake}

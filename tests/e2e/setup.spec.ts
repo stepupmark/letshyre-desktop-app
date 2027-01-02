@@ -54,7 +54,7 @@ test("each setup step is accessible, and going back keeps the devices allowed", 
     await expect(capture).toBeEnabled();
     await scan(page, "photo");
     await capturePhoto(page);
-    await button(page, "Verify photo").click();
+    await button(page, "Continue").click();
     await expect(page.getByText("Identity verified")).toBeVisible();
     await scan(page, "identity result");
 

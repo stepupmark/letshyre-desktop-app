@@ -41,11 +41,29 @@ export function PermissionsScreen() {
       busy={isPending || isRequesting}
       error={refusalKey ? t(refusalKey) : screen.isError ? t("perm.screenCheckFailed") : null}
       aside={
-        untouched.length > 1 && (
-          <SetupAction variant="outline" disabled={isRequesting} onClick={() => void requestAll()}>
-            <Spinner show={isRequesting} />
-            {t("perm.allowAll")}
-          </SetupAction>
+        (screen.isError || untouched.length > 1) && (
+          <>
+            {screen.isError && (
+              <SetupAction
+                variant="outline"
+                disabled={screen.isFetching}
+                onClick={() => void screen.refetch()}
+              >
+                <Spinner show={screen.isFetching} />
+                {t("perm.retryScreenCheck")}
+              </SetupAction>
+            )}
+            {untouched.length > 1 && (
+              <SetupAction
+                variant="outline"
+                disabled={isRequesting}
+                onClick={() => void requestAll()}
+              >
+                <Spinner show={isRequesting} />
+                {t("perm.allowAll")}
+              </SetupAction>
+            )}
+          </>
         )
       }
       statusTone={isReady ? "success" : "muted"}
@@ -59,21 +77,7 @@ export function PermissionsScreen() {
           t("perm.grantedCount", { count, total: allowed.length })
         )
       }
-      actions={
-        <>
-          {screen.isError && (
-            <SetupAction
-              variant="outline"
-              disabled={screen.isFetching}
-              onClick={() => void screen.refetch()}
-            >
-              <Spinner show={screen.isFetching} />
-              {t("perm.retryScreenCheck")}
-            </SetupAction>
-          )}
-          <SetupContinue pending={isPending} disabled={!isReady} onClick={() => advance()} />
-        </>
-      }
+      actions={<SetupContinue pending={isPending} disabled={!isReady} onClick={() => advance()} />}
     >
       <Panel>
         <ul>

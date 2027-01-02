@@ -1,13 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import { Camera } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PHOTO_ATTEMPTS, type PhotoResult } from "@shared/setup/setup.schema";
-import { DevicePicker, useDevicesStore } from "@/features/permissions";
-import { SetupAction, SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
+import { useDevicesStore } from "@/features/permissions";
+import { SetupBackButton, SetupContinue, SetupStep } from "@/features/setup";
 import { useFaceWatch } from "@/features/vision";
 import { Panel } from "@/components/panel";
-import { cn } from "@/lib/cn";
+import { SectionTitle } from "@/components/section-title";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { formatClock } from "@/lib/format-clock";
@@ -22,6 +21,8 @@ import { CameraViewfinder } from "./camera-viewfinder";
 import { DeviceRecovery } from "./device-recovery";
 import { HeadTurnHelp } from "./head-turn-help";
 import { LivenessChecks, type CheckState } from "./liveness-checks";
+import { PhotoControls } from "./photo-controls";
+import { PhotoStatus, type PhotoGuide } from "./photo-status";
 import { RegisteredPhoto } from "./registered-photo";
 import { RetakeVerifiedDialog } from "./retake-verified-dialog";
 
@@ -94,18 +95,6 @@ export function PhotoStep({
   // The on-device model is a help, never a gate: without it the candidate can still go on.
   const canCapture =
     wait === 0 && isLive && hasFrame && (watch.unavailable || (facing && framing === "ok"));
-  const guidance = canCapture
-    ? t("identity.readyToCapture")
-    : watch.unavailable || !isLive || !hasFrame
-      ? null
-      : !facing && !turned.left
-        ? t("identity.turnLeft")
-        : !facing && !turned.right
-          ? t("identity.turnRight")
-          : framing && framing !== "ok"
-            ? t(`identity.framing.${framing}`)
-            : t("identity.faceInFrame");
-
   const handleCapture = async () => {
     const blob = await capture();
     const headTurn = alive ? "done" : declined ? "declined" : "unchecked";
@@ -114,8 +103,22 @@ export function PhotoStep({
 
   const countdown = useCaptureCountdown(canCapture && !photo, () => void handleCapture());
 
+  const guide = ((): PhotoGuide => {
+    if (photo) return "taken";
+    if (cameraError) return "failed";
+    if (!isLive || !hasFrame) return "starting";
+    if (countdown.count !== null) return "counting";
+    if (canCapture || watch.unavailable) return "ready";
+    if (!framing) return "starting";
+    if (framing !== "ok") return framing;
+    if (!facing && !turned.left) return "turnLeft";
+    if (!facing && !turned.right) return "turnRight";
+    return "straight";
+  })();
+
   const handleRetake = () => {
     setAskRetake(false);
+    submit.reset();
     setPhoto(null);
     setHasFrame(false);
     void start();
@@ -130,7 +133,6 @@ export function PhotoStep({
       title={t("identity.photoTitle")}
       lead={t("identity.sidebarPhotoDesc")}
       enter={enter}
-      aside={!photo && <DevicePicker kind="camera" showSingle={false} />}
       error={submitError && t(submitError)}
       status={
         submit.isPending
@@ -153,36 +155,15 @@ export function PhotoStep({
         />
       }
       actions={
-        photo ? (
-          <>
-            <SetupAction
-              variant="outline"
-              disabled={submit.isPending}
-              onClick={() => (photo === kept ? setAskRetake(true) : handleRetake())}
-            >
-              {t("identity.retake")}
-            </SetupAction>
-            <SetupContinue
-              disabled={wait > 0 && photo !== kept}
-              pending={submit.isPending}
-              onClick={() => {
-                if (photo === kept) onKept();
-                else submit.mutate(photo, { onSuccess: (result) => onChecked(photo, result) });
-              }}
-            >
-              {photo === kept ? undefined : t("identity.verifyPhoto")}
-            </SetupContinue>
-          </>
-        ) : countdown.count !== null ? (
-          <SetupAction variant="outline" onClick={countdown.cancel}>
-            {t("identity.cancelCountdown")}
-          </SetupAction>
-        ) : (
-          <SetupAction disabled={!canCapture} aria-keyshortcuts="Space" onClick={countdown.start}>
-            <Camera aria-hidden />
-            {t("identity.capturePhoto")}
-          </SetupAction>
-        )
+        <SetupContinue
+          disabled={!photo || (wait > 0 && photo !== kept)}
+          pending={submit.isPending}
+          onClick={() => {
+            if (!photo) return;
+            if (photo === kept) onKept();
+            else submit.mutate(photo, { onSuccess: (result) => onChecked(photo, result) });
+          }}
+        />
       }
     >
       {cameraError && (
@@ -206,18 +187,27 @@ export function PhotoStep({
           onPlaying={() => setHasFrame(true)}
           photo={photo}
           flash={photo !== kept}
-          guidance={photo || cameraError ? null : guidance}
+          header={<PhotoStatus guide={guide} />}
           countdown={countdown.count}
+          controls={
+            <PhotoControls
+              stage={photo ? "taken" : countdown.count === null ? "live" : "counting"}
+              disabled={photo ? submit.isPending : !canCapture}
+              onCapture={countdown.start}
+              onCancel={countdown.cancel}
+              onRetake={() => (photo === kept ? setAskRetake(true) : handleRetake())}
+            />
+          }
         />
-        <Panel className={cn("flex flex-col p-5 short:p-4", watch.unavailable && "self-start")}>
-          <figure>
-            <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-muted short:aspect-16/10">
-              <RegisteredPhoto />
-            </div>
-            <figcaption className="mt-2.5 text-center text-sm text-muted-foreground short:mt-1.5">
-              {t("identity.registered")}
-            </figcaption>
-          </figure>
+        <Panel className="flex flex-col">
+          <header className="flex min-h-14 shrink-0 items-center border-b px-6 short:min-h-12">
+            <SectionTitle size="label" className="font-medium">
+              {t("identity.profilePhoto")}
+            </SectionTitle>
+          </header>
+          <div className="relative min-h-40 flex-1 overflow-hidden bg-muted">
+            <RegisteredPhoto />
+          </div>
           {!watch.unavailable && (
             <LivenessChecks
               left={photo ? "done" : stateOf(turned.left, true)}
