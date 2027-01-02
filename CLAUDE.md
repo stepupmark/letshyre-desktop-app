@@ -123,7 +123,7 @@ Tailwind 4, CSS-first. Tokens are in `src/renderer/app/app.css`.
 - Content sits in `Panel` with a `PanelHeader`; buttons that act on the page are `h-10`, small ones in a panel `h-8.5`.
   Say a thing once: no bar, dash or drawing repeats a number the text gives, except on the profile and
   scorecards, which follow the web app (decision 0030). Dialogs that ask first use `ConfirmDialog`.
-- Setup steps use `SetupStep`. Its footer stays at the bottom of the window; a refusal of the
+- Setup steps use `SetupStep`, and their lists use `FactRow` (decision 0034). Its footer stays at the bottom of the window; a refusal of the
   footer's action goes in its `error`, beside the buttons, and Continue is `SetupContinue`. It holds only Back and Continue; every other button sits on the page. Changing status text sits in `role="status"`; other
   errors use `Alert`; warnings and confirmations use `Notice`; times use `formatClock`.
 - Only sign-in and forgot password use `StageLayout` with a `Stage` (`surface-tint`); the setup and interview pages own `<main>`; account pages sit in `PageBody` unless they fill the width.

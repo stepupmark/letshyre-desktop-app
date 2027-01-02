@@ -38,3 +38,4 @@ record that supersedes the old one; old records stay as written.
 | [0031](./0031-recording-starts-and-reports.md)   | A recording that fails restarts, is logged, and is kept until joined |
 | [0032](./0032-unsent-take-in-auto-submit.md)     | An unsent voice answer goes inside the auto-submit                   |
 | [0033](./0033-waiting-on-the-same-page.md)       | The wait for the next question stays on the same page                |
+| [0034](./0034-setup-rows-and-rules.md)           | One row for setup, and rules by consequence                          |
