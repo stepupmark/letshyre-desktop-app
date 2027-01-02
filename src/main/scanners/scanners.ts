@@ -9,6 +9,7 @@ import { proxyFlags } from "@main/security/network-trust";
 import { scanWithSentinel } from "@main/sentinel/sentinel-client";
 import { fakeScanMode } from "./fake-scan";
 import { matchRunning } from "./process-list";
+import { storeLogo } from "./store-logo";
 
 const fakeScan = () => fakeScanMode(app.isPackaged, process.env["PROCTOR_FAKE_SCAN"]);
 
@@ -35,7 +36,7 @@ export const foundIcon = async (target: CloseTarget): Promise<string | null> => 
   const path = foundPaths[target.kind === "app" ? target.process : target.pid];
   if (!path) return null;
   try {
-    const icon = await app.getFileIcon(path, { size: "large" });
+    const icon = (await storeLogo(path)) ?? (await app.getFileIcon(path, { size: "large" }));
     return icon.isEmpty() ? null : icon.toDataURL();
   } catch {
     return null;
